@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "@/components/AtlasGuide.module.css";
+import { PartnerInterestForm } from "@/components/PartnerInterestForm";
 import { SocialImpact } from "@/components/SocialImpact";
 import { SITE } from "@/lib/seo";
 
@@ -28,14 +29,14 @@ const PLANS = [
   {
     name: "Verified",
     price: "449 ₴ / місяць",
-    note: "Після запуску білінгу",
+    note: "Підключаємо вручну після модерації",
     features: ["Усе з базового плану", "Розширений профіль", "Фото, послуги й ціни", "Базова аналітика дій"],
   },
   {
-    name: "Для мереж",
-    price: "Індивідуально",
-    note: "Для кількох філій",
-    features: ["Єдиний профіль мережі", "Керування філіями", "Масове оновлення даних", "Зведена аналітика"],
+    name: "Promoted",
+    price: "За домовленістю",
+    note: "Завжди з кінцевою датою",
+    features: ["Усе з Verified", "Вища позиція у звичайному пошуку", "Завжди з позначкою «Промо»", "Не діє в термінових запитах"],
   },
 ];
 
@@ -47,7 +48,7 @@ export default function ForPartnersPage() {
           <p className={styles.kicker}>VetNear для партнерів</p>
           <h1>Станьте помітними саме тоді, коли власнику <em>потрібна допомога</em></h1>
           <p className={styles.lead}>Додайте заклад до перевіреного каталогу Києва. Базовий профіль безкоштовний, а публікація відбувається після модерації.</p>
-          <Link href="/add-place" className={styles.action}>Додати заклад <span aria-hidden="true">→</span></Link>
+          <div className={styles.heroActions}><Link href="/add-place" className={styles.action}>Додати заклад <span aria-hidden="true">→</span></Link><a href="#paid" className={styles.secondaryAction}>Запит на Verified</a></div>
           <p className={styles.small}>Форма займає близько двох хвилин. Оплата не потрібна.</p>
         </div>
         <div className={styles.clinicPrint} aria-hidden="true">
@@ -67,7 +68,7 @@ export default function ForPartnersPage() {
       <section id="pricing" className={styles.section}>
         <div className="max-w-2xl">
           <h2 className={styles.sectionTitle}>Проста модель без прихованих умов</h2>
-          <p className={styles.bodyCopy}>Базове розміщення залишається безкоштовним. Платіжну систему ще не підключено; платні рівні показані як прозора майбутня структура.</p>
+          <p className={styles.bodyCopy}>Базовий профіль безкоштовний. Verified і Promoted підключаємо після модерації, за вашим запитом. Онлайн-оплату вмикаємо поступово — поки що рахунок виставляємо вручну.</p>
         </div>
         <div className={styles.plans}>
           {PLANS.map((plan, index) => (
@@ -84,7 +85,21 @@ export default function ForPartnersPage() {
             </article>
           ))}
         </div>
-        <p className={styles.small}>Притулки та зоозахисні організації розміщуються безкоштовно.</p>
+        <p className={styles.small}>
+          <strong>Verified</strong> — про довіру: розширений профіль, який ми перевірили.{" "}
+          <strong>Promoted</strong> — про помітність: вища позиція з чесною позначкою «Промо».
+          Жоден тариф не дає статус 24/7 чи «термінова допомога» — його ми ставимо лише після дзвінка.
+          Для мереж із кількома філіями умови індивідуальні. Притулки та зоозахисні організації розміщуються безкоштовно.
+        </p>
+      </section>
+
+      <section id="paid" className={styles.paid}>
+        <div>
+          <p className={styles.kicker}>Платні тарифи</p>
+          <h2 className={styles.sectionTitle}>Запит на Verified або Promoted</h2>
+          <p className={styles.bodyCopy}>Спершу додайте заклад — базовий профіль безкоштовний. Якщо потрібен платний тариф, залиште контакт: ми зателефонуємо або напишемо, узгодимо умови й підключимо тариф вручну.</p>
+        </div>
+        <PartnerInterestForm />
       </section>
 
       <section className={styles.verification}>
