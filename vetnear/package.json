@@ -15,6 +15,7 @@
     "db:postcheck": "node --env-file-if-exists=.env.local scripts/run-db-postcheck.mjs",
     "release:gate": "node --env-file-if-exists=.env.local scripts/release-gate.mjs",
     "smoke": "node --env-file-if-exists=.env.local scripts/smoke.mjs",
+    "billing:expire": "node --env-file-if-exists=.env.local scripts/billing-expire.mjs",
     "import:google-places": "node scripts/import-google-places.mjs",
     "build:places": "node scripts/build-verified-places.mjs",
     "check:places": "node scripts/build-verified-places.mjs --check",
@@ -34,6 +35,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16",
     "@types/leaflet": "1.9.12",
     "@types/node": "20.14.10",
     "@types/react": "18.3.3",
