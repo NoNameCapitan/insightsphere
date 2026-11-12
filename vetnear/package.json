@@ -14,6 +14,7 @@
     "check:alarm": "node --env-file-if-exists=.env.local scripts/check-ukraine-alarm.mjs",
     "db:postcheck": "node --env-file-if-exists=.env.local scripts/run-db-postcheck.mjs",
     "release:gate": "node --env-file-if-exists=.env.local scripts/release-gate.mjs",
+    "smoke": "node --env-file-if-exists=.env.local scripts/smoke.mjs",
     "import:google-places": "node scripts/import-google-places.mjs",
     "build:places": "node scripts/build-verified-places.mjs",
     "check:places": "node scripts/build-verified-places.mjs --check",
