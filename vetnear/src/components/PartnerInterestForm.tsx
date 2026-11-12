@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import styles from "./PartnerInterest.module.css";
 
 const PLANS = [
   { id: "verified", label: "Verified" },
@@ -8,8 +9,8 @@ const PLANS = [
   { id: "network", label: "Для мережі" },
 ] as const;
 
-const field = "w-full rounded-2xl border border-brand-100 bg-white px-3.5 py-3 text-ink outline-none placeholder:text-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/10";
-const label = "mb-1.5 block text-sm font-medium text-ink/70";
+const field = styles.field;
+const label = styles.label;
 
 /** "I want Verified / Promoted": leaves a contact; a person calls back. */
 export function PartnerInterestForm() {
@@ -40,24 +41,25 @@ export function PartnerInterestForm() {
 
   if (state === "sent") {
     return (
-      <p role="status" className="rounded-2xl border border-brand-200 bg-brand-50 px-4 py-4 text-sm leading-6 text-brand-800">
-        Дякуємо, запит отримано. Ми звʼяжемося з вами протягом двох робочих днів — зателефонуємо або напишемо на пошту.
+      <p role="status" className={styles.sent}>
+        Запит отримано. Ми звʼяжемось для рахунку протягом двох робочих днів — зателефонуємо або напишемо на пошту.
+        Якщо заклад ще не додано, додайте його зараз: модерація йде паралельно.
       </p>
     );
   }
 
   return (
-    <form onSubmit={(event) => { void submit(event); }} className="space-y-4">
+    <form onSubmit={(event) => { void submit(event); }} className={styles.form}>
       <div>
         <span className={label}>Який тариф цікавить</span>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Тариф">
+        <div className={styles.plans} role="group" aria-label="Тариф">
           {PLANS.map((item) => (
             <button
               key={item.id}
               type="button"
               aria-pressed={plan === item.id}
               onClick={() => setPlan(item.id)}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold ${plan === item.id ? "border-brand bg-brand text-white" : "border-brand-100 bg-white text-ink/70 hover:border-brand-300"}`}
+              className={styles.plan}
             >
               {item.label}
             </button>
@@ -68,7 +70,7 @@ export function PartnerInterestForm() {
         <label className={label} htmlFor="interest-name">Назва закладу</label>
         <input id="interest-name" required minLength={2} maxLength={120} className={field} value={placeName} onChange={(e) => setPlaceName(e.target.value)} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={styles.pair}>
         <div>
           <label className={label} htmlFor="interest-phone">Телефон</label>
           <input id="interest-phone" type="tel" inputMode="tel" autoComplete="tel" required className={field} placeholder="+380…" value={phone} onChange={(e) => setPhone(e.target.value)} />
@@ -78,11 +80,11 @@ export function PartnerInterestForm() {
           <input id="interest-email" type="email" autoComplete="email" required className={field} value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
       </div>
-      {error && <p role="alert" className="rounded-2xl border border-emergency/15 bg-emergency-50 px-4 py-3 text-sm text-emergency-700">{error}</p>}
-      <button type="submit" disabled={state === "sending"} className="btn btn-brand w-full sm:w-auto">
+      {error && <p role="alert" className={styles.error}>{error}</p>}
+      <button type="submit" disabled={state === "sending"} className={styles.submit}>
         {state === "sending" ? "Надсилаємо…" : "Надіслати запит"}
       </button>
-      <p className="text-xs leading-5 text-ink/45">Запит ні до чого не зобовʼязує й нічого не змінює в профілі. Оплата онлайн ще не підключена.</p>
+      <p className={styles.note}>Запит ні до чого не зобовʼязує й нічого не змінює в профілі. Оплата передоплатою за рахунком.</p>
     </form>
   );
 }

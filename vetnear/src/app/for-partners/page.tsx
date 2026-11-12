@@ -22,22 +22,31 @@ const VALUE = [
 const PLANS = [
   {
     name: "Базовий",
+    tagline: "Базовий лістинг безкоштовний",
     price: "Безкоштовно",
-    note: "Доступно зараз",
-    features: ["Профіль у пошуку й на карті", "Телефон, сайт і маршрут", "Модерація контактів", "Повідомлення про неточності"],
+    note: "Після модерації",
+    features: ["Профіль у пошуку й на карті", "Телефон, сайт і маршрут", "Статус перевірки даних", "Повідомлення про неточності"],
   },
   {
     name: "Verified",
+    tagline: "Verified — перевірений профіль",
     price: "449 ₴ / місяць",
-    note: "Підключаємо вручну після модерації",
+    note: "Передоплата: 1, 3, 6 або 12 місяців",
     features: ["Усе з базового плану", "Розширений профіль", "Фото, послуги й ціни", "Базова аналітика дій"],
   },
   {
     name: "Promoted",
+    tagline: "Promoted — більша помітність у звичайному пошуку",
     price: "За домовленістю",
-    note: "Завжди з кінцевою датою",
-    features: ["Усе з Verified", "Вища позиція у звичайному пошуку", "Завжди з позначкою «Промо»", "Не діє в термінових запитах"],
+    note: "Передоплата: 1 або 3 місяці",
+    features: ["Усе з Verified", "Вища позиція у звичайному пошуку", "Завжди з позначкою «Промо»", "У термінових запитах не працює"],
   },
+];
+
+const STEPS = [
+  ["Додайте заклад", "Коротка форма з контактами. Це безкоштовно."],
+  ["Пройдіть модерацію", "Ми перевіряємо назву, адресу, категорію та джерела."],
+  ["Оплатіть передоплату", "Виставляємо рахунок; після надходження коштів активуємо тариф на оплачений період."],
 ];
 
 export default function ForPartnersPage() {
@@ -68,7 +77,7 @@ export default function ForPartnersPage() {
       <section id="pricing" className={styles.section}>
         <div className="max-w-2xl">
           <h2 className={styles.sectionTitle}>Проста модель без прихованих умов</h2>
-          <p className={styles.bodyCopy}>Базовий профіль безкоштовний. Verified і Promoted підключаємо після модерації, за вашим запитом. Онлайн-оплату вмикаємо поступово — поки що рахунок виставляємо вручну.</p>
+          <p className={styles.bodyCopy}>Базовий лістинг безкоштовний. Verified і Promoted — за передоплатою: після підтвердження оплати ми активуємо тариф. Онлайн-оплату ще підключаємо, тому поки що рахунок виставляємо вручну.</p>
         </div>
         <div className={styles.plans}>
           {PLANS.map((plan, index) => (
@@ -77,6 +86,7 @@ export default function ForPartnersPage() {
                 <h3 className={styles.planName}>{plan.name}</h3>
                 {index === 0 && <span className={styles.badge}>Рекомендовано</span>}
               </div>
+              <p className={styles.planNote}>{plan.tagline}</p>
               <p className={styles.price}>{plan.price}</p>
               <p className={styles.planNote}>{plan.note}</p>
               <ul className={styles.features}>
@@ -85,19 +95,30 @@ export default function ForPartnersPage() {
             </article>
           ))}
         </div>
+        <p className={styles.urgentRule}>
+          <strong>У термінових запитах платне просування не працює.</strong> Жоден тариф не дає позначку 24/7 чи
+          «термінова допомога» — її ми ставимо лише після телефонного підтвердження.
+        </p>
         <p className={styles.small}>
-          <strong>Verified</strong> — про довіру: розширений профіль, який ми перевірили.{" "}
-          <strong>Promoted</strong> — про помітність: вища позиція з чесною позначкою «Промо».
-          Жоден тариф не дає статус 24/7 чи «термінова допомога» — його ми ставимо лише після дзвінка.
+          Коли оплачений період закінчується, профіль повертається на базовий тариф — без автосписань.
           Для мереж із кількома філіями умови індивідуальні. Притулки та зоозахисні організації розміщуються безкоштовно.
         </p>
+      </section>
+
+      <section className={styles.section} aria-labelledby="steps-title">
+        <h2 id="steps-title" className={styles.sectionTitle}>Як підключити Verified або Promoted за 3 кроки</h2>
+        <ol className={styles.paidSteps}>
+          {STEPS.map(([title, text], index) => (
+            <li key={title}><span aria-hidden="true">{index + 1}</span><h3>{title}</h3><p>{text}</p></li>
+          ))}
+        </ol>
       </section>
 
       <section id="paid" className={styles.paid}>
         <div>
           <p className={styles.kicker}>Платні тарифи</p>
           <h2 className={styles.sectionTitle}>Запит на Verified або Promoted</h2>
-          <p className={styles.bodyCopy}>Спершу додайте заклад — базовий профіль безкоштовний. Якщо потрібен платний тариф, залиште контакт: ми зателефонуємо або напишемо, узгодимо умови й підключимо тариф вручну.</p>
+          <p className={styles.bodyCopy}>Залиште контакт — ми звʼяжемось, щоб узгодити умови й виставити рахунок. Оплата передоплатою. Після підтвердження ми активуємо тариф.</p>
         </div>
         <PartnerInterestForm />
       </section>

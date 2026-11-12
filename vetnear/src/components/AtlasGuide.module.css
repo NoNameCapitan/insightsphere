@@ -58,7 +58,15 @@
 /* Paid tiers request: a printed plate next to the copy. */
 .paid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 4vw, 3.5rem); margin-top: clamp(2.5rem, 6vw, 4.5rem); padding-block: 1.6rem; border-block: 1px solid var(--atlas-ink); scroll-margin-top: 5rem; }
 .paid .bodyCopy { margin-top: .8rem; max-width: 30rem; }
+/* Urgent rule: the one place on the partners page that speaks in brick red. */
+.urgentRule { margin-top: 1rem; padding: .85rem 1rem; border-left: 4px solid #954438; background: #f2e4d8; color: #713428; font-size: .9rem; line-height: 1.55; }
+.paidSteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); margin-top: 1.1rem; }
+.paidSteps li { padding-top: .9rem; border-top: 1px solid var(--atlas-ink); }
+.paidSteps span { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--atlas-ink); font-family: var(--font-atlas-display); font-weight: 650; background: #f3dfa6; }
+.paidSteps h3 { margin-top: .6rem; font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; }
+.paidSteps p { margin-top: .35rem; color: #47584c; font-size: .9rem; line-height: 1.55; }
 @media (max-width: 760px) { .paid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .paidSteps { grid-template-columns: 1fr; } }
 .small { margin-top: .75rem; }
 .clinicPrint { display: none; }
 .values, .plans, .verification { display: grid; }
