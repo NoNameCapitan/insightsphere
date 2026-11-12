@@ -8,6 +8,7 @@ import "./globals.css";
 import { t } from "@/lib/i18n";
 import { SITE, websiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
+import { AccountLink } from "@/components/account/AccountLink";
 import { HeaderNav } from "@/components/HeaderNav";
 import { TabBar } from "@/components/TabBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
@@ -68,7 +69,10 @@ function Header() {
         </Link>
         <HeaderNav />
         {/* Mobile: the tab bar carries navigation; the header keeps one calm link. */}
-        <Link className="site-nav__link sm:hidden" href="/help">Підбір допомоги</Link>
+        <div className="flex items-center gap-0.5">
+          <Link className="site-nav__link sm:hidden" href="/help">Підбір допомоги</Link>
+          <AccountLink />
+        </div>
       </nav>
     </header>
   );

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PetProfileCard } from "@/components/PetProfileCard";
+import { useSession } from "@/lib/auth/client";
+import { PETS_CHANGED_EVENT } from "@/lib/pets/sync";
 import { exportPetsBackup, getActivePetId, getPets, importPetsBackup } from "@/lib/pets/store";
 import type { PetProfile } from "@/lib/types";
 import Image from "next/image";
@@ -13,12 +15,18 @@ export default function MyPetsPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const [notice, setNotice] = useState<string | null>(null);
+  const session = useSession();
+  const account = session?.user ? (session.user.email ?? "акаунт") : null;
 
   const reload = () => {
     setPets(getPets());
     setActiveId(getActivePetId());
   };
-  useEffect(reload, []);
+  useEffect(() => {
+    reload();
+    window.addEventListener(PETS_CHANGED_EVENT, reload);
+    return () => window.removeEventListener(PETS_CHANGED_EVENT, reload);
+  }, []);
 
   const saveBackup = () => {
     const url = URL.createObjectURL(new Blob([exportPetsBackup()], { type: "application/json" }));
@@ -75,10 +83,19 @@ export default function MyPetsPage() {
         </>
       )}
 
+      {account ? (
+        <aside className={styles.backup} aria-label="Де зберігаються медкартки">
+          <h2>Медкартки в акаунті</h2>
+          <div>
+            <p>Картки зберігаються у вашому акаунті ({account}) і доступні на будь-якому пристрої.</p>
+            <div className={styles.links}><Link href="/account" className={styles.textLink}>Акаунт <span aria-hidden="true">→</span></Link></div>
+          </div>
+        </aside>
+      ) : (
       <aside className={styles.backup} aria-label="Резервна копія медкарток">
         <h2>Копія медкарток</h2>
         <div>
-          <p>Медкартки зберігаються на цьому пристрої. Якщо очистити дані браузера, вони зникнуть. Збережіть копію у файл, щоб відновити їх.</p>
+          <p>Медкартки зберігаються на цьому пристрої. Якщо очистити дані браузера, вони зникнуть. Збережіть копію у файл або <Link href="/auth" className={styles.textLink}>увійдіть</Link>, щоб картки були доступні на інших пристроях.</p>
           <div className={styles.links}>
             {pets.length > 0 && <button type="button" onClick={saveBackup} className={styles.textLink}>Зберегти копію</button>}
             <label className={styles.textLink}>
@@ -89,6 +106,7 @@ export default function MyPetsPage() {
           {notice && <p role="status">{notice}</p>}
         </div>
       </aside>
+      )}
     </div>
   );
 }
