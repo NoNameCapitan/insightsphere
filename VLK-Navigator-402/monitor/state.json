@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "base": {
+    "edition": "2025-08-22",
+    "legalVerification": false
+  },
+  "verifiedBase": null,
+  "latest": {
+    "id": "ba16fc9864183d84b9d50e7b654289d5f5e1d8cc194e71a1bf5e021976d38715",
+    "edition": "2026-10-09",
+    "baseHash": "41e68b08063bebe14f388d2626947e6c656e903f5eda73319a772f3af59b3a58",
+    "future": false,
+    "diffUrl": "/edition-review/ba16fc9864183d84b9d50e7b654289d5f5e1d8cc194e71a1bf5e021976d38715/diff.txt"
+  },
+  "review": null,
+  "status": "detected",
+  "attemptedAt": "2026-10-21T07:19:13.683Z",
+  "checkedAt": "2026-10-21T07:19:13.683Z",
+  "error": null
+}

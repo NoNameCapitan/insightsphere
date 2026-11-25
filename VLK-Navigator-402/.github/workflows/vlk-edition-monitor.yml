@@ -1,13 +1,13 @@
 name: Перевірка редакції Наказу №402
-
 on:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
-
 permissions:
   contents: read
-
+concurrency:
+  group: vlk-edition-monitor
+  cancel-in-progress: false
 jobs:
   check-edition:
     runs-on: ubuntu-latest
@@ -17,6 +17,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci --ignore-scripts
+      - uses: actions/cache@v4
+        with:
+          path: .edition-cache
+          key: rada-${{ github.run_id }}
+          restore-keys: rada-
       - run: npm run check:edition
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: edition-review-${{ github.run_id }}
+          path: |
+            monitor/
+            public/edition-review/
+          retention-days: 90

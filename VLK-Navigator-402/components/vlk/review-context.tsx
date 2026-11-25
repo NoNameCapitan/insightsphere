@@ -1,6 +1,5 @@
 import { ExternalLink } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { OutcomeBadge } from '@/components/vlk/outcome-badge';
 import { EXAMINEE_TYPES } from '@/lib/vlk-session';
 import { SCHEDULE_GRAPHS, type ScheduleGraph } from '@/lib/vlk-graphs';
 import { GRAPH_DESCRIPTIONS, CATEGORY_SOURCE } from '@/lib/vlk-category-data';
@@ -19,7 +18,6 @@ export function ReviewContextControls({ context, onChange, prefix = '' }: {
   });
   const columns = context.examineeType === EDUCATION ? TDV_COLUMNS.filter(c => [9, 10].includes(c.id)) : TDV_COLUMNS;
   return <div className="review-context-controls">
-    <p className="context-hint context-map">Категорія — кого оглядаємо. Графи I–III — Розклад хвороб; ТДВ 1–12 — вимоги до призначення.</p>
     <label htmlFor={`${prefix}examinee-type`}>Категорія оглядуваного</label>
     <Select value={context.examineeType} onValueChange={changeCategory}>
       <SelectTrigger id={`${prefix}examinee-type`} className="min-h-11 w-full bg-card text-xs"><SelectValue /></SelectTrigger>
@@ -72,7 +70,6 @@ export function ReviewContextResult({ article, rule, context }: { article: strin
   return <div className="normative-context-result" data-context-result aria-live="polite">
     {categorySpecific ? <section className="context-category-result">
       <p className="context-eyebrow">{result.scope} · не рішення ВЛК</p>
-      <OutcomeBadge outcome={result.outcome} label={result.label} />
       <p className="mt-2 text-sm font-semibold leading-6">{result.outcome}</p>
       {result.note ? <p className="mt-1 text-xs leading-5">{result.note}</p> : null}
       <a className="context-source" href={result.sourceUrl} target="_blank" rel="noreferrer">{result.basis} <ExternalLink className="size-3" aria-hidden="true" /></a>

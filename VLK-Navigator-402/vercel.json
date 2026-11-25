@@ -6,7 +6,18 @@
   "headers": [
     {
       "source": "/(sw.js|offline-manifest.json)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/edition-cron",
+      "schedule": "17 5 * * *"
     }
   ]
 }

@@ -1,45 +1,40 @@
-import { AlertTriangle, ExternalLink, FileClock } from "lucide-react";
-import { EDITION } from "@/lib/vlk-sample-data";
-import { EDITION_NOTICE, LIVE_EDITION_SOURCE_URL } from "@/lib/vlk-edition";
-import { SOURCE_CHECK } from "@/lib/vlk-source-check";
+"use client";
 
-/** Recorded corpus metadata, not a live assertion of legal currency.
- * Static wrapping keeps every date readable at every width and at 200% zoom.
- * A labelled region, rather than status, avoids an implicit live announcement.
- */
+import { useEffect, useState } from "react";
+import { FileClock } from "lucide-react";
+import recordedState from "@/monitor/state.json";
+
+/** Show the source check date, never the attempted check or medical edition date. */
 export function EditionTicker() {
-  const alert = EDITION_NOTICE !== null;
+  const [checkedAt, setCheckedAt] = useState<string | null>(recordedState.checkedAt);
+  useEffect(() => {
+    const controller = new AbortController();
+    const refresh = async () => {
+      try {
+        const response = await fetch("/api/edition-status", { signal: controller.signal });
+        if (!response.ok) throw new Error("Unavailable");
+        const next = await response.json();
+        if (next.live !== true || next.base?.edition !== "2025-08-22" || next.verifiedBase !== null || typeof next.status !== "string") throw new Error("Invalid status");
+        if (next.latest && (!/^[a-f0-9]{64}$/.test(next.latest.id) || next.latest.diffUrl !== `/api/edition-review/${next.latest.id}`)) throw new Error("Invalid candidate");
+        setCheckedAt(next.checkedAt);
+      } catch { /* Keep the last known successful check when offline or unavailable. */ }
+    };
+    void refresh();
+    const timer = setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 30 * 60 * 1000);
+    return () => { controller.abort(); clearInterval(timer); };
+  }, []);
+  const match = typeof checkedAt === "string" && Number.isFinite(Date.parse(checkedAt))
+    ? /^(\d{4})-(\d{2})-(\d{2})T/.exec(checkedAt) : null;
+  const date = match ? `${match[3]}.${match[2]}.${match[1]}` : null;
 
   return (
-    <section
-      className="edition-ticker"
-      data-alert={alert || undefined}
-      role="region"
-      aria-label="Редакція нормативного корпусу"
-    >
-      <span className="edition-ticker-icon" aria-hidden="true">
-        {alert ? <AlertTriangle className="size-3.5" /> : <FileClock className="size-3.5" />}
-      </span>
+    <section className="edition-ticker" role="region" aria-label="Остання перевірка наказу">
+      <span className="edition-ticker-icon" aria-hidden="true"><FileClock className="size-3.5" /></span>
       <div className="edition-ticker-viewport">
-        <span className="edition-ticker-track">
-          <span className="edition-ticker-copy" title={`Наказ МОУ №402: у корпусі навігатора — редакція від ${EDITION}; остання перевірка офіційного джерела: ${SOURCE_CHECK.checkedAt}. Записані метадані, не перевірка в реальному часі.`}>
-            Корпус №402: редакція <b>{EDITION}</b>
-            <span className="edition-check-label"> · Перевірка джерела: </span> <b
-              title="Записана дата перевірки в метаданих корпусу, не перевірка в реальному часі"
-            >{SOURCE_CHECK.checkedAt}</b>
-            {alert ? ` · ${EDITION_NOTICE?.message}` : ""}
-          </span>
+        <span className="edition-ticker-copy">
+          {date ? <>Остання перевірка наказу: <time dateTime={checkedAt ?? undefined}>{date}</time></> : "Дату перевірки не отримано"}
         </span>
       </div>
-      <a
-        className="edition-ticker-link"
-        href={alert ? (EDITION_NOTICE?.url ?? LIVE_EDITION_SOURCE_URL) : LIVE_EDITION_SOURCE_URL}
-        target="_blank"
-        rel="noreferrer"
-      >
-        <span className="edition-source-label">Відкрити джерело</span>
-        <ExternalLink className="size-3.5" aria-hidden="true" />
-      </a>
     </section>
   );
 }

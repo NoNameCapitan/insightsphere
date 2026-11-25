@@ -1,0 +1,2087 @@
+{
+  "checkedAt": "2026-10-07",
+  "edition": "22.08.2025",
+  "editionCurrencyCaveat": "The latest live consolidated Rada document was inaccessible. Official Rada indexed catalogue listed 22.08.2025; no claim of complete current-law verification as of check date.",
+  "officialPdfPrintedAt": "2026-02-23 15:08",
+  "officialPdfSha256": "88308d6a3e86811294cee8012018e829133fbdba5342d0f9410d2affc3ab05c3",
+  "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf",
+  "coverage": {
+    "articles": 87,
+    "pointSelections": 207,
+    "graphCells": 621,
+    "differencesFromCurrentCode": 0
+  },
+  "issues": [],
+  "schedule": [
+    {
+      "article": "1",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 77,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=77",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "1",
+      "point": "б",
+      "I": "Тимчасово непридатні. Потребують лікування",
+      "II": "Тимчасово непридатні. Потребують лікування",
+      "III": "Тимчасово непридатні. Потребують лікування",
+      "pdfPage": 77,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=77",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "2",
+      "point": "—",
+      "I": "Непридатні до військової служби з переоглядом через 6 місяців",
+      "II": "Непридатні до військової служби з переоглядом через 6 місяців",
+      "III": "Непридатні до військової служби з переоглядом через 6 місяців",
+      "pdfPage": 77,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=77",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "3",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування",
+      "II": "Тимчасово непридатні. Потребують лікування",
+      "III": "Тимчасово непридатні. Потребують лікування",
+      "pdfPage": 77,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=77",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "4",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "4",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "4",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "5",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "5",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "5",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "6",
+      "point": "а",
+      "I": "Тимчасово непридатні. Потребують лікування",
+      "II": "Тимчасово непридатні. Потребують лікування",
+      "III": "Тимчасово непридатні. Потребують лікування",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "6",
+      "point": "б",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "7",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "8",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "8",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 78,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=78",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "9",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "9",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "9",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "10",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "10",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "10",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "11",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "12",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "12",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "12",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "12",
+      "point": "г",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 79,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=79",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "13",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 80,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=80",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "13",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 80,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=80",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "13",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 80,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=80",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "13",
+      "point": "г",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 80,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=80",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "14",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 80,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=80",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "14",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 80,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=80",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "14",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 80,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=80",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "15",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 80,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=80",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "15",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 80,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=80",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "16",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 81,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=81",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "16",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 81,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=81",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "17",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 81,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=81",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "17",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 81,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=81",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "17",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 81,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=81",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "17",
+      "point": "г",
+      "I": "Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 81,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=81",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "18",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 81,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=81",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "18",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 81,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=81",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "19",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "19",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "20",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "20",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "20",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "21",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "21",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "21",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "22",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "22",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "22",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 82,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=82",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "23",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 83,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=83",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "23",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 83,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=83",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "23",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 83,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=83",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "24",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 83,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=83",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "25",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 83,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=83",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "25",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 83,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=83",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "25",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 83,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=83",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "26",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 84,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=84",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "26",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 84,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=84",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "26",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 84,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=84",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "27",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 84,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=84",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "27",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 84,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=84",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "28",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 84,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=84",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "28",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 84,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=84",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "28",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 84,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=84",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "29",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 84,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=84",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "29",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 84,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=84",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "30",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 85,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=85",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "30",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 85,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=85",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "30",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 85,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=85",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "31",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 85,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=85",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "31",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 85,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=85",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "31",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 85,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=85",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "32",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 85,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=85",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "33",
+      "point": "—",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 85,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=85",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "34",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 85,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=85",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "34",
+      "point": "б",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 85,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=85",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "35",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 86,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=86",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "35",
+      "point": "б",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 86,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=86",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "36",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 87,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=87",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "36",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 87,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=87",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "36",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 88,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=88",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "37",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 89,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=89",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "38",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 89,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=89",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "38",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 89,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=89",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "38",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 89,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=89",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "39",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 89,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=89",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "39",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 89,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=89",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "39",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 89,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=89",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "40",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 89,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=89",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "40",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 89,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=89",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "40",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 89,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=89",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "41",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 90,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=90",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "41",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 90,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=90",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "41",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 90,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=90",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "42",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 90,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=90",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "42",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 90,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=90",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "42",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 90,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=90",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "43",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 90,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=90",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "43",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 90,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=90",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "43",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 90,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=90",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "44",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 90,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=90",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "45",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 91,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=91",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "45",
+      "point": "б",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 91,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=91",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "46",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 91,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=91",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "46",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 91,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=91",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "46",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 91,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=91",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "47",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 91,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=91",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "47",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 91,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=91",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "47",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 91,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=91",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "48",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 91,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=91",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "49",
+      "point": "а",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 92,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=92",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "49",
+      "point": "б",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 92,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=92",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "49",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 92,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=92",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "50",
+      "point": "а",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 92,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=92",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "51",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 92,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=92",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "51",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 92,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=92",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "51",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 92,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=92",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "52",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "52",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "52",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "53",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "53",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "53",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "54",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "54",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "54",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "55",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "55",
+      "point": "б",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "56",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 93,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=93",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "57",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 94,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=94",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "57",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 94,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=94",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "57",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 94,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=94",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "58",
+      "point": "а",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 94,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=94",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "59",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 94,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=94",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "60",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 95,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=95",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "60",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 95,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=95",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "60",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 95,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=95",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "61",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 95,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=95",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "61",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 95,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=95",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "61",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 95,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=95",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "62",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 95,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=95",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "62",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 95,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=95",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "62",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 95,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=95",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "63",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 95,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=95",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "64",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 96,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=96",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "64",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 96,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=96",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "64",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 96,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=96",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "65",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 96,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=96",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "66",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 96,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=96",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "66",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 96,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=96",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "66",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 96,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=96",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "67",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 96,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=96",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "67",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 96,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=96",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "67",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 96,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=96",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "68",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "68",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "68",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "69",
+      "point": "а",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "69",
+      "point": "б",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "70",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "70",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "70",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "71",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "71",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "71",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "72",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 97,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=97",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "73",
+      "point": "а",
+      "I": "-",
+      "II": "Потребують лікування, відпустки, звільнення",
+      "III": "Потребують лікування, відпустки, звільнення",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "73",
+      "point": "б",
+      "I": "-",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "74",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "74",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "74",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "75",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "75",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "75",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "76",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "76",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "76",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 98,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=98",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "77",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 99,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=99",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "77",
+      "point": "б",
+      "I": "Непридатні до військової служби з переоглядом через 6-12 місяців",
+      "II": "Непридатні до військової служби з переоглядом через 6-12 місяців",
+      "III": "Непридатні до військової служби з переоглядом через 6-12 місяців",
+      "pdfPage": 99,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=99",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "77",
+      "point": "в",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 99,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=99",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "77",
+      "point": "г",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 99,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=99",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "78",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 99,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=99",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "78",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 99,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=99",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "78",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 99,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=99",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "79",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 99,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=99",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "79",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 99,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=99",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "79",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 99,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=99",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "80",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 100,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=100",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "80",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 100,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=100",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "80",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 100,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=100",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "81",
+      "point": "—",
+      "I": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "II": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "III": "Тимчасово непридатні. Потребують лікування, відпустки, звільнення від виконання службових обов’язків",
+      "pdfPage": 100,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=100",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "82",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "",
+      "III": "",
+      "pdfPage": 100,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=100",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "82",
+      "point": "б",
+      "I": "Тимчасово непридатні",
+      "II": "",
+      "III": "",
+      "pdfPage": 100,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=100",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "83",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 100,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=100",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "83",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 100,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=100",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "83",
+      "point": "в",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 100,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=100",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "84",
+      "point": "а",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 101,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=101",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "84",
+      "point": "б",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 101,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=101",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "85",
+      "point": "а",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 101,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=101",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "85",
+      "point": "б",
+      "I": "Придатні",
+      "II": "Придатні",
+      "III": "Придатні",
+      "pdfPage": 101,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=101",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "86",
+      "point": "—",
+      "I": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "II": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "III": "Придатні до служби у військових частинах забезпечення, ТЦК та СП, ВВНЗ, навчальних центрах, закладах (установах), медичних підрозділах, підрозділах логістики, зв’язку, оперативного забезпечення, охорони",
+      "pdfPage": 101,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=101",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    },
+    {
+      "article": "87",
+      "point": "—",
+      "I": "Непридатні до військової служби",
+      "II": "Непридатні до військової служби",
+      "III": "Непридатні до військової служби",
+      "pdfPage": 101,
+      "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=101",
+      "extraction": "PDF text coordinates; Article 73 split and Article 82 blank graph cells preserved"
+    }
+  ]
+}

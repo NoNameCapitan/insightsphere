@@ -90,7 +90,8 @@ import { ArticleFilters } from "@/components/vlk/article-filters";
 import { ReviewContextControls, ReviewContextResult } from "@/components/vlk/review-context";
 import { categoryGuidance, contextProblem, resolveReviewContext, type ReviewContext } from "@/lib/vlk-review-context";
 import { PointComparisonDialog } from "@/components/vlk/point-comparison-dialog";
-import { OutcomeBadge } from "@/components/vlk/outcome-badge";
+import { ScheduleOutcome } from "@/components/vlk/schedule-outcome";
+import { schedulePresentation } from "@/lib/vlk-schedule-presentation";
 import { availablePoints, matchesRuleFilters } from "@/lib/vlk-view-filters";
 import { ARTICLE_RULES } from "@/lib/vlk-rules";
 import { graphGuidance, type ScheduleGraph } from "@/lib/vlk-graphs";
@@ -103,7 +104,6 @@ import {
   type VlkArticle,
 } from "@/lib/vlk-sample-data";
 import {
-  outcomeStyles,
   OUTCOME_FILTERS,
   type OutcomeFilterId,
 } from "@/lib/vlk-outcomes";
@@ -501,7 +501,7 @@ export default function Home() {
   /** Чи є у статті хоча б один пункт із вибраною категорією результату. */
   const articleMatchesFilter = useCallback(
     (article: VlkArticle) =>
-      (ARTICLE_RULES[article.article] ?? []).some((rule) => matchesRuleFilters(rule, pointFilter, outcomeFilter, resolveReviewContext(article.article, rule, reviewContext).outcome)),
+      (ARTICLE_RULES[article.article] ?? []).some((rule) => matchesRuleFilters(rule, pointFilter, outcomeFilter, resolveReviewContext(article.article, rule, reviewContext).scheduleText)),
     [outcomeFilter, pointFilter, reviewContext],
   );
   const hasRuleFilters = outcomeFilter !== "all" || pointFilter !== "all";
@@ -1018,7 +1018,6 @@ export default function Home() {
                                 {hitRules.map((rule, pointIndex) => {
                                   if (requestedSearchPoint && rule.point !== requestedSearchPoint) return null;
                                   const contextual = resolveReviewContext(hit.article.article, rule, reviewContext);
-                                  const style = outcomeStyles(contextual.outcome);
                                   return (
                                     <span
                                       key={`${hit.article.id}-${rule.point}-${pointIndex}`}
@@ -1030,11 +1029,8 @@ export default function Home() {
                                         title={rule.condition}
                                         className={`flex items-center gap-1.5 px-1.5 py-1 text-[10px] font-bold hover:bg-[var(--background)] ${FOCUS_RING}`}
                                       >
-                                        <span className={`size-2 shrink-0 rounded-full ${style.dot}`} aria-hidden />
                                         {rule.point === "—" ? "без поділу" : rule.point.toUpperCase()}
-                                        <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-black ${style.badge}`}>
-                                          {contextual.label ?? style.label}
-                                        </span>
+                                        <ScheduleOutcome result={contextual} />
                                       </button>
                                     </span>
                                   );
@@ -1050,9 +1046,11 @@ export default function Home() {
                     </>
                   ) : (
                     <div className="p-3">
-                      <p className="text-xs font-bold">Нічого не знайдено</p>
+                      <p className="text-xs font-bold">Немає збігів</p>
                       <p className="mt-1 text-[11px] leading-4 text-[var(--ink-muted)]">
-                        Спробуйте коротший запит, код МКХ-10 або номер статті. Приклади:
+                        {searchSpecialty !== "all"
+                          ? `Пошук обмежено спеціальністю ${SPECIALTIES.find((item) => item.id === searchSpecialty)?.label}. Зніміть обмеження або спробуйте інший запит. Приклади:`
+                          : "Спробуйте коротший запит, код МКХ-10 або номер статті. Приклади:"}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {POPULAR_QUERIES.map((example) => (
@@ -1221,9 +1219,7 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="workspace-meta">
-      <EditionTicker />
-      </div>
+      {!showDashboard ? <div className="workspace-meta"><EditionTicker /></div> : null}
 
       {showDashboard ? (<>
       <WorkspaceTabs active={mobilePanel} onChange={setMobilePanel} articleCount={listArticles.length} />
@@ -1283,16 +1279,25 @@ export default function Home() {
 
               </div>
             </details>
-            {hasRuleFilters ? <div className="filter-summary">
-              <p role="status"><strong>Збіги: {filteredCount} із {baseArticles.length}</strong><span>Решта статей доступна нижче. Фільтр не визначає придатність.</span></p>
-              <button type="button" onClick={() => { setOutcomeFilter("all"); setPointFilter("all"); }} aria-label="Скинути фільтри пунктів">Скинути <X className="size-3.5" aria-hidden="true" /></button>
+            {/* Кожна активна умова — окрема позначка з власним зняттям. Знімається
+                лише вона: пошук, вибрана стаття, введений випадок і параметри огляду
+                лишаються на місці. */}
+            {hasRuleFilters || query.trim() ? <div className="active-filters">
+              {hasRuleFilters ? <p className="active-filters-count" role="status">Збіги за Розкладом: <strong>{filteredCount}</strong> із {baseArticles.length}</p> : null}
+              <ul aria-label="Активні умови перегляду">
+                {query.trim() ? <li><button type="button" onClick={() => clearQuery({ notify: true })}
+                  aria-label={`Зняти пошук «${query.trim()}»`}><span>Пошук: {query.trim()}</span><X aria-hidden="true" /></button></li> : null}
+                {query.trim() && searchSpecialty !== "all" ? <li><button type="button"
+                  onClick={() => { setSearchSpecialty("all"); setActiveHit(-1); }}
+                  aria-label="Шукати серед усіх спеціальностей"><span>Лише {SPECIALTIES.find((item) => item.id === searchSpecialty)?.label}</span><X aria-hidden="true" /></button></li> : null}
+                {outcomeFilter !== "all" ? <li><button type="button" onClick={() => setOutcomeFilter("all")}
+                  aria-label={`Зняти фільтр ступеня: ${OUTCOME_FILTERS.find((item) => item.id === outcomeFilter)?.label}`}>
+                  <span>Ступінь: {OUTCOME_FILTERS.find((item) => item.id === outcomeFilter)?.label}</span><X aria-hidden="true" /></button></li> : null}
+                {pointFilter !== "all" ? <li><button type="button" onClick={() => setPointFilter("all")}
+                  aria-label={`Зняти фільтр пункту: ${pointFilter === "—" ? "без поділу" : pointFilter}`}>
+                  <span>{pointFilter === "—" ? "Без поділу" : `Пункт «${pointFilter}»`}</span><X aria-hidden="true" /></button></li> : null}
+              </ul>
             </div> : null}
-            {query.trim() && searchSpecialty !== "all" ? <div className="active-search-scope">
-              <span>Пошук: {SPECIALTIES.find((item) => item.id === searchSpecialty)?.label}</span>
-              <button type="button" onClick={() => { setSearchSpecialty("all"); setActiveHit(-1); }}
-                aria-label="Шукати серед усіх спеціальностей">Усі спеціальності <X aria-hidden="true" className="size-3.5" /></button>
-            </div> : null}
-            {query.trim() ? <button type="button" onClick={() => clearQuery({ notify: true })} className="mt-1 flex min-h-10 items-center gap-2 text-xs text-[var(--accent-ink)]"><RotateCcw className="size-3.5" />Скинути пошук</button> : null}
           </div>
 
           <div
@@ -1359,10 +1364,19 @@ export default function Home() {
                 })}
               </ul>
             ) : (
-              <div className="px-5 py-10 text-center text-xs leading-6 text-[var(--ink-soft)]">
-                Нічого не знайдено.
-                <br />
-                Спробуйте коротшу назву, номер статті або код МКХ-10.
+              /* Порожній стан називає причину й дію. Стаття поза фільтром не зникає
+                 зі списку — вона лишається нижче за роздільником «поза фільтром». */
+              <div className="list-empty">
+                <p className="list-empty-title">Немає збігів</p>
+                <p>{query.trim()
+                  ? `Запит «${query.trim()}» не збігається з жодною статтею${searchSpecialty !== "all" ? ` серед статей спеціальності ${SPECIALTIES.find((item) => item.id === searchSpecialty)?.label}` : ""}.`
+                  : "У цій спеціальності немає статей для показу."}</p>
+                <div className="list-empty-actions">
+                  {query.trim() ? <button type="button" onClick={() => clearQuery({ focus: true })}>Очистити пошук</button> : null}
+                  {query.trim() && searchSpecialty !== "all" ? <button type="button" onClick={() => { setSearchSpecialty("all"); setActiveHit(-1); }}>Шукати в усіх спеціальностях</button> : null}
+                  {hasRuleFilters ? <button type="button" onClick={() => { setOutcomeFilter("all"); setPointFilter("all"); }}>Зняти фільтри пунктів</button> : null}
+                </div>
+                <p className="list-empty-hint">Шукайте за номером статті, кодом МКХ-10 або назвою хвороби.</p>
               </div>
             )}
           </div>
@@ -1448,7 +1462,6 @@ export default function Home() {
                     <details className="article-tools">
                       <summary><SlidersHorizontal className="size-4" aria-hidden="true" />Порівняння та інші дії<ChevronDown className="size-3.5" aria-hidden="true" /></summary>
                       <div className="article-tools-body">
-                        <p className="article-tools-hint">Порівняння пунктів, перехід між статтями та закріплення</p>
                       <QuickAccessDialog usage={usage} pinned={pinned} specialty={specialty} onOpen={openNavigationArticle} onPin={pinArticle} onClear={clearArticleStatistics}
                         trigger={<Button type="button" variant="ghost" size="sm" aria-label="Відкрити швидкий доступ"><BookMarked aria-hidden="true" />Мої статті</Button>} />
                       <PinArticleButton showLabel article={selected.article} pinned={pinned.includes(selected.article)} onToggle={() => pinArticle(selected.article)} />
@@ -1486,7 +1499,7 @@ export default function Home() {
                 </details>
                 <p className="review-context-line hidden lg:block" role="status">{examineeType} · {scheduleGraph === "all" ? "графу не обрано" : `графа ${scheduleGraph}`}{tdvColumn ? ` · ТДВ ${tdvColumn}` : " · призначення ТДВ не уточнено"}</p>
                 {categoryNotes.length ? <details className="category-guidance" key={`category-${selected.article}-${examineeType}`}>
-                  <summary>Умови застосування для категорії · {categoryNotes.length} фрагментів</summary>
+                  <summary>Умови для категорії огляду</summary>
                   <p className="context-hint">Дослівні фрагменти Додатка 2. Наявність згадки не підтверджує виконання клінічних умов; пункт обирає лікар.</p>
                   <ExplanationDocument article={selected.article} paragraphs={fullExplanation} excerpt={categoryNotes} query={query} />
                   <a className="context-source" href={explanationUrl} target="_blank" rel="noreferrer">Повне офіційне пояснення ↗</a>
@@ -1505,19 +1518,18 @@ export default function Home() {
                     onOutcomeChange={setOutcomeFilter} onPointChange={setPointFilter} showReset={false} />
                 </details>
                 {hasRuleFilters ? <div className="filter-summary reading-filter-summary">
-                  <p role="status"><strong>Збігів у статті: {articleRules.filter((rule) => matchesRuleFilters(rule, pointFilter, outcomeFilter, resolveReviewContext(selected.article, rule, reviewContext).outcome)).length} із {articleRules.length}</strong><span>Усі пункти доступні. Фільтр не визначає придатність.</span></p>
+                  <p role="status"><strong>Збігів у статті: {articleRules.filter((rule) => matchesRuleFilters(rule, pointFilter, outcomeFilter, resolveReviewContext(selected.article, rule, reviewContext).scheduleText)).length} із {articleRules.length}</strong><span>За Розкладом · усі пункти доступні</span></p>
                   <button type="button" onClick={() => { setOutcomeFilter("all"); setPointFilter("all"); }} aria-label="Скинути фільтри пунктів у читанні">Скинути <X className="size-3.5" aria-hidden="true" /></button>
                 </div> : null}
-                {!selectedRule ? <p className="point-start-hint">{articleRules.length === 1 && articleRules[0].point === "—" ? "Відкрийте запис нижче, щоб прочитати умови й застереження." : "Оберіть пункт за підтвердженим станом. Потім відкрийте пояснення до нього."}</p> : null}
 
                 <ul className="mt-2 space-y-2">
                   {articleRules.map((rule, index) => {
                     const active = selectedRuleIndex === String(index);
                     const contextual = resolveReviewContext(selected.article, rule, reviewContext);
                     const nextControl = nextContextControl(reviewContext, contextual.scheduleNeedsGraph);
-                    const style = outcomeStyles(contextual.outcome);
+                    const style = schedulePresentation(contextual);
                     // Фільтр позначає збіги, зберігаючи весь нормативний текст читабельним.
-                    const dimmed = !matchesRuleFilters(rule, pointFilter, outcomeFilter, resolveReviewContext(selected.article, rule, reviewContext).outcome);
+                    const dimmed = !matchesRuleFilters(rule, pointFilter, outcomeFilter, resolveReviewContext(selected.article, rule, reviewContext).scheduleText);
                     const pointText = pointExplanationFor(rule.point);
 
 
@@ -1541,7 +1553,7 @@ export default function Home() {
                               {rule.point === "—" ? "•" : rule.point}
                             </span>
                             <span className="min-w-0 flex-1">
-                              {hasRuleFilters ? <span className="mb-1 block text-xs font-medium text-[var(--ink-soft)]">{dimmed ? "Поза фільтром" : "Збіг із фільтром"}</span> : null}
+                              {hasRuleFilters ? <span className="mb-1 block text-xs font-medium text-[var(--ink-soft)]">{dimmed ? "Поза фільтром" : "Збіг"}</span> : null}
                               {active ? (
                                 <span className="mb-1 block text-[11px] font-semibold text-[var(--ink-soft)]">
                                   Стан за пунктом · дослівно
@@ -1551,7 +1563,7 @@ export default function Home() {
                                 <Highlighted text={rule.condition} query={query} />
                               </span>
                             </span>
-                            <OutcomeBadge outcome={contextual.outcome} label={contextual.label} />
+                            <ScheduleOutcome result={contextual} />
                             {scheduleGraph === "all" ? null : (
                               <span
                                 className="hidden shrink-0 rounded-full border border-[var(--hairline)] bg-card px-2 py-1 text-[10px] font-bold text-[var(--ink-soft)] sm:inline"
@@ -1567,21 +1579,24 @@ export default function Home() {
 
                           {active ? (
                             <div className="point-detail-surface border-t border-[var(--hairline)] px-3 pb-3 pt-2.5">
-                              <ReviewContextResult article={selected.article} rule={rule} context={reviewContext} />
-                              <div className="mt-3 border-l-2 border-[var(--hairline)] pl-3" data-schedule-result>
-                                <p className="text-xs font-semibold text-[var(--ink-soft)]">Загальний результат Розкладу хвороб · {scheduleGraph === "all" ? "без вибраної графи" : `графа ${scheduleGraph}`} · {contextual.scheduleNeedsGraph ? "потрібне уточнення" : "дослівно"}</p>
-                                {nextControl ? <button type="button" className="context-next-action" onClick={() => showReviewControl(nextControl)}>
-                                  {nextControl === "schedule-graph" ? "Перейти до вибору графи I–III" : "Уточнити призначення ТДВ"} <ArrowRight className="size-4" aria-hidden="true" />
-                                </button> : null}
-                                <p className="mt-1 text-sm leading-6">{contextual.scheduleText || "— (клітинка цієї графи порожня)"}</p>
-                                <p className="context-hint">Читати разом із поясненням, нормою для категорії та ТДВ. Це не постанова ВЛК.</p>
-                              </div>
+                              {nextControl ? <button type="button" className="context-next-action" onClick={() => showReviewControl(nextControl)}>
+                                {nextControl === "schedule-graph" ? "Обрати графу I–III" : "Уточнити призначення ТДВ"} <ArrowRight className="size-4" aria-hidden="true" />
+                              </button> : null}
+                              <details className="point-norm-details">
+                                <summary>Деталі та підстави</summary>
+                                <div data-schedule-result>
+                                  <p className="text-xs font-semibold text-[var(--ink-soft)]">Розклад · {scheduleGraph === "all" ? "графу не обрано" : `графа ${scheduleGraph}`} · дослівно</p>
+                                  <p className="vlk-normative mt-1 text-sm leading-6">{contextual.scheduleText || "— (клітинка цієї графи порожня)"}</p>
+                                </div>
+                                <ReviewContextResult article={selected.article} rule={rule} context={reviewContext} />
+                                <PointTdvDetails article={selected} point={rule.point} selectedColumn={tdvColumn} />
+                                <p className="context-hint">Читати разом із поясненням та ТДВ. Це не постанова ВЛК.</p>
+                              </details>
 
                               <div className="case-point-entry"><Button type="button" variant="outline" className="min-h-11" aria-haspopup="dialog" data-case-add-point
                                 onClick={event => openCase(event.currentTarget, { article: selected.article, point: rule.point })}>
                                 <ClipboardList aria-hidden="true" />{caseDraft.points.some(point => casePointKey(point) === casePointKey({ article: selected.article, point: rule.point })) ? 'У випадку · відкрити' : 'Додати до випадку'}
                               </Button></div>
-                              <PointTdvDetails article={selected} point={rule.point} selectedColumn={tdvColumn} />
 
                               {explanationState === "ready" && explanation && explanationMeta?.status !== "absent" && !pointText.length ? (
                                 <p className="context-warning mt-3">У Додатку 2 немає окремо виділеного розділу для {pointLabelGenitive(rule.point)}. Кнопка «Пояснення» відкриває повний текст статті.</p>
@@ -1658,9 +1673,15 @@ export default function Home() {
           ) : (
             <div className="grid flex-1 place-items-center p-10 text-center">
               <div>
-                <h2 className="text-base font-semibold tracking-tight">{listArticles.length ? "Оберіть статтю" : "Нічого не знайдено"}</h2>
+                <h2 className="text-base font-semibold tracking-tight">{listArticles.length ? "Оберіть статтю" : "Немає збігів"}</h2>
                 <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-[var(--ink-muted)]">
-                  {listArticles.length ? "Відкрийте результат пошуку або статтю зі списку." : "Скоротіть запит або введіть код МКХ-10."}
+                  {listArticles.length
+                    ? (hasRuleFilters
+                      ? "Відкрийте статтю зі списку. Статті поза фільтром лишаються нижче за роздільником."
+                      : "Відкрийте результат пошуку або статтю зі списку.")
+                    : (query.trim()
+                      ? `Запит «${query.trim()}» нічого не знайшов. Скоротіть його або введіть код МКХ-10 чи номер статті.`
+                      : "Оберіть спеціальність або введіть запит.")}
                 </p>
               </div>
             </div>
@@ -1733,7 +1754,7 @@ export default function Home() {
                   if (!article) return null;
                   const rules = ARTICLE_RULES[entry.article] ?? [];
                   const index = entry.point ? rules.findIndex((rule) => rule.point === entry.point) : -1;
-                  const style = index >= 0 ? outcomeStyles(rules[index].outcome) : undefined;
+                  const style = index >= 0 ? schedulePresentation(resolveReviewContext(entry.article, rules[index], reviewContext)) : undefined;
                   return (
                     <button
                       key={`${entry.article}-${entry.point}`}

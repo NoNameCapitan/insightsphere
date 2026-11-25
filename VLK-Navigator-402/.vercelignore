@@ -14,3 +14,9 @@ dist
 .wrangler
 .sites-runtime
 node_modules
+
+.env*
+.edition-cache
+.edition-check-lock
+
+*.tsbuildinfo

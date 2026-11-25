@@ -42,8 +42,9 @@ test('conditional questions are precise and only apply to their actual source ma
   assert.deepEqual(result[7].prompts.map(p=>p.target),['height','factor']);
   assert.match(result[7].summary,/КРП-НП/);assert.ok(!result[0].prompts.some(p=>p.target==='role'));
   assert.equal(cards(draft('46в',{height:'150',harmfulFactor:'krp'}))[7].tone,'restriction');
-  assert.equal(cards(draft('46в',{height:'150',harmfulFactor:'other'}))[7].tone,'checked');
-  assert.equal(cards(draft('28б',{height:'180',weight:'90',vehicleRole:'crew'}))[0].tone,'checked');
+  assert.equal(cards(draft('46в',{height:'150',harmfulFactor:'other'}))[7].tone,'neutral');
+  assert.equal(cards(draft('46в',{height:'150',harmfulFactor:'other'}))[7].heading,'Умова КРП не застосовується');
+  assert.equal(cards(draft('28б',{height:'180',weight:'90',vehicleRole:'crew'}))[0].tone,'neutral');
   assert.equal(cards(draft('28б',{height:'180',weight:'90',vehicleRole:'driver'}))[0].tone,'restriction');
 });
 
@@ -57,31 +58,37 @@ test('numeric-only checks have narrow wording, inclusive bounds and actionable i
   assert.equal(invalid.tone,'attention');assert.match(invalid.prompts[0].label,/Виправте зріст/);
 });
 
-test('immediate preview remains atomic, accessible and ephemeral with visible privacy and complete evidence',()=>{
+test('authoritative raw input remains atomic, accessible and ephemeral without hidden role defaults',()=>{
   const ui=read('components/vlk/case-dialog.tsx'),helper=read('lib/vlk-case-presentation.ts');
-  assert.match(ui,/parseCasePoints\(entry\)/);assert.match(ui,/points: addCasePoints\(draft.points, parsed.points\)/);
-  assert.match(ui,/Попередній перегляд/);assert.match(ui,/Нове введення ще не враховано/);
-  assert.match(ui,/className="case-privacy">[^<]*Не вводьте ПІБ/);
-  assert.match(ui,/aria-expanded=\{expanded\} aria-controls=/);assert.match(ui,/hidden=\{!expanded\}/);
-  assert.match(ui,/column.findings.map/);assert.match(ui,/setExpandedColumn\(null\)/);
-  assert.match(ui,/hasDriverCondition \? <label/);assert.match(ui,/hasFactorCondition \? <label/);assert.match(ui,/field\?\.focus\(\)/);
+  assert.match(ui,/parseCasePoints\(entry\)/);assert.match(ui,/points: parsed.points/);
+  assert.match(ui,/function updateEntry\(value: string\)/);assert.match(ui,/points: next.points/);
+  assert.match(ui,/syncedPoints.current = pointKeys\(next.points\)/);
+  assert.match(ui,/vehicleRole: 'unknown', harmfulFactor: 'unknown'/);
+  assert.match(ui,/inputInvalid \? 'neutral' : view.tone === 'restriction' \? 'restriction'/);
+  assert.match(ui,/measurementsInvalid \|\| view.tone === 'attention' \|\| !overall.canShowTdvGreen \? 'neutral'/);
+  assert.match(ui,/aria-invalid=\{parsed.errors.length > 0\}/);
+  assert.match(ui,/Дані лише в пам’яті вкладки/);
   assert.doesNotMatch(ui+helper,/localStorage|sessionStorage|fetch\(|sendBeacon|pushState|replaceState|URLSearchParams/);
 });
 
-test('compact grouped lists replace cards while retaining touch targets, responsive rows and non-color status icons',()=>{
+test('one unbroken numeric strip replaces cards and controls while retaining accessible status names',()=>{
   const css=read('app/globals.css'),ui=read('components/vlk/case-dialog.tsx');
-  assert.match(css,/\.case-layout \{[^}]*overflow-y: auto/);
-  assert.match(css,/\.case-entry-row input \{[^}]*min-height: 56px; font-size: 19px/);
-  assert.match(css,/\.case-columns \{[^}]*repeat\(2, minmax\(0, 1fr\)\)[^}]*align-items: start/);
-  assert.match(css,/@media \(max-width: 760px\)[\s\S]*?\.case-columns \{ grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(css,/\.case-card-open \{[^}]*min-height: 68px/);
-  assert.match(ui,/!hasCriteria \? <div className="case-empty-result"/);
-  assert.match(ui,/CASE_RESULT_GROUPS.map/);assert.match(ui,/caseRowReason\(column, view\)/);
-  assert.match(ui,/className="case-group-summary" role="status"/);
-  assert.match(css,/\.case-card-prompts > button \{[^}]*min-height: 44px/);
-  assert.match(css,/\.case-card-open\[aria-expanded="true"\] \.case-card-meta svg \{ transform: rotate\(180deg\); \}/);
-  assert.doesNotMatch(css,/(?:^|\n)\.case-card-meta svg \{[^}]*transform:/);
-  assert.match(ui,/const TONE_ICONS = \{ restriction: ShieldAlert, attention: AlertTriangle, neutral: CircleHelp, checked: Check \}/);
+  assert.match(css,/\.case-tdv-strip \{[^}]*grid-template-columns: repeat\(12, minmax\(0, 1fr\)\)/);
+  assert.match(css,/\.case-tdv-number:focus-visible \{ outline: 2px solid/);
+  assert.match(css,/\.case-tdv-number\[data-case-tone="restriction"\][^}]*critical/);
+  assert.match(css,/\.case-tdv-number\[data-case-tone="checked"\][^}]*positive/);
+  assert.equal((ui.match(/<input\b/g)??[]).length,3);
+  assert.equal((ui.match(/className="case-tdv-strip"/g)??[]).length,1);
+  assert.match(ui,/results.map\(\(\{ column, tone, description \}\)/);
+  // v38.21: на прохання користувача номер став кнопкою підказки (натискання,
+  // дотик, клавіатура). Доступна назва лишилася повним описом, Escape закриває
+  // лише підказку, постійного блоку пояснень немає.
+  assert.match(ui,/<button type="button" className="case-tdv-number"[\s\S]*?aria-label=\{description\} aria-expanded=\{hint === column\.column\} aria-controls="case-tdv-hint"/);
+  assert.match(ui,/onClick=\{\(\) => toggleHint\(column\.column\)\}>\{column\.column\}<\/button>/);
+  assert.doesNotMatch(ui,/title=\{description\}/);
+  assert.equal((ui.match(/className="case-tdv-hint"/g)??[]).length,1);
+  assert.match(ui,/id="case-tdv-hint" role="status"/);
+  assert.doesNotMatch(ui,/<table|<details|<select|case-card-open|case-result-group|case-schedule-summary-badges/);
 });
 
 test('clamp and scalpel both animate for one complete 1.8-second cycle and return to idle',()=>{

@@ -1,0 +1,882 @@
+{
+  "checkedAt": "2026-10-07",
+  "edition": "22.08.2025",
+  "purpose": "Source-reviewed interpretive safeguards. Not autonomous clinical/legal decision rules or professional human certification.",
+  "generalConditionalReviewRule": {
+    "section": "II.20.3(b)",
+    "pointSelections": [
+      "2",
+      "7",
+      "11",
+      "12г",
+      "13г",
+      "24",
+      "32",
+      "37",
+      "44",
+      "48",
+      "56",
+      "59",
+      "65",
+      "72",
+      "77б",
+      "81"
+    ],
+    "conditions": [
+      "Martial law",
+      "Clinically established recovery period of 6–12 calendar months"
+    ],
+    "officialText": "Постанова «Непридатний до військової служби з переоглядом через 6-12 місяців» приймається під час дії воєнного стану на підставі статей 2, 7, 11, 12г, 13г, 24, 32, 37, 44, 48, 56, 59, 65, 72, 77б, 81 Розкладу хвороб у випадках, коли для відновлення придатності до військової служби необхідний строк від 6 до 12 календарних місяців.",
+    "sourceUrl": "https://health.mvs.gov.ua/upload/1/7/3/3/5/pro-zatverdzennia-polozennia-pro-v-vid-14082008-402.pdf#page=57",
+    "caveat": "Article2 separately has its specific6-month table/explanation rule. Do not extend the list or collapse treatment-only17г into unfit-review."
+  },
+  "curatedConditions": [
+    {
+      "id": "article-2-paragraph-0",
+      "article": "2",
+      "paragraphIndex": 0,
+      "scope": "All explicitly listed persons",
+      "meaning": "Review after 6 months; resolution no later than 1 month after diagnosis",
+      "caution": "Two separate clocks: review period versus deadline to issue resolution; do not replace with generic 6–12 months",
+      "officialText": "2. Стаття 2: щодо призовників, військовозобов’язаних, резервістів та військовослужбовців приймається постанова «Непридатний до військової служби з переоглядом через 6 місяців». В обов’язковому порядку така постанова ВЛК приймається не пізніше одного місяця з дати встановлення діагнозу.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7476"
+    },
+    {
+      "id": "article-4-paragraph-11",
+      "article": "4",
+      "paragraphIndex": 11,
+      "scope": "Chronic hepatitis, population and antiviral-treatment stage specific",
+      "meaning": "Multiple HCV 12/24-week, HBV 12-month and post-treatment 12-month branches",
+      "caution": "Not a universal deferral duration; read following wartime/current-function exception",
+      "officialText": "Медичний огляд військовослужбовцям доцільно проводити після проведення противірусної терапії хронічного ВГС не раніше 12 або 24 тижнів після завершення лікування та досягнення стійкої вірусологічної відповіді (СВВ12/СВВ24), а хронічного ВГВ - через 12 місяців від початку противірусного лікування (нуклеозидними і нуклеотидними інгібіторами зворотної транскриптази), з урахуванням вірусологічної відповіді, визначеної методом полімеразної ланцюгової реакції. Громадяни, які направляються для проходження базової військової служби з хронічним ВГС, підлягають лікуванню з подальшим визначенням СВВ12 та винесенням експертного рішення через 12 місяців після завершення лікування. Військовослужбовцям та призовникам, яким проведено успішний курс противірусної терапії хронічного ВГС, що призвів до досягнення СВВ, за наявності загальних anti-HCV та за відсутності РНК ВГС при дослідженні крові методом полімеразної ланцюгової реакції (якісної або кількісної), а також відсутності ознак пізнього рецидиву або реінфікування впродовж 12 місяців після завершення курсу лікування - медичний огляд за даною статтею не проводиться. Постанова про придатність до військової служби відповідно до ТДВ у таких випадках приймається на загальних підставах.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6039"
+    },
+    {
+      "id": "article-4-paragraph-12",
+      "article": "4",
+      "paragraphIndex": 12,
+      "scope": "Missing/refused/incomplete antivirals or wartime mobilization",
+      "meaning": "Examination by appropriate Article 4 point using liver-function impairment at examination",
+      "caution": "Do not force post-treatment waiting period on every wartime case",
+      "officialText": "У випадку відсутності препаратів для противірусної терапії хронічного ВГС та хронічного ВГВ або відмови військовослужбовця чи призовника від противірусного лікування, при незавершеному курсі лікування або під час мобілізації в умовах воєнного часу медичний огляд проводиться за відповідним пунктом статті з урахуванням ступеня порушення функції печінки на час огляду.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6039"
+    },
+    {
+      "id": "article-6-paragraph-0",
+      "article": "6",
+      "paragraphIndex": 0,
+      "scope": "Citizens with 6а; servicemembers separately",
+      "meaning": "Citizen treatment deferment up to 6 months, repeatable if necessary; servicemembers treated",
+      "caution": "A maximum, not a mandatory fixed 6-month period for every population",
+      "officialText": "6. Стаття 6: громадяни, які мають захворювання, указані в пункті «а» цієї статті, визнаються тимчасово непридатними з наданням відстрочки на лікування до 6 місяців. За потреби відстрочка може бути надана повторно на такий самий строк. Військовослужбовці підлягають лікуванню.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6070"
+    },
+    {
+      "id": "article-7-paragraph-1",
+      "article": "7",
+      "paragraphIndex": 1,
+      "scope": "Servicemembers after inpatient treatment",
+      "meaning": "At least 1-month recovery need permits treatment leave or duties exemption",
+      "caution": "Eligibility threshold, not automatic one-month overall unfitness",
+      "officialText": "Після закінчення стаціонарного лікування, коли для повного відновлення функцій і працездатності та визначення кінцевого результату захворювання потрібно не менше одного місяця, військовослужбовцям може надаватися відпустка для лікування у зв’язку з хворобою або звільнення від виконання службових обов’язків.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6071"
+    },
+    {
+      "id": "article-7-paragraph-2",
+      "article": "7",
+      "paragraphIndex": 2,
+      "scope": "Basic-service, contract and VVNZ applicants",
+      "meaning": "Temporary unfitness until completion of treatment",
+      "caution": "No universally fixed calendar duration in this paragraph",
+      "officialText": "Громадяни, які направляються для проходження базової військової служби, приймаються на військову службу за контрактом або вступають у ВВНЗ, визнаються тимчасово непридатними до завершення курсу лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6071"
+    },
+    {
+      "id": "article-7-paragraph-3",
+      "article": "7",
+      "paragraphIndex": 3,
+      "scope": "Mild/moderate acute viral hepatitis; basic and contract servicemembers",
+      "meaning": "Basic servicemembers: treatment leave; contract servicemembers:15-day duties exemption",
+      "caution": "Acute hepatitis branch; not a generic chronic-hepatitis two/six-month rule",
+      "officialText": "Після перенесених гострих вірусних гепатитів легкого та середнього ступенів тяжкості військовослужбовцям, які проходять базову військову службу надається відпустка для лікування у зв’язку з хворобою, військовослужбовцям за контрактом - звільнення від виконання службових обов’язків на 15 календарних днів.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6071"
+    },
+    {
+      "id": "article-8-paragraph-13",
+      "article": "8",
+      "paragraphIndex": 13,
+      "scope": "Contract servicemembers after successful radical tumor treatment, other conditions apply",
+      "meaning": "Possible fit resolution during first 5 years; later assessment by residual-effects articles",
+      "caution": "Conditional exception, not automatic fit for every 8б case",
+      "officialText": "Військовослужбовцям, які проходять військову службу за контрактом та не досягли граничного віку перебування на військовій службі, протягом перших п’яти років після успішного радикального лікування первинної пухлини, за відсутності ознак рецидиву та значних порушень дихальної, нюхової, жувальної, ковтальної та мовної функцій ВЛК може приймати постанову «придатний до військової служби». Після завершення п’ятирічного строку після успішного радикального лікування первинної пухлини, за відсутності ознак рецидиву та значних порушень дихальної, нюхової, жувальної, ковтальної та мовної функції, медичний огляд дозволяється проводити за наявними наслідками лікування пухлини за відповідними статтями Розкладу хвороб залежно від ступеня порушення функції.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6076"
+    },
+    {
+      "id": "article-8-paragraph-16",
+      "article": "8",
+      "paragraphIndex": 16,
+      "scope": "Servicemembers needing prolonged antitumor treatment",
+      "meaning": "Article 11 pathway, review 6–12 months depending on treatment",
+      "caution": "Explicit clinical and population conditions",
+      "officialText": "Військовослужбовці, які мають злоякісні новоутворення та потребують тривалого протипухлинного лікування (хірургічне лікування, неоад’ювантна хіміотерапія, ад’ювантна хіміотерапія, променева терапія, таргетна терапія, імунотерапія) підлягають медичному огляду відповідно до статті 11 Розкладу хвороб з прийняттям постанови про непридатність до військової служби з переоглядом через 6-12 місяців, в залежності від тривалості лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6076"
+    },
+    {
+      "id": "article-8-paragraph-18",
+      "article": "8",
+      "paragraphIndex": 18,
+      "scope": "Specified significant radiographic/endoscopic residual changes",
+      "meaning": "Article 11 pathway, review 6–12 months depending on treatment",
+      "caution": "Do not infer from Article 8 number alone",
+      "officialText": "При наявності значних рентгенологічних, ендоскопічних змін (постпроменевий, постзапальний пневмофіброз, що поширюється на долю легені та більше; рубцеві деформації трахеї та бронхів) військовослужбовці підлягають медичному огляду відповідно до статті 11 Розкладу хвороб з прийняттям постанови про непридатність до військової служби з переоглядом через 6-12 місяців, в залежності від тривалості лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6076"
+    },
+    {
+      "id": "article-17-paragraph-1",
+      "article": "17",
+      "paragraphIndex": 1,
+      "scope": "17а severe psychiatric course",
+      "meaning": "More-than 3-month illness criterion with a next-paragraph exception",
+      "caution": "A point-selection criterion, not an automatic 3-month treatment/deferral order",
+      "officialText": "1) до пункту «а» належать ПТСР з вираженою симптоматикою та прогредієнтним типом перебігу, виражений тривожно-депресивний розлад, асоційований зі стресом, виражений генералізований тривожний розлад, виражений обсесивно-компульсивний розлад, тяжкий депресивний епізод без психотичних симптомів, тяжкий депресивний епізод з психотичними симптомами, депресивні епізоди, ускладнені суїцидальними спробами, суїцидальними намірами, аутоагресивною поведінкою, які не піддаються лікуванню, з тривалістю хворобливих проявів понад 3 місяці з дати виникнення клінічних хворобливих проявів.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6257"
+    },
+    {
+      "id": "article-17-paragraph-2",
+      "article": "17",
+      "paragraphIndex": 2,
+      "scope": "Psychotic symptoms or suicide attempt within neurotic disorder",
+      "meaning": "Decision does not depend on illness-duration criterion",
+      "caution": "Read with 17а criterion; do not impose waiting mechanically",
+      "officialText": "За наявності психотичної симптоматики чи суїцидальної спроби в структурі невротичного розладу - винесення експертного рішення не залежить від тривалості хворобливих проявів;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6257"
+    },
+    {
+      "id": "article-17-paragraph-4",
+      "article": "17",
+      "paragraphIndex": 4,
+      "scope": "17б after specified treatment history",
+      "meaning": "Three inpatient courses, each at least 21 days, during 12 months",
+      "caution": "Treatment-history criterion, not temporary-unfitness duration",
+      "officialText": "Експертна постанова приймається після проходження трьох курсів стаціонарного лікування в спеціалізованих закладах охорони здоров’я тривалістю не менше двадцяти одного дня протягом дванадцяти місяців;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6257"
+    },
+    {
+      "id": "article-17-paragraph-6",
+      "article": "17",
+      "paragraphIndex": 6,
+      "scope": "17г",
+      "meaning": "Needs treatment, rehabilitation, leave or duties exemption",
+      "caution": "No fixed universal period; Schedule text does not itself say temporarily unfit; not in 20.3(b) review list",
+      "officialText": "4) до пункту «г» належать стани після первинних гострих невротичних порушень; ПТСР після епізоду загострення, що потребують тривалого лікування та реабілітації; депресивний епізод після загострення із сприятливим перебігом, адаптаційні розлади; легкі невротичні розлади, які добре піддаються лікуванню з виходом в компенсацію або астенію, які потребують лікування, реабілітації, відпустки, звільнення від виконання службових обов’язків.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6257"
+    },
+    {
+      "id": "article-26-paragraph-19",
+      "article": "26",
+      "paragraphIndex": 19,
+      "scope": "Citizens after specified cornea/sclera reconstruction; servicemembers separately",
+      "meaning": "Citizens:2-month health deferral; servicemembers:Article 32 leave/exemption",
+      "caution": "Only specified postoperative branch",
+      "officialText": "Громадяни, після оптико-реконструктивних операцій на рогівці або склері, визнаються тимчасово непридатними до військової служби, при цьому їм надається відстрочка від призову за станом здоров’я на 2 місяці, а військовослужбовцям надається відпустка для лікування у зв’язку з хворобою або звільнення від службових обов’язків за статтею 32 Розкладу хвороб. Придатність осіб до військової служби після операції визначається залежно від стану функцій ока за відповідними статтями Розкладу хвороб.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6329"
+    },
+    {
+      "id": "article-26-paragraph-20",
+      "article": "26",
+      "paragraphIndex": 20,
+      "scope": "VVNZ admission after corneal reconstruction",
+      "meaning": "No earlier than 3 months postoperation, if other conditions met",
+      "caution": "Admission criterion, not general service clearance",
+      "officialText": "Особи, які перенесли оптико-реконструктивні операції на рогівці, визнаються придатними до навчання у ВВНЗ не раніше ніж через три місяці після проведеної операції за умови відсутності післяопераційних ускладнень та дегенеративно-дистрофічних змін на очному дні.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6329"
+    },
+    {
+      "id": "article-26-paragraph-24",
+      "article": "26",
+      "paragraphIndex": 24,
+      "scope": "GraphsII/III after intraocular foreign-body injury",
+      "meaning": "General fitness decision no earlier than 3 months after injury, with stated clinical and assignment conditions",
+      "caution": "Do not conflate overall clearance with tank/driver/vibration restrictions",
+      "officialText": "У всіх випадках наявності сторонніх тіл у середині ока питання про придатність до військової служби осіб, що оглядаються за графами II, III Розкладу хвороб, вирішується не раніше ніж через 3 місяці після травми. При збережених функціях ока (гострота зору, поле зору, темнова адаптація тощо), відсутності запальних явищ та ознак металозу вони визнаються придатними до військової служби, але не призначаються до складу екіпажів танків та бойових броньованих машин, водіями інших транспортних засобів, а також на роботи, пов’язані з вібрацією тіла.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6329"
+    },
+    {
+      "id": "article-32-paragraph-0",
+      "article": "32",
+      "paragraphIndex": 0,
+      "scope": "Basic/contract applicants; VVNZ and specialty assessment separately",
+      "meaning": "Hospital-treatment need at least 1 month for deferral; VVNZ/specialty decision at least 6 months after treatment",
+      "caution": "Six months applies to specified admission/specialty purpose",
+      "officialText": "8. Стаття 32: відстрочка від направлення для проходження базової військової служби та прийняття на військову службу за контрактом надається тільки в тому разі, якщо для стаціонарного лікування хворого потрібен строк не менше 1 місяця. Питання про придатність кандидатів до навчання у ВВНЗ та придатність до роботи за військовою спеціальністю вирішується не раніше ніж через 6 місяців після завершення курсу лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6371"
+    },
+    {
+      "id": "article-51-paragraph-13",
+      "article": "51",
+      "paragraphIndex": 13,
+      "scope": "51в VVNZ candidates after offered treatment",
+      "meaning": "Re-examination 6–9 months after treatment; refusal changes admission outcome",
+      "caution": "Admission-specific; not service unfitness",
+      "officialText": "3) до пункту «в» належать аномалії прикусу, що супроводжуються роз’єднанням прикусу на 5 мм і менше, з жувальною ефективністю більше 60 % за М.Г. Агаповим. Кандидатам, які вступають до ВВНЗ з такою патологією, пропонується лікування. Огляд після лікування проводиться через 6-9 місяців залежно від його результатів, а також ступеня порушення дихальної, жувальної, мовної та слиновидільної функцій. У разі відмови від лікування за цим самим пунктом приймається постанова про непридатність до навчання у ВВНЗ.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6710"
+    },
+    {
+      "id": "article-56-paragraph-1",
+      "article": "56",
+      "paragraphIndex": 1,
+      "scope": "GraphsI andII–III applicant pathways",
+      "meaning": "GraphI treatment deferral; GraphII–III temporary unfitness for contract throughout a year, subsequent review by treatment result",
+      "caution": "Exact wording is протягом року, not до року; servicemember pathway is separate",
+      "officialText": "Особам, що оглядаються за графою I, надається відстрочка на лікування і вони визнаються тимчасово непридатними до військової служби, навчання у ВВНЗ, за графами II-III Розкладу хвороб - тимчасово непридатними до військової служби за контрактом протягом року з подальшим оглядом залежно від результатів лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6812"
+    },
+    {
+      "id": "article-65-paragraph-0",
+      "article": "65",
+      "paragraphIndex": 0,
+      "scope": "Citizens after acute joint inflammation",
+      "meaning": "Until treatment completion; absence of inflammation for 6 months,3 in wartime, for specified fit/admission pathway",
+      "caution": "Observation interval and conditions, not automatic duration assigned to all 65 cases",
+      "officialText": "6. Стаття 65: призовники, які перенесли гострі запалення суглобів, до завершення лікування - тимчасово непридатні. У разі відсутності ознак запалення протягом 6 місяців (на воєнний час - через 3 місяці) після перенесеної гострої хвороби громадяни визнаються придатними до військової служби та навчання у ВВНЗ.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6941"
+    },
+    {
+      "id": "article-66-paragraph-69",
+      "article": "66",
+      "paragraphIndex": 69,
+      "scope": "After acute kidney inflammation with urine abnormalities",
+      "meaning": "Persistent abnormalities for 3 months lead to treatment-leave decision and later VLK",
+      "caution": "Three months describes abnormality history, not stated leave length",
+      "officialText": "Після перенесеного гострого запального захворювання нирок за наявності патологічних змін у сечі (еритроцитурія, лейкоцитурія, протеїнурія) протягом 3 місяців приймається постанова про потребу у відпустці для лікування у зв’язку з хворобою з подальшим оглядом ВЛК.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6944"
+    },
+    {
+      "id": "article-72-paragraph-0",
+      "article": "72",
+      "paragraphIndex": 0,
+      "scope": "Basic/contract applicants after acute kidney inflammation",
+      "meaning": "12-month deferment then inpatient assessment; conditional fit if no urine pathology/chronic process",
+      "caution": "Applies to specified kidney-disease applicants, not everyArticle 72 state",
+      "officialText": "7. Стаття 72: громадяни під час направлення для проходження базової військової служби (при прийомі на військову службу за контрактом), які перенесли гострі запальні захворювання нирок, визнаються тимчасово непридатними та їм надається відстрочка на 12 місяців, після чого проводиться стаціонарне обстеження та в разі відсутності патологічних змін у сечі (виключено хронічний процес) вони визнаються придатними до військової служби, до навчання у ВВНЗ.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7040"
+    },
+    {
+      "id": "article-72-paragraph-2",
+      "article": "72",
+      "paragraphIndex": 2,
+      "scope": "Contract servicemembers after specified conditions",
+      "meaning": "Specified past treatment≤2 months is a criterion for treatment leave",
+      "caution": "Does not prescribe two-month leave/unfitness",
+      "officialText": "Військовослужбовці, які проходять військову службу за контрактом та перенесли гострі запальні захворювання зі строком лікування не більше 2 місяців або хірургічні втручання з приводу: видалення каміння нирок, сечоводів; станів після літотрипсії; нефропексії; видалення нирки з приводу гідронефрозу, у разі нормальної функції нирки, яка залишилась; станів позаматкової вагітності; апоплексії яєчника; запальних гнійних процесів молочної залози, матки та її додатків; спайкової хвороби малого тазу - потребують відпустки для лікування у зв’язку з хворобою.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7040"
+    },
+    {
+      "id": "article-73-paragraph-0",
+      "article": "73",
+      "paragraphIndex": 0,
+      "scope": "Pregnant persons, contract/admission/reserve/deployment purpose",
+      "meaning": "Specific purpose-related restrictions regardless of pregnancy term/course",
+      "caution": "73б fit Schedule cell is not universal contract/admission clearance",
+      "officialText": "1. Стаття 73: вагітні, незалежно від терміну та перебігу вагітності, на військову службу за контрактом не приймаються, визнаються непридатними до військової служби у військовому резерві, у національному персоналі, при вступі на навчання до ВВНЗ, до підготовки до участі та до участі у МО, а також - тимчасово непридатними за вимогами підпункту «ґ» пункту 20.3 глави 2 розділу II цього Положення. Вагітним військовослужбовцям-жінкам проходження військової служби за кордоном протипоказане.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7044"
+    },
+    {
+      "id": "article-81-paragraph-2",
+      "article": "81",
+      "paragraphIndex": 2,
+      "scope": "Temporary postinjury dysfunction",
+      "meaning": "Up to 12 months when full recovery requires over 1 month; GraphI citizen deferral",
+      "caution": "Maximum and assessed recovery condition, not fixed 12 months",
+      "officialText": "Постанова про тимчасову непридатність приймається (громадянам, за графою I Розкладу хвороб, надається відстрочка від призову) на строк до 12 місяців, коли для повного відновлення функціональних розладів органів, систем потрібен термін більше одного місяця.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7252"
+    },
+    {
+      "id": "article-81-paragraph-4",
+      "article": "81",
+      "paragraphIndex": 4,
+      "scope": "Cadets/basic servicemembers recovering in infirmaries",
+      "meaning": "Hospital surgeon/traumatologist review at least once every 30 days",
+      "caution": "Follow-up examination cadence, not overall-unfitness duration",
+      "officialText": "Курсантів, слухачів ВВНЗ та військовослужбовців, які проходять базову військову службу для продовження лікування доцільно розміщувати в лазаретах медичних пунктів військових частин (закладів) з обов’язковим їх оглядом хірургом (травматологом) госпіталю не рідше одного разу на 30 діб. Огляд цих осіб для встановлення потреби у відпустці для лікування після поранення (контузії, травми або каліцтва) проводиться після завершення лікування у лазареті.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7252"
+    },
+    {
+      "id": "article-81-paragraph-7",
+      "article": "81",
+      "paragraphIndex": 7,
+      "scope": "Citizens after treatment deferral, including contract/admission",
+      "meaning": "Further examination and fitness by residual organ/function findings",
+      "caution": "No automatic fit when deferral ends",
+      "officialText": "Після реалізованої відстрочки на лікування щодо громадян під час призову на військову службу (прийому на військову службу за контрактом), вступу у ВВНЗ проводиться обстеження (за необхідності - стаціонарне), з подальшим визначенням ступеня придатності до військової служби. У разі виявлення змін та порушень функцій органів і систем медичний огляд проводиться за відповідними статтями Розкладу хвороб.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7252"
+    }
+  ],
+  "allArticleCoverage": [
+    {
+      "article": "1",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "2",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-2-paragraph-0"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "3",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "4",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-4-paragraph-11",
+        "article-4-paragraph-12"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "5",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "6",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-6-paragraph-0"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "7",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-7-paragraph-1",
+        "article-7-paragraph-2",
+        "article-7-paragraph-3"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "8",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-8-paragraph-13",
+        "article-8-paragraph-16",
+        "article-8-paragraph-18"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "9",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "10",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "11",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "12",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "13",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "14",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "15",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "16",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "17",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-17-paragraph-1",
+        "article-17-paragraph-2",
+        "article-17-paragraph-4",
+        "article-17-paragraph-6"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "18",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "19",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "20",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "21",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "22",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "23",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "24",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "25",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "26",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-26-paragraph-19",
+        "article-26-paragraph-20",
+        "article-26-paragraph-24"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "27",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "28",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "29",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "30",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "31",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "32",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-32-paragraph-0"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "33",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "34",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "35",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "36",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "37",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "38",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "39",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "40",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "41",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "42",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "43",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "44",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "45",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "46",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "47",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "48",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "49",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "50",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "51",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-51-paragraph-13"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "52",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "53",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "54",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "55",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "56",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-56-paragraph-1"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "57",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "58",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "59",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "60",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "61",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "62",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "63",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "64",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "65",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-65-paragraph-0"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "66",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-66-paragraph-69"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "67",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "68",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "69",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "70",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "71",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "72",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-72-paragraph-0",
+        "article-72-paragraph-2"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "73",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-73-paragraph-0"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "74",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "75",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "76",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "77",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "78",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "79",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "80",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "81",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [
+        "article-81-paragraph-2",
+        "article-81-paragraph-4",
+        "article-81-paragraph-7"
+      ],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "82",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "83",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "84",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "85",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "86",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    },
+    {
+      "article": "87",
+      "scheduleAudit": "official-schedule-audit-2026-10-07.json",
+      "specificAdvisoryIds": [],
+      "durationPolicy": "Preserve the exact selected-point outcome. A numeric duration requires applicable express wording and the relevant person/clinical conditions; no invented article-wide default."
+    }
+  ]
+}

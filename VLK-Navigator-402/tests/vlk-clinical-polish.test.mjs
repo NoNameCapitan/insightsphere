@@ -23,16 +23,18 @@ test("edition ticker is unconditional immediately after the header, before dashb
 });
 
 test("recorded edition and source-check metadata are distinct and never replaced with today's date", () => {
-  assert.match(ticker, /\{EDITION\}/);
-  assert.match(ticker, /\{SOURCE_CHECK\.checkedAt\}/);
-  assert.match(ticker, /не перевірка в реальному часі/);
-  assert.doesNotMatch(ticker, /new Date|Date\.now|fetch\(/);
+  assert.match(page, /\{EDITION\}/);
+  assert.match(ticker, /recordedState\.checkedAt/);
+  assert.match(ticker, /setCheckedAt\(next\.checkedAt\)/);
+  assert.doesNotMatch(ticker, /new Date|Date\.now/);
+  assert.match(ticker, /fetch\("\/api\/edition-status"/);
+  assert.doesNotMatch(ticker, /fetch\([\s]*["']https?:/);
 });
 
 test("static ticker neither duplicates content nor implicitly announces a live status", () => {
   assert.doesNotMatch(ticker, /aria-live|role="(?:status|alert|log|marquee)"|data-moving|ResizeObserver/);
   assert.match(ticker, /role="region"/);
-  assert.match(ticker, /aria-label="Редакція нормативного корпусу"/);
+  assert.match(ticker, /aria-label="Остання перевірка наказу"/);
   assert.equal((ticker.match(/className="edition-ticker-copy"/g) ?? []).length, 1);
   assert.match(css, /\.edition-ticker-viewport[^}]*overflow-wrap: anywhere/s);
   assert.match(css, /\.edition-ticker-link\s*\{[^}]*min-height: 44px/s);

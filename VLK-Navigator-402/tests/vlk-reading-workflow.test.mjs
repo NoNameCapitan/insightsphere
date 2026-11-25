@@ -41,7 +41,9 @@ test("return to list changes only presentation and preserves the selected clinic
   assert.match(body, /scrollOffsetToReveal/);
   assert.doesNotMatch(body, /setQuery|setSpecialty|setSelectedId|setSelectedRuleIndex|setOutcomeFilter|setPointFilter|setSearchSpecialty|goHome/);
   assert.match(page, /onClick=\{showListPanel\}[\s\S]*?Повернутися до результатів пошуку/);
-  assert.match(page, /className="active-search-scope"/);
+  // Обмеження пошуку спеціальністю лишилося видимим і знімається окремо.
+  assert.match(page, /aria-label="Шукати серед усіх спеціальностей"/);
+  assert.match(page, /className="active-filters"/);
 });
 
 test("TDV focus is a reversible projection of every original cell, never a new conclusion", () => {

@@ -5,7 +5,7 @@ import { Columns3, ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { VlkDialogContent } from "@/components/vlk/dialog-content";
-import { OutcomeBadge } from "@/components/vlk/outcome-badge";
+import { ScheduleOutcome } from "@/components/vlk/schedule-outcome";
 import { Highlighted } from "@/components/vlk/highlighted";
 import type { ArticleRule } from "@/lib/vlk-rules";
 import type { ScheduleGraph } from "@/lib/vlk-graphs";
@@ -13,7 +13,7 @@ import { EDITION } from "@/lib/vlk-sample-data";
 import { officialRuleUrl } from "@/lib/vlk-links";
 import { ReviewContextResult } from "@/components/vlk/review-context";
 import { resolveReviewContext, type ReviewContext } from "@/lib/vlk-review-context";
-import { classifyOutcome } from "@/lib/vlk-outcomes";
+import { schedulePresentation } from "@/lib/vlk-schedule-presentation";
 
 type Props = {
   article: string;
@@ -64,7 +64,7 @@ export function PointComparisonDialog({ article, title, included, rules, selecte
         </details> : null}
         <div className="point-comparison-grid" aria-label="Дослівне порівняння пунктів">
           {rules.map((rule, index) => { const resolved = resolveReviewContext(article, rule, context); return <section key={`${rule.point}-${index}`} className="comparison-point"
-            data-selected={String(index) === selectedIndex} data-tone={classifyOutcome(resolved.outcome).tone}>
+            data-selected={String(index) === selectedIndex} data-tone={schedulePresentation(resolved).tone}>
             <div className="comparison-point-heading">
               <h3 className="font-semibold">{rule.point === "—" ? "Без поділу" : `Пункт «${rule.point}»`}</h3>
               {String(index) === selectedIndex ? <span className="text-xs font-medium text-[var(--accent-ink)]">Відкритий пункт</span> : null}
@@ -72,11 +72,13 @@ export function PointComparisonDialog({ article, title, included, rules, selecte
             <p className="comparison-label">Критерії · дослівно</p>
             <p className="vlk-normative comparison-condition"><Highlighted text={rule.condition} query={query} /></p>
             <div className="comparison-outcome">
-              <p className="comparison-label">Норма для категорії · {context.examineeType}</p>
-              <OutcomeBadge outcome={resolved.outcome} label={resolved.label} />
-              <ReviewContextResult article={article} rule={rule} context={context} />
-              <p className="comparison-label mt-3">Загальний результат Розкладу · {resolved.scheduleNeedsGraph ? "потрібне уточнення графи" : "дослівно"}</p>
-              <p className="vlk-normative mt-2 whitespace-pre-line text-sm leading-6">{resolved.scheduleText || "— (клітинка цієї графи порожня)"}</p>
+              <ScheduleOutcome result={resolved} />
+              <details className="point-norm-details">
+                <summary>Деталі та підстави</summary>
+                <p className="comparison-label mt-3">Розклад · дослівно</p>
+                <p className="vlk-normative mt-2 whitespace-pre-line text-sm leading-6">{resolved.scheduleText || "— (клітинка цієї графи порожня)"}</p>
+                <ReviewContextResult article={article} rule={rule} context={context} />
+              </details>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Button type="button" variant="outline" className="min-h-11" onClick={() => {

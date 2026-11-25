@@ -144,19 +144,19 @@ test("npm test використовує Node TypeScript stripping для .mjs �
 });
 
 test("стрічка редакції розділяє дату корпусу і дату перевірки джерела", () => {
-  assert.match(ticker, /у корпусі навігатора — редакція від/);
-  assert.match(ticker, /остання перевірка офіційного джерела/);
-  assert.match(ticker, /SOURCE_CHECK\.checkedAt/);
-  assert.match(ticker, /\{EDITION\}/);
+  assert.match(ticker, /Остання перевірка наказу:/);
+  assert.match(ticker, /Дату перевірки не отримано/);
+  assert.match(ticker, /recordedState\.checkedAt/);
+  assert.doesNotMatch(ticker, /latest\.edition|attemptedAt/);
   assert.doesNotMatch(ticker, /актуальн/i);
 });
 
 test("стрічка — статичний labelled region, без явного або implicit live-region", () => {
   assert.doesNotMatch(ticker, /aria-live|role="(?:status|alert|log)"/);
   assert.match(ticker, /role="region"/);
-  assert.match(ticker, /aria-label="Редакція нормативного корпусу"/);
-  assert.match(ticker, /Відкрити джерело/);
-  assert.match(ticker, /LIVE_EDITION_SOURCE_URL/);
+  assert.match(ticker, /aria-label="Остання перевірка наказу"/);
+  assert.doesNotMatch(ticker, /<a|<details|<summary/);
+  assert.match(ticker, /<time dateTime=/);
 });
 
 test("emblem uses connected vector layers and an accessible name", () => {

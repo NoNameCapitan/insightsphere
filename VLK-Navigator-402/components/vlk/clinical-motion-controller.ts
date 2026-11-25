@@ -6,6 +6,7 @@ export function attachClinicalMotion(root: HTMLElement): () => void {
   const fine = window.matchMedia("(hover: hover)");
   const selector = ".specialty-card";
   let active: HTMLElement | null = null;
+  let pending: HTMLElement | null = null;
   const returns = new Set<Animation>();
   root.dataset.motionManaged = "true";
 
@@ -69,10 +70,23 @@ export function attachClinicalMotion(root: HTMLElement): () => void {
 
   function begin(target: HTMLElement | null) {
     if (!target || !root.contains(target) || reduced.matches || target === active) return;
-    if (root.querySelector("[data-snake-running]")) return;
+    // Вступна анімація емблеми малює свою лінію: двох підписів одночасно немає.
+    // Але картку запам'ятовуємо — інакше перше наведення після завантаження
+    // просто зникало б, і гліф не оживав до повторного наведення.
+    if (root.querySelector("[data-snake-running]")) { pending = target; return; }
+    pending = null;
     settle(false);
     active = target;
     active.dataset.motionActive = "true";
+  }
+
+  /** Картка під курсором або фокусом, чий рух відклала емблема. */
+  function resumePending() {
+    if (!pending) return;
+    if (!root.contains(pending) || root.querySelector("[data-snake-running]")) return;
+    const target = pending;
+    pending = null;
+    if (target.matches(":hover") || target.contains(document.activeElement)) begin(target);
   }
 
   const pointerOver = (event: PointerEvent) => {
@@ -83,12 +97,14 @@ export function attachClinicalMotion(root: HTMLElement): () => void {
     }
   };
   const pointerOut = (event: PointerEvent) => {
+    if (pending && targetFor(event.target) === pending && targetFor(event.relatedTarget) !== pending) pending = null;
     if (active && targetFor(event.target) === active && targetFor(event.relatedTarget) !== active) {
       settle();
     }
   };
   const focusIn = (event: FocusEvent) => begin(targetFor(event.target));
   const focusOut = (event: FocusEvent) => {
+    if (pending && targetFor(event.target) === pending && targetFor(event.relatedTarget) !== pending) pending = null;
     if (active && targetFor(event.target) === active && targetFor(event.relatedTarget) !== active) {
       settle();
     }
@@ -99,7 +115,7 @@ export function attachClinicalMotion(root: HTMLElement): () => void {
     else if (event.pointerType === "touch") begin(target);
     // Do not preventDefault or capture clicks: one tap still selects immediately.
   };
-  const stop = () => settle(false);
+  const stop = () => { pending = null; settle(false); };
   const animationComplete = (event: AnimationEvent) => {
     if (!active || targetFor(event.target) !== active) return;
     if (!/^(si-|clinical-signature|brand-)/.test(event.animationName)) return;
@@ -113,8 +129,10 @@ export function attachClinicalMotion(root: HTMLElement): () => void {
   // A selection can unmount a card before its animation emits animationend.
   const observer = new MutationObserver(() => {
     if (active && !root.contains(active)) stop();
+    // Емблема зняла свою позначку — відкладена картка оживає, якщо курсор ще на ній.
+    resumePending();
   });
-  observer.observe(root, { childList: true, subtree: true });
+  observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-snake-running"] });
 
   root.addEventListener("pointerover", pointerOver);
   root.addEventListener("pointerout", pointerOut);

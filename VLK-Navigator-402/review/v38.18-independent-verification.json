@@ -1,0 +1,49 @@
+{
+  "checkedAt": "2026-10-07",
+  "release": "v38.18",
+  "sourceHashes": {
+    "helper": "9a4fd992dd7eb7a9ce85f2f877069a67057878487ac76691227e163b10a0ecee",
+    "ui": "3dcd62b64698fa82da5fb5c53eb42ed4eafbd5daec85cc8144f2179f47d42100"
+  },
+  "domSourceHashes": {
+    "helper": "9a4fd992dd7eb7a9ce85f2f877069a67057878487ac76691227e163b10a0ecee",
+    "ui": "3dcd62b64698fa82da5fb5c53eb42ed4eafbd5daec85cc8144f2179f47d42100"
+  },
+  "coreEngine": {
+    "counts": {
+      "articles": 87,
+      "points": 207,
+      "canonicalParses": 207,
+      "singletonGraphDestinations": 9936,
+      "contextStates": 43056,
+      "conditionalRoleFactorDestinations": 22356,
+      "anthropometryBoundPointChecks": 4347,
+      "pairCases": 21528,
+      "pairDestinations": 258336,
+      "pairGraphStates": 86112
+    },
+    "assertions": 1602810,
+    "pass": true,
+    "scope": "Finite corpus and pure engine behavior only; not source-law validation, browser QA, all numeric inputs, or all possible multi-point combinations."
+  },
+  "overallCaption": {
+    "counts": {
+      "officialGraphCells": 621,
+      "singletonGraphStates": 828,
+      "contextStates": 43056,
+      "pairGraphStates": 86112,
+      "validationSingletonStates": 6624,
+      "scopedRestrictions": 3909
+    },
+    "assertions": 577971,
+    "pass": true,
+    "scope": "Exhaustive singleton, Schedule graphs and unordered pair corpus; finite context, validation and metamorphic tests. No claim of all infinite value/combination cases, clinical diagnosis, or current-law certification."
+  },
+  "renderedDom": {
+    "states": 828,
+    "targetedCases": 31,
+    "pass": true,
+    "scope": "Real React CaseDialog rendered with JSDOM: DOM state/input/context/accessibility strings; not browser layout, native tooltip behavior, mobile usability, deployment or offline verification."
+  },
+  "failures": []
+}

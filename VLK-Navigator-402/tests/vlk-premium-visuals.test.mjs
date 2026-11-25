@@ -111,7 +111,7 @@ test('expanded point uses theme surface without changing clinical markup and war
   assert.match(page, /className="point-detail-surface border-t/);
   assert.doesNotMatch(page, /bg-white\/70|vlk-brand-network/);
   assert.equal(declarations('.point-detail-surface', 1366).background, 'var(--surface)');
-  for (const content of ['<ReviewContextResult', '<PointTdvDetails', 'Це не постанова ВЛК', '<FullExplanationDialog', '<OutcomeBadge']) assert.ok(page.includes(content));
+  for (const content of ['<ReviewContextResult', '<PointTdvDetails', 'Це не постанова ВЛК', '<FullExplanationDialog', '<ScheduleOutcome']) assert.ok(page.includes(content));
 });
 
 test('no new ambient motion or altered medical emblem controller', () => {

@@ -1,0 +1,810 @@
+{
+  "checkedAt": "2026-10-07",
+  "edition": "22.08.2025",
+  "coverage": {
+    "articlesScanned": 87,
+    "timingParagraphs": 72,
+    "timingParagraphsLexicallyMatched": 72
+  },
+  "explanationLexicalAudit": {
+    "totalParagraphs": 2069,
+    "matched": 2069,
+    "unmatched": []
+  },
+  "timingParagraphs": [
+    {
+      "article": "1",
+      "paragraphIndex": 0,
+      "text": "1. Стаття 1: за наслідками тяжких та ускладнених гострих форм інфекційних та паразитарних захворювань (протягом одного року після завершення курсу лікування) у разі збереження стійких порушень функцій органів та систем експертне рішення щодо ступеня придатності до військової служби слід розглядати разом з відповідними статтями Розкладу хвороб.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n5980",
+      "pdfPages": [
+        102
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "1",
+      "paragraphIndex": 6,
+      "text": "інші форми інфекційних хвороб, що вимагають тривалого лікування більше 6-ти місяців.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n5980",
+      "pdfPages": [
+        102
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "2",
+      "paragraphIndex": 0,
+      "text": "2. Стаття 2: щодо призовників, військовозобов’язаних, резервістів та військовослужбовців приймається постанова «Непридатний до військової служби з переоглядом через 6 місяців». В обов’язковому порядку така постанова ВЛК приймається не пізніше одного місяця з дати встановлення діагнозу.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7476",
+      "pdfPages": [
+        102
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "4",
+      "paragraphIndex": 11,
+      "text": "Медичний огляд військовослужбовцям доцільно проводити після проведення противірусної терапії хронічного ВГС не раніше 12 або 24 тижнів після завершення лікування та досягнення стійкої вірусологічної відповіді (СВВ12/СВВ24), а хронічного ВГВ - через 12 місяців від початку противірусного лікування (нуклеозидними і нуклеотидними інгібіторами зворотної транскриптази), з урахуванням вірусологічної відповіді, визначеної методом полімеразної ланцюгової реакції. Громадяни, які направляються для проходження базової військової служби з хронічним ВГС, підлягають лікуванню з подальшим визначенням СВВ12 та винесенням експертного рішення через 12 місяців після завершення лікування. Військовослужбовцям та призовникам, яким проведено успішний курс противірусної терапії хронічного ВГС, що призвів до досягнення СВВ, за наявності загальних anti-HCV та за відсутності РНК ВГС при дослідженні крові методом полімеразної ланцюгової реакції (якісної або кількісної), а також відсутності ознак пізнього рецидиву або реінфікування впродовж 12 місяців після завершення курсу лікування - медичний огляд за даною статтею не проводиться. Постанова про придатність до військової служби відповідно до ТДВ у таких випадках приймається на загальних підставах.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6039",
+      "pdfPages": [
+        103
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "5",
+      "paragraphIndex": 5,
+      "text": "Ступені вираженості Т-клітинної імунної недостатності визначаються рівнями CD4 Т-лімфоцитів за класифікацією Центрів профілактики та лікування захворювань та діючої нормативно-правової бази, а саме: імунна компенсація - CD4 ≥500 кл/мкл, імунна субкомпенсація - CD4 200-499 кл/мкл, імунна декомпенсація - CD4 < 200 кл/мкл. Валідними визнаються результати визначення рівня CD4 Т-лімфоцитів впродовж останніх 2-х місяців, що передують даті проведення експертизи, незалежно від запланованого в цивільному лікувальному закладі графіку лабораторного контролю даного показника у окремої людини, що живе з ВІЛ (надалі ЛЖВ).",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6053",
+      "pdfPages": [
+        103
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "6",
+      "paragraphIndex": 0,
+      "text": "6. Стаття 6: громадяни, які мають захворювання, указані в пункті «а» цієї статті, визнаються тимчасово непридатними з наданням відстрочки на лікування до 6 місяців. За потреби відстрочка може бути надана повторно на такий самий строк. Військовослужбовці підлягають лікуванню.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6070",
+      "pdfPages": [
+        104
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "7",
+      "paragraphIndex": 1,
+      "text": "Після закінчення стаціонарного лікування, коли для повного відновлення функцій і працездатності та визначення кінцевого результату захворювання потрібно не менше одного місяця, військовослужбовцям може надаватися відпустка для лікування у зв’язку з хворобою або звільнення від виконання службових обов’язків.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6071",
+      "pdfPages": [
+        104
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "7",
+      "paragraphIndex": 2,
+      "text": "Громадяни, які направляються для проходження базової військової служби, приймаються на військову службу за контрактом або вступають у ВВНЗ, визнаються тимчасово непридатними до завершення курсу лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6071",
+      "pdfPages": [
+        104,
+        133
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "7",
+      "paragraphIndex": 3,
+      "text": "Після перенесених гострих вірусних гепатитів легкого та середнього ступенів тяжкості військовослужбовцям, які проходять базову військову службу надається відпустка для лікування у зв’язку з хворобою, військовослужбовцям за контрактом - звільнення від виконання службових обов’язків на 15 календарних днів.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6071",
+      "pdfPages": [
+        104
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "8",
+      "paragraphIndex": 13,
+      "text": "Військовослужбовцям, які проходять військову службу за контрактом та не досягли граничного віку перебування на військовій службі, протягом перших п’яти років після успішного радикального лікування первинної пухлини, за відсутності ознак рецидиву та значних порушень дихальної, нюхової, жувальної, ковтальної та мовної функцій ВЛК може приймати постанову «придатний до військової служби». Після завершення п’ятирічного строку після успішного радикального лікування первинної пухлини, за відсутності ознак рецидиву та значних порушень дихальної, нюхової, жувальної, ковтальної та мовної функції, медичний огляд дозволяється проводити за наявними наслідками лікування пухлини за відповідними статтями Розкладу хвороб залежно від ступеня порушення функції.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6076",
+      "pdfPages": [
+        104
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "8",
+      "paragraphIndex": 16,
+      "text": "Військовослужбовці, які мають злоякісні новоутворення та потребують тривалого протипухлинного лікування (хірургічне лікування, неоад’ювантна хіміотерапія, ад’ювантна хіміотерапія, променева терапія, таргетна терапія, імунотерапія) підлягають медичному огляду відповідно до статті 11 Розкладу хвороб з прийняттям постанови про непридатність до військової служби з переоглядом через 6-12 місяців, в залежності від тривалості лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6076",
+      "pdfPages": [
+        105
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "8",
+      "paragraphIndex": 18,
+      "text": "При наявності значних рентгенологічних, ендоскопічних змін (постпроменевий, постзапальний пневмофіброз, що поширюється на долю легені та більше; рубцеві деформації трахеї та бронхів) військовослужбовці підлягають медичному огляду відповідно до статті 11 Розкладу хвороб з прийняттям постанови про непридатність до військової служби з переоглядом через 6-12 місяців, в залежності від тривалості лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6076",
+      "pdfPages": [
+        105
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "9",
+      "paragraphIndex": 3,
+      "text": "злоякісні новоутворення лімфоїдної, кровотворної та споріднених їм тканин (С81-С96), інші новоутворення невизначеного чи невідомого характеру лімфоїдної, кровотворної та споріднених тканин (D47) в стадії клініко-гематологічної ремісії після проведення повного курсу специфічного лікування, спрямованого на зменшення, стримання або припинення пухлинного росту новоутворення (оперативне лікування, цитостатична хіміотерапія, таргетна терапія, імунотерапія, променева терапія тощо), якщо тривалість ремісії менше трьох років;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6095",
+      "pdfPages": [
+        105
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "9",
+      "paragraphIndex": 14,
+      "text": "3) до пункту «в» належать злоякісні новоутворення лімфоїдної, кровотворної та споріднених їм тканин (С81-С96), справжня поліцитемія (D45) та інші новоутворення невизначеного чи невідомого характеру лімфоїдної, кровотворної та споріднених тканин (D47) в стадії клініко-гематологічної ремісії після проведення повного курсу специфічного лікування, спрямованого на зменшення, стримання або припинення пухлинного росту новоутворення (оперативне лікування, цитостатична хіміотерапія, таргетна терапія, імунотерапія, променева терапія тощо), якщо тривалість ремісії більше трьох років.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6095",
+      "pdfPages": [
+        105
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "10",
+      "paragraphIndex": 35,
+      "text": "жіночих статевих органів, що не потребують хірургічного лікування (міома матки при розмірах, що відповідають 11-тижневій та менше вагітності без клінічних проявів, кісти бартолінової залози, кісти та фіброми піхви);",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6110",
+      "pdfPages": [
+        107
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "11",
+      "paragraphIndex": 1,
+      "text": "Відпустка для лікування у зв’язку з хворобою оглянутим за графами I-III Розкладу хвороб надається у випадках, коли необхідне проведення повторних курсів лікування або коли для повного відновлення функцій та працездатності необхідний строк не менше місяця.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6150",
+      "pdfPages": [
+        107
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "12",
+      "paragraphIndex": 12,
+      "text": "генетичні аномалії та інші порушення лейкоцитів (D71-D72), які потребували тривалого (понад 1 місяць) або неодноразового стаціонарного лікування з цього приводу і мали клінічні прояви у вигляді інфекційних, алергічних захворювань і станів;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6154",
+      "pdfPages": [
+        107
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "12",
+      "paragraphIndex": 14,
+      "text": "набута метгемоглобінемія (D74.8, D719), що потребувала тривалого (понад 1 місяць) або неодноразового стаціонарного лікування;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6154",
+      "pdfPages": [
+        107
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "12",
+      "paragraphIndex": 15,
+      "text": "сімейний еритроцитоз (D75.0), який потребував тривалого (понад 1 місяць) або неодноразового стаціонарного лікування з цього приводу і мав об’єктивні клінічні прояви.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6154",
+      "pdfPages": [
+        107
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "12",
+      "paragraphIndex": 17,
+      "text": "набуті гемолітичні анемії (D59) та інші анемії (D64) в стадії повної клініко-гематологічної ремісії після проведення оперативного, цитостатичного, таргетного, імуносупресивного або іншого лікування, спрямованого на припинення або призупинення гемолізу, якщо з моменту досягнення ремісії пройшло менше трьох років;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6154",
+      "pdfPages": [
+        107
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "12",
+      "paragraphIndex": 18,
+      "text": "ідіопатична тромбоцитопенічна пурпура (D69.3) в стадії повної клініко-гематологічної ремісії після проведеного оперативного, цитостатичного, таргетного, імуносупресивного або іншого лікування, спрямованого на припинення або призупинення імунного руйнування тромбоцитів, якщо з моменту досягнення ремісії пройшло менше трьох років;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6154",
+      "pdfPages": [
+        108
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "12",
+      "paragraphIndex": 19,
+      "text": "набутий дефіцит факторів згортання (D68.4) або інші порушення згортання крові (D68.8, D68.9), клінічний перебіг яких тривав більше 1 місяця і потребував специфічного гемостазіологічного лікування;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6154",
+      "pdfPages": [
+        108
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "12",
+      "paragraphIndex": 22,
+      "text": "набуті гемолітичні анемії (D59) та інші анемії (D64) в стадії тривалої (понад три роки) повної клініко-гематологічної ремісії після проведення оперативного, цитостатичного, таргетного, імуносупресивного або іншого лікування, спрямованого на припинення або призупинення гемолізу;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6154",
+      "pdfPages": [
+        108
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "12",
+      "paragraphIndex": 23,
+      "text": "ідіопатична тромбоцитопенічна пурпура (D69.3) в стадії тривалої (понад 3 роки, рівень тромбоцитів від 100*109/л і вище) повної клініко-гематологічної ремісії після проведеного оперативного, цитостатичного, таргетного, імуносупресивного або іншого лікування, спрямованого на припинення або призупинення імунного руйнування тромбоцитів;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6154",
+      "pdfPages": [
+        108
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "12",
+      "paragraphIndex": 41,
+      "text": "Постанова про потребу у відстрочці від призову та відпустці для лікування у зв’язку з хворобою приймається у разі, коли тимчасові розлади функцій крові та кровотворних органів після перенесених захворювань (анемія, лейкопенія, тромбоцитопенія, порушення функцій еритроцитів та тромбоцитів) не зумовлені системними захворюваннями крові або після хірургічного лікування для повного відновлення працездатності та нормалізації гематологічних показників потрібен строк не менше одного місяця.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6154",
+      "pdfPages": [
+        108
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "13",
+      "paragraphIndex": 6,
+      "text": "До цього пункту належать також усі хвороби залоз внутрішньої секреції (гіпофізу, наднирників, паращитоподібної та статевих залоз), які супроводжуються відповідними клінічними проявами та відхиленнями в лабораторних показниках; потребують тривалого (більше 1 року) патогенетичного лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6197",
+      "pdfPages": [
+        109
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "15",
+      "paragraphIndex": 2,
+      "text": "Категорія залежних з психічними та поведінковими розладами, різко вираженими змінами особистості з інтелектуально-мнестичними і психотичними порушеннями, які знаходяться на державній програмі замісної підтримуючої терапії та/або з анамнезом стаціонарного лікування більше 3 років, змінами в органах-мішенях, що підтверджується результатами інструментальних методів дослідження та змінами лабораторних показників: ГГТП та АЛТ/АСТ більше ніж в 5 разів вище норми.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6248",
+      "pdfPages": [
+        111
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "15",
+      "paragraphIndex": 3,
+      "text": "Якщо в ході медичного огляду були виявлені ознаки розладів психіки та поведінки внаслідок вживання психоактивних речовин відповідно до діагностичних критеріїв, передбачених галузевими стандартами у сфері охорони здоров’я, то здійснюється направлення на консультацію до лікаря нарколога та/або стаціонарне обстеження лікарями закладів охорони здоров’я комунальної або державної форми власності, які залучаються для проведення медичного огляду, з метою встановлення ступеня залежності. Для верифікації ступеня залежності в рамках обстеження проводиться токсикологічне дослідження. Обстеження здійснюється відповідно до Порядку проведення медичного огляду та медичного обстеження осіб, які зловживають наркотичними засобами або психотропними речовинами, затвердженого наказом Міністерства охорони здоров’я України, Міністерства внутрішніх справ України від 16 червня 1998 року № 158/417, зареєстрованого в Міністерстві юстиції України 28 липня 1998 року за № 482/2922, а також згідно з галузевими стандартами у сфері охорони здоров’я;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6248",
+      "pdfPages": [
+        111
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "17",
+      "paragraphIndex": 1,
+      "text": "1) до пункту «а» належать ПТСР з вираженою симптоматикою та прогредієнтним типом перебігу, виражений тривожно-депресивний розлад, асоційований зі стресом, виражений генералізований тривожний розлад, виражений обсесивно-компульсивний розлад, тяжкий депресивний епізод без психотичних симптомів, тяжкий депресивний епізод з психотичними симптомами, депресивні епізоди, ускладнені суїцидальними спробами, суїцидальними намірами, аутоагресивною поведінкою, які не піддаються лікуванню, з тривалістю хворобливих проявів понад 3 місяці з дати виникнення клінічних хворобливих проявів.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6257",
+      "pdfPages": [
+        112
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "17",
+      "paragraphIndex": 4,
+      "text": "Експертна постанова приймається після проходження трьох курсів стаціонарного лікування в спеціалізованих закладах охорони здоров’я тривалістю не менше двадцяти одного дня протягом дванадцяти місяців;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6257",
+      "pdfPages": [
+        112
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "23",
+      "paragraphIndex": 2,
+      "text": "2) до пункту «б» належать: деякі форми невральної аміотрофії зі сприятливим перебігом, хронічні радикулоішемії, радикулопатії, полірадикулопатії з рецидивами, плексопатії, невропатії, полінейропатії, що супроводжуються в період загострення вимушеним положенням тулуба, болем вздовж нервів, що потребують тривалого стаціонарного лікування більше 2 місяців, при яких помірно порушена функція кінцівки, проте, вона не досягла ступеня вираженості, зазначеного в пункті «а», відсутні розлади функції тазових органів; також до цього пункту належить стійкий параліч мімічних м’язів.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6295",
+      "pdfPages": [
+        114
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "24",
+      "paragraphIndex": 1,
+      "text": "При вирішенні питання про необхідність надання призовникам відстрочки від призову, а військовослужбовцям відпустки для лікування у зв’язку з хворобою або звільнення від службових обов’язків великого значення набуває визначений результат хвороби.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6302",
+      "pdfPages": [
+        114
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "24",
+      "paragraphIndex": 2,
+      "text": "Після реалізації відпустки для лікування у зв’язку з хворобою, відстрочки від призову придатність до військової служби оглянутих за графами I-III Розкладу хвороб проводиться за статтею 23 залежно від ступеня порушень функцій.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6302",
+      "pdfPages": [
+        114
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "26",
+      "paragraphIndex": 19,
+      "text": "Громадяни, після оптико-реконструктивних операцій на рогівці або склері, визнаються тимчасово непридатними до військової служби, при цьому їм надається відстрочка від призову за станом здоров’я на 2 місяці, а військовослужбовцям надається відпустка для лікування у зв’язку з хворобою або звільнення від службових обов’язків за статтею 32 Розкладу хвороб. Придатність осіб до військової служби після операції визначається залежно від стану функцій ока за відповідними статтями Розкладу хвороб.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6329",
+      "pdfPages": [
+        116
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "26",
+      "paragraphIndex": 20,
+      "text": "Особи, які перенесли оптико-реконструктивні операції на рогівці, визнаються придатними до навчання у ВВНЗ не раніше ніж через три місяці після проведеної операції за умови відсутності післяопераційних ускладнень та дегенеративно-дистрофічних змін на очному дні.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6329",
+      "pdfPages": [
+        116
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "26",
+      "paragraphIndex": 24,
+      "text": "У всіх випадках наявності сторонніх тіл у середині ока питання про придатність до військової служби осіб, що оглядаються за графами II, III Розкладу хвороб, вирішується не раніше ніж через 3 місяці після травми. При збережених функціях ока (гострота зору, поле зору, темнова адаптація тощо), відсутності запальних явищ та ознак металозу вони визнаються придатними до військової служби, але не призначаються до складу екіпажів танків та бойових броньованих машин, водіями інших транспортних засобів, а також на роботи, пов’язані з вібрацією тіла.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6329",
+      "pdfPages": [
+        116
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "32",
+      "paragraphIndex": 0,
+      "text": "8. Стаття 32: відстрочка від направлення для проходження базової військової служби та прийняття на військову службу за контрактом надається тільки в тому разі, якщо для стаціонарного лікування хворого потрібен строк не менше 1 місяця. Питання про придатність кандидатів до навчання у ВВНЗ та придатність до роботи за військовою спеціальністю вирішується не раніше ніж через 6 місяців після завершення курсу лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6371",
+      "pdfPages": [
+        117
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "35",
+      "paragraphIndex": 33,
+      "text": "У разі, коли у військовослужбовців закачування систематично призводить до втрати працездатності в морських походах та відсутності позитивних результатів тренувань (не менше одного року), на підставі даних характеристик командування, лікаря частини та результатів обстеження вестибулярно-вегетативної чутливості приймається постанова про непридатність до служби на підводних човнах, надводних кораблях. У разі підвищеної чутливості до закачування не можна обмежуватись обстеженням лише вестибулярної функції без глибокого всебічного обстеження всього організму, оскільки вегетативні розлади можуть обумовлюватися не тільки порушеннями у вестибулярному аналізаторі, але і порушеннями інших органів і систем.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6379",
+      "pdfPages": [
+        119
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "36",
+      "paragraphIndex": 39,
+      "text": "Прогресуюча сенсоневральна приглухуватість визначається у випадку, коли реєструється погіршення слухової функції порівняно з попередніми дослідженнями понад 15 дБ на більш ніж одній частоті у процесі спостереження (3 аудіограми з інтервалом не менше 3 тижнів). Пацієнти з прогресуючою СНП потребують повторних курсів лікування і відпустки (для стабілізації процесу).",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6405",
+      "pdfPages": [
+        120,
+        155
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "38",
+      "paragraphIndex": 293,
+      "text": "Особи, які перенесли неревматичні міокардити (більше року після одужання) без переходу в міокардіосклероз за відсутності порушення серцевого ритму та провідності, та особи, які мають функціональну (вагусну) АV-блокаду I ступеня, неповну блокаду правої ніжки пучка Гіса, що не супроводжуються синкопальними станами, визнаються придатними до військової служби та до навчання у ВВНЗ.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6424",
+      "pdfPages": [
+        126
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "39",
+      "paragraphIndex": 59,
+      "text": "Для діагнозу артеріальної гіпертензії в осіб старше 18 років рекомендовано однаково застосовувати показники як систолічного, так і діастолічного артеріального тиску. При цьому діагноз повинен засновуватися на результатах багаторазових вимірювань (не менше двох разів через 1-2 хвилини) артеріального тиску в положенні сидячи під час декількох візитів до лікаря. Таке підвищення є стабільним, тобто підтверджується при повторних вимірюваннях артеріального тиску (не менше ніж 2-3 рази в різні дні протягом 3-4 тижнів). Спонтанна нормалізація тиску можлива (під час відпочинку, перебування у відпустці тощо), але вона нетривала, настає повільно.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6523",
+      "pdfPages": [
+        128
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "43",
+      "paragraphIndex": 0,
+      "text": "6. Стаття 43: за наявності показань призовникам та військовослужбовцям пропонується хірургічне або консервативне лікування. У разі незадовільних результатів лікування або відмови від нього огляд проводиться за пунктами «а», «б» або «в» - залежно від вираженості вторинної анемії, частоти загострень та стадії випадіння гемороїдальних вузлів. До частих загострень геморою належать випадки, коли оглянутий перебуває двічі-тричі на рік на стаціонарному лікуванні з довгими (один місяць і більше) строками госпіталізації з приводу кровотечі, тромбозу, запалення або випадіння гемороїдальних вузлів II-III ступенів, а також коли захворювання ускладнюється повторними кровотечами, що потребують стаціонарного лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6647",
+      "pdfPages": [
+        132
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "47",
+      "paragraphIndex": 5,
+      "text": "Метою лікування бронхіальної астми є досягнення за допомогою протиастматичної терапії контролю над симптомами захворювання. Після призначення стартової базисної терапії оцінка контролю над симптомами проводиться не раніше ніж через 2-3 місяці від початку лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6683",
+      "pdfPages": [
+        135
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "48",
+      "paragraphIndex": 0,
+      "text": "4. Стаття 48: рішення про потребу військовослужбовця у відпустці для лікування у зв’язку з хворобою та вирішення питання про надання відстрочки призовнику приймається лише за умови ускладненого перебігу гострих респіраторних інфекцій верхніх та нижніх дихальних шляхів, грипу, пневмонії тощо (деструкція, пара- та метапневмонічний ексудативний плеврит, емпієма плеври, ателектаз, інфекційно-токсичний шок, інфекційний міокардит, тривала нефропатія (понад тиждень), токсичний гепатит, виражена асенізація тощо). Щодо реконвалесцентів після неускладненого перебігу пневмонії (графи I-III Розкладу хвороб), загострення хронічних захворювань (графи II-III Розкладу хвороб) - тяжкого загострення бронхіальної астми (астматичного статусу), загострення ХОЗЛ, що потребувало тривалої оксигенації, приймається постанова про потребу у звільненні від виконання службових обов’язків.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6702",
+      "pdfPages": [
+        135
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "51",
+      "paragraphIndex": 13,
+      "text": "3) до пункту «в» належать аномалії прикусу, що супроводжуються роз’єднанням прикусу на 5 мм і менше, з жувальною ефективністю більше 60 % за М.Г. Агаповим. Кандидатам, які вступають до ВВНЗ з такою патологією, пропонується лікування. Огляд після лікування проводиться через 6-9 місяців залежно від його результатів, а також ступеня порушення дихальної, жувальної, мовної та слиновидільної функцій. У разі відмови від лікування за цим самим пунктом приймається постанова про непридатність до навчання у ВВНЗ.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6710",
+      "pdfPages": [
+        136
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "53",
+      "paragraphIndex": 8,
+      "text": "виразкова хвороба з частими (два рази і більше на рік) рецидивами виразки, що потребують тривалого стаціонарного лікування (більше двох тижнів);",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6757",
+      "pdfPages": [
+        137
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "54",
+      "paragraphIndex": 4,
+      "text": "хронічні гепатити (крім вірусних), що мають тяжкий перебіг, важко лікуються або не піддаються лікуванню, зберігаються стійкі (більше 3 місяців) та значно виражені порушення функцій печінки (значна цитолітична активність з підвищенням показників трансаміназ > 10 разів), жовтяниця, стійке порушення білковосинтетичної функції, коагулопатія, печінкова енцефалопатія);",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6777",
+      "pdfPages": [
+        138
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "54",
+      "paragraphIndex": 10,
+      "text": "хронічні гепатити (крім вірусних) з частими загостреннями (більше 2 разів на рік) з помірним порушенням функцій (помірною активністю з підвищенням показників трансаміназ у 5-10 разів), минучою гострою печінковою недостатністю, жовтяницею) при задовільних результатах лікування при контрольному обстеженні в терміни до 3 місяців;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6777",
+      "pdfPages": [
+        138
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "54",
+      "paragraphIndex": 16,
+      "text": "відсутність жовчного міхура без проявів післяхолецистектомічного синдрому протягом 12 місяців після оперативного лікування;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6777",
+      "pdfPages": [
+        138
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "56",
+      "paragraphIndex": 1,
+      "text": "Особам, що оглядаються за графою I, надається відстрочка на лікування і вони визнаються тимчасово непридатними до військової служби, навчання у ВВНЗ, за графами II-III Розкладу хвороб - тимчасово непридатними до військової служби за контрактом протягом року з подальшим оглядом залежно від результатів лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6812",
+      "pdfPages": [
+        139
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "56",
+      "paragraphIndex": 2,
+      "text": "Військовослужбовцям виноситься рішення про звільнення від виконання обов’язків військової служби або потребу у відпустці для лікування у зв’язку з хворобою. Відпустка надається у випадках, коли для відновлення працездатності необхідний термін - не менше 1 місяця.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6812",
+      "pdfPages": [
+        139
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "57",
+      "paragraphIndex": 2,
+      "text": "Часто рецидивними формами хвороб шкіри та підшкірної клітковини вважаються такі форми, за яких загострення виникають два та більше разів на рік. Безперервно рецидивними формами вважаються форми з неповним клінічним одужанням після проведеного курсу лікування; загострення спостерігається в строк до одного місяця після виписки зі стаціонару.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6816",
+      "pdfPages": [
+        139
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "59",
+      "paragraphIndex": 0,
+      "text": "3. Стаття 59: передбачає стани після перенесених гострих, загострення хронічних хвороб шкіри, підшкірної клітковини та стани після хірургічних втручань з приводу гнійних хвороб шкіри, коли після завершення стаціонарного лікування придатність до військової служби не обмежується і для повного відновлення функцій та працездатності необхідний термін не менше одного місяця.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6825",
+      "pdfPages": [
+        140
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "60",
+      "paragraphIndex": 7,
+      "text": "Хронічні форми реактивних артритів за відсутності загострення захворювання більше 3 років та без порушення функцій суглобів не є підставою для застосування цієї статті. Після гострих запальних захворювань суглобів огляд проводиться на підставі статті 65 Розкладу хвороб.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6828",
+      "pdfPages": [
+        140
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "61",
+      "paragraphIndex": 24,
+      "text": "При остеохондропатіях із незакінченим процесом під час направлення для проходження базової військової служби за графою I громадянам за статтею 65 Розкладу хвороб надається відстрочка від направлення для проходження базової військової служби, після закінчення якої рішення про придатність або непридатність їх до військової служби приймається за пунктами «б» або «в» залежно від результатів лікування або при відмові від нього.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6836",
+      "pdfPages": [
+        141
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "64",
+      "paragraphIndex": 5,
+      "text": "деформуючий спондильоз і міжхребцевий остеохондроз грудного та поперекового відділів хребта, що супроводжуються глибокими пара- та тетрапарезами з порушеннями функцій сфінктерів, із синдромом бокового аміотрофічного склерозу, а також поліомієлітичним, каудальним, після тривалого (не менше 3 місяців) стаціонарного лікування без стійкого клінічного ефекту;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6911",
+      "pdfPages": [
+        144
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "65",
+      "paragraphIndex": 0,
+      "text": "6. Стаття 65: призовники, які перенесли гострі запалення суглобів, до завершення лікування - тимчасово непридатні. У разі відсутності ознак запалення протягом 6 місяців (на воєнний час - через 3 місяці) після перенесеної гострої хвороби громадяни визнаються придатними до військової служби та навчання у ВВНЗ.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6941",
+      "pdfPages": [
+        145
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "65",
+      "paragraphIndex": 1,
+      "text": "Постанова про потребу у відпустці для лікування у зв’язку з хворобою приймається у випадках, коли по завершенні лікування після гострих та загострення хронічних захворювань кістково-м’язової системи зберігається функціональна недостатність суглобів, а для відновлення функції потрібний термін не менше одного місяця. За цією статтею приймається постанова про потребу військовослужбовців у звільненні від виконання службових обов’язків або у відпустці для лікування у зв’язку з хворобою при тимчасових обмеженнях рухів опорно-рухового апарату після операцій на кістках, суглобах, м’язах, сухожилках з приводу їх захворювань, ендопротезувань великих суглобів (за винятком оперативного лікування пухлин та травм).",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6941",
+      "pdfPages": [
+        145
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "66",
+      "paragraphIndex": 69,
+      "text": "Після перенесеного гострого запального захворювання нирок за наявності патологічних змін у сечі (еритроцитурія, лейкоцитурія, протеїнурія) протягом 3 місяців приймається постанова про потребу у відпустці для лікування у зв’язку з хворобою з подальшим оглядом ВЛК.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n6944",
+      "pdfPages": [
+        147
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "72",
+      "paragraphIndex": 0,
+      "text": "7. Стаття 72: громадяни під час направлення для проходження базової військової служби (при прийомі на військову службу за контрактом), які перенесли гострі запальні захворювання нирок, визнаються тимчасово непридатними та їм надається відстрочка на 12 місяців, після чого проводиться стаціонарне обстеження та в разі відсутності патологічних змін у сечі (виключено хронічний процес) вони визнаються придатними до військової служби, до навчання у ВВНЗ.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7040",
+      "pdfPages": [
+        149
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "72",
+      "paragraphIndex": 2,
+      "text": "Військовослужбовці, які проходять військову службу за контрактом та перенесли гострі запальні захворювання зі строком лікування не більше 2 місяців або хірургічні втручання з приводу: видалення каміння нирок, сечоводів; станів після літотрипсії; нефропексії; видалення нирки з приводу гідронефрозу, у разі нормальної функції нирки, яка залишилась; станів позаматкової вагітності; апоплексії яєчника; запальних гнійних процесів молочної залози, матки та її додатків; спайкової хвороби малого тазу - потребують відпустки для лікування у зв’язку з хворобою.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7040",
+      "pdfPages": [
+        149
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "76",
+      "paragraphIndex": 2,
+      "text": "стани після свіжих (до 4 місяців після травми) множинних проникних нестабільних переломів тіл двох та більше хребців II-III ступенів компресії незалежно від результатів лікування;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7133",
+      "pdfPages": [
+        152
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "76",
+      "paragraphIndex": 3,
+      "text": "наслідки переломів (від 4 місяців до 1 року після травми), вивихів та переломовивихів тіл хребців після хірургічного лікування із застосуванням спондило- або корпородезу (ступінь придатності до військової служби військовослужбовців за графами II-III визначається за пунктами «а» чи «б»;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7133",
+      "pdfPages": [
+        152
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "76",
+      "paragraphIndex": 8,
+      "text": "стани після свіжих (до 4 місяців після поранення, травми) поранень, травм при повному анатомічному пошкодженні на рівні сплетінь, корінців, периферичних нервів за наявності виражених рухових, чутливих розладів з або без розладів трофіки, що підтверджено даними огляду нейрохірурга та ЕНМГ;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7133",
+      "pdfPages": [
+        152
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "77",
+      "paragraphIndex": 26,
+      "text": "За наявності в таких пацієнтів значних рентгенологічних та/або ендоскопічних змін (посттравматичний пневмофіброз, що поширюється на долю легені та більше; рубцеві деформації трахеї та бронхів) - приймається постанова про непридатність до військової служби з переоглядом через 6-12 місяців.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7157",
+      "pdfPages": [
+        154
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "79",
+      "paragraphIndex": 21,
+      "text": "стан після перенесених гострих отруєнь БОР, КРП після повного курсу стаціонарного та реабілітаційного лікування без порушень функцій органів і систем протягом року після одужання;",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7203",
+      "pdfPages": [
+        156
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "79",
+      "paragraphIndex": 26,
+      "text": "За ступенем патогенності мікроорганізми I-II груп патогенності відповідно до вимог ДСП 9.9.5.035.99 «Безпека роботи з мікроорганізмами I-II груп патогенності», затверджених постановою головного державного санітарного лікаря України від 01 липня 1999 року № 35, поділяються:",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7203",
+      "pdfPages": [
+        156
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "81",
+      "paragraphIndex": 1,
+      "text": "Після переломів дрібних кісток, кісточок, поперечного або остистого відростка хребця, видалення металевих та інших конструкцій щодо військовослужбовців приймається постанова про потребу у відпустці для лікування після поранення (контузії, травми або каліцтва) або у звільненні від виконання службових обов’язків, а щодо громадян, які приймаються на військову службу за контрактом, приймається постанова «тимчасово непридатні» (призовникам надається відстрочка від призову).",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7252",
+      "pdfPages": [
+        157
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "81",
+      "paragraphIndex": 2,
+      "text": "Постанова про тимчасову непридатність приймається (громадянам, за графою I Розкладу хвороб, надається відстрочка від призову) на строк до 12 місяців, коли для повного відновлення функціональних розладів органів, систем потрібен термін більше одного місяця.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7252",
+      "pdfPages": [
+        157
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "81",
+      "paragraphIndex": 6,
+      "text": "При залишкових явищах після перенесених гострих отруєнь, токсичної дії речовин та інших зовнішніх чинників військовослужбовцям приймається постанова про потребу у відпустці для лікування після поранення (контузії, травми або каліцтва) або у звільненні, а для громадян - про тимчасову непридатність (надається відстрочка).",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7252",
+      "pdfPages": [
+        157
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "81",
+      "paragraphIndex": 7,
+      "text": "Після реалізованої відстрочки на лікування щодо громадян під час призову на військову службу (прийому на військову службу за контрактом), вступу у ВВНЗ проводиться обстеження (за необхідності - стаціонарне), з подальшим визначенням ступеня придатності до військової служби. У разі виявлення змін та порушень функцій органів і систем медичний огляд проводиться за відповідними статтями Розкладу хвороб.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7252",
+      "pdfPages": [
+        157
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    },
+    {
+      "article": "84",
+      "paragraphIndex": 2,
+      "text": "2) до пункту «б» належать ангіотрофоневрози I-II стадії, печія, біль, блідість, оніміння пальців, які виникають при переохолодженні, проявляються протягом 6 місяців від початку захворювання і характеризуються (від кількох хвилин до години) нападоподібним больовим синдромом, що супроводжується акроціанозом пальців, незначним та помірним гіпергідрозом та незначним їх набряком, з незначним та відсутністю позитивного результату від повторних курсів лікування.",
+      "sourceUrl": "https://zakon.rada.gov.ua/laws/show/z1109-08/ed20250822#n7271",
+      "pdfPages": [
+        158
+      ],
+      "sourceTextVerifiedIgnoringWhitespaceAndPunctuation": true,
+      "useCaveat": "Conditional explanation only. Durations may be thresholds, observation windows, treatment/leave, or deferred assessment; do not automatically equate every duration to an unfitness period."
+    }
+  ]
+}

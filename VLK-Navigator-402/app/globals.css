@@ -2227,7 +2227,7 @@ input {
 .welcome-screen .specialty-card-heading > h3 { letter-spacing: -.015em; }
 .welcome-screen .specialty-card:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 .header-search [role="listbox"] { padding-block: 4px; }
-.header-search [role="option"] { border-radius: 7px; margin-inline: 4px; }
+.header-search [role="option"] { border-radius: 7px; margin-inline: 4px; width: calc(100% - 8px); min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; }
 .command-sidebar [data-article-row] { border-radius: 7px; }
 .article-header h2 { letter-spacing: -.018em; line-height: 1.4; }
 .article-toolbar { row-gap: 8px; }
@@ -2442,4 +2442,267 @@ input {
 @media (min-width: 1600px) {
   .article-header > *,
   .article-content > * { max-width: 1180px; margin-inline: auto; }
+}
+
+/* v38.15 — compact Case; the existing non-scrolling header carries one scoped summary. */
+.case-heading { padding: 10px 16px 8px; gap: 12px; }
+.case-heading [data-slot="dialog-title"] { font-size: 20px; }
+.case-heading [data-slot="dialog-description"] { margin-top: 3px; font-size: 12px; }
+.case-heading [data-slot="dialog-description"].sr-only { margin: -1px; }
+.case-heading .case-group-summary { gap: 3px 12px; margin: 3px 0 0; padding: 0; border: 0; }
+.case-heading .case-group-summary > span { gap: 3px; font-size: 12px; line-height: 1.5; }
+.case-heading .case-group-summary strong { font-size: 13px; }
+.case-heading .case-summary-scope { font-weight: 600; color: var(--foreground); }
+.case-heading .case-group-summary > [data-case-tone="restriction"] { color: var(--critical-ink); }
+.case-heading .case-group-summary > [data-case-tone="attention"] { color: var(--warning-ink); }
+.case-heading .case-group-summary > [data-case-tone="checked"] { color: var(--positive-ink); }
+.case-inputs, .case-results { padding: 10px 16px; }
+.case-composer { gap: 16px; }
+.case-entry-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
+.case-entry-label > span { color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+.case-entry-row { margin-top: 5px; }
+.case-entry-row input { min-height: 48px; font-size: 17px; }
+.case-entry-row button { min-height: 48px; padding-inline: 12px; }
+.case-entry-feedback { min-height: 18px; margin-top: 4px; line-height: 1.5; }
+.case-measurements input { min-height: 48px; }
+.case-measurements legend.sr-only { margin: -1px; }
+.case-input-tools { align-items: center; justify-content: space-between; gap: 0 12px; margin-top: 2px; }
+.case-privacy { flex: 1; min-width: 160px; margin: 0; line-height: 1.5; }
+.case-clear { margin-left: auto; }
+.case-conditions { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 6px 10px; }
+.case-condition-title { flex-shrink: 0; margin: 0; font-size: 12px; }
+.case-condition-fields { flex: 1; min-width: 0; gap: 8px 16px; }
+.case-condition-fields:has(> label:only-child) { grid-template-columns: minmax(0, 1fr); }
+.case-condition-fields > label:only-child { display: grid; grid-template-columns: minmax(140px, .6fr) minmax(0, 1fr); align-items: center; gap: 12px; }
+.case-conditions select { min-height: 44px; margin-top: 3px; padding-block: 8px; }
+.case-condition-fields > label:only-child select { margin-top: 0; }
+.case-schedule { padding-bottom: 10px; margin-bottom: 8px; }
+.case-schedule-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; }
+.case-schedule-top h2 { font-size: 17px; line-height: 1.5; font-weight: 650; }
+.case-schedule-top .case-review-context { min-width: 0; max-width: 100%; }
+.case-schedule-top .case-review-context[open] { flex-basis: 100%; }
+.case-schedule-items { gap: 6px; margin: 4px 0; }
+.case-schedule-items summary { min-height: 44px; padding: 6px 8px; }
+.case-results-heading h2 { font-size: 18px; }
+.case-results-heading h2 > span { display: inline-block; margin-left: 8px; color: var(--ink-soft); font-size: 12px; font-weight: 400; letter-spacing: 0; }
+.case-scope-note { margin: 2px 0 10px; font-size: 12px; line-height: 1.5; }
+.case-group-note { margin-bottom: 6px; }
+.case-result-groups { gap: 16px; }
+@media (max-width: 760px) {
+  .case-heading [data-slot="dialog-title"] { font-size: 19px; }
+  .case-heading [data-slot="dialog-title"] > span { display: inline; font-size: 14px; margin: 0; }
+  .case-heading .case-group-summary { gap: 2px 10px; }
+  .case-heading .case-group-summary > span { font-size: 11px; }
+  .case-composer { gap: 8px; }
+  .case-measurements { max-width: none; }
+  .case-conditions { display: block; }
+  .case-condition-title { display: none; }
+  .case-condition-fields { gap: 6px; }
+  .case-condition-fields > label:only-child { display: block; }
+  .case-condition-fields > label:only-child select { margin-top: 3px; }
+  .case-schedule-top { display: block; }
+  .case-review-context > summary { padding-block: 8px; }
+}
+@media (max-width: 560px) {
+  .case-heading { padding: 8px 12px; gap: 8px; }
+  .case-inputs, .case-results { padding: 8px 12px; }
+  .case-entry-label > span { font-size: 11px; }
+  .case-input-tools { gap: 0 6px; }
+  .case-privacy { min-width: 130px; font-size: 11px; }
+  .case-clear > button { padding-inline: 8px; font-size: 12px; }
+}
+
+
+/* v38.16 — one compact result, more room for the doctor's working text. */
+.app-shell[data-workspace="true"] .header-inner { padding-block: 4px; max-width: 1920px; }
+.app-shell[data-workspace="true"] .brand-command-button { width: 44px; height: 44px; }
+.app-shell[data-workspace="true"] .command-brand-vector { width: 44px; height: 44px; }
+.app-shell[data-workspace="true"] .therapist-tools-wrap { padding: 4px 8px 0; }
+.app-shell[data-workspace="true"] .therapist-tools { padding: 2px 8px; gap: 2px 12px; border-radius: 8px; }
+.app-shell[data-workspace="true"] .vlk-workspace { gap: 8px; padding: 6px 8px 8px; }
+.app-shell[data-workspace="true"] .article-content { padding: 10px 12px; }
+.app-shell[data-workspace="true"] .article-header { padding-block: 6px; }
+.app-shell[data-workspace="true"] .article-header .article-header-stack { gap: 3px; }
+.app-shell[data-workspace="true"] .article-toolbar { row-gap: 4px; }
+.case-heading { align-items: center; padding-block: 6px; }
+.case-heading [data-slot="dialog-title"] { font-size: 21px; line-height: 1.4; }
+.case-entry-feedback:empty { display: none; }
+.case-results-heading { margin-bottom: 6px; }
+.case-results-heading h2 { font-size: 15px; }
+.case-aggregate { column-gap: 12px; border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); padding-inline: 8px; }
+.case-aggregate > li { --case-status-ink: var(--ink-soft); --case-status-bg: var(--surface-muted); }
+.case-aggregate > li[data-case-tone="restriction"] { --case-status-ink: var(--critical-ink); --case-status-bg: var(--critical-bg); }
+.case-aggregate > li[data-case-tone="attention"] { --case-status-ink: var(--warning-ink); --case-status-bg: var(--warning-bg); }
+.case-aggregate > li[data-case-tone="checked"] { --case-status-ink: var(--positive-ink); --case-status-bg: var(--positive-bg); }
+.case-aggregate .case-card-open { min-height: 62px; gap: 8px; padding: 8px 2px; }
+.case-aggregate .case-row-number { width: 18px; font-size: 11px; }
+.case-aggregate .case-row-icon { width: 16px; height: 16px; flex-shrink: 0; color: var(--case-status-ink); }
+.case-aggregate .case-card-title { color: var(--case-status-ink); font-size: 13px; line-height: 1.45; }
+.case-aggregate .case-row-reason { font-size: 11px; line-height: 1.4; }
+.case-aggregate .case-card-meta { display: flex; align-items: center; gap: 6px; color: var(--case-status-ink); }
+.case-aggregate .case-status-label { max-width: 95px; font-size: 11px; line-height: 1.35; }
+.case-aggregate .case-card-meta > svg { flex-shrink: 0; }
+.case-aggregate > li:has([aria-expanded="true"]) { background: var(--surface-muted); }
+.case-schedule-disclosure { margin-top: 8px; margin-bottom: 0; padding: 0; border-bottom: 0; }
+.case-schedule-disclosure > summary { min-height: 44px; padding-block: 10px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent-ink-strong); }
+.case-schedule-disclosure > section { padding-bottom: 8px; }
+.case-method { margin-top: 0; }
+@media (max-width: 760px) {
+  .case-aggregate { padding-inline: 8px; }
+  .case-aggregate .case-card-open { min-height: 58px; }
+  .case-aggregate .case-card-title { font-size: 14px; }
+  .case-aggregate .case-status-label { max-width: 88px; }
+}
+@media (min-width: 1024px) {
+  .app-shell[data-workspace="true"] .therapist-tools small { display: none; }
+}
+
+.case-result-block { border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); }
+.case-result-block .case-aggregate { border: 0; border-radius: 0; }
+.case-result-block .case-schedule-disclosure { margin: 0; padding-inline: 10px; border-bottom: 1px solid var(--hairline); }
+.case-schedule-disclosure > summary { display: flex; align-items: center; gap: 8px; list-style: none; }
+.case-schedule-disclosure > summary::-webkit-details-marker { display: none; }
+.case-schedule-summary-label { flex-shrink: 0; font-size: 12px; }
+.case-schedule-summary-badges { display: flex; flex: 1; flex-wrap: wrap; min-width: 0; gap: 4px; }
+.case-schedule-disclosure > summary > svg { flex-shrink: 0; width: 15px; height: 15px; }
+.case-schedule-disclosure[open] > summary > svg { transform: rotate(180deg); }
+.case-schedule-summary-badges .outcome-badge { white-space: normal; }
+
+/* v38.17 — three fields, one unbroken numbered TDV strip. */
+.case-minimal[data-vlk-dialog] { width: calc(100% - 24px); max-width: 800px; padding: 0; gap: 0; }
+.case-minimal .case-heading { padding: 8px 14px; }
+.case-minimal .case-heading [data-slot="dialog-title"] { font-size: 19px; }
+.case-minimal-body { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 18px; }
+.case-minimal-inputs { display: grid; grid-template-columns: minmax(0, 1fr) 110px 110px; gap: 12px; align-items: start; }
+.case-minimal-inputs > label { min-width: 0; font-size: 12px; }
+.case-minimal-inputs input { margin-top: 5px; min-height: 46px; padding: 9px 10px; font-size: 16px; }
+.case-minimal-points input { font-family: var(--font-code), monospace; }
+.case-tdv-strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; list-style: none; margin: 16px 0 0; padding: 0; }
+.case-tdv-strip > li { min-width: 0; }
+.case-tdv-number { display: grid; place-items: center; width: 100%; min-height: 44px; border: 1px dashed var(--hairline-strong); border-radius: 7px; background: var(--surface-muted); color: var(--ink-soft); font: 600 16px/1 var(--font-code), monospace; }
+.case-tdv-number[data-case-tone="restriction"] { color: var(--critical-ink); background: var(--critical-bg); border: 2px solid var(--critical-ink); }
+.case-tdv-number[data-case-tone="checked"] { color: var(--positive-ink); background: var(--positive-bg); border: 3px double var(--positive-ink); }
+.case-tdv-number:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+@media (max-width: 560px) {
+  .case-minimal .case-heading { padding: 6px 10px; }
+  .case-minimal-body { padding: 10px 10px 14px; }
+  .case-minimal-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .case-minimal-points { grid-column: 1 / -1; }
+  .case-tdv-strip { gap: 3px; margin-top: 14px; }
+  .case-tdv-number { min-height: 36px; border-radius: 5px; font-size: 12px; }
+}
+
+
+/* v38.18 — one essential Schedule footnote, separate from the destination-specific TDV strip. */
+.case-overall-status { margin: 8px 0 0; padding: 3px 6px; width: fit-content; max-width: 100%; border-radius: 4px; color: var(--ink-soft); font-size: 12px; line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+.case-overall-status > span { font-weight: 400; }
+.case-overall-status[data-overall-tone="critical"] { color: #b4141e; background: #ffe8e8; }
+.case-overall-status[data-overall-tone="warning"] { color: #805100; background: #fff2b4; }
+.case-overall-status[data-overall-tone="positive"] { color: var(--positive-ink); background: var(--positive-bg); }
+.dark .case-overall-status[data-overall-tone="critical"] { color: #ff989e; background: #401b20; }
+.dark .case-overall-status[data-overall-tone="warning"] { color: #ffe080; background: #3d310e; }
+.case-overall-status:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+/* ============================================================
+   v38.19 — полірування без зміни палітри та композиції
+   ============================================================ */
+
+/* v38.20 restores the single compact caption defined above. */
+
+/* 2. Приклади запитів стоять на одній вертикалі з карткою й сіткою спеціальностей. */
+.welcome-screen .home-search-examples { justify-content: flex-start; width: 100%; margin-top: 14px; }
+.welcome-screen .specialty-grid { margin-top: 18px; }
+
+/* 3. Плитка іконки спеціальності отримує тонку межу: силует перестає «плавати»
+   на картці, глибина лишається стриманою. */
+.welcome-screen .specialty-card .specialty-icon {
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+}
+.welcome-screen .specialty-card:hover .specialty-icon,
+.welcome-screen .specialty-card:focus-visible .specialty-icon { border-color: var(--hairline-strong); }
+
+/* 4. Поле вибору графи ТДВ більше не розтягується на всю ширину вікна:
+   поруч із підписом воно читається як елемент керування, а не як смуга. */
+.tdv-view-picker select { max-width: 340px; }
+
+/* v38.20 — one visible Schedule degree; scoped context and literal details. */
+.point-result-summary { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; max-width: min(210px, 100%); flex-shrink: 0; }
+.point-result-summary .outcome-badge { min-width: 0; max-width: 100%; }
+.point-context-summary { color: var(--ink-soft); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.point-norm-details { margin-top: 4px; }
+.point-norm-details > summary { display: list-item; min-height: 44px; padding: 11px 0; font-size: 12px; font-weight: 600; color: var(--accent-ink-strong); cursor: pointer; }
+.point-norm-details > summary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.point-norm-details[open] > [data-schedule-result] { margin-bottom: 10px; }
+@media (max-width: 640px) {
+  .article-content [data-point-row] > .point-result-summary { grid-column: 2; grid-row: 2; width: fit-content; max-width: 100%; }
+}
+
+/* ============================================================
+   v38.21 — активні умови, підказки ТДВ, порожні стани
+   ============================================================ */
+
+/* Кожна активна умова — окрема позначка; хрестик знімає лише її. */
+.active-filters { margin-top: 8px; border-top: 1px solid var(--hairline); padding-top: 8px; }
+.active-filters-count { margin: 0 0 6px; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+.active-filters-count strong { color: var(--foreground); }
+.active-filters ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.active-filters li { min-width: 0; max-width: 100%; }
+.active-filters button {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  min-height: 32px; padding: 4px 8px 4px 10px;
+  border: 1px solid var(--hairline-strong); border-radius: 999px;
+  background: var(--surface-muted); color: var(--accent-ink-strong);
+  font-size: 12px; font-weight: 600; line-height: 1.4;
+}
+.active-filters button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.active-filters button > svg { width: 13px; height: 13px; flex-shrink: 0; opacity: .72; }
+.active-filters button:hover { border-color: var(--accent-ink); background: var(--card); }
+.active-filters button:hover > svg { opacity: 1; }
+.active-filters button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+@media (pointer: coarse) { .active-filters button { min-height: 44px; } }
+
+/* Порожній стан називає причину й дає дію замість глухого «нічого не знайдено». */
+.list-empty { padding: 26px 16px; text-align: center; color: var(--ink-soft); font-size: 12px; line-height: 1.6; }
+.list-empty p { margin: 0 auto; max-width: 36ch; }
+.list-empty-title { margin-bottom: 4px; color: var(--foreground); font-size: 13px; font-weight: 600; }
+.list-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.list-empty-actions button {
+  min-height: 36px; padding: 6px 10px; border: 1px solid var(--hairline-strong);
+  border-radius: 7px; background: var(--card); color: var(--accent-ink-strong); font-size: 12px; font-weight: 600;
+}
+.list-empty-actions button:hover { border-color: var(--accent-ink); background: var(--surface-muted); }
+.list-empty-actions button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.list-empty-hint { margin-top: 10px; color: var(--ink-muted); font-size: 11px; }
+@media (pointer: coarse) { .list-empty-actions button { min-height: 44px; } }
+
+/* Номер ТДВ — кнопка підказки: та сама геометрія, додані стани. */
+.case-tdv-number { cursor: pointer; transition: border-color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard); }
+.case-tdv-number:hover { border-color: var(--accent-ink); }
+.case-tdv-number[aria-expanded="true"] { border-style: solid; border-color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-ink); }
+
+/* Підказка стоїть під рядом номерів і не перекриває поля введення. */
+.case-tdv-hint {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px 8px;
+  margin: 8px 0 0; padding: 8px 8px 9px 10px;
+  border: 1px solid var(--hairline-strong); border-radius: 8px;
+  background: var(--surface-muted); color: var(--ink-soft);
+  font-size: 12px; line-height: 1.5; overflow-wrap: anywhere;
+}
+.case-tdv-hint strong { grid-column: 1; color: var(--foreground); font-weight: 600; }
+.case-tdv-hint > span { grid-column: 1; }
+.case-tdv-hint > button { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 30px; height: 30px; margin: -2px -2px 0 0; border-radius: 7px; color: var(--ink-soft); }
+.case-tdv-hint > button > svg { width: 14px; height: 14px; }
+.case-tdv-hint > button:hover { background: var(--card); color: var(--foreground); }
+.case-tdv-hint > button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.case-tdv-hint[data-case-tone="restriction"] { border-color: var(--critical-ink); }
+.case-tdv-hint[data-case-tone="checked"] { border-color: var(--positive-ink); }
+@media (pointer: coarse) { .case-tdv-hint > button { width: 44px; height: 44px; } }
+
+/* Номер ТДВ став кнопкою підказки, тому на дотику висота цілі зростає до 44 px.
+   Ширину тримає сам ряд: усі 12 номерів лишаються в одному рядку без
+   горизонтального прокручування навіть на 320 px, а 26×44 — більше за мінімум
+   WCAG 2.5.8 (24×24). */
+@media (pointer: coarse) {
+  .case-tdv-number { min-height: 44px; }
 }

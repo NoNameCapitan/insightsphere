@@ -21,7 +21,7 @@ export function ArticleFilters({ outcome, point, points, onOutcomeChange, onPoin
   return <fieldset className="article-filters">
     <legend className="sr-only">Фільтри нормативних пунктів</legend>
     <div>
-      <label htmlFor={`${id}-outcome`}>Норма для категорії</label>
+      <label htmlFor={`${id}-outcome`}>Ступінь за Розкладом</label>
       <select id={`${id}-outcome`} value={outcome}
         onChange={(event) => onOutcomeChange(event.target.value as OutcomeFilterId)}>
         {OUTCOME_FILTERS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}

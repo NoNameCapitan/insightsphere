@@ -90,12 +90,12 @@ test('education distinguishes TDV 9/10 and never treats a blank as fit, across e
   assert.equal(resolveReviewContext('13',r,ctx(EDUCATION,'III',10)).label,'Вступ · звірте вимоги');
 });
 
-test('filters use the same contextual point outcome, with no change to literal rule data', () => {
+test('fitness filters use the Schedule while contract restriction remains separate, with no literal data change', () => {
   const r=rule('14','б'), original=JSON.stringify(r);
   const result=resolveReviewContext('14',r,ctx(CONTRACT));
-  assert.equal(matchesRuleFilters(r,'б','unfit',result.outcome),true);
-  assert.equal(matchesRuleFilters(r,'б','limited',result.outcome),false);
-  assert.equal(matchesRuleFilters(r,'в','unfit',result.outcome),false);
+  assert.equal(matchesRuleFilters(r,'б','unfit',result.scheduleText),false);
+  assert.equal(matchesRuleFilters(r,'б','limited',result.scheduleText),true);
+  assert.equal(matchesRuleFilters(r,'в','unfit',result.scheduleText),false);
   assert.equal(JSON.stringify(r),original);
 });
 

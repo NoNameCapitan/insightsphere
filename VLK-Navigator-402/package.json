@@ -22,10 +22,12 @@
     "@base-ui/react": "^1.7.0",
     "@hookform/resolvers": "^5.7.1",
     "@shadcn/react": "^0.3.0",
+    "@vercel/blob": "2.8.2",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
+    "diff": "9.0.0",
     "drizzle-orm": "0.45.2",
     "embla-carousel-react": "^8.6.0",
     "input-otp": "^1.4.2",
@@ -64,5 +66,5 @@
     "wrangler": "4.92.0"
   },
   "type": "module",
-  "displayName": "VLK \u041d\u0430\u0432\u0456\u0433\u0430\u0442\u043e\u0440 \u2014 402 Assist"
+  "displayName": "VLK Навігатор — 402 Assist"
 }

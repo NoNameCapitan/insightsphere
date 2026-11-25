@@ -14,7 +14,7 @@ test('schedule outcomes are exact per point; no-row TDV does not hide 39a unfit 
  const a=schedule('39а')[0];assert.equal(a.classification.kind,'unfit');assert.equal(a.result.outcome,ARTICLE_RULES['39'][0].outcome);
  const b=schedule('28б')[0];assert.equal(b.classification.kind,'limited');assert.match(b.result.outcome,/частинах забезпечення/);
  const d=draft('28б',{height:'180',weight:'80',vehicleRole:'crew'}),column=evaluateCase(d)[0],original=JSON.stringify(column);
- assert.equal(column.status,'no-detected-restriction');assert.equal(caseCardView(column,d).tone,'checked');assert.equal(scopeCaseDestination(caseCardView(column,d),schedule('28б')).tone,'neutral');assert.equal(JSON.stringify(column),original);
+ assert.equal(column.status,'no-detected-restriction');assert.equal(caseCardView(column,d).tone,'neutral');assert.equal(caseCardView(column,d).heading,'Умова для водія не застосовується');assert.equal(scopeCaseDestination(caseCardView(column,d),schedule('28б')).tone,'neutral');assert.equal(JSON.stringify(column),original);
  for(const col of evaluateCase(draft('39а')))assert.ok(col.findings.some(f=>f.kind==='no-row'));
 });
 
@@ -46,11 +46,11 @@ test('conservative colour gate preserves raw findings and never conceals mixed/u
  }
 });
 
-test('Case uses the active examination context with distinct schedule and TDV regions and literal disclosures',()=>{
+test('minimal Case retains the active examination safety gate without schedule controls or badges',()=>{
  const ui=read('components/vlk/case-dialog.tsx'),page=read('app/page.tsx');
  assert.match(page,/reviewContext=\{reviewContext\} onReviewContextChange=\{changeReviewContext\}/);
- assert.match(ui,/caseScheduleOutcomes\(previewDraft.points, reviewContext\)/);assert.match(ui,/scopeCaseDestination/);
- assert.match(ui,/case-schedule-heading/);assert.match(ui,/item.result\?\.scheduleText/);assert.match(ui,/label=\{item.result\?\.label\}/);
- assert.match(ui,/Категорію «обмежено придатний» не застосовуємо/);assert.doesNotMatch(ui,/strictestOutcome/);
- assert.match(ui,/ReviewContextControls context=\{reviewContext\}/);
+ assert.match(ui,/caseScheduleOutcomes\(parsed.points, reviewContext\)/);
+ assert.match(ui,/scopeCaseDestination\(caseCardView\(column, evaluatedDraft\), schedule\)/);
+ assert.doesNotMatch(ui,/strictestOutcome|<OutcomeBadge|<ReviewContextControls|case-review-context/);
+ assert.match(ui,/measurementsInvalid \|\| view.tone === 'attention' \|\| !overall.canShowTdvGreen \? 'neutral' : view.tone/);
 });

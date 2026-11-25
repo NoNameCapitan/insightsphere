@@ -64,6 +64,15 @@ export function caseCardView(column: CaseColumn, draft: CaseDraft): CaseCardView
     tone: 'neutral', heading: 'Звірте висновок Розкладу',
     summary: missingRows.length && !blankCells.length ? 'Відповідного рядка ТДВ немає. Це не підтверджує придатність; звірте Розклад і пояснення.' : 'У цій графі немає заповненої позначки для всіх введених пунктів.', prompts, sourceNote,
   };
+  // An address-specific prohibition becoming inapplicable is not a positive allowance.
+  // Independent numerical checks remain in findings, but cannot turn this absence into green.
+  const inapplicable = findings.filter(f => f.kind === 'not-applicable');
+  if (column.status === 'no-detected-restriction' && inapplicable.length) return {
+    tone: 'neutral', heading: inapplicable.every(f => f.mark === 'КРП-НП') ? 'Умова КРП не застосовується'
+      : inapplicable.every(f => f.mark === 'водії - НП') ? 'Умова для водія не застосовується' : 'Адресна умова не застосовується',
+    summary: 'За вказаним контекстом ця адресна заборона не застосована. Це не підтверджує допуск до призначення; числові перевірки та всі інші підстави наведено нижче.',
+    prompts, sourceNote,
+  };
   if (column.status === 'no-detected-restriction') return {
     tone: 'checked', heading: draft.points.length ? 'За введеними даними обмежень ТДВ не виявлено' : 'Введені показники у числових межах ТДВ',
     summary: draft.points.length ? 'Перевірено лише наведені позначки та числові межі. Інші вимоги до призначення перевіряються окремо.' : 'Перевірено лише наявні числові межі. Статті та пункти ще не додані.', prompts, sourceNote,
@@ -89,6 +98,7 @@ export function caseRowReason(column: CaseColumn, view: CaseCardView): string {
   if (view.tone === 'attention') return view.prompts.filter(p => p.target !== 'points').map(p => ({
     height: 'Потрібен зріст', weight: 'Потрібна вага', role: 'Водій чи член екіпажу?', factor: 'Робота з КРП?', points: '',
   })[p.target]).join(' · ') || 'Потрібна звірка умови';
+  if (view.tone === 'neutral' && column.status === 'no-detected-restriction' && column.findings.some(f => f.kind === 'not-applicable')) return view.heading;
   if (view.heading === 'Перевірено окремі критерії') return 'Лише окремі критерії ТДВ · звірте Розклад';
   if (view.tone === 'neutral') return view.heading === 'Очікує введення' ? 'Додайте статті / показники' :
     column.findings.some(f => f.kind === 'no-row') ? 'Немає рядка ТДВ' : column.findings.some(f => f.kind === 'blank-cell') ? 'Порожня клітинка ТДВ' : 'Перевірку не завершено';

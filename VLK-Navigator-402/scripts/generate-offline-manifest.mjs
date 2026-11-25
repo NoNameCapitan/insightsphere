@@ -16,7 +16,10 @@ async function filesAt(directory) {
   }));
   return groups.flat().sort();
 }
-const files = await filesAt(assetRoot);
+// App Router does not load these Pages Router manifests. Their build-id directory
+// differs between local and Vercel builds; including them can prevent atomic PWA install.
+const files = (await filesAt(assetRoot)).filter((file) => target !== "next" ||
+  !/^_[a-zA-Z]+Manifest\.js$/.test(path.basename(file)));
 if (!files.some((f) => f.endsWith(".js")) || !files.some((f) => f.endsWith(".css"))) {
   throw new Error("Build assets are incomplete; refusing to publish an offline manifest");
 }

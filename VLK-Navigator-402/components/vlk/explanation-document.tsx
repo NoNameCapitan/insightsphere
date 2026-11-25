@@ -66,8 +66,8 @@ function ExplanationTable({ table, paragraphs, query, expandable = true, literal
   const title = paragraphs[table.start + 1];
   return <section className="my-3 min-w-0 rounded-lg border border-border bg-card p-2">
     <div className="mb-2 flex items-start justify-between gap-2">
-      <h4 data-source-index={table.start} className="text-sm font-semibold leading-6 text-foreground">
-        <ExplanationText literalFind={literalFind} text={paragraphs[table.start]} query={query} /> · <span data-source-index={table.start + 1}><ExplanationText literalFind={literalFind} text={title} query={query} /></span>
+      <h4 className="text-sm font-semibold leading-6 text-foreground">
+        <span data-source-index={table.start}><ExplanationText literalFind={literalFind} text={paragraphs[table.start]} query={query} /></span> · <span data-source-index={table.start + 1}><ExplanationText literalFind={literalFind} text={title} query={query} /></span>
       </h4>
       {expandable ? <Dialog>
         <DialogTrigger asChild><Button size="sm" variant="outline" className="min-h-11 shrink-0"
@@ -75,7 +75,7 @@ function ExplanationTable({ table, paragraphs, query, expandable = true, literal
         <VlkDialogContent variant="fullscreen" className="table-fullscreen flex flex-col gap-0 overflow-hidden p-0" showCloseButton={false}>
           <DialogHeader className="flex-row items-start justify-between border-b border-border p-3 text-left">
             <div className="min-w-0"><DialogTitle className="text-sm leading-5">Таблиця {table.number} · {title}</DialogTitle>
-              <DialogDescription>Дослівні фрагменти Додатка 2 · редакція 22.08.2025</DialogDescription></div>
+              <DialogDescription className="sr-only">Таблицю можна прокручувати горизонтально.</DialogDescription></div>
             <DialogClose asChild><Button variant="outline" className="min-h-11 shrink-0"><X />Закрити</Button></DialogClose>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-auto p-2 sm:p-4"><TableGrid table={table} paragraphs={paragraphs} query={query} literalFind={literalFind} /></div>
@@ -103,7 +103,7 @@ export function ExplanationDocument({
   if (collapsible) return <ExplanationSections key={`${article}-${query}-${focusIndex ?? "start"}`} article={article} paragraphs={paragraphs} query={query} excerpt={excerpt} comfortable={comfortable} expandableTables={expandableTables} focusIndex={focusIndex} literalFind={literalFind} />;
   return <>{explanationBlocks(article, paragraphs, excerpt).map((block) => block.kind === "table"
     ? <ExplanationTable key={`table-${block.table.number}`} table={block.table} paragraphs={paragraphs} query={query} expandable={expandableTables} literalFind={literalFind} />
-    : <p key={block.index} className={`vlk-normative whitespace-pre-line text-foreground ${comfortable ? "text-base leading-7" : "text-xs leading-5"}`}><ExplanationText literalFind={literalFind} text={paragraphs[block.index]} query={query} /></p>)} </>;
+    : <p key={block.index} data-source-index={block.index} className={`vlk-normative whitespace-pre-line text-foreground ${comfortable ? "text-base leading-7" : "text-xs leading-5"}`}><ExplanationText literalFind={literalFind} text={paragraphs[block.index]} query={query} /></p>)} </>;
 }
 
 function ExplanationSections({ article, paragraphs, query, excerpt, comfortable, expandableTables, focusIndex, literalFind = false }: {
@@ -200,8 +200,8 @@ export function FullExplanationDialog({ article, paragraphs, query = "", sourceU
           <DialogTitle className="text-base leading-6">
             Повне офіційне пояснення до статті {article}
           </DialogTitle>
-          <DialogDescription>
-            Додаток 2 · дослівно · {fragmentCountLabel(paragraphs.length)} · редакція 22.08.2025
+          <DialogDescription className="sr-only">
+            Повний текст пояснення з пошуком і копіюванням.
           </DialogDescription>
           <DialogClose asChild>
             <Button variant="outline" className="absolute right-3 top-3 min-h-11 shrink-0">
@@ -221,18 +221,18 @@ export function FullExplanationDialog({ article, paragraphs, query = "", sourceU
               }} />
           </div>
           {findQuery.trim() ? <div className="reader-find-results">
-            <span role="status">{matches.length ? `${currentMatch + 1} / ${matches.length} фрагм.` : "Збігів немає"}</span>
+            <span role="status">{matches.length ? `Результат ${currentMatch + 1} із ${matches.length}` : "Збігів немає"}</span>
             <button type="button" disabled={!matches.length} onClick={() => moveMatch(-1)} aria-label="Попередній збіг"><ChevronUp className="size-4" /></button>
             <button type="button" disabled={!matches.length} onClick={() => moveMatch(1)} aria-label="Наступний збіг"><ChevronDown className="size-4" /></button>
-          </div> : selectedPoint ? <p className="reader-point-location">
-            {pointStart !== undefined ? (selectedPoint === "—" ? "Стаття без поділу на пункти" : `Відкрито розділ пункту «${selectedPoint}»`) : `Окремий розділ пункту «${selectedPoint}» не виділено; відкрито повний текст`}
+          </div> : selectedPoint && selectedPoint !== "—" ? <p className="reader-point-location">
+            {pointStart !== undefined ? `Відкрито розділ пункту «${selectedPoint}»` : `Окремий розділ пункту «${selectedPoint}» не виділено; відкрито повний текст`}
           </p> : null}
           {pointStart !== undefined && selectedPoint !== "—" && findQuery ? <button type="button" className="reader-return-point"
             onClick={() => { setFindQuery(""); setMatchCursor(0); setJumpRequest((value) => value + 1); }}>До пункту «{selectedPoint}»</button> : null}
         </div>
         <div ref={readerRef} data-reader-focus-index={focusIndex} className="min-h-0 flex-1 overflow-y-auto bg-background p-3 scrollbar-thin sm:p-5">
-          <article className="mx-auto max-w-5xl space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6">
-            <ExplanationDocument article={article} paragraphs={paragraphs} query={findQuery || query} comfortable collapsible focusIndex={focusIndex} literalFind={Boolean(findQuery.trim())} />
+          <article className="explanation-continuous mx-auto max-w-4xl space-y-3">
+            <ExplanationDocument article={article} paragraphs={paragraphs} query={findQuery || query} comfortable literalFind={Boolean(findQuery.trim())} />
           </article>
         </div>
         <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-background px-3 py-2 sm:px-4">

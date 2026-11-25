@@ -66,8 +66,8 @@ const GRIDS: Readonly<Record<string, ExplanationGrid[]>> = {
       [cell(236, 4)], ...rows(237, 248, 4), [cell(249, 4)], ...rows(250, 265, 4),
       [cell(266, 4)], ...rows(267, 274, 4), [cell(275, 4)],
     ]),
-    grid(10, 294, 318, 4, rows(296, 303, 4), [
-      ...rows(304, 315, 4), row(316, 317, 318, -1),
+    grid(10, 294, 319, 4, rows(296, 303, 4), [
+      ...rows(304, 315, 4), row(316, 317, 318, 319),
     ]),
   ],
   "39": [grid(11, 1, 31, 4, [
@@ -107,7 +107,7 @@ const GRIDS: Readonly<Record<string, ExplanationGrid[]>> = {
 // Rebuild metadata and fixtures together after an independently verified edition change.
 const TABLE_SIGNATURES: Readonly<Record<number, string>> = {
   1: "d3e467ea", 2: "f1dbb8f0", 3: "a5150dc0", 4: "e56f31c3", 5: "712201d4",
-  6: "234b0540", 7: "df14fcc0", 8: "c5219802", 9: "7e6f0470", 10: "b5abf514",
+  6: "234b0540", 7: "df14fcc0", 8: "c5219802", 9: "7e6f0470", 10: "2e80f01",
   11: "8a26a25a", 12: "78a9abfe", 13: "7b8304ef", 14: "73b8ee78", 15: "7cebafe8",
   16: "9d5f9ab9", 17: "a48bd9e5", 18: "ce6cd36c", 19: "7e7f6124",
 };

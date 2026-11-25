@@ -37,12 +37,15 @@ test("active filters expose their match count and reset outside the collapsed se
   const sidebar = page.slice(page.indexOf('<aside className="command-sidebar'), page.indexOf('</aside>'));
   const filterStart = sidebar.indexOf('data-sidebar-section="filters"');
   const settingsEnd = sidebar.indexOf('</details>', filterStart);
-  assert.ok(sidebar.indexOf('Збіги: {filteredCount} із {baseArticles.length}') > settingsEnd);
-  assert.ok(sidebar.indexOf('aria-label="Скинути фільтри пунктів"') > settingsEnd);
+  // v38.21: лічильник лишився поза згорнутим блоком, а зняття стало окремим
+  // для кожної активної умови — одна позначка знімає лише себе.
+  assert.ok(sidebar.indexOf('Збіги за Розкладом: <strong>{filteredCount}</strong> із {baseArticles.length}') > settingsEnd);
+  assert.ok(sidebar.indexOf('aria-label={`Зняти фільтр ступеня') > settingsEnd);
+  assert.ok(sidebar.indexOf('aria-label={`Зняти фільтр пункту') > settingsEnd);
   assert.match(sidebar, /listIndex === filteredCount && dimmed/);
   assert.match(sidebar, /Інші статті · поза фільтром/);
-  assert.match(page, /Решта статей доступна нижче/);
-  assert.match(page, /Усі пункти доступні\. Фільтр не визначає придатність/);
+  assert.match(page, /Збіги за Розкладом/);
+  assert.match(page, /За Розкладом · усі пункти доступні/);
 });
 
 test("point jumps use actual headings, including numbered headings, and never infer a section", () => {

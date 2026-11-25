@@ -98,20 +98,22 @@ test('an explicit mark, metric breach and missing sources all survive one combin
 
 test('case state remains temporary and resets with both local and cross-tab session reset', () => {
   const page=read('app/page.tsx'),ui=read('components/vlk/case-dialog.tsx'),logic=read('lib/vlk-case.ts');
-  assert.doesNotMatch(ui+logic,/localStorage|sessionStorage|fetch\(|sendBeacon|clipboard|window\.open|pushState|replaceState|URLSearchParams/);
+  // User-initiated paste may read event.clipboardData; never access the system clipboard or export case data.
+  assert.doesNotMatch(ui+logic,/localStorage|sessionStorage|fetch\(|sendBeacon|navigator\.clipboard|clipboardData\.setData|writeText\(|write\(|window\.open|pushState|replaceState|URLSearchParams/);
   assert.match(page,/const \[caseDraft, setCaseDraft\] = useState\(emptyCaseDraft\)/);
   const reset=page.split('const resetSessionView = useCallback(')[1].split('}, [resetToHome, workspaceHistory]')[0];
   for(const required of ['setCaseDraft(emptyCaseDraft())','setCaseOpen(false)','setCaseEpoch(current => current + 1)'])assert.ok(reset.includes(required));
   assert.match(page,/<CaseDialog key=\{caseEpoch\}/);assert.match(page,/event.key === SESSION_RESET_KEY && event.newValue\) resetSessionView\(\)/);
-  assert.match(ui,/draft.vehicleRole !== 'unknown' \|\| draft.harmfulFactor !== 'unknown'/);
+  assert.match(ui,/vehicleRole: 'unknown', harmfulFactor: 'unknown'/);
   for(const storageFile of ['lib/vlk-session.ts','lib/vlk-workspace-history.ts','lib/vlk-local-storage.ts'])assert.doesNotMatch(read(storageFile),/caseDraft|CaseDraft|casePoints|vehicleRole|harmfulFactor/);
 });
 
-test('case UI exposes every source and missing-data caveat, with compact accessible navigation', () => {
+test('minimal case exposes source-aware reasons through numeric status accessibility with one essential caption', () => {
   const ui=read('components/vlk/case-dialog.tsx'),css=read('app/globals.css');
-  for(const token of ['Усі 12 граф ТДВ','Не постанова ВЛК','Висновок приймає ВЛК','Повна назва графи · дослівно','column.findings.map','view.heading','view.sourceNote','Додаткові умови водолазних посад не перевірено.'])assert.ok(ui.includes(token),token);
+  for(const token of ['ТДВ · усі 12 граф','Не постанова ВЛК','CASE_DESTINATIONS[index].title','caseRowReason(column, view)','Додаткові умови водолазних посад не перевірено'])assert.ok(ui.includes(token),token);
   assert.match(ui,/inputMode="decimal"/);assert.match(ui,/onOpenAutoFocus=/);assert.match(ui,/aria-label="Закрити випадок"/);
-  assert.match(css,/\.case-card-open \{[^}]*min-width: 0/);
-  assert.match(css,/\.case-layout \{[^}]*display: block;[^}]*overflow-y: auto/);
+  // Доступна назва номера лишається повним описом; підказка відкривається дією.
+  assert.match(ui,/aria-label=\{description\} aria-expanded=/);
+  assert.doesNotMatch(ui,/<p(?! className="(?:sr-only|case-overall-status|case-tdv-hint)")|<details|<table|<select/);
   assert.doesNotMatch(css,/\[data-case-status="insufficient"\][^}]*positive/);
 });

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "diffNormalization": "CRLF to LF only; original TXT hashes preserved",
+  "edition": "2026-10-09",
+  "future": false,
+  "baseEdition": "2025-08-22",
+  "baseHash": "41e68b08063bebe14f388d2626947e6c656e903f5eda73319a772f3af59b3a58",
+  "scope": "Картка та TXT; окремі DOCX-додатки, зокрема ТДВ, не перевірені. TXT не замінює таблиці.",
+  "urls": {
+    "card": "https://data.rada.gov.ua/laws/card/z1109-08.json",
+    "current": "https://data.rada.gov.ua/laws/show/z1109-08.txt",
+    "source": "https://data.rada.gov.ua/laws/show/z1109-08/ed20261009.txt",
+    "base": "https://data.rada.gov.ua/laws/show/z1109-08/ed20250822.txt"
+  },
+  "files": {
+    "card.json": "51aa0e6dc98f9d50bcf8f66d504d1132a82bdfdbe5a93265736e3dbe046ea423",
+    "source.txt": "f272749b96db0fb8154cfa6bcf5c9c421b38bc381bec4a7f75df935d5d7687db",
+    "base.txt": "df03b29ddfb1d79593e5d3f2191e6619fe6fa87c6fdb1699bfca2e09f7cb7adb",
+    "diff.txt": "f8c129380b7d1dd556018d977f8eebc01282775fb9c0f1e2eb41ff10a1b9aac9"
+  }
+}

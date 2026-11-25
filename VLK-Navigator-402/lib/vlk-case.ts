@@ -28,13 +28,31 @@ export function addCasePoints(current: readonly CasePoint[], incoming: readonly 
 export function parseCasePoints(raw: string): { points: CasePoint[]; errors: string[] } {
   if (!raw.trim()) return { points: [], errors: ['Введіть номер статті та пункт, наприклад 39б.'] };
   if (raw.length > 600) return { points: [], errors: ['Додайте коротший перелік статей і пунктів.'] };
-  const text = raw.trim().toLocaleLowerCase('uk').replace(/(\d)\s+([абвг])/gu, '$1$2');
-  const tokens = text.match(/\d+[абвг]?|[^\s,;]+/gu) ?? [];
+  // Вставлення з документа чи листа приносить переноси рядків, табуляції,
+  // слеші, крапки, тире й префікси «ст.»/«п.». Це питання введення, а не норми:
+  // текст у полі лишається таким, як його ввели, змінюється лише розбір.
+  // Only consume a label when a number follows: a dangling «ст.» is an error, not decoration.
+  const text = raw.trim().toLocaleLowerCase('uk')
+    .replace(/(\d)\s*[.\-–—]?\s*([абвг])(?![а-яіїєґ'’])/gu, '$1$2')
+    .replace(/(?<=[0-9абвг])\s*[/\\|·•–—-]\s*(?=\d)/gu, ', ')
+    .replace(/(^|[\s,;])(?:статті|стаття|ст|пункти|пункт|пп|п)\.?\s*(?=\d)/gu, '$1');
+  const tokens = text.match(/\d+[абвгa-z]?|[^\s,;]+/gu) ?? [];
   if (!tokens.length) return { points: [], errors: ['Введіть номер статті та пункт, наприклад 39б.'] };
   const points: CasePoint[] = [], errors: string[] = [];
   for (const token of tokens) {
     const match = /^([1-9]\d?)([абвг])?$/u.exec(token);
-    if (!match) { errors.push(`«${token}»: використайте формат 39б з українською літерою пункту.`); continue; }
+    if (!match) {
+      // Латинська «a» не відрізняється на вигляд від української «а»: помилку
+      // треба назвати прямо, інакше лікар шукатиме неіснуючу ваду в номері.
+      const latin = /^([1-9]\d?)([a-z])$/u.exec(token);
+      if (latin) {
+        errors.push(latin[2] === 'a'
+          ? `«${token}»: це латинська «a». Для пункту «а» потрібна українська літера: ${latin[1]}а.`
+          : `«${token}»: літера пункту має бути українською — а, б, в або г.`);
+        continue;
+      }
+      errors.push(`«${token}»: використайте формат 39б з українською літерою пункту.`); continue;
+    }
     const [, article, letter] = match;
     const rules = ARTICLE_RULES[article];
     if (!rules) { errors.push(`Статті ${article} немає в корпусі.`); continue; }
