@@ -1,0 +1,81 @@
+name: Перевірки VLK Навігатора
+# Кожен push і PR проходять те саме, що й локально перед випуском.
+# Окремим завданням — збірка з чистого git-архіву: саме бракуючий у ньому файл
+# зупинив збірку v38.26, і робоча тека цього не показувала.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vlk-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: lint · types · тести · обидві збірки
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      # npm test сам виконує збірку vinext, а потім проганяє tests/*.test.mjs.
+      - run: npm test
+      - run: npm run build:next
+
+  clean-archive:
+    name: збірка з чистого архіву
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Розпакувати git-архів і зібрати лише з нього
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/clean"
+          git archive HEAD | tar -x -C "${RUNNER_TEMP}/clean"
+          cd "${RUNNER_TEMP}/clean"
+          npm ci
+          npx tsc --noEmit
+          npm run build:next
+
+  e2e:
+    name: наскрізні шляхи в браузері
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      # Playwright свідомо не в package-lock.json: він потрібен лише цьому
+      # завданню, тож ставиться без запису в lock-файл.
+      - run: npm i --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:next
+      - run: npm run test:e2e
+
+  audit:
+    name: аудит залежностей (звітує, не блокує)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      # .npmrc вимикає аудит під час install, щоб той не падав через мережу.
+      # Тут він виконується окремо й лише показує стан.
+      - run: npm audit --omit=dev --audit-level=high

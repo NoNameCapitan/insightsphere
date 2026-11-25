@@ -2780,3 +2780,16 @@ input {
 }
 .context-help > a:hover { color: var(--accent-ink); }
 .context-help > a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+
+/* ============================================================
+   v38.28 — видимий стан звірки джерела
+   ============================================================ */
+
+/* Короткі констатації стану монітора в тому ж рядку, що й дати.
+   Кольору не додають: успадковують колір смуги, зокрема у стані data-alert. */
+.edition-ticker-note {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.edition-ticker-note-detected { font-weight: 600; }
