@@ -2633,7 +2633,6 @@ input {
 .point-norm-details { margin-top: 4px; }
 .point-norm-details > summary { display: list-item; min-height: 44px; padding: 11px 0; font-size: 12px; font-weight: 600; color: var(--accent-ink-strong); cursor: pointer; }
 .point-norm-details > summary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-.point-norm-details[open] > [data-schedule-result] { margin-bottom: 10px; }
 @media (max-width: 640px) {
   .article-content [data-point-row] > .point-result-summary { grid-column: 2; grid-row: 2; width: fit-content; max-width: 100%; }
 }
@@ -2706,3 +2705,78 @@ input {
 @media (pointer: coarse) {
   .case-tdv-number { min-height: 44px; }
 }
+
+/* ============================================================
+   v38.27 — коротший шлях до статті та преміальніша поверхня
+   ============================================================ */
+
+/* 1. Стрічка редакції: дві дати в одному рядку, різні за вагою.
+   Редакція корпусу — головна, дата звірки джерела — супровідна. */
+.edition-ticker-edition { font-weight: 600; color: var(--foreground); }
+.edition-ticker-dot { margin-inline: 6px; color: var(--hairline-strong); }
+
+/* 2. Дослівний результат Розкладу стоїть над згорнутими деталями:
+   відповідь видно без додаткового кліку, аркуш не розростається. */
+.point-schedule-result {
+  margin-bottom: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--accent-ink);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.point-schedule-result > p:first-child { letter-spacing: .01em; text-transform: none; }
+.point-schedule-result .vlk-normative { color: var(--foreground); overflow-wrap: anywhere; }
+
+/* 3. На вузькому екрані смуга розрахунків не стоїть між лікарем і реєстром:
+   у списку статей її приховано, у вкладці читання вона лишається. */
+@media (max-width: 1023px) {
+  .app-shell:has(#vlk-panel-list[data-active="true"]) .therapist-tools-wrap { display: none; }
+}
+
+/* 4. Щільніша шапка реєстру: та сама інформація, менше висоти до першої статті. */
+@media (max-width: 1023px) {
+  .sidebar-heading { display: none; }
+}
+
+.command-sidebar .sidebar-controls { padding: 6px 8px; }
+.sidebar-fold > summary { min-height: 40px; padding: 5px 3px; }
+.sidebar-fold-body { padding: 0 3px 7px; }
+@media (pointer: coarse) {
+  .sidebar-fold > summary { min-height: 44px; }
+}
+
+/* 5. Преміальна поверхня: тонші межі, м'якша глибина, точніші стани.
+   Палітра й розміри шрифтів не змінюються. */
+.command-sidebar [data-article-row] { transition: background-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-base) var(--ease-draw), border-color var(--dur-fast) var(--ease-standard); }
+.command-sidebar [data-article-row]:hover { border-color: var(--hairline-strong); }
+.command-sidebar [data-article-row][aria-current="true"] { box-shadow: inset 3px 0 0 var(--primary), var(--shadow-soft); }
+.specialty-card { transition: border-color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-base) var(--ease-draw); }
+.welcome-screen .specialty-card:hover { box-shadow: 0 10px 28px -20px color-mix(in srgb, var(--foreground) 45%, transparent), var(--shadow-soft); }
+.welcome-screen .specialty-card:active { transform: translateY(0.5px); }
+
+/* 6. Порожній аркуш читання показує той самий шлях, що й головний екран.
+   Власний клас, бо .start-steps пофарбований під темну плашку героя. */
+.reader-path-steps {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px;
+  list-style: none; margin: 14px auto 0; padding: 0;
+  color: var(--ink-soft); font-size: 12px; line-height: 1.6;
+}
+.reader-path-steps li { display: inline-flex; align-items: center; gap: 6px; }
+.reader-path-steps li > span {
+  display: grid; place-items: center; width: 20px; height: 20px;
+  border: 1px solid var(--hairline-strong); border-radius: 50%;
+  font-family: var(--font-code), monospace; font-size: 11px; font-weight: 600;
+  color: var(--accent-ink-strong);
+}
+
+/* 7. Посилання на офіційне джерело всередині «Як обрати графу» виглядало як
+   звичайний текст і мало висоту рядка. Тепер це видиме посилання з ціллю
+   для дотику — тими самими засобами, що й .context-source. */
+.context-help > a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--accent-ink-strong); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.context-help > a:hover { color: var(--accent-ink); }
+.context-help > a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }

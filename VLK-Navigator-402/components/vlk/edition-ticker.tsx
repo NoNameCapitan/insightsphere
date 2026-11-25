@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FileClock } from "lucide-react";
 import recordedState from "@/monitor/state.json";
+import { EDITION } from "@/lib/vlk-sample-data";
 
 /** Show the source check date, never the attempted check or medical edition date. */
 export function EditionTicker() {
@@ -32,7 +33,11 @@ export function EditionTicker() {
       <span className="edition-ticker-icon" aria-hidden="true"><FileClock className="size-3.5" /></span>
       <div className="edition-ticker-viewport">
         <span className="edition-ticker-copy">
-          {date ? <>Остання перевірка наказу: <time dateTime={checkedAt ?? undefined}>{date}</time></> : "Дату перевірки не отримано"}
+          {/* Дві різні дати поруч: яку редакцію читає лікар і коли востаннє
+              звіряли джерело. Друга не підтверджує чинності першої. */}
+          <span className="edition-ticker-edition">Корпус: редакція {EDITION}</span>
+          <span aria-hidden="true" className="edition-ticker-dot">·</span>
+          {date ? <>джерело звірено <time dateTime={checkedAt ?? undefined}>{date}</time></> : "дату звірки не отримано"}
         </span>
       </div>
     </section>

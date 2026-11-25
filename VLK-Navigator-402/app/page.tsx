@@ -1228,7 +1228,9 @@ export default function Home() {
         <aside className="command-sidebar flex min-h-[440px] flex-col overflow-hidden rounded-2xl border border-[var(--hairline-strong)] bg-card text-foreground shadow-[var(--shadow-soft)] xl:min-h-0"
           id="vlk-panel-list" role="tabpanel" aria-labelledby="vlk-tab-list" data-mobile-panel="list" data-active={mobilePanel === "list"}>
           <div className="sidebar-controls shrink-0 border-b border-[var(--hairline)] p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
+            {/* На вузькому екрані цей рядок дублює вкладку «Список N», тому там
+                він ховається — висота віддається самому переліку статей. */}
+            <div className="sidebar-heading mb-2 flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">{query.trim() ? "Результати пошуку" : "Статті за спеціальністю"}</h2>
               <span className="sidebar-count" role="status" aria-live="polite">{articleCountLabel(listArticles.length)}</span>
             </div>
@@ -1582,12 +1584,15 @@ export default function Home() {
                               {nextControl ? <button type="button" className="context-next-action" onClick={() => showReviewControl(nextControl)}>
                                 {nextControl === "schedule-graph" ? "Обрати графу I–III" : "Уточнити призначення ТДВ"} <ArrowRight className="size-4" aria-hidden="true" />
                               </button> : null}
+                              {/* Дослівний результат Розкладу — це відповідь на питання лікаря,
+                                  тому він лишається на видноті. Контекст, ТДВ і джерела
+                                  далі згорнуті, щоб аркуш не розростався. */}
+                              <div data-schedule-result className="point-schedule-result">
+                                <p className="text-xs font-semibold text-[var(--ink-soft)]">Розклад · {scheduleGraph === "all" ? "графу не обрано" : `графа ${scheduleGraph}`} · дослівно</p>
+                                <p className="vlk-normative mt-1 text-sm leading-6">{contextual.scheduleText || "— (клітинка цієї графи порожня)"}</p>
+                              </div>
                               <details className="point-norm-details">
                                 <summary>Деталі та підстави</summary>
-                                <div data-schedule-result>
-                                  <p className="text-xs font-semibold text-[var(--ink-soft)]">Розклад · {scheduleGraph === "all" ? "графу не обрано" : `графа ${scheduleGraph}`} · дослівно</p>
-                                  <p className="vlk-normative mt-1 text-sm leading-6">{contextual.scheduleText || "— (клітинка цієї графи порожня)"}</p>
-                                </div>
                                 <ReviewContextResult article={selected.article} rule={rule} context={reviewContext} />
                                 <PointTdvDetails article={selected} point={rule.point} selectedColumn={tdvColumn} />
                                 <p className="context-hint">Читати разом із поясненням та ТДВ. Це не постанова ВЛК.</p>
@@ -1683,6 +1688,15 @@ export default function Home() {
                       ? `Запит «${query.trim()}» нічого не знайшов. Скоротіть його або введіть код МКХ-10 чи номер статті.`
                       : "Оберіть спеціальність або введіть запит.")}
                 </p>
+                {/* Той самий порядок роботи, що й на головному екрані: лікар
+                    бачить шлях і тоді, коли аркуш читання ще порожній. */}
+                {listArticles.length ? (
+                  <ol className="reader-path-steps" aria-label="Порядок роботи">
+                    <li><span>1</span>Знайдіть статтю</li>
+                    <li><span>2</span>Оберіть пункт</li>
+                    <li><span>3</span>Прочитайте пояснення</li>
+                  </ol>
+                ) : null}
               </div>
             </div>
           )}

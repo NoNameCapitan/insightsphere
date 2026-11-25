@@ -144,11 +144,15 @@ test("npm test використовує Node TypeScript stripping для .mjs �
 });
 
 test("стрічка редакції розділяє дату корпусу і дату перевірки джерела", () => {
-  assert.match(ticker, /Остання перевірка наказу:/);
-  assert.match(ticker, /Дату перевірки не отримано/);
+  // Обидві дати підписані й стоять поруч: редакція корпусу береться зі спільної
+  // константи EDITION, дата звірки джерела — з монітора. Жодна не видається за іншу.
+  assert.match(ticker, /import \{ EDITION \} from "@\/lib\/vlk-sample-data"/);
+  assert.match(ticker, /Корпус: редакція \{EDITION\}/);
+  assert.match(ticker, /джерело звірено /);
+  assert.match(ticker, /дату звірки не отримано/);
   assert.match(ticker, /recordedState\.checkedAt/);
   assert.doesNotMatch(ticker, /latest\.edition|attemptedAt/);
-  assert.doesNotMatch(ticker, /актуальн/i);
+  assert.doesNotMatch(ticker, /актуальн|чинн/i);
 });
 
 test("стрічка — статичний labelled region, без явного або implicit live-region", () => {
