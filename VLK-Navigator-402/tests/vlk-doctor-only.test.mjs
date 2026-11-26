@@ -39,7 +39,7 @@ test("the stored session keeps only viewing preferences", () => {
 });
 
 test("text exports keep the copy helpers and drop the draft builders", () => {
-  assert.deepEqual(Object.keys(report).sort(), ["buildPointWordingText", "buildReferenceText"]);
+  assert.deepEqual(Object.keys(report).sort(), ["buildCaseReferenceText", "buildPointWordingText", "buildReferenceText"]);
 });
 
 test("the workspace has two panels: the list and the reading pane", () => {

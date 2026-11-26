@@ -2793,3 +2793,58 @@ input {
   border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
 }
 .edition-ticker-note-detected { font-weight: 600; }
+
+/* ============================================================
+   v38.29 — Фаза 1: протокол, збережена чернетка, пресети, історія
+   ============================================================ */
+
+/* 1. Дві дії пункту стоять поруч і переносяться на вузькому екрані. */
+.case-point-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.copy-for-protocol { min-width: 0; }
+.manual-protocol-copy { width: min(100%, 700px); }
+@media (max-width: 640px) {
+  .case-point-entry > *, .copy-for-protocol, .copy-for-protocol > button { width: 100%; }
+  .copy-for-protocol > button { white-space: normal; }
+}
+
+/* 2. Запит в історії — одна поверхня з двох кнопок: відкрити й прибрати. */
+.search-history-item {
+  display: inline-flex; align-items: stretch; max-width: 100%;
+  border: 1px solid var(--hairline); border-radius: var(--radius-control);
+  background: var(--card);
+}
+.search-history-item:hover { background: var(--background); }
+.search-history-item > button:first-child { min-width: 0; }
+.search-history-item > button + button {
+  border-left: 1px solid var(--hairline);
+  font-size: 13px; line-height: 1;
+}
+@media (pointer: coarse) {
+  .search-history-item > button { min-height: 36px; }
+  .search-history-item > button + button { min-width: 36px; }
+}
+
+/* 3. Пресети параметрів: ряд компактних кнопок із позначеним активним. */
+.review-preset-label {
+  margin-bottom: 4px; color: var(--ink-soft);
+  font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+}
+.review-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.review-presets > button {
+  min-height: 32px; padding: 4px 9px;
+  border: 1px solid var(--hairline); border-radius: 999px; background: var(--card);
+  color: var(--accent-ink-strong); font-size: 11px; font-weight: 600;
+  transition: border-color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
+}
+.review-presets > button:hover { border-color: var(--hairline-strong); background: var(--surface-muted); }
+.review-presets > button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.review-presets > button[aria-pressed="true"] {
+  border-color: var(--primary); background: var(--secondary); color: var(--secondary-foreground);
+}
+.review-preset-summary { margin: 6px 0 10px; color: var(--ink-muted); font-size: 11px; line-height: 1.5; }
+@media (pointer: coarse) {
+  .review-presets > button { min-height: 44px; }
+}
+
+/* 4. Дії випадку під смугою ТДВ, із застереженням про сховище. */
+.case-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }

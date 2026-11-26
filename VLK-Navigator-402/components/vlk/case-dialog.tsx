@@ -8,7 +8,11 @@ import { VlkDialogContent } from '@/components/vlk/dialog-content';
 import { contextProblem, type ReviewContext } from '@/lib/vlk-review-context';
 import { caseOverallStatus } from '@/lib/vlk-case-overall';
 import { caseScheduleOutcomes, scopeCaseDestination } from '@/lib/vlk-case-schedule';
-import { casePointKey, evaluateCase, parseCaseMeasurement, parseCasePoints, type CaseDraft } from '@/lib/vlk-case';
+import { casePointKey, emptyCaseDraft, evaluateCase, parseCaseMeasurement, parseCasePoints, type CaseDraft } from '@/lib/vlk-case';
+import { ARTICLES } from '@/lib/vlk-sample-data';
+import { ARTICLE_RULES } from '@/lib/vlk-rules';
+import { buildCaseReferenceText } from '@/lib/vlk-report';
+import { CopyForProtocol } from '@/components/vlk/copy-for-protocol';
 import { CASE_DESTINATIONS, caseCardView, caseRowReason } from '@/lib/vlk-case-presentation';
 
 const inputText = (points: CaseDraft['points']) => points.map(point => `${point.article}${point.point === '—' ? '' : point.point}`).join(', ');
@@ -40,6 +44,13 @@ export function CaseDialog({ open, onOpenChange, draft, onChange, returnFocusRef
     }
   }, [incomingPoints, draft.points]);
   const parsed = useMemo(() => entry.trim() ? parseCasePoints(entry) : { points: [], errors: [] }, [entry]);
+  // Текст протоколу складається з тих самих блоків, що й для окремого пункту:
+  // власного формулювання для випадку не існує.
+  const protocolText = useMemo(() => buildCaseReferenceText(draft.points.flatMap(point => {
+    const article = ARTICLES.find(item => item.article === point.article);
+    const rule = ARTICLE_RULES[point.article]?.find(item => item.point === point.point);
+    return article && rule ? [{ article, rule }] : [];
+  }), reviewContext.scheduleGraph), [draft.points, reviewContext.scheduleGraph]);
   const height = parseCaseMeasurement(draft.height), weight = parseCaseMeasurement(draft.weight);
   const inputInvalid = parsed.errors.length > 0;
   const measurementsInvalid = height.kind === 'invalid' || weight.kind === 'invalid';
@@ -106,7 +117,7 @@ export function CaseDialog({ open, onOpenChange, draft, onChange, returnFocusRef
       }}>
       <DialogHeader className="case-heading">
         <div><DialogTitle>Випадок — ТДВ</DialogTitle>
-          <DialogDescription className="sr-only">Сукупна перевірка введених статей та показників за 12 графами ТДВ. Не постанова ВЛК. Невідомі умови залишаються нейтральними. Дані лише в пам’яті вкладки.</DialogDescription>
+          <DialogDescription className="sr-only">Сукупна перевірка введених статей та показників за 12 графами ТДВ. Не постанова ВЛК. Невідомі умови залишаються нейтральними. Чернетка зберігається лише на цьому пристрої; прибрати її — кнопкою «Очистити випадок».</DialogDescription>
         </div>
         <DialogClose asChild><Button variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label="Закрити випадок"><X /></Button></DialogClose>
       </DialogHeader>
@@ -149,6 +160,13 @@ export function CaseDialog({ open, onOpenChange, draft, onChange, returnFocusRef
         </p> : null}
         {overall.label ? <p className="case-overall-status" data-overall-kind={overall.kind} data-overall-tone={overall.tone} title={overall.detail} aria-label={overall.detail} tabIndex={0} role="status" aria-live="polite"><span>Розклад: </span>{overall.label}{overall.scopeLabel ? <span className="case-overall-scope"> · {overall.scopeLabel}</span> : null}</p> : null}
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{results.map(result => `ТДВ ${result.column.column}: ${STATUS_LABELS[result.tone]}`).join('; ')}</p>
+        {/* Чернетка переживає перезавантаження вкладки, тому прибрати її має
+            бути так само просто, як і наповнити. */}
+        <div className="case-actions">
+          <CopyForProtocol text={protocolText} label="Скопіювати для протоколу" success="Текст випадку для протоколу скопійовано" />
+          {draft.points.length || draft.height || draft.weight ? <Button type="button" variant="ghost" className="min-h-11" data-case-clear
+            onClick={() => onChange(emptyCaseDraft())}>Очистити випадок</Button> : null}
+        </div>
       </div>
     </VlkDialogContent>
   </Dialog>;

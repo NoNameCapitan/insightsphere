@@ -4,6 +4,7 @@ import { EXAMINEE_TYPES } from '@/lib/vlk-session';
 import { SCHEDULE_GRAPHS, type ScheduleGraph } from '@/lib/vlk-graphs';
 import { GRAPH_DESCRIPTIONS, CATEGORY_SOURCE } from '@/lib/vlk-category-data';
 import { CONTRACT, EDUCATION, contextProblem, resolveReviewContext, type ReviewContext } from '@/lib/vlk-review-context';
+import { REVIEW_PRESETS, activePreset } from '@/lib/vlk-review-presets';
 import { getPointTdv } from '@/lib/vlk-point-tdv';
 import { TDV_COLUMNS } from '@/lib/vlk-tdv';
 import { TDV_URL } from '@/lib/vlk-links';
@@ -17,7 +18,18 @@ export function ReviewContextControls({ context, onChange, prefix = '' }: {
     tdvColumn: examineeType === EDUCATION && ![9, 10].includes(context.tdvColumn ?? 0) ? undefined : context.tdvColumn,
   });
   const columns = context.examineeType === EDUCATION ? TDV_COLUMNS.filter(c => [9, 10].includes(c.id)) : TDV_COLUMNS;
+  const current = activePreset(context);
   return <div className="review-context-controls">
+    {/* Пресети — скорочення до поєднань, які застосунок уже стверджує сам
+        (контракт — графи II/III за п. 18.5, ВВНЗ — ТДВ 9/10). Нових зіставлень
+        «призначення → графа» вони не вводять: це справа Наказу, не інтерфейсу. */}
+    <p className="review-preset-label" id={`${prefix}preset-label`}>Швидкі пресети</p>
+    <div className="review-presets" role="group" aria-labelledby={`${prefix}preset-label`}>
+      {REVIEW_PRESETS.map(preset => <button key={preset.id} type="button" data-review-preset={preset.id}
+        aria-pressed={current?.id === preset.id} title={preset.source || preset.summary}
+        onClick={() => onChange({ ...preset.context })}>{preset.label}</button>)}
+    </div>
+    <p className="review-preset-summary">{current ? current.summary : 'Параметри не збігаються з жодним пресетом'}</p>
     <label htmlFor={`${prefix}examinee-type`}>Категорія оглядуваного</label>
     <Select value={context.examineeType} onValueChange={changeCategory}>
       <SelectTrigger id={`${prefix}examinee-type`} className="min-h-11 w-full bg-card text-xs"><SelectValue /></SelectTrigger>

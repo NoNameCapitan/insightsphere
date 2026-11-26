@@ -152,3 +152,55 @@ test('6. клавіатура: Enter розкриває пункт, Escape по�
   assert.deepEqual(errors, [], 'сторінка без помилок');
   await context.close();
 });
+
+test('7. швидкий пресет виставляє всі параметри огляду одним дотиком', { skip }, async () => {
+  const { context, page, errors } = await open();
+  await page.getByRole('button', { name: /^Терапевт/ }).first().click();
+  await page.waitForSelector('[data-point-row]', { timeout: 15000 });
+  const fold = page.locator('summary', { hasText: 'Параметри огляду' }).first();
+  if (await fold.count()) await fold.click();
+  await page.locator('[data-review-preset="contract-ii"]').first().click();
+  await page.waitForFunction(() => document.querySelector('[data-review-preset="contract-ii"]')?.getAttribute('aria-pressed') === 'true', null, { timeout: 10000 });
+
+  assert.match((await page.locator('.review-preset-summary').first().textContent()) ?? '', /контракт, графа II/i, 'підпис називає виставлений стан');
+  assert.match((await page.locator('#examinee-type').first().textContent()) ?? '', /Кандидат на контракт/);
+  assert.match((await page.locator('#schedule-graph').first().textContent()) ?? '', /Графа II/);
+  // Пресет не має лишати суперечності, про яку застосунок сам попереджає.
+  assert.equal(await page.locator('.context-problem, [data-context-problem]').count(), 0, 'без попередження про суперечність');
+  assert.deepEqual(errors, [], 'сторінка без помилок');
+  await context.close();
+});
+
+test('8. текст для протоколу копіюється, чернетка випадку переживає перезавантаження', { skip }, async () => {
+  const { context, page, errors } = await open({ permissions: ['clipboard-read', 'clipboard-write'] });
+  await page.getByRole('button', { name: /^Терапевт/ }).first().click();
+  await page.waitForSelector('[data-point-row]', { timeout: 15000 });
+  await page.locator('[data-point-row]').first().click();
+  await page.locator('[data-copy-for-protocol]').first().click();
+  await page.waitForFunction(async () => (await navigator.clipboard.readText()).includes('Наказ МОУ №402'), null, { timeout: 10000 });
+
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(copied, /^Стаття \d+/, 'текст починається зі статті');
+  assert.match(copied, /МКХ-10 за Розкладом хвороб:/, 'код МКХ усередині');
+  assert.match(copied, /Не є постановою ВЛК/, 'застереження на місці');
+
+  await page.getByRole('button', { name: /Відкрити випадок/ }).click();
+  await page.waitForSelector('.case-dialog input', { timeout: 15000 });
+  await page.fill('.case-dialog input', '39б, 16а');
+  await page.fill('#case-height', '172');
+  await page.waitForFunction(() => /Розклад:/.test(document.querySelector('.case-dialog')?.textContent ?? ''), null, { timeout: 10000 });
+  await page.keyboard.press('Escape');
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.specialty-card', { timeout: 20000 });
+  await page.getByRole('button', { name: /Відкрити випадок/ }).click();
+  await page.waitForSelector('.case-dialog input', { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('.case-dialog input')?.value === '39б, 16а', null, { timeout: 10000 });
+  assert.equal(await page.inputValue('#case-height'), '172', 'показник відновлено разом із пунктами');
+
+  await page.locator('[data-case-clear]').first().click();
+  await page.waitForFunction(() => document.querySelector('.case-dialog input')?.value === '', null, { timeout: 10000 });
+  assert.equal(await page.inputValue('#case-height'), '', 'очищення прибирає й показники');
+  assert.deepEqual(errors, [], 'сторінка без помилок');
+  await context.close();
+});

@@ -67,7 +67,12 @@ test('authoritative raw input remains atomic, accessible and ephemeral without h
   assert.match(ui,/inputInvalid \? 'neutral' : view.tone === 'restriction' \? 'restriction'/);
   assert.match(ui,/measurementsInvalid \|\| view.tone === 'attention' \|\| !overall.canShowTdvGreen \? 'neutral'/);
   assert.match(ui,/aria-invalid=\{parsed.errors.length > 0\}/);
-  assert.match(ui,/Дані лише в пам’яті вкладки/);
+  // Чернетка тепер переживає перезавантаження, тож вікно мусить казати це прямо
+  // і давати вихід. Саме сховище лишається поза вікном — ним керує сторінка.
+  assert.match(ui,/Чернетка зберігається лише на цьому пристрої/);
+  assert.doesNotMatch(ui,/Дані лише в пам’яті вкладки/);
+  assert.match(ui,/data-case-clear/);
+  assert.match(ui,/onChange\(emptyCaseDraft\(\)\)/);
   assert.doesNotMatch(ui+helper,/localStorage|sessionStorage|fetch\(|sendBeacon|pushState|replaceState|URLSearchParams/);
 });
 

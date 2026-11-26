@@ -47,3 +47,22 @@ export function buildPointWordingText(article: VlkArticle, rule: ArticleRule, gr
     DISCLAIMER,
   ].join("\n");
 }
+
+/**
+ * Текст усього «Випадку» для протоколу: заголовок із переліком позицій і далі
+ * по блоку на кожен пункт. Блоки — це той самий buildPointWordingText, тож
+ * жодного окремого формулювання для випадку не заводиться.
+ */
+export function buildCaseReferenceText(
+  entries: readonly { article: VlkArticle; rule: ArticleRule }[],
+  graph: ScheduleGraph = "all",
+) {
+  if (!entries.length) return "";
+  const list = entries
+    .map(({ article, rule }) => `${article.article}${rule.point === "—" ? "" : rule.point}`)
+    .join(", ");
+  return [
+    `Випадок — позицій: ${entries.length} (${list}).`,
+    ...entries.map(({ article, rule }) => buildPointWordingText(article, rule, graph)),
+  ].join("\n\n");
+}

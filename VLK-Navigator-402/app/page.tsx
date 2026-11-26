@@ -81,6 +81,9 @@ import { TdvDialog } from "@/components/vlk/tdv-dialog";
 import { SpecialtyCalculators } from "@/components/vlk/specialty-calculators";
 import { CaseDialog } from "@/components/vlk/case-dialog";
 import { addCasePoints, casePointKey, emptyCaseDraft, type CasePoint } from "@/lib/vlk-case";
+import { CASE_DRAFT_KEY, readCaseDraft, serializeCaseDraft } from "@/lib/vlk-case-storage";
+import { CopyForProtocol } from "@/components/vlk/copy-for-protocol";
+import { buildReferenceText } from "@/lib/vlk-report";
 import {
   ExplanationDocument,
   FullExplanationDialog,
@@ -301,6 +304,7 @@ export default function Home() {
       setRecent(workspace.recent);
       setUsage(readArticleUsage(readStored(ARTICLE_USAGE_KEY)));
       setPinned(readPinnedArticles(readStored(PINNED_ARTICLES_KEY)));
+      setCaseDraft(readCaseDraft(readStored(CASE_DRAFT_KEY)));
       setHydrated(true);
     }, 0);
 
@@ -323,6 +327,13 @@ export default function Home() {
     if (!hydrated) return;
     writeStored(SEARCH_HISTORY_KEY, JSON.stringify(history));
   }, [history, hydrated]);
+
+  // Чернетка «Випадку» лишається на цьому пристрої: випадкове перезавантаження
+  // вкладки посеред огляду більше не скидає перелік пунктів і показники.
+  useEffect(() => {
+    if (!hydrated) return;
+    writeStored(CASE_DRAFT_KEY, serializeCaseDraft(caseDraft));
+  }, [caseDraft, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -1081,17 +1092,35 @@ export default function Home() {
                         </div>
                         <p className="text-xs text-[var(--ink-muted)]">Лише на цьому пристрої. Не вводьте персональні дані пацієнтів.</p>
                         <div className="search-history mt-1.5 flex max-h-48 flex-wrap gap-1 overflow-y-auto">
+                          {/* Окремий запит прибирається поодинці: «очистити все» —
+                              завелика дія, коли заважає один помилковий рядок. */}
                           {history.map((item) => (
-                            <button
-                              key={item}
-                              type="button"
-                              onClick={() => runQuery(item)}
-                              className={`max-w-full break-words rounded-md border border-[var(--hairline)] bg-card px-2 py-1 text-left text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--background)] ${FOCUS_RING}`}
-                            >
-                              {item}
-                            </button>
+                            <span key={item} className="search-history-item">
+                              <button
+                                type="button"
+                                data-history-query
+                                onClick={() => runQuery(item)}
+                                className={`max-w-full break-words rounded-l-md px-2 py-1 text-left text-xs font-semibold text-[var(--accent-ink)] ${FOCUS_RING}`}
+                              >
+                                {item}
+                              </button>
+                              <button
+                                type="button"
+                                data-history-remove
+                                aria-label={`Прибрати запит «${item}» з історії`}
+                                title="Прибрати з історії"
+                                onClick={() => {
+                                  setHistory((current) => current.filter((entry) => entry !== item));
+                                  searchRef.current?.focus();
+                                }}
+                                className={`rounded-r-md px-1.5 py-1 text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--foreground)] ${FOCUS_RING}`}
+                              >
+                                ×
+                              </button>
+                            </span>
                           ))}
                         </div>
+                        <p className="mt-1 text-[10px] text-[var(--ink-muted)]">Tab — перехід між запитами, × — прибрати один.</p>
                       </>
                     ) : null}
                     <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--ink-soft)]">
@@ -1601,7 +1630,10 @@ export default function Home() {
                               <div className="case-point-entry"><Button type="button" variant="outline" className="min-h-11" aria-haspopup="dialog" data-case-add-point
                                 onClick={event => openCase(event.currentTarget, { article: selected.article, point: rule.point })}>
                                 <ClipboardList aria-hidden="true" />{caseDraft.points.some(point => casePointKey(point) === casePointKey({ article: selected.article, point: rule.point })) ? 'У випадку · відкрити' : 'Додати до випадку'}
-                              </Button></div>
+                              </Button>
+                              {/* Текст складає lib/vlk-report.ts: стаття, МКХ, дослівний рядок
+                                  Розкладу, стан, результат, редакція, посилання й застереження. */}
+                              <CopyForProtocol text={buildReferenceText(selected, rule, scheduleGraph)} /></div>
 
                               {explanationState === "ready" && explanation && explanationMeta?.status !== "absent" && !pointText.length ? (
                                 <p className="context-warning mt-3">У Додатку 2 немає окремо виділеного розділу для {pointLabelGenitive(rule.point)}. Кнопка «Пояснення» відкриває повний текст статті.</p>
