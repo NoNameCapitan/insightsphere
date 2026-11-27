@@ -1113,14 +1113,14 @@ export default function Home() {
                                   setHistory((current) => current.filter((entry) => entry !== item));
                                   searchRef.current?.focus();
                                 }}
-                                className={`rounded-r-md px-1.5 py-1 text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--foreground)] ${FOCUS_RING}`}
+                                className={`grid place-items-center rounded-r-md px-1.5 text-[var(--ink-muted)] hover:text-[var(--foreground)] ${FOCUS_RING}`}
                               >
-                                ×
+                                <X className="size-3.5" aria-hidden="true" />
                               </button>
                             </span>
                           ))}
                         </div>
-                        <p className="mt-1 text-[10px] text-[var(--ink-muted)]">Tab — перехід між запитами, × — прибрати один.</p>
+                        <p className="mt-1 text-[10px] text-[var(--ink-muted)]">Tab — перехід між запитами, кнопка поруч прибирає один.</p>
                       </>
                     ) : null}
                     <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--ink-soft)]">

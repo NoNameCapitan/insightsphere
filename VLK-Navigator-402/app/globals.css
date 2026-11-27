@@ -1322,9 +1322,10 @@ input {
   .app-shell [aria-label^="Відкрити таблицю додаткових вимог"] { min-width: 44px; min-height: 44px; }
 }
 
-::selection {
-  background: rgba(44, 82, 136, 0.18);
-}
+/* Поверхні, які малює браузер, а не ми: виділення тексту й каретка.
+   Беруться з палітри і різні в темах — у темній 18% темно-синього не читалися. */
+::selection { background: color-mix(in srgb, var(--accent-ink) 24%, transparent); }
+.dark ::selection { background: color-mix(in srgb, var(--accent-ink) 38%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -2815,10 +2816,7 @@ input {
 }
 .search-history-item:hover { background: var(--background); }
 .search-history-item > button:first-child { min-width: 0; }
-.search-history-item > button + button {
-  border-left: 1px solid var(--hairline);
-  font-size: 13px; line-height: 1;
-}
+.search-history-item > button + button { border-left: 1px solid var(--hairline); }
 @media (pointer: coarse) {
   .search-history-item > button { min-height: 36px; }
   .search-history-item > button + button { min-width: 36px; }
@@ -2848,3 +2846,13 @@ input {
 
 /* 4. Дії випадку під смугою ТДВ, із застереженням про сховище. */
 .case-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+
+/* Каретка — акцентна, а не колір тексту. У полі пошуку, що стоїть на темній
+   смузі бренду, вона бере той самий золотий, що й кільце фокуса цього поля. */
+/* Не прив'язуємо до .app-shell: діалоги Radix рендеряться у портал поза ним,
+   і там каретка лишалася кольором тексту. */
+:is(input, textarea) { caret-color: var(--accent-ink); }
+#vlk-search { caret-color: var(--brand-tint); }
+
+/* Кнопка «прибрати запит» тепер несе іконку, а не текстовий гліф. */
+.search-history-item > button + button { min-width: 26px; }
