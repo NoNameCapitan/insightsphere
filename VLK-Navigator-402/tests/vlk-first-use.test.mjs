@@ -34,7 +34,7 @@ test("tablet split at 1024 has one visible context/filter surface and no acciden
 });
 
 test("active filters expose their match count and reset outside the collapsed settings", () => {
-  const sidebar = page.slice(page.indexOf('<aside className="command-sidebar'), page.indexOf('</aside>'));
+  const sidebar = page.slice(page.indexOf('<div className="command-sidebar'), page.indexOf('<section id="vlk-panel-article"'));
   const filterStart = sidebar.indexOf('data-sidebar-section="filters"');
   const settingsEnd = sidebar.indexOf('</details>', filterStart);
   // v38.21: лічильник лишився поза згорнутим блоком, а зняття стало окремим

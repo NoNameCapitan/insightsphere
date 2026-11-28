@@ -179,15 +179,18 @@ export function FullExplanationDialog({ article, paragraphs, query = "", sourceU
   const moveMatch = (direction: number) => {
     if (matches.length) setMatchCursor((current) => (current + direction + matches.length) % matches.length);
   };
+  const visibleLabel = selectedPoint && selectedPoint !== "—" ? `Пояснення пункту «${selectedPoint}»` : "Пояснення";
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => {
       if (nextOpen) { setFindQuery(""); setMatchCursor(0); }
       setOpen(nextOpen);
     }}>
       <DialogTrigger asChild>
-        <Button type="button" size="sm" variant="outline" className="explanation-action h-9 bg-card" aria-label={ariaLabel}>
+        {/* WCAG 2.5.3: доступна назва починається з видимого напису, інакше
+            голосове керування за ним не спрацьовує. */}
+        <Button type="button" size="sm" variant="outline" className="explanation-action h-9 bg-card" aria-label={`${visibleLabel} · ${ariaLabel}`}>
           <BookOpen />
-          <span className="action-full-label">{selectedPoint && selectedPoint !== "—" ? `Пояснення пункту «${selectedPoint}»` : "Пояснення"}</span><span className="action-short-label" aria-hidden="true">Пояснення</span>
+          <span className="action-full-label">{visibleLabel}</span><span className="action-short-label" aria-hidden="true">Пояснення</span>
         </Button>
       </DialogTrigger>
       <VlkDialogContent variant="reader" className="explanation-reader flex flex-col gap-0 overflow-hidden p-0" showCloseButton={false}

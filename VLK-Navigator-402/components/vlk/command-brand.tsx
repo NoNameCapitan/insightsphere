@@ -2,10 +2,10 @@
 import Image from "next/image";
 import { KalynaMark } from "./kalyna-mark";
 import { useEffect, useId, useRef } from "react";
-import { snakeFrame, snakeGeometry, SNAKE_DURATION } from "./snake-motion";
+import { snakeBody, snakeFrame, SNAKE_DURATION, tongueFlick } from "./snake-motion";
 
 type CommandBrandProps = { className?: string; decorative?: boolean; priority?: boolean; size?: number };
-const idle = snakeGeometry(1);
+const idle = snakeBody(1);
 
 /** Entire interactive emblem is vector: no painted-over raster snake. */
 export function CommandBrand({className="",decorative=false,priority=false,size=52}:CommandBrandProps) {
@@ -16,10 +16,17 @@ export function CommandBrand({className="",decorative=false,priority=false,size=
     if(!svg || !button || decorative) return;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame=0, running=false;
-    const draw=(progress:number,opacity=1)=>{
-      const shape=snakeGeometry(progress);
-      svg.querySelectorAll<SVGPathElement>('[data-snake-body]').forEach(el=>el.setAttribute('d',shape.path));
+    // Тіло змінної товщини плюс біжуча хвиля: обидві величини згасають до нуля
+    // наприкінці циклу, тож спокійна поза лишається точно такою, як була.
+    const draw=(progress:number,opacity=1,sway=0,phase=0,flick=0)=>{
+      const shape=snakeBody(progress,{sway,phase});
+      svg.querySelectorAll<SVGPathElement>('[data-snake-body]').forEach(el=>
+        el.setAttribute('d',el.dataset.snakeLayer==='core'?shape.core:shape.outline));
       svg.querySelectorAll<SVGGElement>('[data-snake-head]').forEach(el=>el.setAttribute('transform',`translate(${shape.head.join(' ')}) rotate(${shape.angle})`));
+      svg.querySelectorAll<SVGPathElement>('[data-snake-tongue]').forEach(el=>{
+        el.setAttribute('opacity',(flick*.85).toFixed(3));
+        el.setAttribute('transform',`translate(${(flick*.75).toFixed(2)} 0)`);
+      });
       svg.querySelectorAll<SVGGElement>('[data-snake]').forEach(el=>el.setAttribute('opacity',String(opacity)));
       svg.dataset.snakeProgress=progress.toFixed(3);
     };
@@ -30,7 +37,9 @@ export function CommandBrand({className="",decorative=false,priority=false,size=
       const began=performance.now();
       const tick=(now:number)=>{
         if(now-began>=SNAKE_DURATION){finish();return;}
-        const pose=snakeFrame(now-began);draw(pose.progress,pose.opacity);
+        const elapsed=now-began,cycle=Math.min(1,elapsed/SNAKE_DURATION);
+        const pose=snakeFrame(elapsed);
+        draw(pose.progress,pose.opacity,.95*Math.sin(Math.PI*cycle),elapsed/165,tongueFlick(elapsed,SNAKE_DURATION));
         frame=requestAnimationFrame(tick);
       };
       frame=requestAnimationFrame(tick);
@@ -47,12 +56,13 @@ export function CommandBrand({className="",decorative=false,priority=false,size=
     return ()=>{finish();button.removeEventListener('pointerenter',enter);button.removeEventListener('focus',start);button.removeEventListener('keydown',key);reduced.removeEventListener('change',finish);document.removeEventListener('visibilitychange',visibility);};
   },[decorative]);
   if(decorative) return <Image src="/vlk-command-emblem.png" unoptimized width={size} height={size} sizes={`${size}px`} priority={priority} alt="" aria-hidden className={`object-contain ${className}`} />;
-  const snake=<g data-snake fill="none" strokeLinecap="round" strokeLinejoin="round">
-    <path data-snake-body d={idle.path} stroke="#faf6e9" strokeWidth="4.8" />
-    <path data-snake-body d={idle.path} stroke="#075348" strokeWidth="3.4" />
+  const snake=<g data-snake strokeLinecap="round" strokeLinejoin="round">
+    <path data-snake-body data-snake-layer="shell" d={idle.outline} fill="#faf6e9" stroke="#faf6e9" strokeWidth=".9" />
+    <path data-snake-body data-snake-layer="core" d={idle.core} fill="#075348" stroke="none" />
     <g data-snake-head transform={`translate(${idle.head.join(' ')}) rotate(${idle.angle})`}>
       <path d="M-2.8 -1.3 Q0 -3.5 3.6 -.8 Q5 0 3.6 1.1 Q0 3.5 -2.8 1.3Z" fill="#075348" stroke="#faf6e9" strokeWidth=".55" />
       <circle cx="1.8" cy="-1" r=".5" fill="#faf6e9" stroke="none" />
+      <path data-snake-tongue d="M4.3 .15Q5.4 .5 6.2 .3M6.2 .3 7.1-.3M6.2 .3 7.1 1" fill="none" stroke="#faf6e9" strokeWidth=".48" opacity="0" />
     </g>
   </g>;
   return <svg ref={root} className={`command-brand-vector ${className}`} width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Емблема VLK Навігатора 402" focusable="false">

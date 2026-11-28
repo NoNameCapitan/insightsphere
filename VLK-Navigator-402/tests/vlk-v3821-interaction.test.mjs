@@ -126,7 +126,7 @@ test('a measurement error never erases an independently established Schedule ver
 });
 
 test('each active condition is its own chip and clears only itself', () => {
-  const sidebar = page.slice(page.indexOf('<aside className="command-sidebar'), page.indexOf('</aside>'));
+  const sidebar = page.slice(page.indexOf('<div className="command-sidebar'), page.indexOf('<section id="vlk-panel-article"'));
   assert.match(sidebar, /className="active-filters"/);
   // Зняття ступеня не чіпає пункт, пошук, статтю чи параметри огляду.
   assert.match(sidebar, /onClick=\{\(\) => setOutcomeFilter\("all"\)\}/);

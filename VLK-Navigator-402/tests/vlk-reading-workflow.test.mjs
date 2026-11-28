@@ -40,7 +40,12 @@ test("return to list changes only presentation and preserves the selected clinic
   assert.match(body, /focus\(\{ preventScroll: true \}\)/);
   assert.match(body, /scrollOffsetToReveal/);
   assert.doesNotMatch(body, /setQuery|setSpecialty|setSelectedId|setSelectedRuleIndex|setOutcomeFilter|setPointFilter|setSearchSpecialty|goHome/);
-  assert.match(page, /onClick=\{showListPanel\}[\s\S]*?Повернутися до результатів пошуку/);
+  // Кнопка лишається прив'язаною до showListPanel і далі називає повернення.
+  // Доступна назва тепер починається з видимого напису (WCAG 2.5.3 Label in
+  // Name): голосове керування за видимим текстом має спрацьовувати.
+  assert.match(page, /onClick=\{showListPanel\}[\s\S]*?повернутися до переліку/);
+  assert.match(page, /aria-label=\{query\.trim\(\) \? "Результати пошуку — повернутися до переліку" : `\$\{selectedSpecialty\?\.label \?\? "Список статей"\} — повернутися до переліку`\}/);
+  assert.match(page, /\{query\.trim\(\) \? "Результати пошуку" : \(selectedSpecialty\?\.label \?\? "Список статей"\)\}/);
   // Обмеження пошуку спеціальністю лишилося видимим і знімається окремо.
   assert.match(page, /aria-label="Шукати серед усіх спеціальностей"/);
   assert.match(page, /className="active-filters"/);

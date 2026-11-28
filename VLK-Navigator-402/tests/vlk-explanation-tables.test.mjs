@@ -93,7 +93,7 @@ test("height and weight table keeps all 25 rows, age boundary and source values"
 
 test("navigation contains only article selection; details and marks live in the centre", () => {
   const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const sidebar = page.slice(page.indexOf('<aside className="command-sidebar'), page.indexOf("</aside>"));
+  const sidebar = page.slice(page.indexOf('<div className="command-sidebar'), page.indexOf('<section id="vlk-panel-article"'));
   assert.ok(sidebar.includes("data-article-row"));
   assert.doesNotMatch(sidebar, /pointLabel|ARTICLE_RULES|articleRules\.map|outcomeStyles/);
   assert.match(page, /aria-label="Збіг у вибраній статті"/);

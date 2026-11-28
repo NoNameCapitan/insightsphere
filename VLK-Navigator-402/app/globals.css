@@ -253,8 +253,8 @@
 .explanation-reader article { overflow-wrap: anywhere; }
 .table-fullscreen .tdv-table { border-color: var(--border); }
 .dark .tdv-table :is(th, td), .dark .tdv-table { border-color: var(--border); }
-.dark .scrollbar-thin { scrollbar-color: #55697a transparent; }
-.dark .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #55697a; }
+.dark .scrollbar-thin { scrollbar-color: color-mix(in srgb, var(--foreground) 36%, transparent) transparent; }
+.dark .scrollbar-thin::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--foreground) 36%, transparent); }
 .dark .bg-white\/70 { background-color: #141c25; }
 
 @theme inline {
@@ -1837,11 +1837,11 @@ input {
 [data-sonner-toast][data-styled="true"].offline-ready-toast {
   width: max-content; max-width: 100%; left: 50%; translate: -50% 0;
   padding: 8px 12px; gap: 7px; border-color: var(--hairline);
-  background: var(--surface-muted); color: var(--ink-muted);
+  background: var(--surface-muted); color: var(--ink-soft);
   font-size: 12px; box-shadow: none;
 }
 [data-sonner-toast][data-styled="true"].offline-ready-toast [data-title] { font-weight: 400; }
-[data-sonner-toast][data-styled="true"].offline-ready-toast [data-icon] { color: var(--ink-muted); }
+[data-sonner-toast][data-styled="true"].offline-ready-toast [data-icon] { color: var(--ink-soft); }
 [data-sonner-toast][data-styled="true"].offline-ready-toast [data-icon] svg { width: 14px; height: 14px; }
 @media (max-width: 600px) {
   [data-sonner-toast][data-styled="true"].offline-ready-toast { left: calc(50% - var(--mobile-offset-left, 16px)); }
@@ -2620,8 +2620,15 @@ input {
   border: 1px solid var(--hairline);
   background: var(--surface);
 }
+/* Загальне правило вище підсвічує плитку іконки при наведенні, але це
+   перевизначення з v38.19 лишало на головному екрані лише зміну межі — плитка
+   там не відгукувалася зовсім. Спокійний стан (тонка межа, без заливки бренду)
+   лишається як був; відгук повертаємо власним тоном системи іконок. */
 .welcome-screen .specialty-card:hover .specialty-icon,
-.welcome-screen .specialty-card:focus-visible .specialty-icon { border-color: var(--hairline-strong); }
+.welcome-screen .specialty-card:focus-visible .specialty-icon {
+  border-color: color-mix(in srgb, var(--si-ink) 38%, transparent);
+  background: var(--si-bg);
+}
 
 /* 4. Поле вибору графи ТДВ більше не розтягується на всю ширину вікна:
    поруч із підписом воно читається як елемент керування, а не як смуга. */

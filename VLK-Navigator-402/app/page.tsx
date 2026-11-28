@@ -1253,7 +1253,7 @@ export default function Home() {
       <WorkspaceTabs active={mobilePanel} onChange={setMobilePanel} articleCount={listArticles.length} />
       {specialty ? <div className="therapist-tools-wrap"><SpecialtyCalculators key={`${caseEpoch}-${specialty}`} specialty={specialty} onOpenArticle={number => { const article = ARTICLES.find(item => item.article === number); if (article) openNavigationArticle(article); }} /></div> : null}
       <div className="vlk-workspace mx-auto grid w-full max-w-[1920px] gap-3 p-2 lg:p-3">
-        <aside className="command-sidebar flex min-h-[440px] flex-col overflow-hidden rounded-2xl border border-[var(--hairline-strong)] bg-card text-foreground shadow-[var(--shadow-soft)] xl:min-h-0"
+        <div className="command-sidebar flex min-h-[440px] flex-col overflow-hidden rounded-2xl border border-[var(--hairline-strong)] bg-card text-foreground shadow-[var(--shadow-soft)] xl:min-h-0"
           id="vlk-panel-list" role="tabpanel" aria-labelledby="vlk-tab-list" data-mobile-panel="list" data-active={mobilePanel === "list"}>
           <div className="sidebar-controls shrink-0 border-b border-[var(--hairline)] p-3">
             {/* На вузькому екрані цей рядок дублює вкладку «Список N», тому там
@@ -1417,7 +1417,7 @@ export default function Home() {
           <div className="sidebar-hint shrink-0 border-t border-[var(--hairline)] px-2.5 py-1.5 text-xs text-[var(--ink-soft)]" title={`Корпус: редакція ${EDITION}.`}>
             <kbd>↑</kbd> <kbd>↓</kbd> — статті · <kbd>Enter</kbd> — відкрити
           </div>
-        </aside>
+        </div>
 
         <section id="vlk-panel-article" role="tabpanel" aria-label="Вибрана стаття" aria-labelledby="vlk-tab-article" data-mobile-panel="article" data-active={mobilePanel === "article"} className="normative-surface relative flex min-h-[560px] flex-col overflow-hidden rounded-2xl border border-[var(--brand-rule)]/25 bg-[var(--surface-muted)] shadow-[var(--shadow-soft)] xl:min-h-0">
           {selected ? (
@@ -1436,7 +1436,7 @@ export default function Home() {
                         <button
                           type="button"
                           onClick={showListPanel}
-                          aria-label={query.trim() ? "Повернутися до результатів пошуку" : "Повернутися до списку статей"}
+                          aria-label={query.trim() ? "Результати пошуку — повернутися до переліку" : `${selectedSpecialty?.label ?? "Список статей"} — повернутися до переліку`}
                           className={`article-list-return rounded text-[var(--accent-ink)] hover:underline ${FOCUS_RING}`}
                         >
                           <ChevronLeft className="size-3.5" aria-hidden="true" />
