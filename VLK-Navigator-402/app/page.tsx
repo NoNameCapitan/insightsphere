@@ -2,6 +2,7 @@
 
 import { VlkDialogContent } from "@/components/vlk/dialog-content";
 import { ClinicalMotion } from "@/components/vlk/clinical-motion";
+import { CaseGlyph, TdvGlyph } from "@/components/vlk/domain-icon";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -9,7 +10,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronLeft,
-  ClipboardList,
   SlidersHorizontal,
   BookOpen,
   BookMarked,
@@ -20,7 +20,6 @@ import {
   Search,
   RotateCcw,
   ShieldCheck,
-  Table2,
   UsersRound,
   Wifi,
   WifiOff,
@@ -1149,7 +1148,7 @@ export default function Home() {
             <Button type="button" variant="ghost" size="sm" className="case-open-action h-10 text-[var(--brand-bar-soft)] hover:bg-white/10 hover:text-white"
               aria-label={`Відкрити випадок${caseDraft.points.length ? ` · позицій: ${caseDraft.points.length}` : ''}`} aria-haspopup="dialog" title="Випадок · зіставити кілька пунктів за ТДВ"
               onClick={event => openCase(event.currentTarget)}>
-              <ClipboardList aria-hidden="true" /><span className="hidden sm:inline">Випадок</span>
+              <CaseGlyph /><span className="hidden sm:inline">Випадок</span>
               {caseDraft.points.length ? <span className="case-count">{caseDraft.points.length}</span> : null}
             </Button>
 
@@ -1202,7 +1201,7 @@ export default function Home() {
                   className="h-10 text-[var(--brand-bar-soft)] hover:bg-white/10 hover:text-white"
                   title="Відкрити повну таблицю додаткових вимог (Додаток 3)"
                 >
-                  <Table2 />
+                  <TdvGlyph />
                   <span className="hidden sm:inline">ТДВ</span>
                 </Button>
               }
@@ -1574,7 +1573,27 @@ export default function Home() {
                             type="button"
                             data-point-row
                             id={`vlk-point-${index}`}
-                            onClick={() => selectRule(active ? "" : String(index))}
+                            onClick={event => {
+                              const next = active ? "" : String(index);
+                              selectRule(next);
+                              // На телефоні розкритий пункт опинявся нижче згину — лікар
+                              // мусив шукати відповідь прокручуванням. Підводимо рівно
+                              // настільки, щоб було видно весь розкритий пункт.
+                              if (!next) return;
+                              const item = event.currentTarget.closest("li");
+                              const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                              // Два кадри: один React ще не встиг домалювати розкритий
+                              // пункт, і прокручування рахувалося за старою висотою.
+                              requestAnimationFrame(() => requestAnimationFrame(() => {
+                                if (!item) return;
+                                // Коли розкритий пункт вищий за видиму частину аркуша
+                                // (вузький телефон), ведемо його верх до верху аркуша:
+                                // стан пункту й дослівний результат мають іти першими.
+                                const pane = item.closest<HTMLElement>("#vlk-panel-article");
+                                const taller = pane ? item.getBoundingClientRect().height > pane.clientHeight - 24 : false;
+                                item.scrollIntoView({ block: taller ? "start" : "nearest", behavior: smooth ? "smooth" : "auto" });
+                              }));
+                            }}
                             aria-expanded={active}
                             className={`flex w-full items-center gap-3 p-3 text-left ${FOCUS_RING}`}
                           >
@@ -1629,7 +1648,7 @@ export default function Home() {
 
                               <div className="case-point-entry"><Button type="button" variant="outline" className="min-h-11" aria-haspopup="dialog" data-case-add-point
                                 onClick={event => openCase(event.currentTarget, { article: selected.article, point: rule.point })}>
-                                <ClipboardList aria-hidden="true" />{caseDraft.points.some(point => casePointKey(point) === casePointKey({ article: selected.article, point: rule.point })) ? 'У випадку · відкрити' : 'Додати до випадку'}
+                                <CaseGlyph />{caseDraft.points.some(point => casePointKey(point) === casePointKey({ article: selected.article, point: rule.point })) ? 'У випадку · відкрити' : 'Додати до випадку'}
                               </Button>
                               {/* Текст складає lib/vlk-report.ts: стаття, МКХ, дослівний рядок
                                   Розкладу, стан, результат, редакція, посилання й застереження. */}
@@ -1854,7 +1873,7 @@ export default function Home() {
           <TdvDialog
             trigger={
               <Button type="button" variant="outline" className="home-tdv-action mt-4 h-10 bg-card">
-                <Table2 />
+                <TdvGlyph />
                 Таблиця додаткових вимог (ТДВ)
               </Button>
             }
