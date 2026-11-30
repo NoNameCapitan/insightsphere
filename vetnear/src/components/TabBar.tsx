@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
+import { NavigationLocation } from "./NavigationLocation";
 
 const TABS = [
   {
@@ -13,7 +14,7 @@ const TABS = [
   {
     href: "/nearby",
     label: "Поруч",
-    match: (p: string) => p.startsWith("/nearby") || p.startsWith("/place") || p === "/saved",
+    match: (p: string) => p === "/nearby" || p.startsWith("/place"),
     icon: (
       <>
         <path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.4 6.5 11 6.5 11Z" />
@@ -22,10 +23,10 @@ const TABS = [
     ),
   },
   {
-    href: "/help?urgent=1",
+    href: URGENT_RESULTS_HREF,
     label: "Терміново",
     urgent: true,
-    match: (p: string) => p.startsWith("/help"),
+    match: (p: string) => p === URGENT_RESULTS_HREF,
     icon: (
       <>
         <circle cx="12" cy="12" r="8.5" />
@@ -49,18 +50,21 @@ const TABS = [
   },
 ];
 
-/** Compact navigation through small tablets; desktop links start at 768 px. */
+/** Mobile-only bottom navigation. Hidden from sm up, where the header nav shows. */
 export function TabBar() {
-  const pathname = usePathname() ?? "/";
+  return <NavigationLocation>{(location) => <MobileTabs location={location} />}</NavigationLocation>;
+}
+
+function MobileTabs({ location }: { location: string }) {
   // Admin and partner tools keep their own full-height layouts.
-  if (pathname.startsWith("/admin") || pathname.startsWith("/partner")) return null;
+  if (location.startsWith("/admin") || location.startsWith("/partner")) return null;
   return (
     <nav className="tabbar" aria-label="Основна навігація">
       {TABS.map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}
-          aria-current={tab.match(pathname) ? "page" : undefined}
+          aria-current={tab.match(location) ? "page" : undefined}
           className={tab.urgent ? "tabbar__urgent" : undefined}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { useEffect } from "react";
 
 export default function Error({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
@@ -18,7 +19,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
       </p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
         <button type="button" onClick={() => retry()} className="btn btn-brand">Спробувати ще раз</button>
-        <Link href="/help" className="btn btn-emergency">Термінова допомога</Link>
+        <Link href={URGENT_RESULTS_HREF} className="btn btn-emergency">Термінова допомога</Link>
         <Link href="/" className="btn btn-ghost">На головну</Link>
       </div>
     </section>

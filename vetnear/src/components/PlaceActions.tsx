@@ -1,75 +1,168 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SocialRow } from "@/components/SocialRow";
 import { track } from "@/lib/analytics";
 import { reportLead } from "@/lib/leads/report";
 import { googleMapsRoute } from "@/lib/maps";
+import { getActivePetId } from "@/lib/pets/store";
+import { createRequest } from "@/lib/requests/store";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
-import { getOpeningHoursStatus, type OpeningHoursStatus } from "@/lib/distance";
 import type { Place } from "@/lib/types";
-import { PhoneIcon, RouteIcon } from "@/components/icons/ServiceIcons";
-import styles from "./PlaceActions.module.css";
-
-/** Schedule only: never an assertion that a doctor can accept a patient now. */
-export function PlaceOpeningStatus({ place }: { place: Place }) {
-  const [status, setStatus] = useState<OpeningHoursStatus>("unknown");
-  useEffect(() => {
-    const refresh = () => setStatus(getOpeningHoursStatus(place));
-    refresh();
-    const timer = window.setInterval(refresh, 60_000);
-    window.addEventListener("focus", refresh);
-    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
-  }, [place]);
-  return <span className={styles.schedule} data-status={status}>
-    <span aria-hidden className={styles.statusDot} />
-    {status === "open" ? "Відкрито за графіком" : status === "closed" ? "Зачинено за графіком" : "Графік варто уточнити"}
-  </span>;
-}
+import { AtlasActionIcon } from "./AtlasRecordArt";
+import styles from "./AtlasDirectory.module.css";
+import { useKyivAlert } from "@/hooks/useKyivAlert";
+import { availabilityDuringAlert, isAlertRelevantClinic } from "@/lib/safety/placeAvailability";
+import { OFFICIAL_ALERT_MAP } from "@/lib/safety/client";
+import type { KyivAlertStatus } from "@/lib/safety/types";
 
 export function PlaceActions({ place }: { place: Place }) {
-  const website = safeUrl(place.website);
-  const inlineActions = useRef<HTMLDivElement>(null);
-  const [inlineVisible, setInlineVisible] = useState(true);
-  useEffect(() => { track("place_profile_viewed", { placeId: place.id }); }, [place.id]);
+  return isAlertRelevantClinic(place) ? <ClinicActions place={place} /> : <Actions place={place} alert={null} />;
+}
+
+function ClinicActions({ place }: { place: Place }) {
+  const { alert } = useKyivAlert();
+  return <Actions place={place} alert={alert} />;
+}
+
+function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null }) {
+  const noteId = useId();
+  const quickActions = useRef<HTMLDivElement>(null);
+  const [showDock, setShowDock] = useState(false);
   useEffect(() => {
-    if (!inlineActions.current || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => setInlineVisible(entry.isIntersecting), { threshold: 0.1 });
-    observer.observe(inlineActions.current);
+    if (!quickActions.current || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowDock(!entry.isIntersecting && entry.boundingClientRect.top < 70);
+    }, { rootMargin: "-70px 0px 0px" });
+    observer.observe(quickActions.current);
     return () => observer.disconnect();
   }, []);
+  const availability = availabilityDuringAlert(place, alert);
+  const blocked = availability === "closed";
+  const unavailable = alert?.state === "unavailable";
+  const note = blocked ? "Комунальна клініка не приймає під час підтвердженої червоної загрози."
+    : availability === "call_first" ? "Під час тривоги спочатку зателефонуйте: уточніть, чи приймає лікар і який вхід працює."
+    : unavailable ? "Статус тривоги недоступний. Маршрут показує адресу закладу, а не підтверджує прийом." : null;
+  const website = safeUrl(place.website);
+  const email = place.email;
+  const [reqOpen, setReqOpen] = useState(false);
+  const [reqDone, setReqDone] = useState(false);
+  const [reqMsg, setReqMsg] = useState("");
 
-  const contact = (type: "call" | "route" | "website") => {
-    track(`${type}_clicked`, { placeId: place.id });
-    reportLead(place.id, type);
+  const submitRequest = () => {
+    createRequest({
+      petId: getActivePetId() ?? undefined,
+      placeId: place.id,
+      serviceType: place.category,
+      message: reqMsg.trim() || undefined,
+    });
+    setReqDone(true);
+    setReqOpen(false);
   };
 
   return (
-    <div className={styles.actions}>
-      <div ref={inlineActions} className={styles.primary} aria-label="Зв’язатися із закладом">
-        <a href={`tel:${place.phone}`} onClick={() => contact("call")} className="btn btn-brand">
-          <PhoneIcon className="h-6 w-6" />Зателефонувати
-        </a>
-        <a href={googleMapsRoute(place)} {...EXTERNAL_LINK_PROPS} onClick={() => contact("route")} className="btn btn-ghost">
-          <RouteIcon className="h-6 w-6" />Маршрут
-        </a>
+    <div className={`${styles.profileActions} space-y-4`}>
+      {/* Quick actions */}
+      {note && <p id={noteId} role="status" className="rounded-2xl border border-brand-100 bg-brand-50 p-3 text-sm text-ink">
+        {note} {unavailable && <a href={OFFICIAL_ALERT_MAP} {...EXTERNAL_LINK_PROPS} className="font-semibold text-brand underline">Офіційна карта тривог</a>}
+      </p>}
+      <div ref={quickActions} className={styles.quickActions}>
+        {place.phone && <a
+          href={`tel:${place.phone}`}
+          onClick={() => {
+            track("call_clicked", { placeId: place.id });
+            reportLead(place.id, "call");
+          }}
+          className="btn btn-brand min-w-0 px-2 text-sm sm:text-base"
+        >
+          <AtlasActionIcon name="phone" />
+          Зателефонувати
+        </a>}
+        {blocked ? <span aria-disabled="true" aria-describedby={noteId} className="btn bg-ink/5 text-ink/75">Маршрут недоступний</span> : <a
+          href={googleMapsRoute(place)}
+          aria-describedby={note ? noteId : undefined}
+          {...EXTERNAL_LINK_PROPS}
+          onClick={() => {
+            track("route_clicked", { placeId: place.id });
+            reportLead(place.id, "route");
+          }}
+          className={place.phone ? "btn btn-ghost min-w-0 px-2 text-sm sm:text-base" : "btn btn-brand"}
+        >
+          <AtlasActionIcon name="route" />
+          Маршрут
+        </a>}
       </div>
-      <p className={styles.explanation}>Запис і умови прийому — напряму із закладом. Перед виїздом уточніть, чи можуть прийняти вашу тварину.</p>
-      {(website || place.email) && <div className={styles.secondary}>
-        {website && <a href={website} {...EXTERNAL_LINK_PROPS} onClick={() => contact("website")}>Офіційний сайт <svg aria-hidden viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 12 12 4M4 4h8v8" /></svg></a>}
-        {place.email && <a href={`mailto:${place.email}`}>Написати email</a>}
-      </div>}
-      <SocialRow links={place.socialLinks} placeId={place.id} />
-      {!inlineVisible && <nav className={styles.sticky} aria-label="Швидкий зв’язок із закладом" data-contact-dock>
-        <div className={styles.stickyInner}>
-          <a href={`tel:${place.phone}`} onClick={() => contact("call")} className="btn btn-brand">
-            <PhoneIcon className="h-5 w-5" />Зателефонувати
-          </a>
-          <a href={googleMapsRoute(place)} {...EXTERNAL_LINK_PROPS} onClick={() => contact("route")} className="btn btn-ghost">
-            <RouteIcon className="h-5 w-5" />Маршрут
-          </a>
+
+      {(website || email) && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          {website && (
+            <a
+              href={website}
+              {...EXTERNAL_LINK_PROPS}
+              onClick={() => {
+                track("website_clicked", { placeId: place.id });
+                reportLead(place.id, "website");
+              }}
+              className="font-medium text-brand hover:underline"
+            >
+              Відкрити сайт
+            </a>
+          )}
+          {email && <a href={`mailto:${email}`} className="text-ink/75 hover:text-brand hover:underline">Написати email</a>}
         </div>
-      </nav>}
+      )}
+
+      <SocialRow links={place.socialLinks} placeId={place.id} />
+
+      <div className="border-t border-brand-100 pt-2">
+        {reqDone ? (
+          <p role="status" className="text-sm text-brand">Нотатку збережено на вашому пристрої.</p>
+        ) : reqOpen ? (
+          <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); submitRequest(); }}>
+            <label className="block text-sm font-semibold text-ink">
+              Нотатка перед дзвінком
+              <textarea name="request" maxLength={2000}
+                className="mt-1 w-full rounded-xl border border-brand-100 bg-surface px-3 py-2 text-base"
+                rows={2} placeholder="Що потрібно уточнити у закладу?"
+                value={reqMsg} onChange={(e) => setReqMsg(e.target.value)} />
+            </label>
+            <p className="text-xs text-ink/75">Зберігається на цьому пристрої. Для запису зверніться до закладу.</p>
+            <div className="flex gap-2">
+              <button type="submit" className="btn btn-brand flex-1 py-2 text-sm">Зберегти нотатку</button>
+              <button type="button" className="btn btn-ghost py-2 text-sm" onClick={() => setReqOpen(false)}>Скасувати</button>
+            </div>
+          </form>
+        ) : (
+          <button type="button" className="min-h-11 text-sm font-semibold text-brand hover:underline" onClick={() => setReqOpen(true)}>
+            Додати нотатку перед дзвінком
+          </button>
+        )}
+      </div>
+
+      {/* Sticky bottom actions (mobile) */}
+      <div hidden={!showDock} style={{ bottom: "var(--mobile-nav-height, calc(57px + env(safe-area-inset-bottom)))" }}
+        className="fixed inset-x-0 z-30 border-t border-brand-100 bg-surface px-3 py-2 sm:hidden">
+        <div className="mx-auto flex max-w-3xl gap-2">
+          {place.phone && <a
+            href={`tel:${place.phone}`}
+            onClick={() => reportLead(place.id, "call")}
+            className="btn btn-brand min-h-11 min-w-0 flex-1 px-2 py-2.5 text-sm"
+          >
+            <AtlasActionIcon name="phone" />
+            Зателефонувати
+          </a>}
+          {blocked ? <span aria-disabled="true" aria-describedby={noteId} className="btn flex-1 bg-ink/5 py-2.5 text-ink/75">Маршрут недоступний</span> : <a
+            href={googleMapsRoute(place)}
+            aria-describedby={note ? noteId : undefined}
+            {...EXTERNAL_LINK_PROPS}
+            onClick={() => reportLead(place.id, "route")}
+            className={`btn min-h-11 min-w-0 flex-1 px-2 py-2.5 text-sm ${place.phone ? "btn-ghost" : "btn-brand"}`}
+          >
+            <AtlasActionIcon name="route" />
+            Маршрут
+          </a>}
+        </div>
+      </div>
     </div>
   );
 }

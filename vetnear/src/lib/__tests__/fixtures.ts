@@ -69,6 +69,6 @@ export function makeFilters(overrides: Partial<FilterState> = {}): FilterState {
 }
 
 /** Wednesday 2026-07-01 12:00 local — inside 08:00–20:00 working hours. */
-export const NOON = new Date(2026, 6, 1, 12, 0, 0);
+export const NOON = new Date("2026-07-01T12:00:00+03:00");
 /** Wednesday 2026-07-01 23:00 local — outside 08:00–20:00. */
-export const LATE_NIGHT = new Date(2026, 6, 1, 23, 0, 0);
+export const LATE_NIGHT = new Date("2026-07-01T23:00:00+03:00");

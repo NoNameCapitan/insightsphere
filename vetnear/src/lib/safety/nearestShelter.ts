@@ -71,23 +71,32 @@ export function currentShelterLocation(signal: AbortSignal): Promise<Coordinates
 }
 
 export async function resolveNearestShelterRoute({
-  signal, onPhase = () => {}, onAlertStatus = () => {}, fetcher = fetch, locate = currentShelterLocation,
+  signal, onPhase = () => {}, onAlertStatus = () => {}, fetcher = fetch, locate = currentShelterLocation, shelterId,
 }: {
   signal: AbortSignal;
+  /** A specific pin selected by the user. Never substitute a different address. */
+  shelterId?: string;
   onPhase?: (phase: ShelterRoutePhase) => void;
   onAlertStatus?: (value: KyivAlertStatus) => void;
   fetcher?: typeof fetch;
   locate?: (signal: AbortSignal) => Promise<Coordinates>;
 }): Promise<{ shelter: KyivShelter; origin: Coordinates; url: string }> {
-  const requireAlert = async () => {
+  const requireOnline = () => {
     signal.throwIfAborted();
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      onAlertStatus(unavailableAlert("Немає мережі. Перевірте офіційні сповіщення."));
+      throw new ShelterRouteError("Без зв’язку актуальні дані недоступні. Маршрут не відкрито.");
+    }
+  };
+  const requireAlert = async () => {
+    requireOnline();
     let alert: KyivAlertStatus;
     try { alert = await fetchCurrentKyivAlert(signal, fetcher); }
     catch (error) {
       if (!signal.aborted) onAlertStatus(unavailableAlert("Не вдалося перевірити тривогу."));
       throw error;
     }
-    signal.throwIfAborted();
+    requireOnline();
     onAlertStatus(alert);
     if (!hasFreshActiveAlert(alert)) throw new ShelterRouteError(alert.state === "inactive"
       ? "Тривогу вже завершено. Кнопка знову стане активною під час наступної тривоги."
@@ -104,10 +113,13 @@ export async function resolveNearestShelterRoute({
   const response = await fetcher(`/api/safety/shelters?${params}`, { cache: "no-store", signal });
   if (!response.ok) throw new ShelterRouteError("Не вдалося завантажити укриття. Спробуйте ще раз або відкрийте офіційну карту.");
   const data: unknown = await response.json();
-  const shelter = nearestEligibleShelter(data && typeof data === "object" && "shelters" in data ? data.shelters : null, origin);
+  const entries = data && typeof data === "object" && "shelters" in data && Array.isArray(data.shelters) ? data.shelters : [];
+  const shelter = nearestEligibleShelter(shelterId === undefined ? entries : entries.filter((entry) => entry?.id === shelterId), origin);
+  if (!shelter && shelterId !== undefined) throw new ShelterRouteError("Вибраний запис більше не підтверджено серед найближчих укриттів. Перевірте офіційну карту.");
   if (!shelter) throw new ShelterRouteError("У радіусі 10 км немає придатних записів укриттів. Перевірте офіційну карту.");
   // The alert might end while GPS permission or the shelter dataset is loading.
   onPhase("checking");
   await requireAlert();
+  requireOnline();
   return { shelter, origin, url: shelterWalkingRoute(shelter, origin) };
 }

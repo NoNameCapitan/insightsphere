@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
  * One small runtime for page-wide motion, so individual components stay
  * untouched:
  *  - pointer spotlight: writes --sx/--sy on the card under a fine pointer;
- *  - scroll reveal: only explicitly authored data-reveal regions rise in once;
+ *  - scroll reveal: sections that start below the fold rise in once;
  *  - scroll progress: a hairline at the top of the page.
  * Everything is skipped under prefers-reduced-motion.
  */
@@ -17,7 +17,6 @@ export function MotionRuntime() {
 
   // Pointer spotlight (event delegation, rAF-throttled).
   useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
     let frame = 0;
     let last: PointerEvent | null = null;
@@ -57,7 +56,7 @@ export function MotionRuntime() {
       { threshold: 0.08, rootMargin: "0px 0px -6% 0px" },
     );
     const timer = window.setTimeout(() => {
-      const candidates = document.querySelectorAll<HTMLElement>("main [data-reveal]");
+      const candidates = document.querySelectorAll<HTMLElement>("main section, main [data-reveal], footer");
       candidates.forEach((el) => {
         if (el.classList.contains("sr-armed") || el.closest(".sr-armed, [data-no-reveal]")) return;
         if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;

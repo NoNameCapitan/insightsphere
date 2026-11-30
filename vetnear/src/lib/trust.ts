@@ -14,7 +14,7 @@ export function computeBadges(place: Place, now: Date = new Date()): TrustBadge[
   const ageDays = (now.getTime() - updated) / 86_400_000;
   if (ageDays <= RECENT_DAYS) badges.push("updated_recently");
   if (ageDays >= STALE_DAYS) badges.push("data_outdated");
-  if (isPhoneConfirmedEmergency(place, now)) badges.push("emergency");
+  if (isPhoneConfirmedEmergency(place)) badges.push("emergency");
   if (getOpenNowStatus(place, now)) badges.push("open_now");
   if (!place.claimed) badges.push("free");
   return badges;

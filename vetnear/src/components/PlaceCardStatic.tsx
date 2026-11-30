@@ -3,13 +3,13 @@
 // fast and cannot block. The interactive client PlaceCard is used only on the
 // dynamic /nearby surface.
 import Link from "next/link";
-import { ServiceIcon } from "@/components/icons/ServiceIcons";
-import { DataBadgeChip, DataWarningNote, VerifiedMeta } from "@/components/DataBadge";
+import { DataBadgeChip, VerifiedMeta } from "@/components/DataBadge";
 import { TrustBadges } from "@/components/TrustBadges";
-import { CATEGORY_LABELS, placeLocationLabel } from "@/lib/labels";
+import { AllDayHoursNote } from "@/components/AllDayHoursNote";
+import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
+import { CATEGORY_EMOJI, CATEGORY_LABELS } from "@/lib/labels";
 import { googleMapsRoute } from "@/lib/maps";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
-import { isEmergencyPlace, isEmergencySearchSafe, isPhoneConfirmedEmergency } from "@/lib/data/verification";
 import type { Place, TrustBadge } from "@/lib/types";
 
 // Only stable (non-time-dependent) badges are safe to bake into static HTML.
@@ -17,6 +17,7 @@ function stableBadges(place: Place): TrustBadge[] {
   const b: TrustBadge[] = [];
   if (place.verified) b.push("verified");
   if (isPhoneConfirmedEmergency(place)) b.push("emergency");
+  if (!place.claimed) b.push("free");
   return b;
 }
 
@@ -33,7 +34,7 @@ export function PlaceCardStatic({ place }: { place: Place }) {
             isEmergency ? "bg-emergency-50" : "bg-brand-50"
           }`}
         >
-          <ServiceIcon category={place.category} className="h-7 w-7" />
+          {CATEGORY_EMOJI[place.category]}
         </div>
 
         <div className="min-w-0 flex-1">
@@ -43,12 +44,13 @@ export function PlaceCardStatic({ place }: { place: Place }) {
           >
             {place.name}
           </Link>
-          <p className="text-sm text-ink/60">{CATEGORY_LABELS[place.category]} · {placeLocationLabel(place)}</p>
+          <p className="text-sm text-ink/60">{CATEGORY_LABELS[place.category]}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <DataBadgeChip place={place} />
             <VerifiedMeta place={place} compact />
             <TrustBadges badges={stableBadges(place)} />
           </div>
+          <AllDayHoursNote place={place} />
           {place.services.length > 0 && (
             <p className="mt-2 line-clamp-1 text-xs text-ink/50">
               {place.services.join(" · ")}
@@ -57,18 +59,14 @@ export function PlaceCardStatic({ place }: { place: Place }) {
         </div>
       </div>
 
-      {isEmergencyPlace(place) && !isEmergencySearchSafe(place) && (
-        <DataWarningNote place={place} className="mt-3" />
-      )}
-
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        <a href={`tel:${place.phone}`} className="btn btn-brand py-2 text-sm">
+      <div className={`mt-3 grid gap-2 ${place.phone ? "grid-cols-3" : "grid-cols-2"}`}>
+        {place.phone && <a href={`tel:${place.phone}`} className="btn btn-brand py-2 text-sm">
           Зателефонувати
-        </a>
+        </a>}
         <a
           href={googleMapsRoute(place)}
           {...EXTERNAL_LINK_PROPS}
-          className="btn btn-ghost py-2 text-sm"
+          className={`btn py-2 text-sm ${place.phone ? "btn-ghost" : "btn-brand"}`}
         >
           Маршрут
         </a>

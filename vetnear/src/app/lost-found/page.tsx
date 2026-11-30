@@ -11,6 +11,7 @@ import { SITE } from "@/lib/seo";
 import { lostFoundShareText } from "@/lib/share";
 import { isValidPhone } from "@/lib/security/url";
 import type { AnimalType, KyivDistrict } from "@/lib/types";
+import styles from "./lostFound.module.css";
 
 export default function LostFoundPage() {
   const [cards, setCards] = useState<LostFoundCard[]>([]);
@@ -33,65 +34,78 @@ export default function LostFoundPage() {
     setPetName(""); setContact(""); setNote("");
   };
 
-  const field = "w-full rounded-xl border border-brand-100 px-3 py-2 text-ink";
+  const field = styles.field;
 
   return (
-    <div className="container-px mx-auto max-w-2xl py-6">
-      <h1 className="font-display text-2xl font-extrabold text-ink">Загублені та знайдені</h1>
-      <p className="mt-1 text-ink/60">Перевірте міський реєстр, а за потреби створіть локальну картку для поширення.</p>
+    <div className={styles.wrap}>
+      <header className={styles.intro}>
+        <p className={styles.kicker}>Довідка атласу</p>
+        <h1>Загублені <em>та знайдені</em></h1>
+        <p>Перевірте міський реєстр, а за потреби створіть локальну картку для поширення.</p>
+      </header>
 
-      <section className="mt-4 overflow-hidden rounded-3xl border border-brand-100 bg-surface shadow-card">
-        <div className="bg-brand-50 p-4">
-          <p className="text-xs font-semibold text-brand-700">Офіційний реєстр Києва</p>
-          <h2 className="mt-1 font-display text-lg font-bold text-ink">Спочатку перевірте міську базу</h2>
-          <p className="mt-1 text-sm leading-5 text-ink/65">
+      <section className={styles.registry}>
+        <div>
+          <p className={styles.kicker}>Офіційний реєстр Києва</p>
+          <h2>Спочатку перевірте міську базу</h2>
+          <p>
             VetNear не копіює персональні контакти з міського сервісу. Відкрийте актуальні записи безпосередньо в першоджерелі.
           </p>
         </div>
-        <div className="grid gap-2 p-3 sm:grid-cols-3">
-          <a href="https://pets.kyivcity.gov.ua/lost-animals" target="_blank" rel="noopener noreferrer" className="btn btn-ghost py-2.5 text-sm">
+        <div className={styles.registryActions}>
+          <a href="https://pets.kyivcity.gov.ua/lost-animals" target="_blank" rel="noopener noreferrer" className={styles.plate}>
             Загублені тварини ↗
           </a>
-          <a href="https://pets.kyivcity.gov.ua/lost-animals/found" target="_blank" rel="noopener noreferrer" className="btn btn-ghost py-2.5 text-sm">
+          <a href="https://pets.kyivcity.gov.ua/lost-animals/found" target="_blank" rel="noopener noreferrer" className={styles.plate}>
             Знайдені тварини ↗
           </a>
-          <Link href="/nearby?category=veterinary_clinic&sort=distance" className="btn btn-brand py-2.5 text-sm">
+          <Link href="/nearby?category=veterinary_clinic&sort=distance" className={styles.inkAction}>
             Перевірити чип у клініці
           </Link>
         </div>
       </section>
 
-      <div className="mt-4 rounded-2xl border border-brand-100 bg-brand-50 p-4 text-sm text-ink/75">
-        <p className="font-semibold text-ink">Якщо тварина травмована або заблокована</p>
-        <p className="mt-1">
+      <div className={styles.rescue}>
+        <p className={styles.rescueTitle}>Якщо тварина травмована або заблокована</p>
+        <p>
           Спочатку оцініть, чи безпечно наближатися. Для діставання тварини зверніться до{" "}
           <a
             href="https://karg.kyiv.ua/en/about/contacts"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-brand underline"
+            className={styles.inline}
           >
             Kyiv Animal Rescue Group
           </a>
           ; це рятувальна служба, а не ветшвидка. Після порятунку окремо зателефонуйте у найближчу ветклініку.
         </p>
+        <details className={styles.details}>
+          <summary>Чи приймає виклики HAU 303?</summary>
+          <p>
+            Станом на <time dateTime="2026-11-23">23 листопада 2026 року</time> Help Animals of Ukraine
+            повідомляє про тимчасове призупинення роботи. VetNear не рекомендує цю службу для виклику чи транспортування.
+            {" "}<a href="https://hau.com.ua/303" target="_blank" rel="noopener noreferrer" className={styles.inline}>Повідомлення HAU ↗</a>
+          </p>
+        </details>
       </div>
 
-      <div className="mt-4 card p-4">
-        <div className="mb-3 flex overflow-hidden rounded-xl border border-brand-100">
+      <section className={styles.form} aria-label="Створити картку для поширення">
+        <div className={styles.modes} role="group" aria-label="Тип картки">
           {(["lost", "found"] as const).map((m) => (
             <button
               key={m}
+              type="button"
+              aria-pressed={mode === m}
               onClick={() => setMode(m)}
-              className={`flex-1 py-2 text-sm font-medium ${mode === m ? "bg-brand text-white" : "text-ink/60"}`}
+              className={styles.mode}
             >
               {m === "lost" ? "Загубився" : "Знайдено"}
             </button>
           ))}
         </div>
-        <div className="space-y-2">
+        <div className={styles.fields}>
           <input className={field} placeholder="Імʼя або короткий опис" value={petName} onChange={(e) => setPetName(e.target.value)} />
-          <div className="grid grid-cols-2 gap-2">
+          <div className={styles.pair}>
             <select className={field} value={animalType} onChange={(e) => setAnimalType(e.target.value as AnimalType)}>
               {ALL_ANIMALS.map((a) => <option key={a} value={a}>{ANIMAL_LABELS[a]}</option>)}
             </select>
@@ -102,27 +116,25 @@ export default function LostFoundPage() {
           <DistrictMap3D allowAll={false} value={district} onChange={(value) => { if (value !== "all") setDistrict(value); }} />
           <input className={field} placeholder="Контактний телефон +380…" value={contact} onChange={(e) => setContact(e.target.value)} />
           <textarea className={field} rows={2} placeholder="Деталі (необовʼязково)" value={note} onChange={(e) => setNote(e.target.value)} />
-          {err && <p className="text-sm text-emergency">{err}</p>}
-          <button className="btn btn-brand w-full" onClick={submit}>Створити картку</button>
+          {err && <p className={styles.error} role="alert">{err}</p>}
+          <button type="button" className={styles.submit} onClick={submit}>Створити картку</button>
         </div>
-      </div>
+      </section>
 
-      <div className="mt-5">
+      <div className={styles.note}>
         <Disclaimer text="Не публікуйте зайвих персональних даних. Картки зберігаються лише у вашому браузері (демо)." />
       </div>
 
-      <ul className="mt-5 space-y-3">
+      <ul className={styles.cards}>
         {cards.map((c) => (
-          <li key={c.id} className={`card p-4 ${c.mode === "lost" ? "ring-1 ring-emergency/30" : "ring-1 ring-brand/20"}`}>
-            <div className="flex items-center justify-between">
-              <p className="font-display font-bold text-ink">
-                {c.mode === "lost" ? "❗ Загубився" : "🟢 Знайдено"}: {c.petName}
-              </p>
-              <span className="text-xs text-ink/50">{ANIMAL_LABELS[c.animalType]} · {districtLabel(c.district)}</span>
+          <li key={c.id} className={styles.card} data-mode={c.mode}>
+            <div className={styles.cardHead}>
+              <p><span className={styles.badge}>{c.mode === "lost" ? "Загубився" : "Знайдено"}</span> {c.petName}</p>
+              <span className={styles.meta}>{ANIMAL_LABELS[c.animalType]} · {districtLabel(c.district)}</span>
             </div>
-            {c.note && <p className="mt-1 text-sm text-ink/70">{c.note}</p>}
-            <p className="mt-1 text-sm text-ink/70">📞 {c.contact}</p>
-            <div className="mt-3">
+            {c.note && <p className={styles.cardText}>{c.note}</p>}
+            <p className={styles.cardText}>Телефон: {c.contact}</p>
+            <div className={styles.share}>
               <ShareRow
                 text={lostFoundShareText(c.mode, c.petName, districtLabel(c.district))}
                 url={`${SITE.url}/lost-found`}

@@ -24,24 +24,19 @@ if (!token) {
           ? payload.alerts
           : [];
     const kyiv = records.find((record) => {
-      const name = String(record?.regionName ?? record?.regionEngName ?? record?.name ?? "").toLowerCase();
-      const type = String(record?.regionType ?? record?.type ?? "").toLowerCase();
-      return (
-        name === "м. київ" ||
-        name === "київ" ||
-        name === "kyiv city" ||
-        name === "kyiv" ||
-        (name.includes("київ") && (type.includes("city") || type.includes("міст")))
-      );
+      const name = String(record?.regionName ?? record?.regionEngName ?? record?.name ?? "").trim().toLowerCase();
+      return /^(?:(?:м\.\s*|місто\s+)?київ|kyiv(?: city)?)$/u.test(name);
     });
 
     if (!kyiv) throw new Error("The response has no separate Kyiv city record");
 
-    const activeAlerts = Array.isArray(kyiv.activeAlerts) ? kyiv.activeAlerts : [];
+    if (!Array.isArray(kyiv.activeAlerts)) throw new Error("Kyiv activeAlerts is missing or malformed");
+    // Connectivity/schema smoke check only. The application classifies alert
+    // type and freshness; this diagnostic must not publish its own all-clear.
     console.log(JSON.stringify({
       ok: true,
       region: "Kyiv city",
-      state: activeAlerts.length > 0 ? "active" : "inactive",
+      upstreamReachable: true,
       checkedAt: new Date().toISOString(),
     }, null, 2));
   } catch (error) {

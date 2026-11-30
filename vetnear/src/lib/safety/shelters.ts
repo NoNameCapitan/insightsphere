@@ -37,7 +37,8 @@ export function normalizeShelterFeatures(
       if (latitude === null || longitude === null || !address ||
         latitude < 50.1 || latitude > 50.65 || longitude < 30.2 || longitude > 30.9) return null;
       const workingHours = stringOrNull(a.working_time);
-      const declaredOpen24h = Boolean(workingHours && /цілодобово|24\s*\/\s*7/i.test(workingHours));
+      // A substring match also accepts "не цілодобово" and conditional access.
+      const declaredOpen24h = Boolean(workingHours && /^(?:цілодобово|24\s*\/\s*7)[.!]?$/iu.test(workingHours));
       if (!declaredOpen24h) return null;
       const sourceEdited = numberOrNull(a.last_edited_date);
       const sourceEditedDate = sourceEdited === null ? null : new Date(sourceEdited);

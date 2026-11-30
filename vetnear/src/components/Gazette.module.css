@@ -1,0 +1,43 @@
+.gazette { width: min(100% - 2rem, 70rem); margin-inline: auto; padding-block: clamp(1.75rem, 4.5vw, 4.3rem); color: var(--atlas-ink); }
+.masthead { text-align: center; padding: 0 0 clamp(1.2rem, 3.6vw, 2.6rem); border-bottom: 4px double var(--atlas-ink); }
+.dateline { display: flex; justify-content: space-between; align-items: baseline; border-block: 1px solid var(--atlas-ink); padding-block: .48rem; font-size: .76rem; font-weight: 700; color: #42594a; }
+.masthead h1, .sectionTitle, .digest h3, .dispatch h3, .urgent h2 { font-family: var(--font-atlas-display); color: var(--atlas-ink); font-weight: 600; line-height: 1.05; }
+.masthead h1 { margin-block: clamp(1.15rem, 3vw, 2.3rem) .65rem; font-size: clamp(3rem, 9.3vw, 8.1rem); letter-spacing: -.071em; line-height: .95; }
+.masthead > p { max-width: 34rem; margin-inline: auto; color: #405448; font-size: clamp(.94rem, 2.1vw, 1.22rem); line-height: 1.45; }
+.section { margin-top: clamp(1.45rem, 3.5vw, 2.8rem); }
+.sectionTitle { font-size: clamp(1.8rem, 4vw, 3.45rem); letter-spacing: -.05em; }
+.sectionHead { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .55rem 1.2rem; }
+.sectionHead p, .dispatchMeta, .storyMeta, .verification { font-size: .78rem; line-height: 1.5; color: #465c4b; }
+.intro { margin-block: .6rem 1.2rem; max-width: 43rem; font-size: .94rem; color: #43584a; line-height: 1.55; }
+.digest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 3vw, 2.5rem); margin-top: 1rem; }
+.digest.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.digest article { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; border-top: 1px solid #889888; padding: 1rem 0 .55rem; color: var(--atlas-ink); }
+.digest h3, .dispatch h3 { font-size: clamp(1.65rem, 3vw, 2.65rem); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.compact h3 { font-size: clamp(1.45rem, 2.4vw, 2rem); }
+.digest h3 { margin-block: .65rem .4rem; }
+.storyMeta { display: flex; gap: .2rem .75rem; flex-wrap: wrap; align-items: baseline; }
+.storyMeta > :first-child { font-weight: 750; color: #344b39; }
+.digest article > p, .dispatch p:not(.verification), .notes dd { font-size: .93rem; line-height: 1.6; color: #3c5043; }
+.digest .sources { margin-top: auto; padding-top: .45rem; }
+.sources { display: flex; align-items: flex-start; flex-wrap: wrap; column-gap: 1rem; }
+.sources :is(a) { display: inline-flex; align-items: center; gap: .27rem; min-height: 44px; color: var(--atlas-ink); font-weight: 650; font-size: .82rem; line-height: 1.45; text-decoration: underline; text-decoration-color: #8c9d8e; text-underline-offset: .2rem; overflow-wrap: anywhere; }
+.sources a:hover { text-decoration-color: currentColor; }
+.urgent { margin-top: clamp(1.25rem, 3vw, 2rem); border-block: 1px solid #a6684d; border-left: 4px solid #894129; background: #f0e6d8; padding: clamp(1rem, 2.5vw, 1.6rem); }
+.urgent h2 { font-size: clamp(1.55rem, 3vw, 2.3rem); color: #5e3326; }
+.dispatch { display: grid; grid-template-columns: minmax(8rem, .3fr) 1fr; gap: clamp(1rem, 4vw, 3.5rem); padding-block: clamp(1rem, 2.5vw, 1.9rem); border-top: 1px solid var(--atlas-rule); }
+.dispatchMeta { display: flex; flex-direction: column; gap: .35rem; }
+.dispatchMeta time { color: var(--atlas-ink); font-weight: 700; }
+.verification { font-weight: 700; margin-bottom: .3rem; }
+.dispatch h3 { margin-bottom: .6rem; }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1.25rem; border-block: 1px solid #c0c7b8; margin-block: .8rem .25rem; padding-block: .7rem; }
+.notes dt { font-size: .75rem; font-weight: 700; margin-bottom: .16rem; }
+.notes dd { font-size: .86rem; }
+@media (max-width: 700px) {
+  .digest.compact { grid-template-columns: 1fr; }
+  .dispatch { grid-template-columns: 1fr; gap: .6rem; }
+  .dispatchMeta { flex-direction: row; flex-wrap: wrap; column-gap: .75rem; }
+}
+@media (max-width: 560px) {
+  .digest, .notes { grid-template-columns: 1fr; }
+  .digest article { padding: .85rem 0 .45rem; }
+}

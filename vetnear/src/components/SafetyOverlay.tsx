@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useKyivAlert } from "@/hooks/useKyivAlert";
 import { hasFreshActiveAlert, OFFICIAL_SHELTER_MAP } from "@/lib/safety/client";
-import { shelterWalkingRoute } from "@/lib/safety/nearestShelter";
+import { NearestShelterButton } from "@/components/NearestShelterButton";
 import type { Coordinates } from "@/lib/types";
 import type { KyivShelter, KyivSheltersResponse } from "@/lib/safety/types";
 
@@ -29,7 +29,6 @@ export function useSafetyOverlay(origin: Coordinates | null) {
   }, []);
 
   const active = hasFreshActiveAlert(alert);
-  const shouldAutoOpenMap = active && enabled;
 
   useEffect(() => {
     if (!active || !enabled || !origin) {
@@ -41,6 +40,9 @@ export function useSafetyOverlay(origin: Coordinates | null) {
     }
     let cancelled = false;
     const controller = new AbortController();
+    setShelters([]);
+    setSelectedShelterId(null);
+    setShelterWarning(null);
     setLoadingShelters(true);
     const params = new URLSearchParams({ lat: String(origin.latitude), lng: String(origin.longitude) });
     void fetch(`/api/safety/shelters?${params}`, { cache: "no-store", signal: controller.signal })
@@ -53,7 +55,7 @@ export function useSafetyOverlay(origin: Coordinates | null) {
         setSelectedShelterId((current) =>
           value.shelters?.some((shelter) => shelter.id === current)
             ? current
-            : value.shelters?.[0]?.id ?? null,
+            : null,
         );
       })
       .catch(() => {
@@ -83,7 +85,6 @@ export function useSafetyOverlay(origin: Coordinates | null) {
     loadingShelters,
     selectedShelterId,
     setSelectedShelterId,
-    shouldAutoOpenMap,
   };
 }
 
@@ -113,9 +114,7 @@ export function SafetyControls({
               <p className="font-display text-lg font-extrabold text-emergency-700">{levelLabel}</p>
               <p className="mt-1 max-w-2xl text-sm text-ink/75">
                 {enabled
-                  ? alert?.level === "yellow"
-                    ? "Поруч показані актуальні укриття. Рекомендацію можна вимкнути одним натисканням і продовжити маршрут до потрібного закладу."
-                    : "На карті показані найближчі актуальні об’єкти з офіційного набору. Перейдіть в укриття та залишайтеся там до відбою."
+                  ? "Обрати укриття можна за міським переліком. Наявність місця та доступ до входу наживо не підтверджуються. Ваш маршрут до клініки не змінюється."
                   : "Підказки укриттів вимкнені. Статус тривоги залишається видимим."}
               </p>
             </div>
@@ -141,7 +140,7 @@ export function SafetyControls({
           {enabled && (
             <div className="mt-4">
               {!shelters.length && (
-                <p className="text-sm text-ink/60">
+                <p className="text-sm text-ink/75">
                   {loadingShelters ? "Шукаємо найближчі укриття…" : "Потрібна геолокація або офіційний набір тимчасово недоступний."}
                 </p>
               )}
@@ -163,26 +162,19 @@ export function SafetyControls({
                       >
                         <span className="font-bold text-emergency-700">{index + 1}. {formatDistance(shelter.distanceMeters)}</span>
                         <span className="mt-1 block font-medium text-ink">{shelter.address}</span>
-                        <span className="mt-1 block text-xs text-ink/55">
+                        <span className="mt-1 block text-xs text-ink/75">
                         {shelter.declaredOpen24h ? "У наборі: цілодобово" : shelter.workingHours ?? "Графік не вказано"}
                         </span>
                       </button>
-                      <a
-                        href={shelterWalkingRoute(shelter)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2 inline-block text-xs font-semibold text-brand underline"
-                      >
-                        Піший маршрут ↗
-                      </a>
+                      <NearestShelterButton alert={alert} onAlertStatus={safety.acceptAlert} shelterId={shelter.id} />
                     </div>
                   ))}
                 </div>
               )}
-              {shelterWarning && <p className="mt-2 text-xs text-ink/60">⚠️ {shelterWarning}</p>}
+              {shelterWarning && <p className="mt-2 text-xs text-ink/75">⚠️ {shelterWarning}</p>}
               {shelters.length > 0 && (
-                <p className="mt-1 text-xs text-ink/50">
-                  Пунктир на карті показує напрямок. Для покрокової навігації відкрийте піший маршрут.
+                <p className="mt-1 text-xs text-ink/75">
+                  Відстань — по прямій. Після вибору точки пунктир показує напрямок, а не прохідний шлях. Покроковий маршрут відкриється лише за вашим запитом.
                 </p>
               )}
               <div className="mt-3 flex flex-wrap gap-2">
@@ -199,9 +191,10 @@ export function SafetyControls({
       )}
 
       {alert?.state === "unavailable" && (
-        <p className="mt-2 text-xs text-ink/50">
+        <p className="mt-2 text-xs text-ink/75">
           Онлайн-статус тривоги недоступний. {alert.message}{" "}
-          <a href={alert.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand underline">Перевірити офіційну карту</a>
+          <a href={alert.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand underline">Карта тривог</a>{" · "}
+          <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="text-brand underline">Міська карта укриттів</a>
         </p>
       )}
     </>

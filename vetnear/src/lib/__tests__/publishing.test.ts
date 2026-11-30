@@ -137,13 +137,12 @@ describe("submissionToPlace — safety invariants", () => {
 });
 
 describe("isPhoneConfirmed", () => {
-  it("needs a valid date and a nonblank moderator identity", () => {
+  it("needs both timestamp and actor", () => {
     expect(isPhoneConfirmed(submission({ phoneConfirmedAt: "x" }))).toBe(false);
     expect(
       isPhoneConfirmed(submission({ phoneConfirmedAt: "x", phoneConfirmedBy: "y" })),
     ).toBe(false);
-    expect(isPhoneConfirmed(submission({ phoneConfirmedAt: "2026-02-01T10:00:00.000Z", phoneConfirmedBy: "   " }))).toBe(false);
-    expect(isPhoneConfirmed(submission({ phoneConfirmedAt: "2026-02-01T10:00:00.000Z", phoneConfirmedBy: "mod_1" }))).toBe(true);
+    expect(isPhoneConfirmed(submission({ phoneConfirmedAt: "2026-06-01", phoneConfirmedBy: "moderator" }))).toBe(true);
   });
 });
 

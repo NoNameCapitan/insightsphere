@@ -144,9 +144,9 @@ export default function ProductsNearbyPage() {
                 </li>
               ))}
             </ul>
-            <a href={`tel:${stock[0].place!.phone}`} className="btn btn-ghost mt-2 w-full py-2 text-sm">
+            {stock[0].place?.phone && <a href={`tel:${stock[0].place.phone}`} className="btn btn-ghost mt-2 w-full py-2 text-sm">
               Зателефонувати, щоб підтвердити
-            </a>
+            </a>}
           </li>
         ))}
       </ul>

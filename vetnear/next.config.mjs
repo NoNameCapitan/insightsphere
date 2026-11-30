@@ -65,6 +65,7 @@ const nextConfig = {
     ];
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
       // Internal tools must never be cached by proxies or indexed.
       { source: "/admin/:path*", headers: privateHeaders },
       { source: "/partner/:path*", headers: privateHeaders },

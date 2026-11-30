@@ -9,12 +9,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { DemoAdminBanner } from "@/components/DemoBanner";
 import { fetchLeadSummary, setPlaceTier } from "@/lib/api/backendClient";
+import { BILLABLE_LEAD_TYPES } from "@/lib/places/leads";
 import { TIER_LABELS } from "@/lib/places/tier";
 import type { LeadEventType, LeadSummary, PlaceTier } from "@/lib/types";
 
 const TYPE_LABELS: Record<LeadEventType, string> = {
-  call: "Натискання телефону",
-  route: "Натискання маршруту",
+  call: "Дзвінки",
+  route: "Маршрути",
   website: "Переходи на сайт",
   social: "Соцмережі",
   request: "Запити послуги",
@@ -41,7 +42,7 @@ export default function AdminLeadsPage() {
     try {
       const res = await fetchLeadSummary(placeId.trim(), days);
       setSummary(res.summary);
-      setBillable(res.summary.totals.call + res.summary.totals.route + res.summary.totals.website + res.summary.totals.social);
+      setBillable(res.billableLeads);
     } catch (e) {
       setSummary(null);
       setError(
@@ -82,9 +83,10 @@ export default function AdminLeadsPage() {
 
   return (
     <div className="container-px mx-auto max-w-3xl py-6">
-      <h1 className="font-display text-2xl font-extrabold text-ink">Контактні дії та тарифи</h1>
+      <h1 className="font-display text-2xl font-extrabold text-ink">Ліди та тарифи</h1>
       <p className="mt-1 text-ink/60">
-        Натискання контактів у картці закладу. Вони не підтверджують дзвінок, запис або клієнта й не створюють оплату.
+        Реальні дії користувачів по картці закладу. Перегляди не є лідом —
+        оплачуються лише дзвінки, маршрути та запити послуги.
       </p>
 
       <div className="mt-4">
@@ -117,7 +119,7 @@ export default function AdminLeadsPage() {
             disabled={busy || !placeId.trim()}
             className="btn btn-brand py-2 text-sm disabled:opacity-50"
           >
-            Показати дії
+            Показати ліди
           </button>
         </div>
         {error && <p className="mt-3 text-sm text-emergency">{error}</p>}
@@ -130,7 +132,7 @@ export default function AdminLeadsPage() {
               {summary.total} дій за {summary.rangeDays} дн.
             </h2>
             <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">
-              {billable} контактних дій
+              {billable} оплачуваних лідів
             </span>
           </div>
 
@@ -142,7 +144,9 @@ export default function AdminLeadsPage() {
               >
                 <span className="text-ink/70">
                   {TYPE_LABELS[t]}
-                  
+                  {BILLABLE_LEAD_TYPES.includes(t) && (
+                    <span className="ml-1 text-[11px] text-brand-700">₴</span>
+                  )}
                 </span>
                 <span className="font-semibold text-ink">{summary.totals[t]}</span>
               </li>
@@ -160,7 +164,7 @@ export default function AdminLeadsPage() {
             ))}
           </div>
           <p className="mt-1 text-[11px] text-ink/45">
-            Контактні події за днями. Дані знеособлені: IP та user-agent не зберігаються.
+            Ліди за днями. Дані знеособлені: IP та user-agent не зберігаються.
           </p>
         </section>
       )}

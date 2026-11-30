@@ -55,6 +55,12 @@ describe("complete official shelter queries", () => {
 });
 
 describe("invalid safety data", () => {
+  it("routes to explicit all-day entries only, not negated or conditional access", () => {
+    for (const text of ["не цілодобово", "24/7, окрім вихідних", "тимчасово зачинено (цілодобово)", ""]) {
+      expect(normalizeShelterFeatures([{ attributes: { ...feature(1).attributes, working_time: text } }], origin)).toEqual([]);
+    }
+    expect(normalizeShelterFeatures([{ attributes: { ...feature(1).attributes, working_time: "24 / 7" } }], origin)).toHaveLength(1);
+  });
   it("uses WGS84 geometry when lat/long attributes are null, never zero coordinates", () => {
     const result = normalizeShelterFeatures([{ ...feature(1),
       attributes: { ...feature(1).attributes, lat: null, long: null },

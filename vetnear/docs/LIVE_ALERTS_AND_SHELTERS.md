@@ -4,7 +4,7 @@
 
 - `/nearby` checks `/api/safety/alert` every 30 seconds and again whenever the tab
   becomes visible.
-- v1.15 keeps a separate **«Укриття»** button above the map/list. It is visible at all
+- A separate **«Укриття»** button is near the top during an alert and after results otherwise. It is visible at all
   times, but enabled only for a confirmed active Kyiv alert with a fresh timestamp
   (under 90 seconds old). Red, yellow and unknown active levels all enable it.
   Loading, inactive, unavailable, stale and offline states disable it. These are polled
@@ -23,33 +23,39 @@
   and an official-map link instead of a fabricated destination.
 - Only the server contacts `https://api.ukrainealarm.com/api/v3/alerts`; the API token
   is never sent to the browser.
-- When the official payload contains an active alert for the city of Kyiv and the user
-  has not disabled the feature, the UI switches to the map and requests nearby shelters.
-  If the payload contains a level or descriptive message, VetNear distinguishes yellow
-  drone danger from red missile/mass/combined danger. Unknown levels stay `call-first`
-  and are never silently treated as a confirmed red closure.
+- A confirmed Kyiv city air alert reveals suggestions without switching the user's
+  chosen list/map view or clinic destination. Automatic suggestions require GPS
+  permission; restored coordinates and district centres are not used. A polyline is
+  drawn only after selecting a pin. Missing or ambiguous threat types are unavailable.
+  Only explicit source colours are used for severity. Threat descriptions are not
+  predictions of a colour; a confirmed air alert of unknown level remains actionable.
 - `/api/safety/shelters` validates that coordinates are inside Kyiv, queries within a
-  10 km radius, keeps only `actual=1` records explicitly marked `Цілодобово`, excludes
+  10 km radius, keeps only `actual=1` records explicitly marked `Цілодобово` or `24/7`, excludes
   restricted/non-24h records and returns the five nearest results.
 - The spatial query is paginated before selecting the nearest five. Truncated,
   malformed or repeated pages fail closed rather than producing a false nearest result.
 - Safety API responses bypass both HTTP caching and the PWA offline cache. The v1.14
   service worker invalidates the legacy cache that could contain stale active alerts.
-- The map shows shelter markers and a directional line to the selected result. The
-  popup opens Google Maps in walking mode for turn-by-turn routing.
+- The selected-pin and nearest-shelter actions both recheck alert status, current
+  GPS and eligible shelter records before opening walking directions. A missing or
+  no-longer-eligible selected pin never silently redirects to a different address.
 - The “Автоматичні підказки укриттів” control persists in localStorage. “Продовжити без
   підказок” immediately removes the overlay without blocking ordinary clinic discovery.
-- The three Kyiv municipal clinic cards follow the rule published on 2026-09-17:
-  yellow → `call-first`; confirmed red → route disabled and map marker hidden. Private
-  clinics are not assigned this policy without their own verified operating rule.
+- The listed municipal clinics follow the rule published on 2026-09-17: yellow or
+  unknown active level → call first; confirmed red → no destination button on the
+  nearby card, detail page or mobile action bar, and the nearby map marker is hidden.
+  Private clinic routes stay available with a call-first message; no closures are
+  inferred. Offline/unknown alert status does not block ordinary clinic navigation
+  or guarantee intake. Only clinic details subscribe to alerts; store pages do not.
 
 ## Production configuration
 
 1. Request access at `https://api.ukrainealarm.com/`.
 2. Add `UKRAINE_ALARM_API_TOKEN` to the deployment's server environment.
 3. Do **not** expose it as `NEXT_PUBLIC_*`.
-4. Deploy and check `/api/safety/alert`. A configured response must be `active` or
-   `inactive`; `unavailable` means the token or upstream service needs attention.
+4. Deploy and check `/api/safety/alert`. An explicitly confirmed city status may be
+   `active` or `inactive`. Missing city data, an ambiguous response or a failing
+   upstream gives `unavailable`, not an assertion that the alert has ended.
    You can run `npm run check:alarm` before deployment; it validates the credential
    and the dedicated Kyiv-city record without printing the credential or upstream payload.
 5. Test `/api/safety/shelters?lat=50.4501&lng=30.5234` and confirm that every returned

@@ -1,6 +1,5 @@
 // Data provenance helpers (P0 — data honesty). Pure, server-safe.
 import type { DataSource, Place, VerificationStatus } from "@/lib/types";
-import { hasRecentPhoneConfirmation, phoneConfirmationFreshness } from "@/lib/data/phoneConfirmation";
 
 export function dataSourceOf(p: { dataSource?: DataSource }): DataSource {
   return p.dataSource ?? "demo";
@@ -56,8 +55,8 @@ export interface DataBadge {
 export function getDataBadge(p: Place): DataBadge | null {
   const v = verificationOf(p);
   if (isDemoPlace(p)) return { label: "Демо-дані", tone: "demo" };
-  if (v === "verified") return { label: verificationLabel(p), tone: hasRecentPhoneConfirmation(p) ? "verified" : "review" };
-  if (v === "source_checked") return { label: "Дані звірено з джерелом", tone: "review" };
+  if (v === "verified") return { label: verificationLabel(p), tone: "verified" };
+  if (v === "source_checked") return { label: "Джерело перевірено", tone: "review" };
   if (v === "needs_review") return { label: "На перевірці", tone: "review" };
   if (v === "unverified") return { label: "Не перевірено", tone: "unverified" };
   return null;
@@ -65,15 +64,20 @@ export function getDataBadge(p: Place): DataBadge | null {
 
 /**
  * Honest label for a verified place. Current places are verified against public
- * sources; a place with recorded phone-confirmation evidence
- * gets the stronger "Підтверджено дзвінком".
+ * sources. Only a dated, attributed confirmation can claim a phone call.
+ * Free-form notes can explicitly say "not phone-confirmed".
  */
-export function verificationLabel(p: Place, now: Date = new Date()): string {
-  if (verificationOf(p) === "verified" && !isDemoPlace(p) && hasRecentPhoneConfirmation(p, now)) {
-    return "Контакт підтверджено дзвінком";
-  }
-  if (verificationOf(p) === "verified" && !isDemoPlace(p) && phoneConfirmationFreshness(p, now) === "stale") return "Дзвінок потребує оновлення";
-  return "Дані звірено з джерелом";
+export function hasAttributedConfirmation(date?: string | null, by?: string | null): boolean {
+  if (typeof by !== "string" || !by.trim() || typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(date)) return false;
+  const day = date.slice(0, 10);
+  const calendar = Date.parse(day + "T00:00:00Z");
+  const time = Date.parse(date);
+  return Number.isFinite(calendar) && new Date(calendar).toISOString().slice(0, 10) === day && Number.isFinite(time) && time <= Date.now();
+}
+
+export function verificationLabel(p: Place): string {
+  if (hasAttributedConfirmation(p.phoneConfirmedAt, p.phoneConfirmedBy)) return "Підтверджено дзвінком";
+  return "Перевірено за публічними джерелами";
 }
 
 /** Inline warning text for a place, or null when the data is verified. */

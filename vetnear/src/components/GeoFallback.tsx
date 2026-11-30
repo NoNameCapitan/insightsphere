@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { VERTICAL } from "@/config/verticals/pet-care-kyiv";
+import { isWithinCityBounds } from "@/config/vertical";
 import { t } from "@/lib/i18n";
-import { isValidCoordinates } from "@/lib/geo/coordinates";
-import { COVERAGE_LABEL } from "@/config/coverage";
 import type { Coordinates } from "@/lib/types";
 
-// Explicit offline choices. A failed address lookup must never choose one for the user.
+// Offline-safe city presets (no API key needed). Free-text optionally
+// resolves via OpenStreetMap Nominatim only when the user submits an address.
 const CITY_PRESETS: { label: string; coords: Coordinates }[] = [
   { label: "Київ — центр", coords: { latitude: 50.4501, longitude: 30.5234 } },
   { label: "Київ — Поділ", coords: { latitude: 50.4659, longitude: 30.5167 } },
@@ -14,25 +15,6 @@ const CITY_PRESETS: { label: string; coords: Coordinates }[] = [
   { label: "Київ — Оболонь", coords: { latitude: 50.5012, longitude: 30.4985 } },
   { label: "Київ — Позняки", coords: { latitude: 50.4047, longitude: 30.6286 } },
 ];
-type LocationResult = { label: string; coords: Coordinates };
-
-function locationResults(value: unknown): LocationResult[] {
-  if (!Array.isArray(value)) throw new Error("invalid-response");
-  const results: LocationResult[] = [];
-  for (const item of value.slice(0, 5)) {
-    if (!item || typeof item !== "object") continue;
-    const number = (v: unknown) => typeof v === "number" ? v
-      : typeof v === "string" && v.trim() ? Number(v) : NaN;
-    const coords = { latitude: number(item.lat), longitude: number(item.lon) };
-    if (!isValidCoordinates(coords) || typeof item.display_name !== "string" || !item.display_name.trim()) continue;
-    const label = item.display_name.trim().slice(0, 400);
-    if (!results.some((r) => r.coords.latitude === coords.latitude && r.coords.longitude === coords.longitude)) {
-      results.push({ label, coords });
-    }
-  }
-  if (value.length && !results.length) throw new Error("invalid-response");
-  return results;
-}
 
 export function GeoFallback({
   onResolved,
@@ -43,60 +25,43 @@ export function GeoFallback({
 }) {
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
-  const [results, setResults] = useState<LocationResult[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const currentRequest = useRef<AbortController | null>(null);
-  const id = useId();
 
-  useEffect(() => () => {
-    currentRequest.current?.abort();
-    currentRequest.current = null;
-  }, []);
-
-  function stopSearch() {
-    currentRequest.current?.abort();
-    currentRequest.current = null;
-    setBusy(false);
-  }
-
-  function choose(result: LocationResult) {
-    stopSearch();
-    setResults([]);
-    setError(null);
-    setSelected(result.label);
-    onResolved(result.coords);
-  }
+  const [error, setError] = useState("");
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => { pending.current?.abort(); pending.current = null; }, []);
 
   async function search() {
-    if (!query.trim() || currentRequest.current) return;
+    const address = query.trim();
+    if (!address || busy) return;
+    pending.current?.abort();
     const controller = new AbortController();
-    currentRequest.current = controller;
+    pending.current = controller;
     setBusy(true);
-    setError(null);
-    setResults([]);
-    setSelected(null);
-    const timeout = window.setTimeout(() => controller.abort(), 10_000);
+    setError("");
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
     try {
-      const params = new URLSearchParams({ format: "json", limit: "5", q: query.trim() });
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
-        headers: { Accept: "application/json" }, signal: controller.signal,
+      const { minLat, maxLat, minLng, maxLng } = VERTICAL.city.bounds;
+      const params = new URLSearchParams({
+        q: address, format: "json", limit: "1", countrycodes: "ua",
+        viewbox: `${minLng},${maxLat},${maxLng},${minLat}`, bounded: "1",
       });
-      if (!res.ok) throw new Error("lookup-failed");
-      const found = locationResults(await res.json());
-      if (currentRequest.current !== controller || controller.signal.aborted) return;
-      setResults(found);
-      if (!found.length) setError("Адресу не знайдено. Додайте назву населеного пункту, область або вулицю та спробуйте ще раз.");
-    } catch {
-      if (currentRequest.current === controller) {
-        setError(controller.signal.aborted
-          ? "Пошук триває надто довго. Спробуйте ще раз або оберіть точку нижче."
-          : "Не вдалося перевірити адресу. Перевірте з’єднання та спробуйте ще раз або оберіть точку нижче.");
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+        signal: controller.signal, headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error("unavailable");
+      const data = await res.json();
+      const hit = Array.isArray(data) && data[0];
+      if (!hit || !isWithinCityBounds(VERTICAL, Number(hit.lat), Number(hit.lon))) {
+        setError("Адресу не знайдено. Уточніть вулицю та номер або оберіть одну з точок нижче.");
+        return;
       }
+      onResolved({ latitude: Number(hit.lat), longitude: Number(hit.lon) });
+    } catch {
+      if (controller === pending.current) setError("Пошук адреси недоступний. Спробуйте ще раз або оберіть одну з точок нижче.");
     } finally {
       window.clearTimeout(timeout);
-      if (currentRequest.current === controller) {
-        currentRequest.current = null;
+      if (controller === pending.current) {
+        pending.current = null;
         setBusy(false);
       }
     }
@@ -105,48 +70,28 @@ export function GeoFallback({
   return (
     <div className={compact ? "" : "card p-4"}>
       {!compact && <h3 className="mb-2 text-base font-bold">{t.nearby.manualTitle}</h3>}
-      <form onSubmit={(event) => { event.preventDefault(); void search(); }} className="flex gap-2" aria-busy={busy}>
+      <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); void search(); }}>
         <input
+          name="address" autoComplete="off" type="search" enterKeyHint="search"
           value={query}
-          onChange={(event) => {
-            stopSearch();
-            setQuery(event.target.value);
-            setResults([]);
-            setError(null);
-            setSelected(null);
-          }}
-          placeholder={t.nearby.manualPlaceholder}
-          className="min-w-0 flex-1 rounded-xl border border-brand-100 bg-surface px-3 py-2.5 text-sm"
-          aria-label={t.nearby.manualTitle}
-          aria-describedby={`${id}-coverage${error ? ` ${id}-error` : ""}`}
-          aria-invalid={error ? true : undefined}
-          maxLength={240}
-          autoComplete="off"
+          onChange={(e) => { setQuery(e.target.value); setError(""); }}
+          placeholder="Вулиця й номер у Києві"
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-brand-100 bg-surface px-3 py-2 text-base"
+          aria-label="Адреса для пошуку поруч"
         />
-        <button type="submit" disabled={busy || !query.trim()} className="btn-brand px-4 py-2.5 text-sm">
-          {busy ? "Шукаємо…" : t.nearby.manualApply}
+        <button type="submit" disabled={busy || !query.trim()} className="btn btn-ghost min-h-11 px-3 text-sm disabled:opacity-60">
+          {busy ? "Шукаємо…" : "Вибрати"}
         </button>
       </form>
-      {error && <p id={`${id}-error`} role="alert" className="mt-2 text-sm leading-5 text-emergency-700">{error}</p>}
-      <div role="status" aria-live="polite" className="mt-2 text-sm text-ink/75">
-        {results.length > 0 ? "Оберіть потрібну адресу зі списку:" : selected ? `Обрана точка: ${selected}` : busy ? "Перевіряємо адресу…" : null}
-      </div>
-      {results.length > 0 && (
-        <ul className="mt-2 space-y-1.5" aria-label="Знайдені адреси">
-          {results.map((result) => (
-            <li key={`${result.coords.latitude}:${result.coords.longitude}`}>
-              <button type="button" onClick={() => choose(result)} className="min-h-11 w-full rounded-xl border border-brand-100 bg-white px-3 py-3 text-left text-sm leading-5 text-ink hover:bg-brand-50">
-                {result.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p id={`${id}-coverage`} className="mt-3 text-xs leading-5 text-ink/65">Каталог: {COVERAGE_LABEL}. Адреса може бути в місті або селі; оберіть точний результат. Нижче — швидкі точки Києва:</p>
+      {error && <p role="status" className="mt-2 text-sm text-ink/75">{error}</p>}
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {CITY_PRESETS.map((result) => (
-          <button type="button" key={result.label} onClick={() => choose(result)} className="chip-off min-h-11 text-xs">
-            {result.label}
+        {CITY_PRESETS.map((c) => (
+          <button
+            key={c.label}
+            type="button" onClick={() => { pending.current?.abort(); pending.current = null; setBusy(false); setError(""); onResolved(c.coords); }}
+            className="chip-off min-h-11 text-xs"
+          >
+            {c.label}
           </button>
         ))}
       </div>

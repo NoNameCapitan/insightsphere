@@ -27,9 +27,19 @@ describe("live safety data", () => {
 
   it("closes municipal clinics only on a confirmed red threat", () => {
     const place = { alertPolicy: "municipal_severity_based" } as const;
-    expect(availabilityDuringAlert(place, { state: "active", level: "yellow", checkedAt: "now", sourceUrl: "official" })).toBe("call_first");
-    expect(availabilityDuringAlert(place, { state: "active", level: "unknown", checkedAt: "now", sourceUrl: "official" })).toBe("call_first");
-    expect(availabilityDuringAlert(place, { state: "active", level: "red", checkedAt: "now", sourceUrl: "official" })).toBe("closed");
+    const alert = { state: "active", checkedAt: new Date().toISOString(), sourceUrl: "official" } as const;
+    expect(availabilityDuringAlert(place, { ...alert, level: "yellow" })).toBe("call_first");
+    expect(availabilityDuringAlert(place, { ...alert, level: "unknown" })).toBe("call_first");
+    expect(availabilityDuringAlert(place, { ...alert, level: "red" })).toBe("closed");
+    expect(availabilityDuringAlert(place, { ...alert, level: "red", checkedAt: new Date(0).toISOString() })).toBe("normal");
+  });
+
+  it("recommends a call to private clinics, not a closure or loss of navigation", () => {
+    const alert = { state: "active", level: "red", checkedAt: new Date().toISOString(), sourceUrl: "official" } as const;
+    expect(availabilityDuringAlert({ category: "veterinary_clinic" }, alert)).toBe("call_first");
+    expect(availabilityDuringAlert({ category: "emergency_vet" }, alert)).toBe("call_first");
+    expect(availabilityDuringAlert({ category: "pet_store" }, alert)).toBe("normal");
+    expect(availabilityDuringAlert({ category: "veterinary_clinic" }, { ...alert, state: "unavailable" })).toBe("normal");
   });
 
   it("does not treat Kyiv oblast as Kyiv city", () => {
@@ -41,6 +51,19 @@ describe("live safety data", () => {
       },
     ]);
     expect(result.state).toBe("unavailable");
+  });
+
+  it("does not unlock shelter navigation for an unrelated, unnamed or geographically ambiguous alert", () => {
+    for (const item of [{}, { type: "UNKNOWN" }, { type: "OTHER", message: "Червона ракетна загроза" }]) {
+      expect(parseKyivAlertPayload([{ regionName: "Київ", activeAlerts: [item] }]).state).toBe("unavailable");
+    }
+    expect(parseKyivAlertPayload([{ regionName: "Київська область", regionType: "City", activeAlerts: [{ type: "AIR" }] }]).state).toBe("unavailable");
+  });
+
+  it("does not infer a clinic closure from threat wording without an explicit colour", () => {
+    const result = parseKyivAlertPayload([{ regionName: "Київ", activeAlerts: [{ type: "AIR", message: "Ракетна загроза" }] }]);
+    expect(result.state).toBe("active");
+    expect(result.level).toBe("unknown");
   });
 
   it("keeps only current shelters declared open 24h", () => {

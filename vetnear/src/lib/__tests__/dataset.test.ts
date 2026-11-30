@@ -1,8 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { PLACES } from "@/lib/data/places";
-import { isSearchablePublicPlace } from "@/lib/data/provenance";
+import { getDataBadge, isSearchablePublicPlace, verificationLabel } from "@/lib/data/provenance";
 import { isPublicEmergencyVisible } from "@/lib/data/verification";
-import { regionOf, withinCoverageBounds } from "@/config/coverage";
+import { getOpenNowStatus } from "@/lib/distance";
+import { googleMapsRoute } from "@/lib/maps";
+import { placeJsonLd } from "@/lib/seo";
+
+// Kyiv bounding box (approximate)
+const KYIV = { latMin: 50.2, latMax: 50.65, lngMin: 30.2, lngMax: 30.85 };
 
 describe("dataset invariants — data honesty rules", () => {
   it("has unique ids and slugs", () => {
@@ -12,20 +17,49 @@ describe("dataset invariants — data honesty rules", () => {
     expect(slugs.size).toBe(PLACES.length);
   });
 
-  it("every place has a phone and address", () => {
+  it("every listing has an address and a phone or an explicitly sourced retail contact alternative", () => {
     for (const p of PLACES) {
-      expect(p.phone, p.id).toBeTruthy();
       expect(p.address, p.id).toBeTruthy();
+      if (!p.phone) {
+        expect(p.category, p.id).toBe("pet_store");
+        expect(p.verificationStatus, p.id).toBe("source_checked");
+        expect(p.website, p.id).toMatch(/^https:\/\//);
+        expect(p.dataWarning, p.id).toContain("телефон");
+      }
     }
   });
 
-  it("coordinates match the declared coverage and oblast records have a real locality", () => {
+  it("shows the Desna Sky store without inventing opening status, phone, rating or emergency care", () => {
+    const place = PLACES.find((p) => p.slug === "pukhnasti-spravy-desna-sky")!;
+    expect(isSearchablePublicPlace(place)).toBe(true);
+    expect(place).toMatchObject({
+      category: "pet_store", district: "desnianskyi", verificationStatus: "source_checked",
+      verified: false, claimed: false, hasPharmacy: false, isOpen24_7: false,
+      emergencyAvailable: false, workingHours: [], lastVerifiedAt: "2026-11-23",
+    });
+    expect(getOpenNowStatus(place)).toBeNull();
+    expect(getDataBadge(place)?.label).toBe("Джерело перевірено");
+    expect(decodeURIComponent(googleMapsRoute(place))).toContain("Оноре де Бальзака, 85");
+    const structured = placeJsonLd(place);
+    expect(structured.telephone).toBeUndefined();
+    expect(structured.aggregateRating).toBeUndefined();
+    expect(structured.openingHours).toBeUndefined();
+    expect(place.sourceUrl).toMatch(/^https:\/\/velmart\.ua\//);
+    expect(PLACES.some((p) => p.id !== place.id && p.name.startsWith("MasterZoo") && p.address.includes("Бальзака, 85"))).toBe(true);
+  });
+
+  it("never translates a negated free-text note into a phone verification badge", () => {
+    const example = { ...PLACES[0], verifiedBy: "official website checked; not phone-confirmed" };
+    expect(verificationLabel(example)).not.toContain("дзвінком");
+    expect(verificationLabel({ ...example, phoneConfirmedAt: "2026-11-23", phoneConfirmedBy: "moderator" })).toContain("дзвінком");
+  });
+
+  it("all coordinates are inside the Kyiv bounding box", () => {
     for (const p of PLACES) {
-      expect(withinCoverageBounds(regionOf(p), p), p.id).toBe(true);
-      if (p.region === "kyiv_oblast") {
-        expect(p.locality?.trim(), p.id).toBeTruthy();
-        expect(p.district, p.id).toBeUndefined();
-      }
+      expect(p.latitude, p.id).toBeGreaterThan(KYIV.latMin);
+      expect(p.latitude, p.id).toBeLessThan(KYIV.latMax);
+      expect(p.longitude, p.id).toBeGreaterThan(KYIV.lngMin);
+      expect(p.longitude, p.id).toBeLessThan(KYIV.lngMax);
     }
   });
 

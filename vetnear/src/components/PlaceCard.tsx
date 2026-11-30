@@ -3,30 +3,34 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DataBadgeChip } from "@/components/DataBadge";
+import { AllDayHoursNote } from "@/components/AllDayHoursNote";
+import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
 import { TrustBadges } from "@/components/TrustBadges";
-import { PhoneIcon, RouteIcon, ServiceIcon } from "@/components/icons/ServiceIcons";
+import { AtlasActionIcon, ServiceEngraving } from "./AtlasRecordArt";
+import styles from "./AtlasDirectory.module.css";
 import { track } from "@/lib/analytics";
 import { reportLead } from "@/lib/leads/report";
 import { shouldLabelAsPromoted } from "@/lib/places/tier";
-import { formatDistance, getOpeningHoursStatus } from "@/lib/distance";
-import { isEmergencyPlace, isEmergencySearchSafe, isPhoneConfirmedEmergency } from "@/lib/data/verification";
-import { CATEGORY_LABELS, placeLocationLabel } from "@/lib/labels";
+import { formatDistance, getOpenNowStatus } from "@/lib/distance";
+import { ANIMAL_LABELS, CATEGORY_LABELS, districtLabel } from "@/lib/labels";
 import { googleMapsRoute } from "@/lib/maps";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
 import { computeBadges } from "@/lib/trust";
 import { availabilityDuringAlert } from "@/lib/safety/placeAvailability";
 import type { KyivAlertStatus } from "@/lib/safety/types";
 import type { AnimalType, Coordinates, PlaceWithDistance } from "@/lib/types";
+import { SocialRow } from "@/components/SocialRow";
 import { FavoritePlaceButton } from "@/components/FavoritePlaceButton";
 
 // Re-export for older imports.
 export { googleMapsRoute };
 
-/** Service chips shown before collapsing the rest into a "+N" counter. */
+/** Keep the search result compact. The full service list is on the place page. */
 const VISIBLE_SERVICES = 3;
 
 export function PlaceCard({
   place,
+  publicSlug = place.slug,
   origin,
   emergencyMode = false,
   petAnimal,
@@ -34,6 +38,8 @@ export function PlaceCard({
   alert,
 }: {
   place: PlaceWithDistance;
+  /** Null for browser-only places, which have no canonical public profile. */
+  publicSlug?: string | null;
   origin?: Coordinates | null;
   emergencyMode?: boolean;
   petAnimal?: AnimalType;
@@ -45,8 +51,8 @@ export function PlaceCard({
   // (where the boost is switched off anyway — see lib/places/tier.ts).
   const promoted = shouldLabelAsPromoted(place, { emergency: emergencyMode });
   // Compute open-now after mount to avoid hydration mismatch.
-  const [hoursStatus, setHoursStatus] = useState<"open" | "closed" | "unknown" | null>(null);
-  useEffect(() => setHoursStatus(getOpeningHoursStatus(place)), [place]);
+  const [open, setOpen] = useState<boolean | null>(null);
+  useEffect(() => setOpen(getOpenNowStatus(place)), [place]);
 
   const website = safeUrl(place.website);
   const isEmergency = isPhoneConfirmedEmergency(place);
@@ -57,138 +63,92 @@ export function PlaceCard({
   );
   const meta = [
     CATEGORY_LABELS[place.category],
-    placeLocationLabel(place),
+    place.district ? districtLabel(place.district) : null,
   ]
     .filter(Boolean)
     .join(" · ");
-  const extraServices = place.services.length - VISIBLE_SERVICES;
   const alertAvailability = availabilityDuringAlert(place, alert ?? null);
   const routeBlocked = alertAvailability === "closed";
 
   return (
-    <div
-      className={`card place-card p-4 sm:p-5 ${
-        emergencyMode && isEmergency ? "ring-1 ring-emergency/40" : ""
-      }`}
-      // The category drives the soft accent colour (see [data-cat] in globals.css).
+    <article
+      className={styles.record}
       data-cat={place.category}
+      data-urgent={emergencyMode && isEmergency || undefined}
     >
-      <div className="flex items-start gap-3">
-        <span aria-hidden className={`place-card__icon icon3d h-[52px] w-[52px] ${isEmergency ? "icon3d--warm" : ""}`}>
-          <ServiceIcon category={place.category} className="h-10 w-10" />
-        </span>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <Link
-              href={`/place/${place.slug}`}
-              onClick={() => track("place_profile_opened", { placeId: place.id })}
-              className="font-display text-base font-bold leading-snug text-ink transition-colors hover:text-brand"
-            >
-              {place.name}
-            </Link>
-            {/* Pulled out of the line box so a one-line name sits tight above the meta row. */}
-            <span className="-mb-3 -mt-0.5 shrink-0">
-              <FavoritePlaceButton placeId={place.id} compact />
-            </span>
-          </div>
-          <p className="mt-0.5 text-sm leading-5 text-ink/70">{meta}</p>
-          {place.address && <p className="truncate text-sm leading-5 text-ink/70">{place.address}</p>}
+      <div className={styles.recordHeader}>
+        <div className={styles.recordEngraving}>
+          <ServiceEngraving category={place.category} />
         </div>
+        <div className={styles.recordIdentity}>
+          <p className={styles.meta}>{meta}</p>
+          <h2 className={styles.recordName}>
+            {publicSlug ? (
+              <Link href={`/place/${publicSlug}`}
+                onClick={() => track("place_profile_opened", { placeId: place.id })}>
+                {place.name}
+              </Link>
+            ) : place.name}
+          </h2>
+          {place.address && <p className={styles.street}>{place.address}</p>}
+        </div>
+        <FavoritePlaceButton placeId={place.id} />
       </div>
 
       {/* One scannable row: distance first, then live status and data trust. */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+      <div className={styles.statusRow}>
         {place.distanceMeters != null && (
           <span className="distance-pill">{formatDistance(place.distanceMeters)}</span>
         )}
-            {alertAvailability === "closed" && (
-              <span className="rounded-full bg-emergency px-2 py-0.5 text-[11px] font-semibold text-white">
-                Зачинено через червону загрозу
-              </span>
-            )}
-            {alertAvailability === "call_first" && (
-              <span className="rounded-full bg-amber/15 px-2 py-0.5 text-[11px] font-semibold text-amber">
-                Під час тривоги — спочатку зателефонуйте
-              </span>
-            )}
-            {hoursStatus !== null && (
-              <span className={`status-pill ${hoursStatus === "open" ? "status-pill--open" : "status-pill--closed"}`}>
-                <span aria-hidden className="status-pill__dot" />
-                {hoursStatus === "open" ? "Відкрито за графіком" : hoursStatus === "closed" ? "Зачинено за графіком" : "Графік не уточнено"}
-              </span>
-            )}
-            <DataBadgeChip place={place} />
-            {promoted && (
-              <span
-                title="Заклад оплатив просування. Це не впливає на перевірку даних і не діє в термінових запитах."
-                className="rounded-full border border-ink/10 bg-ink/[0.04] px-2 py-0.5 text-[11px] font-medium text-ink/55"
-              >
-                Промо
-              </span>
-            )}
-            <TrustBadges badges={badges} />
-            {suitsPet && (
-              <span className="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-                Підходить вашому улюбленцю
-              </span>
-            )}
-          </div>
+        {alertAvailability === "closed" && (
+          <span className="rounded-full bg-emergency px-2 py-0.5 text-[11px] font-semibold text-white">
+            Зачинено через червону загрозу
+          </span>
+        )}
+        {alertAvailability === "call_first" && (
+          <span className="rounded-full bg-amber/15 px-2 py-0.5 text-[11px] font-semibold text-amber">
+            Під час тривоги — спочатку зателефонуйте
+          </span>
+        )}
+        {open !== null && alertAvailability === "normal" && (
+          <span className={`status-pill ${open ? "status-pill--open" : "status-pill--closed"}`}>
+            <span aria-hidden className="status-pill__dot" />
+            {open ? "За графіком відкрито" : "За графіком зачинено"}
+          </span>
+        )}
+        {!place.isOpen24_7 && !place.workingHours.length && (
+          <span className="rounded-full bg-ink/5 px-2 py-0.5 text-[11px] text-ink/75">Графік не підтверджено</span>
+        )}
+        <DataBadgeChip place={place} />
+        {promoted && (
+          <span
+            title="Заклад оплатив просування. Це не впливає на перевірку даних і не діє в термінових запитах."
+            className="rounded-full border border-ink/10 bg-ink/[0.04] px-2 py-0.5 text-[11px] font-medium text-ink/75"
+          >
+            Промо
+          </span>
+        )}
+        <TrustBadges badges={badges} />
+        {suitsPet && (
+          <span className="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
+            Підходить вашому улюбленцю
+          </span>
+        )}
+      </div>
 
-          {isEmergencyPlace(place) && !isEmergencySearchSafe(place) && (
-            <p className="mt-2 text-xs leading-5 text-ink/70">Нічний або терміновий прийом потрібно підтвердити телефоном.</p>
-          )}
-
-          {place.services.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {place.services.slice(0, VISIBLE_SERVICES).map((s) => (
-                <span
-                  key={s}
-                  className="rounded-full bg-ink/[0.04] px-2 py-0.5 text-[11px] text-ink/60"
-                >
-                  {s}
-                </span>
-              ))}
-              {extraServices > 0 && (
-                <span className="rounded-full bg-ink/[0.04] px-2 py-0.5 text-[11px] text-ink/45">
-                  +{extraServices}
-                </span>
-              )}
-            </div>
-          )}
-
-          {(place.nightDoctorOnSite || place.autonomousPower || place.oxygenBoxCount) && (
-            <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Можливості невідкладної допомоги">
-              {place.nightDoctorOnSite && (
-                <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-                  Лікар вночі
-                </span>
-              )}
-              {place.autonomousPower && (
-                <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-                  Автономне живлення
-                </span>
-              )}
-              {Boolean(place.oxygenBoxCount) && (
-                <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-                  Кисневі бокси: {place.oxygenBoxCount}
-                </span>
-              )}
-            </div>
-          )}
-
-      <div className="mt-3 grid grid-cols-2 gap-2.5">
-        <a
+      <div className={styles.recordActions}>
+        {place.phone && <a
           href={`tel:${place.phone}`}
+          aria-label={`Зателефонувати у ${place.name}`}
           onClick={() => {
             track("call_clicked", { placeId: place.id });
-            reportLead(place.id, "call");
+            if (publicSlug) reportLead(place.id, "call");
           }}
-          className="btn btn-brand px-3 py-2.5 text-[13px] sm:text-sm"
+          className="btn btn-brand min-h-11 min-w-0 px-1.5 py-2 text-[13px] sm:text-sm"
         >
-          <PhoneIcon className="h-5 w-5" />
+          <AtlasActionIcon name="phone" />
           Зателефонувати
-        </a>
+        </a>}
         {routeBlocked ? (
           <span
             aria-disabled="true"
@@ -200,24 +160,78 @@ export function PlaceCard({
         ) : (
           <a
             href={googleMapsRoute(place, origin)}
+            aria-label={`Маршрут до ${place.name}`}
             {...EXTERNAL_LINK_PROPS}
             onClick={() => {
               track("route_clicked", { placeId: place.id });
-              reportLead(place.id, "route");
+              if (publicSlug) reportLead(place.id, "route");
             }}
-            className="btn btn-ghost px-3 py-2.5 text-[13px] sm:text-sm"
+            className={`btn min-h-11 min-w-0 px-1.5 py-2 text-[13px] sm:text-sm ${place.phone ? "btn-ghost" : "btn-brand"}`}
           >
-            <RouteIcon className="h-5 w-5" />
+            <AtlasActionIcon name="route" />
             Маршрут
           </a>
         )}
       </div>
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs">
-        <Link href={`/place/${place.slug}`} className="font-semibold text-brand hover:underline">
-          Деталі закладу
-        </Link>
+
+      <AllDayHoursNote place={place} />
+      {!emergencyMode && place.services.length > 0 && (
+        <p className="mt-2 text-sm leading-5 text-ink/70">
+          {place.services.slice(0, VISIBLE_SERVICES).join(" · ")}
+        </p>
+      )}
+
+      {(place.nightDoctorOnSite || place.autonomousPower || place.oxygenBoxCount) && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="Заявлені можливості закладу">
+          <span className="text-xs text-ink/75">За даними закладу:</span>
+          {place.nightDoctorOnSite && (
+            <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
+              Лікар вночі
+            </span>
+          )}
+          {place.autonomousPower && (
+            <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
+              Автономне живлення
+            </span>
+          )}
+          {Boolean(place.oxygenBoxCount) && (
+            <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
+              Кисневі бокси: {place.oxygenBoxCount}
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className={styles.recordLinks}>
+        {publicSlug ? (
+          <Link href={`/place/${publicSlug}`} className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline">
+            Деталі закладу
+          </Link>
+        ) : (
+          <details className="w-full">
+            <summary className="min-h-11 cursor-pointer content-center py-2 font-semibold text-brand hover:underline">
+              Деталі локального запису
+            </summary>
+            <div className="space-y-2 pb-3 leading-6 text-ink/80">
+              <p className="text-xs font-semibold text-ink/75">Запис збережено у цьому браузері.</p>
+              {place.description && <p>{place.description}</p>}
+              {place.phone && <p><strong>Телефон</strong> {place.phone}</p>}
+              {place.email && <p><a href={`mailto:${place.email}`} className="break-all text-brand underline">{place.email}</a></p>}
+              {place.services.length > 0 && <p><strong>Послуги</strong> {place.services.join(" · ")}</p>}
+              {place.animalTypes.length > 0 && <p><strong>Тварини</strong> {place.animalTypes.map((a) => ANIMAL_LABELS[a]).join(" · ")}</p>}
+              {!place.isOpen24_7 && place.workingHours.length > 0 && (
+                <ul aria-label="Графік роботи" className="text-sm tabular-nums">
+                  {place.workingHours.map((hours) => <li key={hours.day}>
+                    {["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"][hours.day]} · {hours.closed ? "Зачинено" : `${hours.open}–${hours.close}`}
+                  </li>)}
+                </ul>
+              )}
+              <SocialRow links={place.socialLinks} />
+            </div>
+          </details>
+        )}
         {activePetId && (
-          <Link href={`/my-pets/${activePetId}`} className="font-medium text-ink/55 hover:text-brand hover:underline">
+          <Link href={`/my-pets/${activePetId}`} className="font-medium text-ink/75 hover:text-brand hover:underline">
             До медкартки
           </Link>
         )}
@@ -227,14 +241,14 @@ export function PlaceCard({
             {...EXTERNAL_LINK_PROPS}
             onClick={() => {
               track("website_clicked", { placeId: place.id });
-              reportLead(place.id, "website");
+              if (publicSlug) reportLead(place.id, "website");
             }}
-            className="text-ink/50 hover:text-brand hover:underline"
+            className="inline-flex min-h-11 items-center text-ink/70 hover:text-brand hover:underline"
           >
             Відкрити сайт
           </a>
         )}
       </div>
-    </div>
+    </article>
   );
 }

@@ -1,204 +1,129 @@
-import type { PlaceRegion } from "@/lib/types";
-
-export const KYIV_UPDATES_AS_OF = "2026-11-17";
-export const KYIV_EVENTS_TIMEZONE = "Europe/Kyiv";
-export const EVENT_CATEGORIES = ["vaccination", "adoption", "event", "opportunity"] as const;
-export type KyivEventCategory = (typeof EVENT_CATEGORIES)[number];
-export type KyivEventStatus = "upcoming" | "ongoing" | "expired" | "needs_confirmation";
-export type KyivEventScope = "current" | "archive" | "saved" | "following";
-export const EVENT_CATEGORY_LABELS: Record<KyivEventCategory, string> = {
-  vaccination: "Вакцинація", adoption: "Адопція", event: "Події", opportunity: "Можливості",
-};
-export const EVENT_STATUS_LABELS: Record<KyivEventStatus, string> = {
-  upcoming: "Заплановано", ongoing: "Постійна можливість", expired: "Дата минула", needs_confirmation: "Уточніть умови",
-};
-export interface KyivEventSource { label: string; url: string; publishedAt?: string; }
-export interface KyivEvent {
-  id: string;
-  category: KyivEventCategory;
-  title: string;
-  summary: string;
-  region: PlaceRegion;
-  locality: string;
-  venue: string;
-  schedule: { kind: "ongoing"; label: string } | { kind: "date"; startDate: string; endDate: string; label: string; datesConfirmed: boolean } | { kind: "unannounced"; label: string };
-  confirmation: "source_confirmed" | "needs_confirmation";
-  cost: "free" | "check";
-  eligibility: string;
-  action: string;
-  sources: KyivEventSource[];
-  lastCheckedAt: string;
-  reviewAfter: string;
+export type KyivInfoKind = "event" | "safety" | "campaign" | "service";
+export interface KyivUpdateSource { label: string; url: string }
+export interface KyivOperationalUpdate {
+  id: string; date: string; status: "confirmed" | "source_checked";
+  title: string; area: string; summary: string; whyItMatters: string; action: string;
+  sources: KyivUpdateSource[]; related?: { href: string; label: string };
+}
+export interface KyivInfoItem {
+  id: string; kind: KyivInfoKind; dateLabel: string; title: string; summary: string;
+  sources: KyivUpdateSource[]; activeFrom?: string; activeUntil?: string;
 }
 
-/** Editorial snapshot, not a live event feed. Source checks are not phone confirmations. */
-export const KYIV_EVENTS: KyivEvent[] = [
+export const KYIV_UPDATES_AS_OF = "2026-11-23";
+
+// A dated editorial snapshot, never the source of a live status or route.
+export const KYIV_OPERATIONAL_UPDATES: KyivOperationalUpdate[] = [
   {
-    id: "kyiv-rabies-vaccination", category: "vaccination", title: "Щеплення від сказу без оплати за вакцину",
-    summary: "Державні ветлікарні Києва проводять безоплатну вакцинацію проти сказу. Знайдіть свій заклад в офіційному переліку та погодьте прийом.",
-    region: "kyiv_city", locality: "Київ", venue: "Державні ветеринарні лікарні міста",
-    schedule: { kind: "ongoing", label: "За попереднім записом" }, confirmation: "source_confirmed", cost: "free",
-    eligibility: "Домашні тварини. Вид тварини, допуск до щеплення, наявність вакцини й супутні послуги уточніть у лікарні.",
-    action: "Адреси та телефони лікарень",
+    id: "hau-temporarily-paused", date: "2026-11-23", status: "source_checked",
+    title: "Служба порятунку HAU повідомляє про призупинення роботи",
+    area: "Київ та Київська область",
+    summary: "На момент перевірки Help Animals Of Ukraine попереджала про тимчасову зупинку діяльності. Дату відновлення служба не назвала.",
+    whyItMatters: "Опис попередніх виїздів на сайті не означає, що бригада зараз приймає виклики.",
+    action: "Не очікуйте виїзду HAU. Якщо тварині потрібне лікування, зв’яжіться з ветклінікою; для знайденої тварини скористайтеся окремим розділом допомоги.",
+    related: {href: "/lost-found", label: "Допомога знайденій тварині"},
+    sources: [{label: "Оголошення служби HAU", url: "https://hau.com.ua/303"}],
+  },
+  {
+    id: "service-disruptions-november", date: "2026-11-20", status: "confirmed",
+    title: "Перебої з транспортом і комунальними послугами можуть змінити дорогу до клініки",
+    area: "Київ, різні райони · 17, 18 та 20 листопада",
+    summary: "Міські служби повідомляли про наслідки атак та зміни руху. Ці зведення описують ситуацію на відповідну дату, а не чинні перекриття чи закриття клінік.",
+    whyItMatters: "Позначка на карті не підтверджує, що лікар приймає або що до закладу можна безперешкодно доїхати.",
+    action: "Перш ніж їхати, уточніть прийом і вхід телефоном та перевірте поточні міські повідомлення.",
     sources: [
-      { label: "ОВМ · державні лікарні Києва", url: "https://ovm.gov.ua/index.php/derzhavni-veterynarni-kliniky-v-m-kyiv" },
-      { label: "ОВМ · про безоплатну вакцинацію", url: "https://ovm.gov.ua/index.php/1304-skaz-nebezpeka-pro-yaku-varto-pam-yatati", publishedAt: "2026-05-19" },
-    ], lastCheckedAt: KYIV_UPDATES_AS_OF, reviewAfter: "2026-12-17",
+      {label: "17 листопада · повідомлення РДА", url: "https://obolon.kyivcity.gov.ua/news/informatsiia-pro-naslidky-vorozhoi-ataky-na-kyiv-17-lystopada"},
+      {label: "18 листопада · міське зведення", url: "https://dnipr.kyivcity.gov.ua/news/vorozha-ataka-na-stolytsiu-18-lystopada"},
+      {label: "20 листопада · міське зведення", url: "https://dnipr.kyivcity.gov.ua/news/vorozha-ataka-na-stolytsiu-20-lystopada"},
+    ],
   },
   {
-    id: "oblast-rabies-vaccination", category: "vaccination", title: "Безоплатна вакцина проти сказу на Київщині",
-    summary: "Обласна ветслужба публікує контакти державних лікарень. Зателефонуйте до найближчої установи: виїзний пункт або прийом сьогодні без підтвердження не обіцяємо.",
-    region: "kyiv_oblast", locality: "Київська область", venue: "Державні лікарні та дільниці за переліком області",
-    schedule: { kind: "ongoing", label: "Дату прийому погодьте з лікарнею" }, confirmation: "source_confirmed", cost: "free",
-    eligibility: "Для власників домашніх тварин. Наявність вакцини, вид тварини та умови прийому підтверджує конкретна установа.",
-    action: "Знайти державну лікарню",
+    id: "pukhnasti-spravy-desna-sky-opening", date: "2026-11-16", status: "source_checked",
+    title: "На Троєщині відкрився зоомагазин «Пухнасті справи»",
+    area: "Деснянський район · ТРЦ Desna Sky, вул. Оноре де Бальзака, 85",
+    summary: "14 листопада мережа «Велмарт» відкрила тут перший окремий магазин бренду. Мережа опублікувала повідомлення 16 листопада.",
+    whyItMatters: "Це адреса для купівлі корму й товарів для тварин, а не пункт ветеринарної допомоги.",
+    action: "Відкрийте картку з адресою. Години роботи та можливість зайти з твариною ще не підтверджені.",
+    related: {href: "/place/pukhnasti-spravy-desna-sky", label: "Картка зоомагазину"},
     sources: [
-      { label: "Держпродспоживслужба Київщини · установи", url: "https://dpssko.gov.ua/структура/підпорядковані-установи-лабораторі/" },
-      { label: "Держпродспоживслужба · безоплатна вакцина", url: "https://dpss.gov.ua/news/28-veresnia-vsesvitnii-den-borotby-zi-skazom-shcho-potribno-znaty-shchob-zakhystyty-sebe-i-tvaryn", publishedAt: "2026-09-28" },
-    ], lastCheckedAt: KYIV_UPDATES_AS_OF, reviewAfter: "2026-12-17",
-  },
-  {
-    id: "gostomel-adoption", category: "adoption", title: "Друг чекає у Гостомелі",
-    summary: "Перегляньте тварин Gostomel Shelter та домовтеся про знайомство з командою. Анкета на сайті — перший крок до адопції.",
-    region: "kyiv_oblast", locality: "Гостомель", venue: "Gostomel Shelter · місце зустрічі погодьте з командою",
-    schedule: { kind: "ongoing", label: "Знайомство за домовленістю" }, confirmation: "source_confirmed", cost: "check",
-    eligibility: "Майбутні власники тварин. Наявність конкретної тварини та умови адопції підтверджує притулок.",
-    action: "Познайомитися з тваринами",
-    sources: [
-      { label: "Gostomel Shelter · хочу друга", url: "https://www.gostomelshelter.com/hochu-druga" },
-      { label: "Контакти притулку", url: "https://www.gostomelshelter.com/ua-contacts" },
-    ], lastCheckedAt: KYIV_UPDATES_AS_OF, reviewAfter: "2026-12-17",
-  },
-  {
-    id: "sirius-visits", category: "adoption", title: "Знайомство та прогулянка у «Сіріусі»",
-    summary: "Притулок у Федорівці публікує години відвідування у вихідні: 11:00–16:00. Перед дорогою зв’яжіться з командою та прочитайте правила.",
-    region: "kyiv_oblast", locality: "Федорівка, Вишгородський район", venue: "Притулок «Сіріус»",
-    schedule: { kind: "ongoing", label: "Сб–Нд, 11:00–16:00 · погодьте візит" }, confirmation: "source_confirmed", cost: "check",
-    eligibility: "Відвідування, знайомство з тваринами й адопція — за правилами притулку. Перед поїздкою перевірте можливість прийому.",
-    action: "Правила відвідування",
-    sources: [
-      { label: "«Сіріус» · правила візиту", url: "https://dogcat.com.ua/visiting-rules" },
-      { label: "«Сіріус» · контакти й години", url: "https://dogcat.com.ua/contacts" },
-    ], lastCheckedAt: KYIV_UPDATES_AS_OF, reviewAfter: "2026-12-17",
-  },
-  {
-    id: "ukc-pinscher-november", category: "event", title: "Племінний огляд цвергпінчерів",
-    summary: "Кінологічний клуб України вказує цю дату в календарі 2026 року. Час, точну адресу, реєстрацію та проведення потрібно підтвердити в організатора.",
-    region: "kyiv_city", locality: "Київ", venue: "Адресу організатор має уточнити",
-    schedule: { kind: "date", startDate: "2026-11-28", endDate: "2026-11-28", label: "28 листопада 2026 · час не підтверджено", datesConfirmed: true },
-    confirmation: "needs_confirmation", cost: "check", eligibility: "Для власників цвергпінчерів. Допуск, документи та вартість участі уточнюйте в ККУ.",
-    action: "Календар і контакти організатора", sources: [{ label: "Кінологічний клуб України · календар 2026", url: "https://ukc.org.ua/vistavki/" }],
-    lastCheckedAt: KYIV_UPDATES_AS_OF, reviewAfter: "2026-11-24",
-  },
-  {
-    id: "ukc-labrador-november", category: "event", title: "Племінний огляд лабрадорів",
-    summary: "Дата заявлена в календарі ККУ. У доступному анонсі немає точної локації й часу — перевірте деталі до реєстрації та поїздки.",
-    region: "kyiv_city", locality: "Київ", venue: "Адресу організатор має уточнити",
-    schedule: { kind: "date", startDate: "2026-11-29", endDate: "2026-11-29", label: "29 листопада 2026 · час не підтверджено", datesConfirmed: true },
-    confirmation: "needs_confirmation", cost: "check", eligibility: "Для власників лабрадорів. Правила участі й оплату уточнюйте в ККУ.",
-    action: "Календар і контакти організатора", sources: [{ label: "Кінологічний клуб України · календар 2026", url: "https://ukc.org.ua/vistavki/" }],
-    lastCheckedAt: KYIV_UPDATES_AS_OF, reviewAfter: "2026-11-24",
-  },
-  {
-    id: "adoptme-next-date", category: "event", title: "Наступний AdoptMe Days: чекаємо на дату",
-    summary: "Організатор описує фестиваль адопції, але нову дату в перевіреному джерелі не оголошено. Попередні фотозвіти не є анонсом наступного заходу.",
-    region: "kyiv_city", locality: "Київ · наступна локація не оголошена", venue: "AdoptMe Days",
-    schedule: { kind: "unannounced", label: "Наступну дату не підтверджено" }, confirmation: "needs_confirmation", cost: "check",
-    eligibility: "Для майбутніх власників та друзів притулків. Деталі нового заходу очікуються від організатора.",
-    action: "Перевірити сторінку організатора", sources: [{ label: "Gostomel Shelter · AdoptMe Days", url: "https://www.gostomelshelter.com/adopt-me-days" }],
-    lastCheckedAt: KYIV_UPDATES_AS_OF, reviewAfter: "2026-11-24",
-  },
-  {
-    id: "city-lost-found-register", category: "opportunity", title: "Пошук тварини через міський реєстр",
-    summary: "Перевірте офіційні оголошення про загублених і знайдених тварин або подайте своє повідомлення на модерацію. Особисті контакти залишаються в першоджерелі.",
-    region: "kyiv_city", locality: "Київ", venue: "Онлайн · Реєстр домашніх тварин",
-    schedule: { kind: "ongoing", label: "Онлайн-сервіс" }, confirmation: "source_confirmed", cost: "check",
-    eligibility: "Власники та люди, які знайшли тварину. Публікацію оголошення перевіряє модератор міського сервісу.",
-    action: "Відкрити міський реєстр", sources: [
-      { label: "Реєстр · загублені тварини", url: "https://pets.kyivcity.gov.ua/lost-animals" },
-      { label: "Реєстр · знайдені тварини", url: "https://pets.kyivcity.gov.ua/lost-animals/found" },
-    ], lastCheckedAt: KYIV_UPDATES_AS_OF, reviewAfter: "2026-12-17",
-  },
-  {
-    id: "obukhiv-vaccination-november", category: "vaccination", title: "Виїзні щеплення в Обухівській громаді",
-    summary: "Міська рада оголошувала безоплатні щеплення собак і котів від сказу 9–13 листопада в Обухові; окремий виїзд до Григорівки — 10 листопада. Ці дати вже минули.",
-    region: "kyiv_oblast", locality: "Обухів та Григорівка", venue: "Обухів, вул. Васильківська, 13; Григорівка, біля сільради",
-    schedule: { kind: "date", startDate: "2026-11-09", endDate: "2026-11-13", label: "9–13 листопада 2026", datesConfirmed: true },
-    confirmation: "source_confirmed", cost: "free", eligibility: "Архів оголошення. Новий прийом або наступну виїзну акцію уточнюйте окремо.",
-    action: "Прочитати початкове оголошення", sources: [{ label: "Обухівська міська рада", url: "https://obcity.gov.ua/2026/11/04/uvaga-bezkoshtovne-shheplennya-domashnikh-tvarin-proti-skazu-v-obukhivskiy-gromadi/", publishedAt: "2026-11-04" }],
-    lastCheckedAt: KYIV_UPDATES_AS_OF, reviewAfter: "2026-11-17",
+      {label: "Повідомлення «Велмарт»", url: "https://velmart.ua/puhnasti-spravy-vidkryly-pershyj-okremyj-magazyn-u-kyyevi/"},
+      {label: "Українська Рада Торгових Центрів", url: "https://www.ucsc.org.ua/velmart-vidkryv-pershyj-okremyj-magazyn-puhnasti-spravy-u-kyyevi-v-trcz-desna-sky/"},
+    ],
   },
 ];
 
-export function kyivCalendarDate(now: Date): string {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: KYIV_EVENTS_TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
-  const part = (type: string) => parts.find((item) => item.type === type)!.value;
-  return `${part("year")}-${part("month")}-${part("day")}`;
+const showSources = [
+  {label: "Календар організатора", url: "https://ukc.org.ua/vistavki/"},
+  {label: "Календар WKU", url: "https://worldkennel.org/schedule.html"},
+];
+const showConditions = "У календарі Кінологічного клубу України. Адресу, час та умови відвідування уточніть в організатора перед поїздкою.";
+
+/** Discovery window (local dates), not necessarily the dates of the event. */
+export const KYIV_INFO_ITEMS: KyivInfoItem[] = [
+  {
+    id: "kyiv-miniature-pinscher-show", kind: "event", dateLabel: "28 листопада 2026 · Київ",
+    title: "Виставка цвергпінчерів", summary: showConditions,
+    sources: showSources, activeFrom: "2026-11-23", activeUntil: "2026-11-28",
+  },
+  {
+    id: "kyiv-labrador-show", kind: "event", dateLabel: "29 листопада 2026 · Київ",
+    title: "Виставка лабрадорів-ретриверів", summary: showConditions,
+    sources: showSources, activeFrom: "2026-11-23", activeUntil: "2026-11-29",
+  },
+  {
+    id: "winter-outside-shops", kind: "safety", dateLabel: "17 листопада 2026 · Київ",
+    title: "Чи можна зайти до магазину з твариною?",
+    summary: "Київські ветеринари радять не залишати тварину прив’язаною біля входу в мороз. Уточніть правила конкретного магазину до візиту.",
+    sources: [{label: "Порада київських ветеринарів", url: "https://www.ovm.gov.ua/index.php/1490-bezpeka-tvaryn-u-moroznyi-period-shcho-varto-znaty-vlasnykam-tvaryn-i-zakladam-torhivli"}],
+    activeFrom: "2026-11-17", activeUntil: "2027-02-28",
+  },
+  {
+    id: "happy-paw-warmth", kind: "campaign", dateLabel: "12 листопада 2026 — 6 січня 2027 · вся Україна",
+    title: "«Поділись теплом»: зимовий збір для притулків",
+    summary: "Happy Paw та EVA за підтримки Purina збирають кошти на утеплення притулків по Україні. Долучитися з Києва можна через офіційну сторінку кампанії.",
+    sources: [
+      {label: "Умови від Happy Paw", url: "https://happypaw.ua/ua/news/one/38955"},
+      {label: "Повідомлення EVA", url: "https://blog.eva.ua/poky-vony-chekayut-na-svoyu-lyudynu-startuvav-zbir-na-teplu-zymu-dlya-tvaryn-u-prytulkah/"},
+    ],
+    activeFrom: "2026-11-12", activeUntil: "2027-01-06",
+  },
+  {
+    id: "power-coins-2026", kind: "campaign", dateLabel: "до 30 листопада 2026",
+    title: "#PowerCoins на допомогу тваринам", summary: "Кошти спрямовують на корм, лікування та облаштування притулків для евакуйованих тварин.",
+    sources: [{label: "Умови від UAnimals", url: "https://uanimals.org/novyny/partnerstva/uanimals-ta-nbu-vdruhe-zapuskaiut-powercoins-monety-dopomozhut-tvarynam-iaki-postrazhdaly-vid-viyny/"}],
+    activeFrom: "2026-09-07", activeUntil: "2026-11-30",
+  },
+  {
+    id: "lost-or-found-resource", kind: "service", dateLabel: "Довідка · Київ",
+    title: "Шукаєте власника тварини?",
+    summary: "Перевірте оголошення міського реєстру. У розділі знайдених тварин можна також подати повідомлення про знахідку.",
+    sources: [{label: "Міський реєстр тварин", url: "https://pets.kyivcity.gov.ua/lost-animals/found"}],
+  },
+];
+
+const formatter = new Intl.DateTimeFormat("sv-SE", {timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit"});
+export function kyivDay(now: Date = new Date()): string {
+  return formatter.format(now); // ISO calendar, yyyy-mm-dd, irrespective of device timezone
 }
 
-function validDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T12:00:00Z`);
-  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
-}
-
-export function eventStatus(event: KyivEvent, now = new Date()): KyivEventStatus {
-  if (!validDate(event.reviewAfter) || !validDate(event.lastCheckedAt)) return "needs_confirmation";
-  if (event.schedule.kind === "date" && (!validDate(event.schedule.startDate) || !validDate(event.schedule.endDate) || event.schedule.endDate < event.schedule.startDate)) return "needs_confirmation";
-  const today = kyivCalendarDate(now);
-  if (event.schedule.kind === "date" && today > event.schedule.endDate) return "expired";
-  if (event.confirmation === "needs_confirmation" || event.schedule.kind === "unannounced" || today > event.reviewAfter) return "needs_confirmation";
-  if (event.schedule.kind === "date" && !event.schedule.datesConfirmed) return "needs_confirmation";
-  return event.schedule.kind === "date" && today < event.schedule.startDate ? "upcoming" : "ongoing";
-}
-
-export function eventStatusLabel(event: KyivEvent, now = new Date()): string {
-  const status = eventStatus(event, now);
-  return status === "ongoing" && event.schedule.kind === "date" ? "Триває" : EVENT_STATUS_LABELS[status];
-}
-
-export function filterKyivEvents(events: KyivEvent[], filters: {
-  category?: KyivEventCategory | "all"; region?: PlaceRegion | "all"; scope?: KyivEventScope;
-  savedIds?: string[]; followedCategories?: KyivEventCategory[];
-}, now = new Date()): KyivEvent[] {
-  const scope = filters.scope ?? "current";
-  return events.filter((event) => {
-    if (filters.category && filters.category !== "all" && event.category !== filters.category) return false;
-    if (filters.region && filters.region !== "all" && event.region !== filters.region) return false;
-    const expired = eventStatus(event, now) === "expired";
-    if (scope === "archive") return expired;
-    if (scope === "saved") return filters.savedIds?.includes(event.id) ?? false;
-    if (expired) return false;
-    if (scope === "following") return filters.followedCategories?.includes(event.category) ?? false;
+/** Null is the static/offline shell's safe fallback: show only undated resources. */
+export function activeKyivInfo(day: string | null, featured = false): KyivInfoItem[] {
+  const items = KYIV_INFO_ITEMS.filter((item) => day
+    ? (!item.activeFrom || item.activeFrom <= day) && (!item.activeUntil || day <= item.activeUntil)
+    : !item.activeFrom && !item.activeUntil);
+  if (!featured) return items;
+  const seen = new Set<KyivInfoKind>();
+  return items.filter(({kind}) => {
+    if (seen.has(kind)) return false;
+    seen.add(kind);
     return true;
-  });
+  }).slice(0, 3);
 }
 
-export function isCalendarEligible(event: KyivEvent, now = new Date()): boolean {
-  const state = eventStatus(event, now);
-  return event.schedule.kind === "date" && event.schedule.datesConfirmed && (state === "upcoming" || state === "ongoing");
-}
-
-/** Only explicit, confirmed all-day dates; unknown times are never invented. */
-export function buildEventCalendar(event: KyivEvent, now = new Date()): string | null {
-  if (!isCalendarEligible(event, now) || event.schedule.kind !== "date") return null;
-  const escape = (text: string) => text.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-  const end = new Date(`${event.schedule.endDate}T12:00:00Z`);
-  end.setUTCDate(end.getUTCDate() + 1);
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VetNear//Kyiv events//UK", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
-    `UID:${event.id}@vetnear`, `DTSTAMP:${now.toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
-    `DTSTART;VALUE=DATE:${event.schedule.startDate.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${end.toISOString().slice(0, 10).replace(/-/g, "")}`,
-    `SUMMARY:${escape(event.title)}`, `LOCATION:${escape(`${event.locality}, ${event.venue}`)}`,
-    `DESCRIPTION:${escape(`${event.summary}\nПеред поїздкою перевірте умови в організатора.\n${event.sources[0].url}`)}`, "END:VEVENT", "END:VCALENDAR"];
-  // RFC 5545 lines fold at 75 UTF-8 octets, not 75 JavaScript characters.
-  const fold = (line: string) => {
-    const chunks: string[] = []; let chunk = ""; let bytes = 0;
-    for (const character of line) {
-      const size = new TextEncoder().encode(character).length;
-      if (bytes + size > 75) { chunks.push(chunk); chunk = " "; bytes = 1; }
-      chunk += character; bytes += size;
-    }
-    chunks.push(chunk); return chunks.join("\r\n");
-  };
-  return `${lines.map(fold).join("\r\n")}\r\n`;
-}
+export const EMERGENCY_VERIFICATION_FIELDS = [
+  "Чи є лікар на місці й чи прийме тварину зараз?",
+  "Чи потрібен запис або попередній дзвінок?",
+  "Які правила прийому під час тривоги?",
+  "Чи доступні потрібні обстеження саме цієї ночі?",
+  "Чи є живлення, стаціонар і доступний нічний вхід?",
+] as const;

@@ -9,14 +9,12 @@ export function readJSON<T>(key: string, fallback: T): T {
   }
 }
 
-/** Callers that save important user data must check the result. */
-export function writeJSON<T>(key: string, value: T): boolean {
-  if (typeof window === "undefined") return false;
+export function writeJSON<T>(key: string, value: T): void {
+  if (typeof window === "undefined") return;
   try {
     localStorage.setItem(key, JSON.stringify(value));
-    return true;
   } catch {
-    return false;
+    /* quota / disabled storage — best-effort */
   }
 }
 

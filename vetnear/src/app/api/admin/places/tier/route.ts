@@ -4,7 +4,6 @@ import { VERTICAL } from "@/config/verticals/pet-care-kyiv";
 import { authenticateModerator, requireRole } from "@/lib/server/moderatorAuth";
 import { getSupabaseAdmin } from "@/lib/server/supabase";
 import type { PlaceTier } from "@/lib/types";
-import { getBillingProvider } from "@/lib/billing/provider";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,12 +41,6 @@ export async function POST(req: Request): Promise<Response> {
       { error: "placeId and a valid tier are required" },
       { status: 422 },
     );
-  }
-
-  // A moderator click is not a payment receipt. New paid activation is off
-  // until the verified provider event pipeline is connected.
-  if (tier !== "free" && getBillingProvider().id === "disabled") {
-    return NextResponse.json({ error: "Billing is not connected; paid plan activation is unavailable" }, { status: 503 });
   }
 
   let promotedUntil: string | null = null;

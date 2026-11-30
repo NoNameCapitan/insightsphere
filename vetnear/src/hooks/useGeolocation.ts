@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isValidCoordinates } from "@/lib/geo/coordinates";
 import type { Coordinates } from "@/lib/types";
 
 export type GeoStatus =
@@ -19,15 +18,12 @@ export interface GeoState {
 }
 
 const STORAGE_KEY = "vetnear:coords";
-const STORED_POINT_MAX_AGE_MS = 60 * 60 * 1000;
 
 /**
  * Browser geolocation with graceful fallback:
  *  - request()        -> ask for permission
  *  - setManual(c)     -> use a manually chosen point (denied/unsupported)
- *  - keeps a manual point in this tab's session; restores it only within one hour
- *  - device GPS coordinates are not persisted
- *  - restored points are manual references, never a fresh device position
+ *  - persists the last known point to localStorage
  */
 export function useGeolocation() {
   const [state, setState] = useState<GeoState>({
@@ -35,80 +31,69 @@ export function useGeolocation() {
     coords: null,
     error: null,
   });
-  const revision = useRef(0);
 
-  // Forget the old untimed, persistent location; restore only a fresh manual point.
+  // A manual selection or newer request takes precedence over a late GPS callback.
+  const requestVersion = useRef(0);
+
+  // Restore last known location on mount.
   useEffect(() => {
-    try { localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be disabled. */ }
     try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        const age = Date.now() - parsed?.savedAt;
+        const parsed = JSON.parse(raw) as Coordinates;
         if (
-          isValidCoordinates(parsed?.coords) &&
-          typeof parsed.savedAt === "number" && Number.isFinite(age) &&
-          age >= 0 && age < STORED_POINT_MAX_AGE_MS
+          Number.isFinite(parsed?.latitude) && Math.abs(parsed.latitude) <= 90 &&
+          Number.isFinite(parsed?.longitude) && Math.abs(parsed.longitude) <= 180
         ) {
-          setState({ status: "manual", coords: parsed.coords, error: null });
-        } else {
-          // Untimed legacy points cannot prove freshness and are not restored.
-          sessionStorage.removeItem(STORAGE_KEY);
+          setState((s) => ({ ...s, coords: parsed }));
         }
       }
     } catch {
       /* ignore corrupt storage */
     }
-    return () => { revision.current += 1; };
+    return () => { requestVersion.current += 1; };
   }, []);
 
   const persist = useCallback((coords: Coordinates) => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ coords, savedAt: Date.now() }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(coords));
     } catch {
       /* storage may be unavailable */
     }
   }, []);
 
   const request = useCallback(() => {
-    const requestRevision = ++revision.current;
+    const current = ++requestVersion.current;
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-      setState((s) => ({ ...s, status: s.coords ? "manual" : "unavailable", error: "Геолокація недоступна. Оберіть точку вручну." }));
+      setState((s) => ({ ...s, status: "unavailable" }));
       return;
     }
     setState((s) => ({ ...s, status: "prompting", error: null }));
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        if (requestRevision !== revision.current) return;
+        if (current !== requestVersion.current) return;
         const coords: Coordinates = {
           latitude: pos.coords.latitude,
           longitude: pos.coords.longitude,
         };
-        if (!isValidCoordinates(coords)) {
-          setState((s) => ({ ...s, status: s.coords ? "manual" : "unavailable", error: "Не вдалося визначити коректну позицію. Оберіть точку вручну." }));
-          return;
-        }
-        try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* Optional storage. */ }
+        persist(coords);
         setState({ status: "granted", coords, error: null });
       },
       (err) => {
-        if (requestRevision !== revision.current) return;
-        setState((s) => ({
-          status: s.coords ? "manual" : err.code === err.PERMISSION_DENIED ? "denied" : "unavailable",
-          coords: s.coords,
-          error: err.code === err.PERMISSION_DENIED
-            ? "Доступ до геолокації вимкнено. Оберіть точку вручну."
-            : "Не вдалося оновити позицію. Спробуйте ще раз або оберіть точку вручну.",
-        }));
+        if (current !== requestVersion.current) return;
+        setState({
+          status: err.code === err.PERMISSION_DENIED ? "denied" : "unavailable",
+          coords: null,
+          error: err.message,
+        });
       },
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
     );
-  }, []);
+  }, [persist]);
 
   const setManual = useCallback(
     (coords: Coordinates) => {
-      if (!isValidCoordinates(coords)) return;
-      revision.current += 1;
+      requestVersion.current += 1;
       persist(coords);
       setState({ status: "manual", coords, error: null });
     },

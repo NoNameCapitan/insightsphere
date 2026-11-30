@@ -12,7 +12,8 @@ export function useKyivAlert() {
   const acceptAlert = useCallback((value: KyivAlertStatus) => {
     const next = hasFreshAlertStatus(value) ? value : unavailableAlert("Актуальний статус тривоги не підтверджено.");
     // A slower background poll must not overwrite a newer manual all-clear check.
-    setAlert((previous) => previous && Date.parse(previous.checkedAt) > Date.parse(next.checkedAt) ? previous : next);
+    setAlert((previous) => previous && previous.state !== "unavailable" && next.state !== "unavailable"
+      && Date.parse(previous.checkedAt) > Date.parse(next.checkedAt) ? previous : next);
   }, []);
   useEffect(() => {
     let stopped = false;

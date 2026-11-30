@@ -1,85 +1,109 @@
+import Image from "next/image";
 import Link from "next/link";
-import { CinematicCompanions } from "@/components/CinematicCompanions";
-import { ServiceIcon } from "@/components/icons/ServiceIcons";
-import { ALL_ANIMALS, ANIMAL_LABELS } from "@/lib/labels";
 import { PLACES } from "@/lib/data/places";
-import { localityOf } from "@/config/coverage";
-import { SAFE_EMERGENCY_CTA_HREF } from "@/lib/data/verification";
+import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
+import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import type { PlaceCategory } from "@/lib/types";
-import styles from "./HomeHero.module.css";
+import styles from "./Home.module.css";
 
-const SERVICES: { category: PlaceCategory; label: string; description: string }[] = [
-  { category: "veterinary_clinic", label: "Ветеринар", description: "Огляд і лікування" },
-  { category: "vet_pharmacy", label: "Ветаптека", description: "Ліки та препарати" },
-  { category: "pet_store", label: "Зоомагазин", description: "Корм і товари" },
-  { category: "grooming", label: "Грумінг", description: "Догляд за улюбленцем" },
-  { category: "pet_boarding", label: "Перетримка", description: "Турбота на час поїздки" },
+const CATEGORIES: { category: PlaceCategory; label: string; icon: string }[] = [
+  { category: "veterinary_clinic", label: "Ветклініки", icon: "clinic" },
+  { category: "vet_pharmacy", label: "Ветаптеки", icon: "pharmacy" },
+  { category: "pet_store", label: "Зоомагазини", icon: "store" },
+  { category: "grooming", label: "Грумінг", icon: "grooming" },
+  { category: "pet_boarding", label: "Перетримка", icon: "boarding" },
 ];
 
-const LOCALITIES = Array.from(new Set(PLACES.filter((place) => place.status === "approved").map(localityOf).filter(Boolean)))
-  .sort((a, b) => a === "Київ" ? -1 : b === "Київ" ? 1 : a.localeCompare(b, "uk"));
+const categoryCounts = PLACES.reduce<Partial<Record<PlaceCategory, number>>>((counts, place) => {
+  if (isSearchablePublicPlace(place) && !isDemoPlace(place)) {
+    counts[place.category] = (counts[place.category] ?? 0) + 1;
+  }
+  return counts;
+}, {});
 
-function Arrow({ diagonal = false }: { diagonal?: boolean }) {
-  return <svg aria-hidden className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={diagonal ? "M5 15 15 5M5 5h10v10" : "M3 10h14m-5-5 5 5-5 5"} /></svg>;
+const plurals = new Intl.PluralRules("uk");
+function countLabel(number: number) {
+  const form = plurals.select(number);
+  return `${number} ${form === "one" ? "заклад" : form === "few" ? "заклади" : "закладів"}`;
 }
 
-/** The search is a server-rendered GET form: the cinematic layer never gates it. */
+function Arrow({ diagonal = false }: { diagonal?: boolean }) {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d={diagonal ? "M6 18 18 6M6 6h12v12" : "M4 12h15m-6-6 6 6-6 6"} />
+    </svg>
+  );
+}
+
 export function HomeHero() {
   return (
-    <section className={styles.hero} aria-labelledby="home-title" data-no-reveal>
-      <div className={styles.stage} data-cinematic-stage>
-        <div className={styles.intro}>
-          <div className={styles.copy}>
-            <p className={styles.context}>Ветеринарна допомога та догляд поруч</p>
-            {/* Each line rises out of its own mask; the text itself is plain and static for assistive tech. */}
-            <h1 id="home-title">
-              <span className={styles.line}><span>Турбота про тих,</span></span>
-              <span className={styles.line}><span>хто робить дім <em className={styles.gold}>домом.</em></span></span>
-            </h1>
-            <p className={styles.description}>Коли тварині зле або просто час на огляд — знайдіть потрібне місце у Києві чи області й зв’яжіться напряму.</p>
-            <Link className={styles.coverage} href="/nearby?location=manual"><svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>Київ та Київська область <Arrow diagonal /></Link>
-          </div>
-          <CinematicCompanions />
+    <div className={styles.wrap}>
+      <section className={styles.cover} aria-labelledby="home-title">
+        <div className={styles.heading}>
+          <p className={styles.kicker}>Ветеринарний атлас Києва</p>
+          <h1 id="home-title">Київ на <em>чотирьох лапах.</em></h1>
         </div>
-        <div className={styles.searchArea}>
-          <form action="/nearby" method="get" className={styles.search} aria-label="Пошук допомоги для тварини">
-            <div className={`${styles.field} ${styles.locationField}`}>
-              <label htmlFor="home-locality">Де шукаємо?</label>
-              <select name="locality" id="home-locality" defaultValue="">
-                <option value="">Київ та область</option>
-                {LOCALITIES.map((locality) => <option key={locality} value={locality}>{locality}</option>)}
-              </select>
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="home-animal">Для кого шукаємо?</label>
-              <select name="animal" id="home-animal" defaultValue="all">
-                <option value="all">Усі тварини</option>
-                {ALL_ANIMALS.map((animal) => <option key={animal} value={animal}>{ANIMAL_LABELS[animal]}</option>)}
-              </select>
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="home-service">Що потрібно?</label>
-              <select name="category" id="home-service" defaultValue="veterinary_clinic">
-                {SERVICES.map((service) => <option key={service.category} value={service.category}>{service.label}</option>)}
-                <option value="all">Усі послуги</option>
-              </select>
-            </div>
-            <button className={styles.searchButton} type="submit">Знайти поруч<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg></button>
+
+        <div className={styles.tools}>
+          <div className={styles.helpActions}>
+          <Link href={URGENT_RESULTS_HREF} className={styles.urgent}>
+            <span className={styles.cross} aria-hidden="true">+</span>
+            <strong>Терміново до ветклініки</strong>
+            <Arrow />
+          </Link>
+            <Link href="/help" className={styles.guided}>Підібрати допомогу <Arrow /></Link>
+          </div>
+          <p className={styles.lead}>Знайдіть клініку, аптеку або догляд у своєму районі. Перед візитом зателефонуйте.</p>
+          <form role="search" aria-label="Пошук закладів у Києві" method="get" action="/nearby" className={styles.search}>
+            <label className="sr-only" htmlFor="home-query">Пошук закладу</label>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+              <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" />
+            </svg>
+            <input id="home-query" type="search" name="q" autoComplete="off" enterKeyHint="search" placeholder="Назва, вулиця або район…" />
+            <button type="submit">Знайти <Arrow /></button>
           </form>
-          <div className={styles.searchNotes}>
-            <p>Без реєстрації. Зв’язок напряму із закладом.</p>
-            <Link className={styles.urgentShortcut} href={SAFE_EMERGENCY_CTA_HREF}><span aria-hidden className={styles.urgentMark}>+</span>Тварині зле? Знайти клініку <Arrow diagonal /></Link>
-          </div>
+
         </div>
-      </div>
-      <p className={styles.servicesCaption} aria-hidden>Планова турбота</p>
-      <nav className={styles.services} aria-label="Планова турбота: послуги для тварин">
-        {SERVICES.map((service) => <Link key={service.category} href={`/nearby?category=${service.category}`}><span className={styles.serviceIcon} aria-hidden><ServiceIcon category={service.category} /></span><span><strong>{service.label}</strong><small>{service.description}</small></span><span className={styles.serviceArrow}><Arrow diagonal /></span></Link>)}
-      </nav>
-      <nav className={styles.returnLinks} aria-label="Швидкий доступ">
-        <Link href="/saved"><svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M20 5a5 5 0 0 0-7 0l-1 1-1-1a5 5 0 0 0-7 7l8 8 8-8a5 5 0 0 0 0-7Z" /></svg>Збережені місця <Arrow /></Link>
-        <Link href="#district-explorer">Дослідити райони Києва <Arrow diagonal /></Link>
-      </nav>
-    </section>
+        <a href="#districts" className={styles.illustration} aria-label="Обрати район Києва">
+          <picture>
+            <source media="(max-width: 699px)" srcSet="/atlas/kyiv-companions-sm.webp" />
+            <Image
+              src="/atlas/kyiv-companions.webp" width={1040} height={832} alt=""
+              loading="eager" fetchPriority="high" unoptimized
+            />
+          </picture>
+          <span className={styles.mapLink}>Обрати район <Arrow diagonal /></span>
+        </a>
+      </section>
+
+    </div>
+  );
+}
+
+export function HomeServices() {
+  return (
+    <div className={styles.wrap}>
+      <section className={styles.categories} aria-labelledby="categories-title">
+        <div className={styles.sectionHeader}>
+          <h2 id="categories-title">Повсякденний догляд</h2>
+          <Link href="/nearby" className={styles.textLink}>Усі заклади <Arrow /></Link>
+        </div>
+        <ul className={styles.services}>
+          {CATEGORIES.map(({ category, label, icon }) => {
+            const count = categoryCounts[category] ?? 0;
+            if (!count) return null;
+            return (
+              <li key={category}>
+                <Link href={`/nearby?category=${category}`} className={styles.service}>
+                  <Image src={`/atlas/service-${icon}.webp`} width={64} height={64} alt="" className={styles.serviceIcon} unoptimized />
+                  <span><strong>{label}</strong><small>{countLabel(count)}</small></span>
+                  <Arrow diagonal />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
   );
 }

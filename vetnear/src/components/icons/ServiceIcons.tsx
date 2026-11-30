@@ -1,62 +1,150 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { PlaceCategory } from "@/lib/types";
 
+/** Original VetNear soft-3D icon family: one matte material, one light source. */
 type IconProps = { className?: string };
 
-/**
- * Action glyphs (call, route, filter, location, verified). These are controls,
- * not objects: quiet single-weight marks in the surrounding text colour, so the
- * warm-room objects below stay the only "things" on a surface.
- */
-function Glyph({ className, children }: IconProps & { children: ReactNode }) {
+function SoftIcon({ className, children, coral = false }: IconProps & {
+  children: (id: string) => ReactNode;
+  coral?: boolean;
+}) {
+  const id = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true" focusable="false">
-      {children}
+    <svg viewBox="0 0 48 48" fill="none" className={`premium-icon ${className ?? ""}`} aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={`${id}-teal`} x1="12" y1="8" x2="36" y2="40" gradientUnits="userSpaceOnUse">
+          <stop stopColor={coral ? "#F58B83" : "#3DC2AB"} /><stop offset="1" stopColor={coral ? "#C84B52" : "#06756A"} />
+        </linearGradient>
+        <linearGradient id={`${id}-mint`} x1="11" y1="9" x2="35" y2="40" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#FFFFFF" /><stop offset=".56" stopColor="#EEF9F5" /><stop offset="1" stopColor="#CDEFE3" />
+        </linearGradient>
+        <linearGradient id={`${id}-sand`} x1="12" y1="8" x2="37" y2="39" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#FFF6E8" /><stop offset="1" stopColor="#E8CDA9" />
+        </linearGradient>
+        <filter id={`${id}-shadow`} x="-45%" y="-45%" width="190%" height="210%" colorInterpolationFilters="sRGB">
+          <feDropShadow dx="0" dy="3.2" stdDeviation="2.8" floodColor="#123E3A" floodOpacity=".19" />
+        </filter>
+        <filter id={`${id}-glow`} x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.6" /></filter>
+      </defs>
+      <ellipse cx="24" cy="41" rx="12.5" ry="2.8" fill={coral ? "#D55B61" : "#06756A"} opacity=".1" filter={`url(#${id}-glow)`} />
+      <g className="premium-icon__object" filter={`url(#${id}-shadow)`}>{children(id)}</g>
     </svg>
   );
 }
 
-export function PhoneIcon(props: IconProps) {
-  return <Glyph {...props}><path d="M6.6 3.8c1-.5 3.2 2.6 3.3 3.6 0 .7-1.5 1.5-1.6 2.1 1 2.5 3.5 5 6 6 .6-.1 1.4-1.6 2.1-1.6 1 .1 4.1 2.3 3.6 3.3-.9 1.7-2.3 3.9-4.8 3.1C9.9 18.6 5.4 14.1 3.7 8.8c-.8-2.5 1.4-3.9 2.9-5Z" /></Glyph>;
+export function ClinicIcon(props: IconProps) {
+  return <SoftIcon {...props}>{(id) => <>
+    <path d="M10.5 20.5 24 10l13.5 10.5v15.2a3.8 3.8 0 0 1-3.8 3.8H14.3a3.8 3.8 0 0 1-3.8-3.8V20.5Z" fill={`url(#${id}-mint)`} stroke="#06756A" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M20.2 39.3v-8.1a3.8 3.8 0 0 1 7.6 0v8.1" fill="#fff" stroke="#06756A" strokeWidth="1.7" />
+    <rect x="18" y="15" width="12" height="12" rx="4" fill={`url(#${id}-teal)`} />
+    <path d="M24 18.2v5.6M21.2 21h5.6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M13.2 21.1 24 12.7l10.8 8.4" stroke="#fff" strokeOpacity=".54" strokeWidth="1.4" strokeLinecap="round" />
+  </>}</SoftIcon>;
 }
 
-export function RouteIcon(props: IconProps) {
-  return <Glyph {...props}><path d="m4 11.6 16-7.1-7.1 16-2.1-6.8L4 11.6Z" /></Glyph>;
+export function PharmacyIcon(props: IconProps) {
+  return <SoftIcon {...props}>{(id) => <>
+    <rect x="10.5" y="13" width="21" height="27" rx="6" fill={`url(#${id}-mint)`} stroke="#06756A" strokeWidth="1.7" />
+    <rect x="14" y="8.5" width="14" height="6.5" rx="2.5" fill={`url(#${id}-teal)`} />
+    <path d="M21 21v10M16 26h10" stroke="#06756A" strokeWidth="2.8" strokeLinecap="round" />
+    <g transform="rotate(-34 35 31)"><rect x="31.5" y="23" width="7" height="16" rx="3.5" fill="#fff" stroke="#06756A" strokeWidth="1.6" /><path d="M31.5 31h7v4.4a3.5 3.5 0 0 1-7 0V31Z" fill={`url(#${id}-sand)`} /></g>
+  </>}</SoftIcon>;
+}
+
+export function HotelIcon(props: IconProps) {
+  return <SoftIcon {...props}>{(id) => <>
+    <path d="M8.5 22.5 24 9.5l15.5 13v14a3.5 3.5 0 0 1-3.5 3.5H12a3.5 3.5 0 0 1-3.5-3.5v-14Z" fill={`url(#${id}-mint)`} stroke="#06756A" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M14.5 20.6 24 12.7l9.5 7.9" stroke="#fff" strokeOpacity=".62" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M17 39v-9a7 7 0 0 1 14 0v9" fill={`url(#${id}-teal)`} />
+    <ellipse cx="24" cy="32.5" rx="3" ry="2.5" fill="#fff" /><circle cx="20.2" cy="29.2" r="1.35" fill="#fff" /><circle cx="24" cy="27.8" r="1.35" fill="#fff" /><circle cx="27.8" cy="29.2" r="1.35" fill="#fff" />
+  </>}</SoftIcon>;
+}
+
+export function GroomingIcon(props: IconProps) {
+  return <SoftIcon {...props}>{(id) => <>
+    <circle cx="14.5" cy="34" r="5.3" fill={`url(#${id}-sand)`} stroke="#805C3F" strokeWidth="1.5" /><circle cx="33.5" cy="34" r="5.3" fill={`url(#${id}-sand)`} stroke="#805C3F" strokeWidth="1.5" />
+    <path d="M18.7 30.7 33.7 10.5M29.3 30.7 14.3 10.5" stroke="#06756A" strokeWidth="3.3" strokeLinecap="round" /><circle cx="24" cy="24.5" r="3.2" fill={`url(#${id}-teal)`} stroke="#fff" strokeWidth="1" />
+    <path d="m35 11 1.1 2.4 2.4 1.1-2.4 1.1L35 18l-1.1-2.4-2.4-1.1 2.4-1.1L35 11Z" fill="#E8C58E" />
+  </>}</SoftIcon>;
+}
+
+export function StoreIcon(props: IconProps) {
+  return <SoftIcon {...props}>{(id) => <>
+    <path d="M11 18h26l-2 21H13L11 18Z" fill={`url(#${id}-mint)`} stroke="#06756A" strokeWidth="1.7" strokeLinejoin="round" /><path d="M17 18v-3a7 7 0 0 1 14 0v3" stroke="#06756A" strokeWidth="2" strokeLinecap="round" />
+    <ellipse cx="24" cy="31" rx="3.5" ry="3" fill={`url(#${id}-teal)`} /><circle cx="19.6" cy="27.3" r="1.6" fill="#12A892" /><circle cx="24" cy="25.8" r="1.6" fill="#12A892" /><circle cx="28.4" cy="27.3" r="1.6" fill="#12A892" /><path d="M13 20h22" stroke="#fff" strokeOpacity=".72" strokeWidth="1.4" />
+  </>}</SoftIcon>;
+}
+
+export function EmergencyIcon(props: IconProps) {
+  return <SoftIcon {...props} coral>{(id) => <>
+    <circle cx="24" cy="24" r="16" fill={`url(#${id}-mint)`} stroke="#C84B52" strokeWidth="1.8" /><circle cx="24" cy="24" r="12" fill={`url(#${id}-teal)`} /><path d="M24 17.5v13M17.5 24h13" stroke="#fff" strokeWidth="3.8" strokeLinecap="round" /><path d="M17 14.5a13.5 13.5 0 0 1 7-2" stroke="#fff" strokeOpacity=".6" strokeWidth="1.6" strokeLinecap="round" />
+  </>}</SoftIcon>;
+}
+
+export function ShelterIcon(props: IconProps) {
+  return <SoftIcon {...props}>{(id) => <>
+    <path d="M24 7.5 40 20.2v15.3a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V20.2L24 7.5Z" fill={`url(#${id}-mint)`} stroke="#06756A" strokeWidth="1.7" strokeLinejoin="round" /><path d="M13.2 20.8 24 12.2l10.8 8.6" stroke="#fff" strokeOpacity=".65" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M24 34.7c-4.3-3.1-6.6-5.2-6.6-8a3.6 3.6 0 0 1 6.6-2.2 3.6 3.6 0 0 1 6.6 2.2c0 2.8-2.3 4.9-6.6 8Z" fill={`url(#${id}-teal)`} />
+  </>}</SoftIcon>;
 }
 
 export function LocationIcon(props: IconProps) {
-  return <Glyph {...props}><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.5" /></Glyph>;
+  return <SoftIcon {...props}>{(id) => <>
+    <path d="M24 6.5c-8 0-14 5.8-14 13.5 0 10.4 14 21.5 14 21.5S38 30.4 38 20C38 12.3 32 6.5 24 6.5Z" fill={`url(#${id}-teal)`} stroke="#06756A" strokeWidth="1.5" /><circle cx="24" cy="20" r="6" fill={`url(#${id}-mint)`} /><circle cx="22" cy="17.8" r="1.2" fill="#06756A" /><circle cx="26" cy="17.8" r="1.2" fill="#06756A" /><path d="M20.8 21.5c1.9 2 4.5 2 6.4 0" stroke="#06756A" strokeWidth="1.5" strokeLinecap="round" />
+  </>}</SoftIcon>;
+}
+
+export function PhoneIcon(props: IconProps) {
+  return <SoftIcon {...props}>{(id) => <path d="M14 8.8c1.7-1 5.3 4.8 5.4 6.6.1 1.2-2.6 2.7-2.9 3.8 1.7 4.2 5.9 8.5 10.2 10.2 1.1-.3 2.6-3 3.8-2.9 1.8.1 7.6 3.7 6.6 5.4-1.7 2.9-4 6.8-8.3 5.4C20 34.5 10.4 25 7.6 16.2 6.2 11.9 11.1 10.5 14 8.8Z" fill={`url(#${id}-teal)`} stroke="#06756A" strokeWidth="1.4" />}</SoftIcon>;
+}
+
+export function RouteIcon(props: IconProps) {
+  return <SoftIcon {...props}>{(id) => <><path d="m8 24 31-15-12.3 31-4.2-12.5L8 24Z" fill={`url(#${id}-teal)`} stroke="#06756A" strokeWidth="1.6" strokeLinejoin="round" /><path d="m22.5 27.5 16.5-18" stroke="#fff" strokeOpacity=".72" strokeWidth="1.7" strokeLinecap="round" /></>}</SoftIcon>;
 }
 
 export function VerifiedIcon(props: IconProps) {
-  return <Glyph {...props}><path d="M12 3.2 18.6 6v5.3c0 4.1-2.8 7.7-6.6 9-3.8-1.3-6.6-4.9-6.6-9V6L12 3.2Z" /><path d="m8.8 12 2.2 2.2 4.2-4.4" /></Glyph>;
+  return <SoftIcon {...props}>{(id) => <><path d="m24 6 5 3.2 6-.1 1.7 5.8 4.2 4.3-2.1 5.6.1 6-5.8 1.7-4.3 4.2-5.6-2.1-6 .1-1.7-5.8-4.2-4.3 2.1-5.6-.1-6 5.8-1.7L19.2 8 24 6Z" fill={`url(#${id}-teal)`} stroke="#06756A" strokeWidth="1.4" strokeLinejoin="round" /><path d="m16.8 23.7 4.6 4.5 9.8-10" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></>}</SoftIcon>;
 }
 
 export function FilterIcon(props: IconProps) {
-  return <Glyph {...props}><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></Glyph>;
+  return <SoftIcon {...props}>{(id) => <>{[14, 24, 34].map((y, index) => <g key={y}><rect x="8" y={y - 2} width="32" height="4" rx="2" fill={`url(#${id}-mint)`} stroke="#06756A" strokeWidth="1.2" /><circle cx={[18, 31, 22][index]} cy={y} r="5" fill={`url(#${id}-teal)`} stroke="#fff" strokeWidth="1.5" /></g>)}</>}</SoftIcon>;
 }
 
 export function PetProfileIcon({ className }: IconProps) {
   return <TileIcon name="pet" className={className} />;
 }
 
+export function TrainingIcon(props: IconProps) {
+  return <SoftIcon {...props}>{(id) => <><path d="m24 9 16 7-16 7-16-7 16-7Z" fill={`url(#${id}-teal)`} stroke="#06756A" strokeWidth="1.5" strokeLinejoin="round" /><path d="M15.5 20.5v8c0 5 17 5 17 0v-8" fill={`url(#${id}-mint)`} stroke="#06756A" strokeWidth="1.5" /><path d="M40 16v11" stroke="#06756A" strokeWidth="1.7" strokeLinecap="round" /><circle cx="40" cy="30" r="2.2" fill={`url(#${id}-sand)`} /></>}</SoftIcon>;
+}
+
+export const FriendlyIcon = LocationIcon;
 export const PawIcon = PetProfileIcon;
 
-/**
- * Clay icon tiles (public/visuals/icons): the object sits on its own ivory
- * surface with a natural shadow. Inside an `.icon3d` holder the tile fills
- * the holder; elsewhere it takes the size from `className`.
- */
+export function EmergencyCtaIcon({ className }: IconProps) {
+  return <svg viewBox="0 0 24 24" className={className} aria-hidden focusable="false"><circle cx="12" cy="12" r="9" fill="currentColor" opacity=".12" /><path d="M12 7.8v8.4M7.8 12h8.4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>;
+}
+
 export type TileIconName =
   | "clinic" | "pharmacy" | "store" | "grooming" | "boarding" | "shelter" | "emergency"
   | "bomb-shelter" | "alert" | "location" | "phone" | "route" | "shield" | "verified"
   | "vaccine" | "treatment" | "visit" | "weight" | "document" | "reminder" | "microchip" | "pet";
 
+const ATLAS_TILES: Partial<Record<TileIconName, string>> = {
+  clinic: "clinic",
+  pharmacy: "pharmacy",
+  store: "store",
+  grooming: "grooming",
+  boarding: "boarding",
+  "bomb-shelter": "shelter",
+};
+
 export function TileIcon({ name, className }: IconProps & { name: TileIconName }) {
+  const engraving = ATLAS_TILES[name];
   return (
     <Image
-      src={`/visuals/icons/${name}.webp`}
+      src={engraving ? `/atlas/service-${engraving}.webp` : `/visuals/icons/${name}.webp`}
       alt=""
       aria-hidden
       width={144}
@@ -67,167 +155,21 @@ export function TileIcon({ name, className }: IconProps & { name: TileIconName }
   );
 }
 
-/**
- * Category icons — small objects from the same warm room (v1.40).
- *
- * Not UI symbols: each icon is a solid matte object — sage ceramic, cream and
- * brass details — lit by the same warm lamp as the hero (from the upper left),
- * resting on a soft warm contact shadow. No outlines; the silhouette alone
- * carries recognition, which also reads better at 24 px. Emergency is the one
- * terracotta object. Colours come from CSS tokens (`--obj-*` in theme.css), so
- * the objects sit in lamplight in both themes. Gradients are defined once per
- * page by <IconMaterialDefs /> in the root layout; flat fallbacks apply
- * wherever those definitions are absent (e.g. tests).
- */
-type Shape = { body: ReactNode; detail?: ReactNode; line?: ReactNode; metal?: boolean; rim?: string };
-
-const HOUSE = "M5.4 15.2 16 6.2l10.6 9v9.4a2.4 2.4 0 0 1-2.4 2.4H7.8a2.4 2.4 0 0 1-2.4-2.4v-9.4Z";
-
-const SHAPES: Partial<Record<PlaceCategory, Shape>> = {
-  // A first-aid case: sage ceramic body, a cream cross, a dark leather handle.
-  veterinary_clinic: {
-    line: <path d="M12.6 10V8.4a2.1 2.1 0 0 1 2.1-2.1h2.6a2.1 2.1 0 0 1 2.1 2.1V10" />,
-    body: <rect x="4.8" y="9.6" width="22.4" height="17" rx="5" />,
-    detail: <path d="M14.5 13.3a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-3v3a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-3h-3a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1h3v-3Z" />,
-    rim: "M8.4 11.4h15.2",
-  },
-  // Emergency: the only terracotta object — a round clay token with a cream cross.
-  emergency_vet: {
-    body: <circle cx="16" cy="15.8" r="11" />,
-    detail: <path d="M14.4 10.4a1 1 0 0 1 1-1h1.2a1 1 0 0 1 1 1v3.8h3.8a1 1 0 0 1 1 1v1.2a1 1 0 0 1-1 1h-3.8v3.8a1 1 0 0 1-1 1h-1.2a1 1 0 0 1-1-1v-3.8h-3.8a1 1 0 0 1-1-1v-1.2a1 1 0 0 1 1-1h3.8v-3.8Z" />,
-    rim: "M9.2 11.2a9.2 9.2 0 0 1 5-4",
-  },
-  // A ceramic medicine jar with a brass lid and a cream label.
-  vet_pharmacy: {
-    body: <path d="M8.6 13.6a4 4 0 0 1 4-4h6.8a4 4 0 0 1 4 4v9.4a4 4 0 0 1-4 4h-6.8a4 4 0 0 1-4-4v-9.4Z" />,
-    // The cross is cut out of the label, so the ceramic shows through.
-    detail: <><rect x="10.6" y="4.4" width="10.8" height="5.2" rx="1.8" /><path fillRule="evenodd" d="M13 15h6a1.6 1.6 0 0 1 1.6 1.6v4a1.6 1.6 0 0 1-1.6 1.6h-6a1.6 1.6 0 0 1-1.6-1.6v-4A1.6 1.6 0 0 1 13 15Zm2.25 1.1v1.75H13.5v1.5h1.75v1.75h1.5v-1.75h1.75v-1.5h-1.75V16.1h-1.5Z" /></>,
-    rim: "M11.4 11.6h9.2",
-  },
-  // A paper bag (sage) with a cream bone.
-  pet_store: {
-    line: <path d="M12.2 12V10a3.8 3.8 0 0 1 7.6 0v2" />,
-    body: <path d="M6.6 12h18.8l-1.4 12.4a2.9 2.9 0 0 1-2.9 2.6H10.9a2.9 2.9 0 0 1-2.9-2.6L6.6 12Z" />,
-    detail: <g transform="rotate(-22 16 19)"><rect x="12.2" y="18.1" width="7.6" height="1.8" rx=".9" /><circle cx="12" cy="17.8" r="1.55" /><circle cx="12" cy="20.2" r="1.55" /><circle cx="20" cy="17.8" r="1.55" /><circle cx="20" cy="20.2" r="1.55" /></g>,
-    rim: "M8.8 13.8h14.4",
-  },
-  // Grooming scissors: brass blades, sage handles.
-  grooming: {
-    line: <path d="M13 19.6 23.6 6.2M19 19.6 8.4 6.2" />,
-    metal: true,
-    body: <path fillRule="evenodd" d="M10.2 18.2a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8Zm0 2.6a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM21.8 18.2a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8Zm0 2.6a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z" />,
-    detail: <circle cx="16" cy="15.3" r="1.5" />,
-  },
-  // Boarding: a small house with a warm lit window — somewhere to spend the night.
-  pet_boarding: {
-    body: <path d={HOUSE} />,
-    detail: <path d="M17.6 15.4a4.3 4.3 0 1 0 3.4 6.8 3.5 3.5 0 0 1-3.4-6.8Z" />,
-    rim: "M8.6 15 16 8.8",
-  },
-  // Shelter: the same house, a cream heart inside.
-  shelter: {
-    body: <path d={HOUSE} />,
-    detail: <path d="M16 23.8c-3.1-2.1-4.7-3.6-4.7-5.5a2.45 2.45 0 0 1 4.7-1 2.45 2.45 0 0 1 4.7 1c0 1.9-1.6 3.4-4.7 5.5Z" />,
-    rim: "M8.6 15 16 8.8",
-  },
+const CATEGORY_TILES: Partial<Record<PlaceCategory, TileIconName>> = {
+  veterinary_clinic: "clinic", emergency_vet: "emergency", pet_store: "store",
+  vet_pharmacy: "pharmacy", grooming: "grooming", pet_boarding: "boarding", shelter: "shelter",
 };
 
-// Any other category: a soft paw, the same sage ceramic.
-const PAW: Shape = {
-  body: <><path d="M16 15.4c3.7 0 6.8 3.5 6.8 6.6 0 2.4-1.8 3.8-3.7 3.8-1.2 0-2.1-.6-3.1-.6s-1.9.6-3.1.6c-1.9 0-3.7-1.4-3.7-3.8 0-3.1 3.1-6.6 6.8-6.6Z" /><ellipse cx="9.2" cy="13.4" rx="2.1" ry="2.6" /><ellipse cx="13.5" cy="9.5" rx="2.1" ry="2.7" /><ellipse cx="18.5" cy="9.5" rx="2.1" ry="2.7" /><ellipse cx="22.8" cy="13.4" rx="2.1" ry="2.6" /></>,
+// Further categories use a vector symbol.
+const ICONS: Partial<Record<PlaceCategory, (props: IconProps) => React.JSX.Element>> = {
+  dog_training: TrainingIcon, pet_friendly_place: FriendlyIcon,
 };
 
 export function ServiceIcon({ category, className }: IconProps & { category: PlaceCategory }) {
-  return <RoomObjectSvg shape={SHAPES[category] ?? PAW} urgent={category === "emergency_vet"} className={className} />;
-}
-
-/**
- * The same objects for scenarios and personal records, so the whole product
- * speaks one object language (home "readiness" rail, owner block…).
- */
-export type RoomObjectName = "urgent" | "lantern" | "tag" | "shield" | "record" | "calendar";
-
-const OBJECTS: Record<RoomObjectName, Shape> = {
-  // Animal suddenly unwell: the same terracotta token as the emergency category.
-  urgent: SHAPES.emergency_vet as Shape,
-  // Air-raid alert: a storm lantern — the light you carry to a shelter.
-  lantern: {
-    line: <path d="M12.2 8.2a3.8 3.8 0 0 1 7.6 0" />,
-    body: <path d="M10.4 11.4h11.2a1.6 1.6 0 0 1 1.6 1.6v10a3.4 3.4 0 0 1-3.4 3.4h-7.6a3.4 3.4 0 0 1-3.4-3.4v-10a1.6 1.6 0 0 1 1.6-1.6Z" />,
-    detail: <><rect x="11" y="8.2" width="10" height="3.2" rx="1.3" /><path d="M16 14.6c1.8 2 2.8 3.6 2.8 5.1a2.8 2.8 0 0 1-5.6 0c0-1.5 1-3.1 2.8-5.1Z" /></>,
-    rim: "M11.2 14.2v8",
-  },
-  // Found an animal: a collar tag with a cream heart.
-  tag: {
-    line: <><circle cx="16" cy="5.8" r="1.9" /><path d="M16 7.7v1.9" /></>,
-    body: <circle cx="16" cy="18.4" r="8.8" />,
-    detail: <path d="M16 22.4c-2.6-1.8-3.9-3-3.9-4.6a2.05 2.05 0 0 1 3.9-.9 2.05 2.05 0 0 1 3.9.9c0 1.6-1.3 2.8-3.9 4.6Z" />,
-    rim: "M9.9 14.4a7.4 7.4 0 0 1 4-3.6",
-  },
-  // Bite or rabies risk: a ceramic shield with a cream check.
-  shield: {
-    body: <path d="M16 4.8 25.4 8.4v7.4c0 5.4-3.9 9.9-9.4 11.6-5.5-1.7-9.4-6.2-9.4-11.6V8.4L16 4.8Z" />,
-    detail: <path d="m11.4 16.1 1.9-1.9 2.3 2.3 4.9-4.9 1.9 1.9-6.8 6.8-4.2-4.2Z" />,
-    rim: "M9.4 10.2 16 7.6",
-  },
-  // A pet's own record card.
-  record: {
-    body: <rect x="6" y="6.4" width="20" height="20.6" rx="3.6" />,
-    detail: <><rect x="11.1" y="8.9" width="1.8" height="5.6" rx=".8" /><rect x="9.2" y="10.8" width="5.6" height="1.8" rx=".8" /><rect x="17" y="10.8" width="6" height="1.8" rx=".9" /><rect x="9.2" y="17.2" width="13.8" height="1.8" rx=".9" /><rect x="9.2" y="21.2" width="9.6" height="1.8" rx=".9" /></>,
-    rim: "M9 8.6h14",
-  },
-  // The next date to remember.
-  calendar: {
-    line: <path d="M11 5.2v4.2M21 5.2v4.2" />,
-    body: <rect x="5.6" y="7.4" width="20.8" height="19.4" rx="4" />,
-    detail: <><rect x="9.4" y="13" width="13.2" height="1.7" rx=".85" /><rect x="17" y="17.4" width="5.6" height="5.6" rx="1.5" /></>,
-    rim: "M8.6 9.6h14.8",
-  },
-};
-
-export function RoomObject({ name, className }: IconProps & { name: RoomObjectName }) {
-  return <RoomObjectSvg shape={OBJECTS[name]} urgent={name === "urgent"} className={className} />;
-}
-
-function RoomObjectSvg({ shape, urgent, className }: IconProps & { shape: Shape; urgent: boolean }) {
-  return (
-    <svg viewBox="0 0 32 32" fill="none" className={`svc-icon${urgent ? " svc-icon--urgent" : ""} ${className ?? ""}`} aria-hidden="true" focusable="false">
-      <ellipse className="svc-icon__contact" cx="16" cy="28.6" rx="9.6" ry="1.8" />
-      {shape.line && <g className={`svc-icon__line${shape.metal ? " svc-icon__line--metal" : ""}`}>{shape.line}</g>}
-      <g className="svc-icon__body">{shape.body}</g>
-      {shape.detail && <g className="svc-icon__detail">{shape.detail}</g>}
-      {shape.rim && <path className="svc-icon__rim" d={shape.rim} />}
-    </svg>
-  );
-}
-
-/**
- * Shared gradients for the object material. Rendered once in the root layout;
- * the stops read CSS tokens, so the lamplight follows the theme.
- */
-export function IconMaterialDefs() {
-  const stop = (offset: string, color: string, opacity?: number) => (
-    <stop offset={offset} style={{ stopColor: `var(${color})`, ...(opacity === undefined ? {} : { stopOpacity: opacity }) }} />
-  );
-  return (
-    <svg aria-hidden="true" focusable="false" width="0" height="0" style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}>
-      <defs>
-        {/* Lamp from the upper left: a soft light spot, then the object's shaded side. */}
-        <radialGradient id="vn-obj-body" cx=".3" cy=".22" r=".95">
-          {stop("0", "--obj-hi")}{stop(".52", "--obj-mid")}{stop("1", "--obj-lo")}
-        </radialGradient>
-        <radialGradient id="vn-obj-urgent" cx=".3" cy=".22" r=".95">
-          {stop("0", "--obj-urgent-hi")}{stop(".52", "--obj-urgent-mid")}{stop("1", "--obj-urgent-lo")}
-        </radialGradient>
-        <linearGradient id="vn-obj-detail" x1="0" y1="0" x2=".5" y2="1">
-          {stop("0", "--obj-detail-hi")}{stop("1", "--obj-detail-lo")}
-        </linearGradient>
-        <radialGradient id="vn-obj-contact">
-          {stop("0", "--obj-shadow")}{stop("1", "--obj-shadow", 0)}
-        </radialGradient>
-      </defs>
-    </svg>
-  );
+  const tile = CATEGORY_TILES[category];
+  if (tile) return <TileIcon name={tile} className={className} />;
+  const Icon = ICONS[category] ?? PawIcon;
+  return <Icon className={className} />;
 }
 
 /** Air-raid shelter (safety layer) — not the animal-shelter category. */

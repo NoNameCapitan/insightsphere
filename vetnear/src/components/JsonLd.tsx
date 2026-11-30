@@ -19,12 +19,9 @@ export function Disclaimer({
   className?: string;
 }) {
   return (
-    <p
-      role="note"
-      className={`rounded-2xl border border-amber/30 bg-amber/5 px-4 py-3 text-sm text-ink/70 ${className}`}
-    >
-      <span aria-hidden className="mr-1.5">⚠️</span>
-      {text}
+    <p role="note" className={`atlas-note ${className}`}>
+      <span aria-hidden className="atlas-note__mark">!</span>
+      <span>{text}</span>
     </p>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
-// Client → server sync. Callers must distinguish a confirmed server receipt
-// from a local draft; a timeout may have happened after a server commit.
+// Client → server sync (Phase 2). Offline-first: localStorage stays the local
+// copy; when the backend is enabled we ALSO push to the API. Failures never
+// break the local flow — they're logged and the local copy remains.
 import type {
   LeadSummary,
   PartnerSubmission,
@@ -12,51 +13,41 @@ export function isBackendEnabled(): boolean {
   return process.env.NEXT_PUBLIC_BACKEND_ENABLED === "1";
 }
 
-export type DeliveryResult =
-  | { status: "sent"; id: string }
-  | { status: "local" }
-  | { status: "unconfirmed" };
-
-async function post(path: string, body: unknown): Promise<DeliveryResult> {
+async function post(path: string, body: unknown): Promise<{ ok: boolean; id?: string }> {
   const res = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(`${path} -> ${res.status}`);
-  const data: unknown = await res.json();
-  if (!data || typeof data !== "object" || !("ok" in data) || data.ok !== true || !("id" in data) || typeof data.id !== "string" || !data.id) {
-    throw new Error("Server did not confirm receipt");
-  }
-  return { status: "sent", id: data.id };
+  return res.json();
 }
 
-/** Resolve only after a receipt, a disabled backend, or an unconfirmed attempt. */
+/** Push a partner submission to the server. Fire-and-forget safe. */
 export async function syncSubmissionToServer(
   sub: Omit<PartnerSubmission, "id" | "status" | "createdAt" | "updatedAt">,
-): Promise<DeliveryResult> {
-  if (!isBackendEnabled()) return { status: "local" };
+): Promise<{ ok: boolean; id?: string }> {
+  if (!isBackendEnabled()) return { ok: false };
   try {
     return await post("/api/submissions", sub);
   } catch (e) {
-    console.warn("[backend] submission receipt unconfirmed:", e);
-    return { status: "unconfirmed" };
+    console.warn("[backend] submission sync failed, local copy kept:", e);
+    return { ok: false };
   }
 }
 
-/** Report delivery is independent of whether the local draft was saved. */
+/** Push a report to the server. Fire-and-forget safe. */
 export async function syncReportToServer(
   placeId: string,
   reason: ReportIssue["reason"],
   message?: string,
-): Promise<DeliveryResult> {
-  if (!isBackendEnabled()) return { status: "local" };
+): Promise<{ ok: boolean }> {
+  if (!isBackendEnabled()) return { ok: false };
   try {
     return await post("/api/reports", { placeId, reason, message });
   } catch (e) {
-    console.warn("[backend] report receipt unconfirmed:", e);
-    return { status: "unconfirmed" };
+    console.warn("[backend] report sync failed, local copy kept:", e);
+    return { ok: false };
   }
 }
 
@@ -97,13 +88,10 @@ export async function setServerSubmissionStatus(
   status: PartnerSubmission["status"],
   reason?: string,
 ): Promise<void> {
-  const result = await adminFetch<{ published?: { ok: boolean; reason?: string } }>("/api/admin/submissions", {
+  await adminFetch("/api/admin/submissions", {
     method: "POST",
     body: JSON.stringify({ id, status, reason }),
   });
-  if (result.published?.ok !== true) {
-    throw new Error("Статус змінено, але публікацію або зняття з публікації не підтверджено. Перевірте запис перед повторною дією.");
-  }
 }
 
 export async function fetchServerReports(): Promise<ReportIssue[]> {

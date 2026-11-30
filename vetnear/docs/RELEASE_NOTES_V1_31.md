@@ -1,55 +1,42 @@
-# VetNear v1.31 — premium owner experience and functional fixes
+# VetNear 1.31 · Київ · 23 листопада 2026
 
-Prepared 16 November 2026 from `vetnear-v1_30-release-hardened.zip`. This is a locally verified candidate for staging, not a claim of a completed public or national launch. No production service, database, deployment or clinic data was changed.
+Оновлення на базі 1.30. Нових міграцій або обов’язкових змінних середовища немає. Це вихідний код, не публікація на Vercel. Попередні налаштування staging описано у [нотатках 1.30](RELEASE_NOTES_V1_30.md).
 
-## User experience
+## Що бачить користувач
 
-- The home screen now has a real animal/service search form, direct urgent action and a clear current coverage link. It retains the warm teal identity and supplied artwork; removes the fictional clinic preview, unmeasured 90-second promise and redundant animated hero counters.
-- Pet records and backups are discoverable from the home screen with an explicit browser-local storage explanation.
-- Nearby search has a visible location context, always-accessible manual entry, name/address search, honest no-location distance labels and progressive lists of 12 results. Map/list buttons expose selection; radius controls support arrow/Home/End keys.
-- Location requests require an explicit action. A restored manual point is not silently replaced by a mount-time GPS request. Denied-location forms can be collapsed and reopened with consistent accessibility state.
-- Switching the active pet synchronizes the species filter. A saved pet of a different species is not silently attached to a search started from the homepage.
-- Urgent navigation opens the urgent scenario immediately. A separate `urgentIntent` flag disables paid ranking and promotional labels while preserving ordinary veterinary clinics as a fallback; it does not falsely turn them into confirmed emergency providers.
+- **Каталог → «Пухнасті справи»**, Троєщина, ТРЦ Desna Sky, вул. Оноре де Бальзака, 85. Магазин відкрили 14.11, [Velmart повідомив 16.11](https://velmart.ua/puhnasti-spravy-vidkryly-pershyj-okremyj-magazyn-u-kyyevi/). Формат — зоомагазин, не ветаптека. Позначка на карті відповідає адресі ТРЦ, а не входу до магазину. Джерело не підтверджує прямий телефон, години роботи точки чи дозвіл на вхід із твариною. Акцію, яка закінчилася 22.11, не показуємо.
+- **Новини**: [зимова пам’ятка ОВМ, 17.11](https://www.ovm.gov.ua/index.php/1490-bezpeka-tvaryn-u-moroznyi-period-shcho-varto-znaty-vlasnykam-tvaryn-i-zakladam-torhivli); [кампанія Happy Paw та EVA за підтримки Purina](https://happypaw.ua/ua/news/one/38955), 12.11.2026–06.01.2027 включно, для притулків України; [київські виставки з календаря ККУ](https://ukc.org.ua/vistavki/), 28 і 29.11, також у [календарі WKU](https://worldkennel.org/schedule.html). Календар підтверджує дати, але не час, умови відвідування чи адресу. Для виставок немає маршруту, для збору — власних платіжних реквізитів. Кінцеві дати у стрічці — за Києвом.
+- **Знайшли тварину**: HAU 303 не додається до активних служб, диспетчерів або нічних ветклінік. Опис програми досі опублікований, але [повідомлення самої HAU](https://hau.com.ua/303) прямо вказує на тимчасове призупинення роботи; перевірено 23.11. Це не свідчить про дату призупинення чи постійне закриття. Поточний статус KARG і прийом тварини клінікою слід уточнювати окремо.
 
-## Search and trust
+## Редакційна черга — не підтверджені партнерства
 
-- Failed, invalid, empty or timed-out geocoding never substitutes central Kyiv. Up to five named results are displayed for explicit selection. Editing the query cancels stale requests.
-- Coordinates are validated as finite WGS84 values. GPS is held in memory; a manual point uses tab-session storage and is restored only within one hour. Untimed legacy location storage is removed.
-- Opening hours use `Europe/Kyiv` by default, with optional per-place IANA `timeZone`. Previous-day overnight shifts, split shifts, DST and exclusive closing times are handled. Invalid/missing schedules give `unknown`, not a fabricated closed/open state.
-- Emergency/24-hour claims require structured phone evidence and suitable verification/publication state. `verifiedBy` text alone cannot create a phone-confirmed badge. Emergency-category filtering cannot bypass this gate, and a 24-hour shop is not an emergency veterinarian.
-- Cards, maps, details and JSON-LD use aligned trust predicates. Schedule status is described as “за графіком”. Invented review counts were removed from structured data.
-- Provider detail pages and metadata use the public feed instead of seed-only lookup, allowing server-published listings to resolve.
+| Пріоритет | Кому / навіщо | Що перевірити, перш ніж оновити публічні дані |
+| --- | --- | --- |
+| 1 · екстрена допомога | Чергові київських клінік | З’ясувати, чи лікар на місці, чи приймає нових пацієнтів під час відключення або тривоги, чи потрібен дзвінок, що з живленням і діагностикою. Записати конкретну філію, джерело і час. До цього не підвищувати статус до 24/7 чи невідкладного прийому. |
+| 2 · найближча подія | Кінологічний клуб України, до 28.11 | Підтвердити, що обидві виставки відбудуться; отримати адресу, час, умови входу та правила під час тривоги. У разі перенесення зняти анонс, не вгадувати нову дату. |
+| 3 · каталог і допомога | Velmart / «Пухнасті справи»; Happy Paw та EVA | Уточнити у філії прямий телефон, графік, вхід і правила відвідування з твариною. Для кампанії використовувати офіційну сторінку організатора, уточнити можливість матеріалу про підтримку притулків. Не використовувати бренди як партнерів VetNear без домовленості. |
 
-## Pet records
+**HAU:** повторно перевірити відновлення роботи безпосередньо з організацією; до цього не пропонувати виклик чи виїзд. Жодних листів, дзвінків або розсилок цей реліз не надсилає.
 
-- Storage failures are surfaced and entered data remains in the form. File-read errors, invalid numbers and invalid files are handled explicitly.
-- Backup import validates version, species, nested records, dates, attachments and IDs before writing. Duplicate IDs and older conflicting records are rejected without partially applying the import.
-- Automatic universal 12/3/1-month medical intervals were removed. The next date is optional and entered by the owner using veterinary advice; existing records are preserved.
-- Attachments on vaccination/treatment/visit records are accessible. Adding an old weight measurement no longer replaces a newer current weight.
+## Зміни у пошуку та карті
 
-## Delivery, privacy and PWA
+- Для картки без прямого телефону немає порожньої кнопки дзвінка; невідомі години — це «графік не підтверджено», а не «зачинено». Розрахунок графіка ведеться в часовій зоні Києва з переходом через північ для нічних змін.
+- Заявлений провайдером графік, нічний персонал і підтверджений прийом невідкладного пацієнта — різні ознаки. Години аптеки чи магазину не є підставою рекомендувати їх як ветеринарну допомогу.
+- Під час свіжої тривоги людина сама вирішує, чи дивитися укриття. Вибір списку, карти та звичайний маршрут не змінюються автоматично. І кнопка «Укриття», і перехід із позначки на карті перевіряють поточний статус, геолокацію та придатний запис; під час відбою або при втраті даних не відкривають новий маршрут. Якщо вибрана точка зникла, її не підміняють іншою адресою.
+- Оновлено версію офлайн-кешу. Стрічка використовує дати Києва, а кешована оболонка не видає завершені події за актуальні.
 
-- Partner submissions and reports distinguish local saving, confirmed server receipt and unconfirmed delivery. Pending/error states prevent false success and duplicate clicks. A moderation publication failure is visible to the operator.
-- The release gate rejects both boolean spellings used to enable demo emergency mode.
-- The service worker caches bounded static assets, bypasses RSC/API/private/dynamic responses, removes only its own legacy caches and serves an explicit offline page. It is not registered in development.
-- Raw IP addresses are replaced with HMAC keys in rate-limiting stores. Existing server configuration supplies stable shared secret material. Privacy text identifies the anti-abuse processor and short retention windows; raw provider errors are not logged.
+## Перешкоди в дорозі: підстава для перевірки, не live-статус
 
-## Validation
+Міські повідомлення за [17.11](https://obolon.kyivcity.gov.ua/news/informatsiia-pro-naslidky-vorozhoi-ataky-na-kyiv-17-lystopada), [18.11](https://dnipr.kyivcity.gov.ua/news/vorozha-ataka-na-stolytsiu-18-lystopada) і [20.11](https://dnipr.kyivcity.gov.ua/news/vorozha-ataka-na-stolytsiu-20-lystopada) описують наслідки для міста. Вони не є статистикою ветзвернень, не доводять закриття конкретної клініки і не керують кнопкою «Укриття».
 
-- `npm run verify`: lint, TypeScript, 387 tests across 32 files, production build — passed.
-- `npm audit --omit=dev`: 0 reported vulnerabilities at the time of this check. This is not a security certification.
-- Scripted browser scenarios run against `next start` in Chromium with isolated fictitious pet records and mocked geocoding/error responses. See `docs/qa/browser-qa-results.json` and `docs/UX_REVIEW_V1_31_RU.md` for exact coverage.
-- Responsive home captures at 320, 390, 768 and 1440 CSS pixels. These are viewport checks, not physical Android/iOS device tests.
+Перед публікацією в staging:
 
-Next.js reports React 18 support as deprecated. Plan a separately verified React 19/React-Leaflet migration before adopting Next.js 17; no framework migration is hidden in this release.
+1. Запустити `npm ci`, `npm run check:places` і `npm run verify`. Перевірити нову точку у фільтрі зоомагазинів та відкриття картки з новин.
+2. На реальному телефоні окремо перевірити статус тривоги, відмову в геолокації, недоступність даних, відбій після натискання, ручне відкриття офіційної карти та можливість продовжити шлях до клініки. Запис у міському реєстрі укриттів — не підтвердження вільного місця або доступного входу цієї хвилини.
+3. Порівняти свіжий статус зі штатним джерелом, не чекати реальної небезпеки для відлагодження. Ключ UkraineAlarm — тільки новий серверний секрет, не ключ із попереднього скриншота. Жодних ключів не додавати до ZIP.
 
-## Still required before public scale
+## Що перевірено перед пакуванням
 
-- Apply and validate migrations 001–004 on staging; configure production credentials; execute release gate and live Supabase/UkraineAlarm/shelter/lead checks; rehearse rollback.
-- Phone-confirm relevant providers and set a documented re-verification policy. Source-level evidence is not a live availability guarantee.
-- Make moderation/publication atomic or recoverable; suppress withdrawn seed records; paginate moderation beyond 200 and replace the global 2,000-place feed with spatial querying.
-- Add country/territory adapters, full localization, a species/capability evidence model, rural distance/service areas and real provider coverage before claiming national or international support.
-- Complete clinical/species review of triage; unify assistant urgency detectors; finish reminder lifecycle and individual record editing; implement real bookings/inventory only with backend confirmation.
-- Full accessibility and screen-reader review, physical-device QA, field performance and production monitoring remain separate release gates.
+23.11.2026: `npm ci`, синхронність каталогу (`check:places`), ESLint, TypeScript, 315/315 тестів у 28 файлах і `next build`. Аудит production-залежностей: 0 відомих вразливостей на момент перевірки.
 
-See `PREMIUM_PRODUCT_BLUEPRINT_RU.md` for 18 critical journeys, species/rural/country requirements and 26 prioritized tasks with acceptance criteria.
+Локальний сервер production-збірки: 10/10 HTTP-перевірок (головна, новини, пошук зоомагазинів, нова картка, дві картки А-Вет, знайдені тварини, sitemap, service worker, очікувана 404). Без ключа статус тривоги — `unavailable`; запит укриттів без координат — HTTP 400. Часові межі показу подій, обробку тривоги та скасування маршруту перевірено на тестових даних. Деплой, фізичний доступ до укриття, статус тривоги з робочим ключем і прийом у конкретній клініці не перевірялися.

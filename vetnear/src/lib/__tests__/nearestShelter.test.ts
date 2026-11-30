@@ -46,6 +46,31 @@ describe("manual shelter button alert gate", () => {
 });
 
 describe("nearest shelter routing", () => {
+  it("uses the explicitly chosen pin only if it is still eligible after getting current GPS", async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(json(status())).mockResolvedValueOnce(json({ shelters: [near, far] })).mockResolvedValueOnce(json(status()));
+    const result = await resolveNearestShelterRoute({ shelterId: far.id, signal: controller().signal, fetcher, locate: async () => origin });
+    expect(result.shelter.id).toBe(far.id);
+    expect(new URL(result.url).searchParams.get("destination")).toBe(`${far.latitude},${far.longitude}`);
+  });
+  it("does not silently reroute to another shelter if a selected entry disappears", async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(json(status())).mockResolvedValueOnce(json({ shelters: [near] }));
+    await expect(resolveNearestShelterRoute({ shelterId: far.id, signal: controller().signal, fetcher, locate: async () => origin }))
+      .rejects.toThrow("Вибраний запис більше не підтверджено");
+  });
+  it("does not release a route if the device disconnects during the final alert check", async () => {
+    const network = { onLine: true };
+    vi.stubGlobal("navigator", network);
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(json(status())).mockResolvedValueOnce(json({ shelters: [near] })).mockImplementationOnce(async () => {
+        network.onLine = false; return json(status());
+      });
+    const onAlertStatus = vi.fn();
+    await expect(resolveNearestShelterRoute({ signal: controller().signal, fetcher, locate: async () => origin, onAlertStatus }))
+      .rejects.toThrow("Без зв’язку");
+    expect(onAlertStatus).toHaveBeenLastCalledWith(expect.objectContaining({ state: "unavailable" }));
+  });
   it("recalculates distance instead of trusting API ordering or stored distances", () => {
     expect(nearestEligibleShelter([far, near], origin)?.id).toBe("near");
     expect(nearestEligibleShelter([near], origin)?.distanceMeters).toBeLessThan(100);

@@ -1,0 +1,97 @@
+/* Lost & found in the atlas language: paper, ink rules, ochre, one brick red for "lost". */
+.wrap {
+  width: min(100%, 52rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2.6rem) clamp(1rem, 3.5vw, 2.5rem) 1.5rem;
+  color: var(--atlas-ink);
+}
+.kicker {
+  display: flex; align-items: center; gap: .6rem;
+  font-size: .68rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: #3d5146;
+}
+.kicker::before { content: ""; width: 1.4rem; border-top: 3px double #6f7d6c; }
+
+.intro { padding-bottom: 1.4rem; border-bottom: 1px solid var(--atlas-ink); }
+.intro h1 {
+  margin-top: .9rem; max-width: 14ch;
+  font-family: var(--font-atlas-display); font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 620;
+  line-height: .98; letter-spacing: -.055em;
+}
+.intro h1 em { font-weight: 480; }
+.intro > p:last-child { margin-top: 1rem; max-width: 36rem; color: #47584c; line-height: 1.55; }
+
+/* Registry: the first stop, printed as a plate with ink rules. */
+.registry { padding-block: 1.5rem; border-bottom: 1px solid var(--atlas-ink); }
+.registry h2, .rescueTitle {
+  margin-top: .55rem; font-family: var(--font-atlas-display); font-weight: 610; letter-spacing: -.035em; line-height: 1.12;
+}
+.registry h2 { font-size: clamp(1.55rem, 3.4vw, 2.2rem); }
+.registry > div > p:last-child { margin-top: .6rem; max-width: 38rem; color: #47584c; line-height: 1.55; font-size: .95rem; }
+.registryActions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-top: 1.2rem; }
+.plate, .inkAction {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .55rem .9rem;
+  border: 1px solid var(--atlas-ink); font-size: .9rem; font-weight: 720; text-align: center;
+}
+.plate { background: #fbf6e8; color: var(--atlas-ink); box-shadow: 2px 2px 0 var(--atlas-ink); }
+.inkAction { background: var(--atlas-ink); color: #fffbed; }
+
+/* Rescue note: a margin note in ochre, not an alert box. */
+.rescue {
+  margin-top: 1.5rem; padding: 1.1rem 1.2rem; border-left: 4px solid #c9952c; background: #f1e6c6;
+  color: #3e4a40; font-size: .93rem; line-height: 1.6;
+}
+.rescueTitle { margin: 0 0 .35rem; font-size: 1.2rem; color: var(--atlas-ink); }
+.inline { color: #1f4f3e; font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+.details { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid #c6b98f; }
+.details summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; color: var(--atlas-ink); }
+.details p { margin-top: .4rem; }
+
+/* Form: one printed card. */
+.form { margin-top: 1.6rem; padding: 1.2rem; background: #fffaf0; border: 1px solid #a9b0a0; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--atlas-ink); margin-bottom: .9rem; }
+.mode { min-height: 44px; font-size: .92rem; font-weight: 700; color: #4b5b50; background: transparent; }
+.mode + .mode { border-left: 1px solid var(--atlas-ink); }
+.mode[aria-pressed="true"] { background: var(--atlas-ink); color: #fffbed; }
+.fields { display: grid; gap: .6rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.field {
+  width: 100%; min-height: 44px; padding: .55rem .75rem; border: 1px solid #a3a68d; border-radius: 2px;
+  background: #fffdf6; color: var(--atlas-ink); font: inherit;
+}
+.field::placeholder { color: #6a7468; }
+.field:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 1px; border-color: var(--atlas-ink); }
+.error { color: #8a3427; font-size: .9rem; font-weight: 600; }
+.submit {
+  min-height: 3rem; margin-top: .2rem; background: var(--atlas-ink); color: #fffbed; font-weight: 750;
+  border: 1px solid var(--atlas-ink); box-shadow: 2px 2px 0 #c9952c;
+}
+.note { margin-top: 1.4rem; }
+
+/* Cards: printed slips; "lost" carries the brick rule, "found" the pine one. */
+.cards { display: grid; gap: .8rem; margin-top: 1.4rem; }
+.card { padding: 1rem 1.1rem; background: #fffaf0; border: 1px solid #a9b0a0; border-left: 4px solid #285241; }
+.card[data-mode="lost"] { border-left-color: #954438; }
+.cardHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
+.cardHead > p { font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; }
+.badge {
+  display: inline-block; margin-right: .35rem; padding: .1rem .4rem; border: 1px solid currentColor;
+  font-family: "Manrope Variable", system-ui, sans-serif; font-size: .7rem; font-weight: 750; letter-spacing: .06em;
+  text-transform: uppercase; vertical-align: .2em; color: #285241;
+}
+.card[data-mode="lost"] .badge { color: #8a3427; }
+.meta { font-size: .78rem; color: #56635a; }
+.cardText { margin-top: .35rem; font-size: .9rem; color: #3e4a40; }
+.share { margin-top: .8rem; }
+
+.wrap :is(a, button, summary):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 3px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .plate:hover { background: #efe9d3; }
+  .inkAction:hover, .submit:hover { background: #1f4236; }
+  .mode:not([aria-pressed="true"]):hover { background: #efe9d3; }
+}
+@media (max-width: 640px) {
+  .registryActions { grid-template-columns: 1fr; }
+  .plate { box-shadow: 1.5px 1.5px 0 var(--atlas-ink); }
+  .form { padding: 1rem .9rem; }
+}

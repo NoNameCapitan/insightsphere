@@ -11,8 +11,6 @@ localStorage залишається offline-копією — без бекенд
    - `supabase/migrations/002_publishing_leads_moderators.sql`;
    - `supabase/migrations/003_security_hardening.sql`.
    - `supabase/migrations/004_lead_retention_schedule.sql`.
-   - `supabase/migrations/005_partner_plan_requests.sql` — заявка на обговорення плану та неактивна схема майбутнього білінгу.
-   - `supabase/migrations/006_geography_optional_district.sql` — район Києва необовʼязковий для заявки з області.
    Це створює `partner_submissions`, `moderation_events`, `place_reports`
    з увімкненим RLS **без публічних політик** — таблиці доступні лише
    service-ролі (тобто лише нашим API-роутам).
@@ -35,7 +33,6 @@ localStorage залишається offline-копією — без бекенд
   (rate limit 5/10 хв/IP; сервер примусово ставить `status=pending_review`,
   `emergencyAvailable=false`, provenance `partner_submitted`).
 - `POST /api/reports` — публічний репорт «невірна інформація» (10/10 хв/IP).
-- `POST /api/partner-interest` — заявка на обговорення партнерства без оплати (5/10 хв/IP); `GET /api/admin/partner-interest` — захищена черга заявок. Міграція 005 обовʼязкова для цього endpoint. Докладніше: [підготовка монетизації v1.32](PARTNER_MONETIZATION_V1_32_UK.md).
 - `GET/POST /api/admin/submissions`, `GET /api/admin/reports` — черга модерації;
   захищені заголовком `x-admin-token` (порівняння constant-time).
 - `/admin/moderation` — зверху зʼявляється «Серверна черга модерації»:

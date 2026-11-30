@@ -1,80 +1,111 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
+import styles from "@/components/AtlasGuide.module.css";
+import { SocialImpact } from "@/components/SocialImpact";
 import { SITE } from "@/lib/seo";
-import { getPublicPlaces } from "@/lib/server/placesFeed";
-import { PartnerPlaceFinder } from "@/components/PartnerPlaceFinder";
-import { ServiceIcon } from "@/components/icons/ServiceIcons";
-import { CATEGORY_LABELS } from "@/lib/labels";
-import styles from "./partners.module.css";
 
 export const metadata: Metadata = {
-  title: "VetNear для партнерів — ваш заклад поруч",
-  description: "Безкоштовний профіль клініки, грумінгу чи іншої послуги для тварин у Києві та області. Уточніть свою картку або долучіться до партнерського пілоту.",
+  title: "VetNear для партнерів",
+  description: "Додайте ветклініку, ветаптеку, зоомагазин, грумінг або притулок у перевірений каталог VetNear.",
   alternates: { canonical: "/for-partners" },
   openGraph: { title: "VetNear для партнерів", url: `${SITE.url}/for-partners`, type: "website" },
 };
 
-export default async function ForPartnersPage() {
-  const { places } = await getPublicPlaces();
-  const publicPlaces = places.filter(place => place.status === "approved");
-  const example = publicPlaces.find(place => place.slug === "genesis-hospital-kyiv") ?? publicPlaces[0];
-  return <div className={styles.page}>
-    <section className={styles.intro}>
-      <div className={styles.introCopy}>
-        <h1>Ваша турбота.<br /><span>Ближче до своїх.</span></h1>
-        <p>Власники тварин у Києві та області шукають не просто адресу, а місце, якому можна довіряти. Безкоштовний профіль показує ваші послуги, адресу й прямий контакт — і проходить перевірку перед публікацією.</p>
-        <div className={styles.actions}><a href="#find-your-place" className="btn btn-brand">Знайти свій заклад</a><Link href="/add-place" className="btn btn-ghost">Додати новий заклад</Link></div>
-        <p className={styles.heroNote}>Місце на мапі — без оплати · Публікація після перевірки</p>
-      </div>
-      {/* "How clients see you": the real catalogue card, framed the way an owner sees it on a phone.
-          Everything shown comes from the example place; the call/route buttons are an illustration. */}
-      <aside className={styles.preview} aria-label="Приклад наявного профілю">
-        <p className={styles.previewLabel}>Так вас бачать власники тварин</p>
-        <div className={styles.phone}>
-          <div className={styles.phoneBar} aria-hidden><span /></div>
-          {example && <div className={styles.mockCard}>
-            <div className={styles.mockHead}>
-              <span className={styles.mockIcon} aria-hidden><ServiceIcon category={example.category} /></span>
-              <div className={styles.mockTitle}>
-                <h2>{example.name}</h2>
-                <p>{CATEGORY_LABELS[example.category]} · {example.locality ?? "Київ"}</p>
+const VALUE = [
+  ["Намір уже сформований", "Користувач бачить профіль тоді, коли шукає конкретну послугу поруч."],
+  ["Дії без зайвих кроків", "Телефон і маршрут доступні без реєстрації та рекламних барʼєрів."],
+  ["Довіра до профілю", "Джерело, дата перевірки й статус даних показані користувачу відкрито."],
+];
+
+const PLANS = [
+  {
+    name: "Базовий",
+    price: "Безкоштовно",
+    note: "Доступно зараз",
+    features: ["Профіль у пошуку й на карті", "Телефон, сайт і маршрут", "Модерація контактів", "Повідомлення про неточності"],
+  },
+  {
+    name: "Verified",
+    price: "449 ₴ / місяць",
+    note: "Після запуску білінгу",
+    features: ["Усе з базового плану", "Розширений профіль", "Фото, послуги й ціни", "Базова аналітика дій"],
+  },
+  {
+    name: "Для мереж",
+    price: "Індивідуально",
+    note: "Для кількох філій",
+    features: ["Єдиний профіль мережі", "Керування філіями", "Масове оновлення даних", "Зведена аналітика"],
+  },
+];
+
+export default function ForPartnersPage() {
+  return (
+    <div className={styles.wrap}>
+      <section className={styles.partnerHero}>
+        <div>
+          <p className={styles.kicker}>VetNear для партнерів</p>
+          <h1>Станьте помітними саме тоді, коли власнику <em>потрібна допомога</em></h1>
+          <p className={styles.lead}>Додайте заклад до перевіреного каталогу Києва. Базовий профіль безкоштовний, а публікація відбувається після модерації.</p>
+          <Link href="/add-place" className={styles.action}>Додати заклад <span aria-hidden="true">→</span></Link>
+          <p className={styles.small}>Форма займає близько двох хвилин. Оплата не потрібна.</p>
+        </div>
+        <div className={styles.clinicPrint} aria-hidden="true">
+          <Image src="/atlas/service-clinic.webp" width={240} height={240} alt="" unoptimized />
+        </div>
+      </section>
+
+      <section className={styles.values} aria-label="Переваги VetNear">
+        {VALUE.map(([title, description]) => (
+          <article key={title} className={styles.value}>
+            <h2 className={styles.valueTitle}>{title}</h2>
+            <p className={styles.bodyCopy}>{description}</p>
+          </article>
+        ))}
+      </section>
+
+      <section id="pricing" className={styles.section}>
+        <div className="max-w-2xl">
+          <h2 className={styles.sectionTitle}>Проста модель без прихованих умов</h2>
+          <p className={styles.bodyCopy}>Базове розміщення залишається безкоштовним. Платіжну систему ще не підключено; платні рівні показані як прозора майбутня структура.</p>
+        </div>
+        <div className={styles.plans}>
+          {PLANS.map((plan, index) => (
+            <article key={plan.name} className={styles.plan} data-available={index === 0 || undefined}>
+              <div className={styles.planHeader}>
+                <h3 className={styles.planName}>{plan.name}</h3>
+                {index === 0 && <span className={styles.badge}>Рекомендовано</span>}
               </div>
-            </div>
-            <p className={styles.previewAddress}>{example.address}</p>
-            <div className={styles.serviceList}>{example.services.slice(0, 3).map(service => <span key={service}>{service}</span>)}</div>
-            <div className={styles.previewContact}><span>Контакт закладу</span><strong>{example.phone}</strong></div>
-            <div className={styles.mockActions} aria-hidden><span className={styles.mockCall}>Зателефонувати</span><span className={styles.mockRoute}>Маршрут</span></div>
-          </div>}
+              <p className={styles.price}>{plan.price}</p>
+              <p className={styles.planNote}>{plan.note}</p>
+              <ul className={styles.features}>
+                {plan.features.map((feature) => <li key={feature} className="flex gap-2"><span aria-hidden="true">✓</span><span>{feature}</span></li>)}
+              </ul>
+            </article>
+          ))}
         </div>
-        {example && <Link href={`/place/${example.slug}`} className={styles.previewLink}>Переглянути реальну картку <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 19 19 5M5 5h14v14" /></svg></Link>}
-        <p className={styles.previewFootnote}>Приклад із відкритого каталогу. Не означає участі закладу в партнерській програмі.</p>
-      </aside>
-    </section>
-    <PartnerPlaceFinder places={publicPlaces.map(({ id, slug, name, address, phone, locality, category }) => ({ id, slug, name, address, phone, locality, category }))} />
-    {/* One invitation: the shared map, what being on it means, how you appear, one step.
-        The pilot is a side door; the trust rules close the page. */}
-    <section className={styles.section} id="pricing" aria-labelledby="partners-offer-title">
-      <div className={styles.invite}>
-        <h2 id="partners-offer-title">Ми збираємо мапу турботи Києва — разом із тими, хто її робить.</h2>
-        <div className={styles.inviteBody}>
-          <p>Коли тварині зле або просто час на огляд, людина відкриває VetNear, щоб зрозуміти, куди звернутися. Ваш заклад на цій мапі — з адресою, графіком, послугами, видами тварин і прямим контактом.</p>
-          <p className={styles.inviteFree}><strong>Місце на мапі не купується.</strong> Перед публікацією ми звіряємо заявку з офіційним каналом закладу, а зміни даних проходять модерацію.</p>
-          <div className={styles.inviteActions}>
-            <Link href="/add-place" className="btn btn-brand">Додати заклад на мапу</Link>
-          </div>
+        <p className={styles.small}>Притулки та зоозахисні організації розміщуються безкоштовно.</p>
+      </section>
+
+      <section className={styles.verification}>
+        <div>
+          <p className={styles.kicker}>Перевірка даних</p>
+          <h2 className={styles.sectionTitle}>Довіра важливіша за кількість профілів</h2>
         </div>
-      </div>
-      <ol className={styles.steps} aria-label="Як ви з’являєтеся у VetNear">
-        <li><h3>Знайдіть або додайте заклад</h3><p>Назва, адреса й контакт. Деталі — пізніше.</p></li>
-        <li><h3>Підтвердьте представника</h3><p>Звіряємо з офіційним каналом закладу.</p></li>
-        <li><h3>Оновлюйте інформацію</h3><p>Зміни графіка й послуг проходять модерацію.</p></li>
-      </ol>
-      <p className={styles.sideDoor}>Хочете будувати це з нами від початку? <Link href="/partner-interest?founding=1" className={styles.pilotLink}>Пілот для перших партнерів <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 19 19 5M5 5h14v14" /></svg></Link></p>
-      <p className={styles.terms}>Пілот — розмова про зручне оновлення даних, показ послуг і облік звернень. Платні послуги, ціни й умови погоджуються окремо. Онлайн-оплата та підписки поки не підключені; заявка не створює зобов’язання купувати.</p>
-      <div className={styles.principles}>
-        <p><span className={styles.principleIcon} aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg></span><span><strong>Довіра не продається.</strong> Оплата не підтверджує кваліфікацію, прийом зараз чи роботу 24/7 і не впливає на термінову видачу.</span></p>
-        <p><span className={styles.principleIcon} aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H8l-4 4V5Z" /><path d="M8 9h8M8 12h5" /></svg></span><span><strong>Звернення називаємо точно.</strong> Клік телефону — це контактна дія, а не дзвінок чи новий клієнт. Обсяг звернень не гарантується.</span></p>
-      </div>
-    </section>
-  </div>;
+        <ol className={styles.stages}>
+          <li><strong className="text-ink">1. Заявка.</strong> Ви надаєте основні контакти й опис послуг.</li>
+          <li><strong className="text-ink">2. Модерація.</strong> VetNear перевіряє назву, адресу, категорію та джерела.</li>
+          <li><strong className="text-ink">3. Публікація.</strong> Профіль зʼявляється з видимим статусом і датою перевірки.</li>
+          <li><strong className="text-ink">4. Екстрені позначки.</strong> Статус 24/7 або невідкладної допомоги додається тільки після телефонного підтвердження.</li>
+        </ol>
+      </section>
+
+      <SocialImpact className={styles.impact} />
+
+      <section className={styles.join}>
+        <div><h2 className={styles.sectionTitle}>Додайте заклад до VetNear</h2><p className={styles.joinNote}>Почніть із базового профілю. Рішення про платні інструменти можна прийняти пізніше.</p></div>
+        <Link href="/add-place" className={styles.joinAction}>Заповнити коротку форму</Link>
+      </section>
+    </div>
+  );
 }

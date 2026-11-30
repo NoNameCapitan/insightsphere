@@ -131,10 +131,10 @@ describe("aggregateLeadEvents", () => {
     expect(s.total).toBe(0);
   });
 
-  it("never bills clicks as confirmed customers", () => {
+  it("counts billable leads separately from views", () => {
     const s = aggregateLeadEvents(rows, "p1", 7, now);
-    // Calls/routes are intents only; no verified commercial outcome exists.
-    expect(countBillableLeads(s)).toBe(0);
+    // call x2 + route x1 = 3; detail_view is not billable.
+    expect(countBillableLeads(s)).toBe(3);
   });
 });
 
@@ -233,5 +233,11 @@ describe("rankPlacesForPet — promotion is a tie-breaker, not an override", () 
       filters: { ...DEFAULT_FILTERS, emergency: true },
     });
     expect(ranked[0].id).toBe("organic");
+
+    const fallback = rankPlacesForPet([organic, promoted], {
+      filters: { ...DEFAULT_FILTERS, category: "veterinary_clinic", emergency: false },
+      urgentIntent: true,
+    });
+    expect(fallback[0].id).toBe("organic");
   });
 });

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import styles from "./AtlasGuide.module.css";
+import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { isSearchablePublicPlace } from "@/lib/data/provenance";
-import { hasPhoneConfirmedEmergency, SAFE_EMERGENCY_CTA_HREF } from "@/lib/data/verification";
+import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { PLACES } from "@/lib/data/places";
 import { getActivePet } from "@/lib/pets/store";
 import type { AnimalType, PetProfile, PlaceCategory } from "@/lib/types";
@@ -21,19 +23,18 @@ const PUBLIC_COUNT = PLACES.reduce<Partial<Record<PlaceCategory, number>>>((m, p
 
 const EXOTIC: AnimalType[] = ["reptile", "bird", "rodent", "exotic", "other"];
 
-type Step = "root" | "vet" | "urgent" | "buy" | "grooming" | "boarding" | "shelter" | "unknown";
+type Step = "root" | "vet" | "buy" | "grooming" | "boarding" | "shelter" | "unknown";
 
-const NEEDS: { step: Step; emoji: string; label: string }[] = [
-  { step: "vet", emoji: "🩺", label: "Потрібен ветеринар" },
-  { step: "urgent", emoji: "🚑", label: "Термінова ситуація" },
-  { step: "buy", emoji: "🛒", label: "Купити корм / ліки / товари" },
-  { step: "grooming", emoji: "✂️", label: "Грумінг" },
-  { step: "boarding", emoji: "🏠", label: "Перетримка / готель" },
-  { step: "shelter", emoji: "🐾", label: "Притулок / допомога тварині" },
-  { step: "unknown", emoji: "❓", label: "Не знаю, куди звернутися" },
+const NEEDS: { step: Step; icon: string | null; label: string }[] = [
+  { step: "vet", icon: "clinic", label: "Потрібен ветеринар" },
+  { step: "buy", icon: "store", label: "Купити корм / ліки / товари" },
+  { step: "grooming", icon: "grooming", label: "Грумінг" },
+  { step: "boarding", icon: "boarding", label: "Перетримка / готель" },
+  { step: "shelter", icon: "care-hands", label: "Притулок / допомога тварині" },
+  { step: "unknown", icon: null, label: "Не знаю, куди звернутися" },
 ];
 
-const NO_DATA_NOTE = "Поки немає перевірених закладів цієї категорії — показуємо порожній список чесно.";
+const NO_DATA_NOTE = "У каталозі поки немає перевірених закладів цієї категорії.";
 
 function Action({
   href,
@@ -47,51 +48,40 @@ function Action({
   return (
     <Link
       href={href}
-      className={
-        variant === "primary"
-          ? "btn btn-brand w-full"
-          : "btn btn-ghost w-full border border-brand-100"
-      }
+      className={variant === "primary" ? styles.action : styles.secondaryAction}
     >
-      {label} →
+      {label} <span aria-hidden="true">→</span>
     </Link>
   );
 }
 
-function Block({
-  title,
-  tone = "brand",
-  children,
-}: {
-  title: string;
-  tone?: "brand" | "emergency";
-  children: React.ReactNode;
-}) {
-  const emergency = tone === "emergency";
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div
-      className={`space-y-3 rounded-3xl border p-5 text-sm ${
-        emergency
-          ? "border-emergency/30 bg-emergency-50 text-emergency-700"
-          : "border-brand-100 bg-surface text-ink/75"
-      }`}
-    >
-      <h2 className={`font-display text-lg font-bold ${emergency ? "text-emergency-700" : "text-ink"}`}>
-        {title}
-      </h2>
+    <div className={styles.answer}>
+      <h2 id="need-result-title" className={styles.answerTitle}>{title}</h2>
       {children}
     </div>
   );
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl bg-white/70 px-3 py-2 text-xs text-ink/70">{children}</p>;
+  return <p className={styles.note}>{children}</p>;
 }
 
-export function NeedRouter({ initialStep = "root" }: { initialStep?: "root" | "urgent" }) {
-  const [step, setStep] = useState<Step>(initialStep);
+export function NeedRouter() {
+  const [step, setStep] = useState<Step>("root");
+  const list = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const lastSelection = useRef<Step | null>(null);
   const [pet, setPet] = useState<PetProfile | null>(null);
   useEffect(() => setPet(getActivePet()), []);
+
+  useEffect(() => {
+    if (step !== "root") panel.current?.focus();
+    else if (lastSelection.current) {
+      list.current?.querySelector<HTMLButtonElement>(`[data-need="${lastSelection.current}"]`)?.focus();
+    }
+  }, [step]);
 
   const exotic = pet ? EXOTIC.includes(pet.animalType) : false;
   const exoticNote = exotic
@@ -100,13 +90,14 @@ export function NeedRouter({ initialStep = "root" }: { initialStep?: "root" | "u
 
   const choose = (next: Step) => {
     track("nearby_search_started", { need: next });
+    lastSelection.current = next;
     setStep(next);
   };
 
   return (
     <div>
-      <div className="rounded-2xl border border-amber/30 bg-amber/5 px-4 py-3 text-xs text-ink/70">
-        ⚠️ {DISCLAIMER}
+      <div className={styles.disclaimer}>
+        {DISCLAIMER}
       </div>
 
       {pet && (
@@ -118,51 +109,45 @@ export function NeedRouter({ initialStep = "root" }: { initialStep?: "root" | "u
 
       {/* Step 1 — choose a need (option cards only, no result cards mixed in). */}
       {step === "root" ? (
-        <div className="mt-4 space-y-2.5">
+        <div ref={list} className={styles.needList}>
+          <Link href={URGENT_RESULTS_HREF} className={styles.urgent}>
+            <strong className="block text-base">Термінова ситуація — знайти клініку <span aria-hidden>→</span></strong>
+            <span className="mt-1 block text-sm leading-5">Якщо є загроза життю (кровотеча, утруднене дихання, отруєння, судоми, травма), телефонуйте у клініку зараз.</span>
+          </Link>
           {NEEDS.map((n) => (
             <button
               key={n.step}
+              data-need={n.step}
+              type="button"
               onClick={() => choose(n.step)}
-              className="card flex w-full items-center gap-3 p-4 text-left transition hover:border-brand-300 active:scale-[0.99]"
+              className={styles.need}
             >
-              <span aria-hidden className="text-2xl">{n.emoji}</span>
-              <span className="font-medium text-ink">{n.label}</span>
-              <span aria-hidden className="ml-auto text-brand">→</span>
+              {n.icon ? (
+                <Image
+                  src={n.icon === "care-hands" ? "/atlas/care-hands.webp" : `/atlas/service-${n.icon}.webp`}
+                  alt="" width={44} height={44} unoptimized
+                  className={n.icon === "care-hands" ? styles.careStamp : undefined}
+                />
+              ) : <span aria-hidden="true" className={styles.question}>?</span>}
+              <span>{n.label}</span>
+              <span aria-hidden="true" className={styles.arrow}>→</span>
             </button>
           ))}
         </div>
       ) : (
         <div className="mt-4">
-          <button onClick={() => setStep("root")} className="text-sm text-brand hover:underline">
+          <button onClick={() => setStep("root")} className={styles.back}>
             ← Інша ситуація
           </button>
 
           {/* Step 2 — exactly one recommendation block. */}
-          <div className="mt-3">
+          <div role="region" aria-labelledby="need-result-title" ref={panel} tabIndex={-1} className={styles.result}>
             {step === "vet" && (
               <Block title="Потрібен ветеринар">
-                <p>Покажемо найближчі ветклініки, відсортовані за відстанню. Перед візитом зателефонуйте.</p>
+                <p>Оберіть клініку зі списку. Увімкніть геолокацію, щоб побачити відстань від вас. Перед візитом зателефонуйте.</p>
                 {exoticNote && <Note>{exoticNote}</Note>}
-                <Action href={link("veterinary_clinic")} label="Показати найближчі ветклініки" />
+                <Action href={link("veterinary_clinic")} label="Показати ветклініки" />
                 <Action href="/questionnaire" label="Не впевнені, наскільки терміново? Оцінка терміновості" variant="secondary" />
-              </Block>
-            )}
-
-            {step === "urgent" && (
-              <Block title="Термінова ситуація" tone="emergency">
-                <p>
-                  Якщо є загроза життю (кровотеча, утруднене дихання, отруєння, судоми, травма) —
-                  <strong> телефонуйте у клініку напряму вже зараз</strong> і їдьте до найближчої.
-                </p>
-                {!hasPhoneConfirmedEmergency(PLACES) && (
-                  <Note>
-                    У цій версії VetNear показує найближчі ветклініки. Цілодобові/термінові
-                    провайдери додаються тільки після підтвердження дзвінком.
-                  </Note>
-                )}
-                <Link href={SAFE_EMERGENCY_CTA_HREF} className="btn btn-emergency w-full">
-                  Показати найближчі ветклініки →
-                </Link>
               </Block>
             )}
 

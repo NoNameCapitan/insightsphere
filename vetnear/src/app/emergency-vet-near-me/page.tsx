@@ -5,7 +5,7 @@ import { PLACES } from "@/lib/data/places";
 import {
   hasPhoneConfirmedEmergency,
   isPublicEmergencyVisible,
-  SAFE_EMERGENCY_CTA_HREF,
+  URGENT_RESULTS_HREF,
   SAFE_EMERGENCY_CTA_LABEL,
 } from "@/lib/data/verification";
 
@@ -21,14 +21,11 @@ export const metadata: Metadata = {
 export default function Page() {
   // Public emergency-first list: demo/unverified emergency hidden unless
   // NEXT_PUBLIC_SHOW_DEMO_EMERGENCY=true.
-  const places = PLACES.filter(
-    (p) => (p.emergencyAvailable || p.isOpen24_7) && isPublicEmergencyVisible(p),
-  ).slice(0, 30);
+  const places = PLACES.filter(isPublicEmergencyVisible).slice(0, 30);
 
   // Until at least one place is phone-confirmed for emergency, don't promise
   // 24/7 care — send people to the nearest vet clinics instead.
   const confirmed = hasPhoneConfirmedEmergency(PLACES);
-  const ctaHref = confirmed ? "/nearby?category=emergency_vet&emergency=1" : SAFE_EMERGENCY_CTA_HREF;
   const ctaLabel = confirmed ? "Показати невідкладні" : SAFE_EMERGENCY_CTA_LABEL;
 
   return (
@@ -47,7 +44,7 @@ export default function Page() {
         intro="Дані про термінову/цілодобову допомогу мають бути підтверджені вручну перед публічним запуском. У критичній ситуації телефонуйте у клініку напряму."
         places={places}
         path={PATH}
-        ctaHref={ctaHref}
+        ctaHref={URGENT_RESULTS_HREF}
         ctaLabel={ctaLabel}
         emergencyMode
       />

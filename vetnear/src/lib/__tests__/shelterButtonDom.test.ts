@@ -117,6 +117,45 @@ describe("shelter button DOM", () => {
 });
 
 describe("live alert lifecycle with the real button", () => {
+  it("keeps clinic navigation untouched, cancels an explicitly requested pin route and hides pins in one tap", async () => {
+    const pin = { id: "selected", address: "Тестовий запис", latitude: 50.45, longitude: 30.52, declaredOpen24h: true, distanceMeters: 15 };
+    const origin = { latitude: 50.45, longitude: 30.52 };
+    const openMap = vi.fn();
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(
+      url.startsWith("/api/safety/shelters") ? { shelters: [pin] } : status()
+    ))));
+    pendingRoute();
+    function Combined() {
+      const safety = useSafetyOverlay(origin);
+      return createElement("section", null,
+        createElement("a", { href: "/place/test-clinic" }, "До клініки"),
+        createElement(SafetyControls, { safety, onOpenMap: openMap }),
+        createElement(NearestShelterButton, { alert: safety.alert, onAlertStatus: safety.acceptAlert }),
+      );
+    }
+    await act(async () => { root.render(createElement(Combined)); });
+    const findButton = (text: string) => Array.from(container.querySelectorAll("button")).find(node => node.textContent === text);
+    expect(findButton("Піший маршрут сюди")).toBeDefined();
+    expect(resolver).not.toHaveBeenCalled();
+    expect(openMap).not.toHaveBeenCalled();
+    await act(async () => { findButton("Піший маршрут сюди")!.click(); });
+    expect(resolver.mock.calls[0][0].shelterId).toBe("selected");
+    const { signal } = resolver.mock.calls[0][0];
+    await act(async () => { findButton("Продовжити без підказок")!.click(); });
+    expect(signal.aborted).toBe(true);
+    expect(findButton("Піший маршрут сюди")).toBeUndefined();
+    expect(container.querySelector('a[href="/place/test-clinic"]')).not.toBeNull();
+    expect(button().disabled).toBe(false);
+  });
+  it("recovers on reconnect even if the fresh server check predates the local offline warning", async () => {
+    const validServerStatus = status();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(validServerStatus))));
+    await act(async () => { root.render(createElement(LiveButton)); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_000); online = false; window.dispatchEvent(new Event("offline")); });
+    expect(button().disabled).toBe(true);
+    await act(async () => { online = true; window.dispatchEvent(new Event("online")); });
+    expect(button().disabled).toBe(false);
+  });
   it("keeps the manual action enabled when automatic overlay hints are off", async () => {
     window.localStorage.setItem("vetnear:shelter-overlay-enabled", "false");
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(status()))));

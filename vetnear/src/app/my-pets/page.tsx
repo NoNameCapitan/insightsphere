@@ -3,23 +3,20 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PetProfileCard } from "@/components/PetProfileCard";
-import { exportPetsBackup, getActivePetId, getPetCollectionReadIssue, getPets, importPetsBackup } from "@/lib/pets/store";
+import { exportPetsBackup, getActivePetId, getPets, importPetsBackup } from "@/lib/pets/store";
 import type { PetProfile } from "@/lib/types";
-import styles from "@/components/PetCare.module.css";
+import Image from "next/image";
+import styles from "@/components/PetAtlas.module.css";
 
 export default function MyPetsPage() {
   const [pets, setPets] = useState<PetProfile[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  const [loaded, setLoaded] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [readIssue, setReadIssue] = useState<string | null>(null);
 
   const reload = () => {
     setPets(getPets());
-    setReadIssue(getPetCollectionReadIssue());
     setActiveId(getActivePetId());
-    setLoaded(true);
   };
   useEffect(reload, []);
 
@@ -36,7 +33,6 @@ export default function MyPetsPage() {
   const restoreBackup = async (file?: File) => {
     if (!file) return;
     try {
-      if (file.size > 20_000_000) throw new Error("Файл завеликий. Оберіть резервну копію VetNear до 20 МБ.");
       const count = importPetsBackup(await file.text());
       reload();
       setNotice(`Відновлено медкарток: ${count}.`);
@@ -46,33 +42,52 @@ export default function MyPetsPage() {
   };
 
   return (
-    <div className="container-px operating-screen mx-auto max-w-3xl py-8">
-      <header className="mb-6 flex items-start justify-between gap-4">
-        <div><h1 className="operating-heading font-display text-3xl font-bold text-ink">Мої тварини</h1><p className="mt-2 max-w-md text-sm leading-6 text-ink/65">Наступна подія, ваш ветеринар і важливе перед прийомом.</p></div>
-        {pets.length > 0 && <Link href="/my-pets/new" className="btn btn-brand shrink-0 px-4 py-2.5 text-sm">Додати</Link>}
+    <div className={styles.album}>
+      <header className={styles.albumHead}>
+        <div>
+          <h1>Мої тварини</h1>
+          <p>Особисті медкартки, щеплення, документи й нагадування.</p>
+        </div>
+        {pets.length > 0 && <Link href="/my-pets/new" className={styles.action}>Додати тварину <span aria-hidden="true">+</span></Link>}
       </header>
-      {!loaded ? <div className="skeleton h-48" aria-busy="true" aria-label="Завантажуємо ваші картки" /> : readIssue ? (
-        <section className="rounded-2xl border border-emergency/20 bg-emergency-50 p-5" role="alert">
-          <h2 className="text-xl font-semibold text-ink">Картки не завантажилися</h2>
-          <p className="mt-3 text-sm leading-6 text-ink/75">{readIssue}</p>
-          <button type="button" onClick={reload} className="btn btn-ghost mt-4 min-h-11">Спробувати ще раз</button>
-        </section>
-      ) : pets.length === 0 ? (
-        <section className={styles.intro}>
-          <h2 className="max-w-sm font-display text-3xl font-semibold leading-tight">Турбота починається<br />з імені.</h2>
-          <p className="mt-4 max-w-sm text-sm leading-6">Створіть картку свого друга. Збережіть контакт ветеринара й наступну дату — решту додасте, коли буде потрібно.</p>
-          <Link href="/my-pets/new" className={styles.introAction}>Додати тварину <span aria-hidden className="ml-3">→</span></Link>
+
+      {pets.length === 0 ? (
+        <section className={styles.empty}>
+          <div className={styles.plate} aria-hidden="true">
+            <div className={styles.book}>
+              <span>Медкартка</span>
+              <Image src="/atlas/service-clinic.webp" alt="" width={116} height={116} />
+              <i>VetNear</i>
+            </div>
+          </div>
+          <div className={styles.emptyText}>
+            <h2>Створіть першу медкартку</h2>
+            <p>Почніть з імені й виду тварини. Вакцинації, документи та історію можна додати пізніше.</p>
+            <Link href="/my-pets/new" className={styles.action}>Додати тварину <span aria-hidden="true">+</span></Link>
+          </div>
         </section>
       ) : (
-        <><ul className="space-y-4">{pets.map((p) => <li key={p.id}><PetProfileCard pet={p} active={p.id === activeId} /></li>)}</ul><div className="mt-6"><Link href="/nearby" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">Знайти допомогу поруч</Link></div></>
+        <>
+          <ul className={styles.cards}>
+            {pets.map((pet) => <li key={pet.id}><PetProfileCard pet={pet} active={pet.id === activeId} /></li>)}
+          </ul>
+          <Link href="/nearby" className={styles.textLink}>Знайти допомогу поруч <span aria-hidden="true">→</span></Link>
+        </>
       )}
-      <aside className="mt-6 border-t border-brand-100 pt-5" aria-label="Збереження та резервні копії">
-        <p className={styles.storage}>Картки зберігаються лише в цьому браузері. Після очищення його даних вони зникнуть. Резервна копія допоможе відновити записи на іншому пристрої.</p>
-        <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-          {pets.length > 0 && <button type="button" onClick={saveBackup} className="min-h-11 font-semibold text-brand hover:underline">Зберегти копію</button>}
-          <label className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-brand hover:underline">Відновити з копії<input type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { void restoreBackup(event.target.files?.[0]); event.target.value = ""; }} /></label>
+
+      <aside className={styles.backup} aria-label="Резервна копія медкарток">
+        <h2>Копія медкарток</h2>
+        <div>
+          <p>Медкартки зберігаються на цьому пристрої. Якщо очистити дані браузера, вони зникнуть. Збережіть копію у файл, щоб відновити їх.</p>
+          <div className={styles.links}>
+            {pets.length > 0 && <button type="button" onClick={saveBackup} className={styles.textLink}>Зберегти копію</button>}
+            <label className={styles.textLink}>
+              Відновити з копії
+              <input type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { void restoreBackup(event.target.files?.[0]); event.target.value = ""; }} />
+            </label>
+          </div>
+          {notice && <p role="status">{notice}</p>}
         </div>
-        {notice && <p role="status" className="mt-2 text-sm text-ink/70">{notice}</p>}
       </aside>
     </div>
   );

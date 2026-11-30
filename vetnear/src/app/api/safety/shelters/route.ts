@@ -42,7 +42,9 @@ export async function GET(request: NextRequest) {
   const source = override && /^https:\/\//i.test(override) ? override : DEFAULT_ARCGIS_URL;
   const params = new URLSearchParams({
     f: "json",
-    where: "actual=1 AND working_time LIKE '%Цілодобово%'",
+    // Rank the complete spatial query after applying the strict schedule
+    // allowlist locally (e.g. "24/7" would be missed by a Ukrainian LIKE).
+    where: "actual=1",
     geometry: `${longitude},${latitude}`,
     geometryType: "esriGeometryPoint",
     inSR: "4326",

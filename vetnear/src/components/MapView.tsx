@@ -2,21 +2,21 @@
 
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createLeafletContext, LeafletProvider } from "@react-leaflet/core";
 import {
-  MapContainer,
   Marker,
   Polyline,
   Popup,
   TileLayer,
   useMap,
 } from "react-leaflet";
-import { CATEGORY_COLOR, CATEGORY_EMOJI, CATEGORY_LABELS, placeLocationLabel } from "@/lib/labels";
+import { CATEGORY_COLOR, CATEGORY_EMOJI, CATEGORY_LABELS } from "@/lib/labels";
 import { isDemoPlace } from "@/lib/data/provenance";
-import { isEmergencyPlace, isEmergencySearchSafe, isPhoneConfirmedEmergency } from "@/lib/data/verification";
+import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
 import { getOpenNowStatus } from "@/lib/distance";
-import type { KyivShelter } from "@/lib/safety/types";
+import type { KyivAlertStatus, KyivShelter } from "@/lib/safety/types";
+import { NearestShelterButton } from "@/components/NearestShelterButton";
 import type { Coordinates, PlaceWithDistance } from "@/lib/types";
 
 const KYIV: Coordinates = { latitude: 50.4501, longitude: 30.5234 };
@@ -72,30 +72,38 @@ function shelterIcon(): L.DivIcon {
   return _shelterIcon;
 }
 
-function walkingRoute(shelter: KyivShelter): string {
-  const destination = encodeURIComponent(`${shelter.latitude},${shelter.longitude}`);
-  return `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=walking`;
+function allowMapMotion() {
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// Leaflet owns the DOM inside this element. Pair creation and removal in
+// the same effect, including when React replays effects or remounts a view.
+function MapCanvas({ children }: { children: ReactNode }) {
+  const element = useRef<HTMLDivElement>(null);
+  const [context, setContext] = useState<ReturnType<typeof createLeafletContext> | null>(null);
+  useEffect(() => {
+    if (!element.current) return;
+    const animate = allowMapMotion();
+    const map = L.map(element.current, {
+      scrollWheelZoom: true, zoomAnimation: animate, fadeAnimation: animate, markerZoomAnimation: animate,
+    });
+    setContext(createLeafletContext(map));
+    return () => { map.remove(); };
+  }, []);
+
+  return (
+    <>
+      <div ref={element} className="h-full w-full" role="region" aria-label="Карта закладів" />
+      {context && <LeafletProvider value={context}>{children}</LeafletProvider>}
+    </>
+  );
 }
 
 function Recenter({ center, zoom }: { center: Coordinates; zoom: number }) {
   const map = useMap();
   useEffect(() => {
-    map.setView([center.latitude, center.longitude], zoom, { animate: true });
+    map.setView([center.latitude, center.longitude], zoom, { animate: allowMapMotion() });
   }, [map, center.latitude, center.longitude, zoom]);
-  return null;
-}
-
-/** Fit actual results, including regional places, without inventing a user location. */
-function FitResults({ places, origin }: { places: PlaceWithDistance[]; origin?: Coordinates | null }) {
-  const map = useMap();
-  const pointsKey = JSON.stringify([
-    ...places.map((place) => [place.latitude, place.longitude]),
-    ...(origin ? [[origin.latitude, origin.longitude]] : []),
-  ]);
-  useEffect(() => {
-    const points = JSON.parse(pointsKey) as [number, number][];
-    if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom: 15, animate: false });
-  }, [map, pointsKey]);
   return null;
 }
 
@@ -107,7 +115,7 @@ function FitSafetyRoute({ origin, shelter }: { origin: Coordinates; shelter: Kyi
         L.latLng(origin.latitude, origin.longitude),
         L.latLng(shelter.latitude, shelter.longitude),
       ]),
-      { padding: [48, 48], maxZoom: 16 },
+      { padding: [48, 48], maxZoom: 16, animate: allowMapMotion() },
     );
   }, [map, origin.latitude, origin.longitude, shelter.latitude, shelter.longitude]);
   return null;
@@ -164,7 +172,7 @@ function Routing({
 
   useEffect(() => {
     const bounds = L.latLngBounds(line.map(([a, b]) => L.latLng(a, b)));
-    map.fitBounds(bounds, { padding: [48, 48] });
+    map.fitBounds(bounds, { padding: [48, 48], animate: allowMapMotion() });
   }, [map, line]);
 
   return (
@@ -190,8 +198,8 @@ export default function MapView({
   shelters = [],
   selectedShelterId,
   onSelectShelter,
+  alert, onAlertStatus,
   onSelect,
-  onShowList,
 }: {
   places: PlaceWithDistance[];
   origin?: Coordinates | null;
@@ -202,42 +210,19 @@ export default function MapView({
   shelters?: KyivShelter[];
   selectedShelterId?: string | null;
   onSelectShelter?: (id: string) => void;
+  alert?: KyivAlertStatus | null;
+  onAlertStatus?: (value: KyivAlertStatus) => void;
   onSelect?: (id: string) => void;
-  onShowList?: () => void;
 }) {
   const c = center || origin || KYIV;
-  const selectedShelter = shelters.find((shelter) => shelter.id === selectedShelterId) ?? shelters[0] ?? null;
-  const [tileError, setTileError] = useState(false);
-  const tileEvents = useMemo(() => ({
-    loading: () => setTileError(false),
-    tileerror: () => setTileError(true),
-  }), []);
+  const selectedShelter = shelters.find((shelter) => shelter.id === selectedShelterId);
   return (
-    <div className="relative isolate h-full w-full">
-      {tileError && (
-        <div role="status" className="absolute left-14 right-3 top-3 z-[500] rounded-2xl border border-brand-100 bg-white/95 px-3 py-2 text-xs leading-5 text-ink shadow-sm">
-          <p>Не вдалося повністю завантажити карту. Дані закладів доступні у списку.</p>
-          {onShowList ? (
-            <button type="button" onClick={onShowList} className="min-h-11 font-semibold text-brand underline underline-offset-4">До списку</button>
-          ) : (
-            <Link href="/nearby" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">До списку</Link>
-          )}
-        </div>
-      )}
-    <MapContainer
-      center={[c.latitude, c.longitude]}
-      zoom={zoom}
-      scrollWheelZoom
-      className="h-full w-full"
-      aria-label="map"
-    >
+    <MapCanvas>
+      <Recenter center={c} zoom={zoom} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        eventHandlers={tileEvents}
       />
-      <Recenter center={c} zoom={zoom} />
-      {!center && !routeTo && !selectedShelter && <FitResults places={places} origin={origin} />}
 
       {origin && <Marker position={[origin.latitude, origin.longitude]} icon={userIcon()} />}
 
@@ -252,13 +237,7 @@ export default function MapView({
             <strong>{p.name}</strong>
             <br />
             {CATEGORY_LABELS[p.category]}
-            <br />
-            {placeLocationLabel(p)}
-            {isEmergencyPlace(p) && !isEmergencySearchSafe(p) && (
-              <span style={{ display: "block", marginTop: 4 }}>
-                Невідкладний / цілодобовий прийом не підтверджено дзвінком. Уточніть телефоном.
-              </span>
-            )}
+            {p.routeByAddress && <small style={{ display: "block" }}>Орієнтир за адресою, не точний вхід</small>}
             {isDemoPlace(p) && (
               <span style={{ display: "block", color: "#B45309", fontSize: 11, marginTop: 2 }}>
                 Демо-дані — телефонуйте, щоб підтвердити
@@ -283,9 +262,8 @@ export default function MapView({
             <br />
             <span>{shelter.declaredOpen24h ? "У наборі: цілодобово" : "Графік потребує перевірки"}</span>
             <br />
-            <a href={walkingRoute(shelter)} target="_blank" rel="noopener noreferrer">
-              Відкрити піший маршрут ↗
-            </a>
+            <span>Доступ до входу не перевірено наживо.</span>
+            {onAlertStatus && <NearestShelterButton alert={alert ?? null} onAlertStatus={onAlertStatus} shelterId={shelter.id} />}
           </Popup>
         </Marker>
       ))}
@@ -309,7 +287,6 @@ export default function MapView({
           dest={{ latitude: routeTo.latitude, longitude: routeTo.longitude }}
         />
       )}
-    </MapContainer>
-    </div>
+    </MapCanvas>
   );
 }
