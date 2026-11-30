@@ -633,7 +633,8 @@ export type AnalyticsEventName =
   | "lost_found_created"
   | "share_clicked"
   | "lead_reported"
-  | "promoted_place_shown";
+  | "promoted_place_shown"
+  | "place_saved";
 
 export interface AnalyticsEvent {
   name: AnalyticsEventName;

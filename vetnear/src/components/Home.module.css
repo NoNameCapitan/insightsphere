@@ -99,6 +99,7 @@
   font-family: var(--display); font-size: clamp(2rem, 3.5vw, 3.2rem);
   line-height: 1.06; letter-spacing: -.055em; font-weight: 600;
 }
+.headerLinks { display: inline-flex; flex: none; align-items: center; gap: 1.1rem; }
 .textLink {
   display: inline-flex; flex: none; align-items: center; gap: .45rem;
   min-height: 2.75rem; font-size: .85rem; font-weight: 750; color: var(--ink);

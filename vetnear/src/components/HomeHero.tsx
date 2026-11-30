@@ -1,3 +1,4 @@
+import { SavedPlacesLink } from "@/components/SavedPlacesLink";
 import Image from "next/image";
 import Link from "next/link";
 import { PLACES } from "@/lib/data/places";
@@ -86,7 +87,7 @@ export function HomeServices() {
       <section className={styles.categories} aria-labelledby="categories-title">
         <div className={styles.sectionHeader}>
           <h2 id="categories-title">Повсякденний догляд</h2>
-          <Link href="/nearby" className={styles.textLink}>Усі заклади <Arrow /></Link>
+          <span className={styles.headerLinks}><SavedPlacesLink /><Link href="/nearby" className={styles.textLink}>Усі заклади <Arrow /></Link></span>
         </div>
         <ul className={styles.services}>
           {CATEGORIES.map(({ category, label, icon }) => {

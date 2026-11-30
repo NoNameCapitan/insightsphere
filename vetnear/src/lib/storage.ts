@@ -9,12 +9,15 @@ export function readJSON<T>(key: string, fallback: T): T {
   }
 }
 
-export function writeJSON<T>(key: string, value: T): void {
-  if (typeof window === "undefined") return;
+/** Returns whether the value was actually persisted (callers that must not report a false success check it). */
+export function writeJSON<T>(key: string, value: T): boolean {
+  if (typeof window === "undefined") return false;
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
     /* quota / disabled storage — best-effort */
+    return false;
   }
 }
 

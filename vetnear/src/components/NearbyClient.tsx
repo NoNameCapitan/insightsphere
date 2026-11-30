@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedPlacesLink } from "@/components/SavedPlacesLink";
 import styles from "./AtlasDirectory.module.css";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -300,6 +301,7 @@ export function NearbyClient() {
               {filters.category !== "all" && ` · ${CATEGORY_LABELS[filters.category]}`}
             </p>
             {origin ? <span className="text-xs text-ink/70">Радіус {result.appliedRadius / 1000} км</span> : emergencyMode && <span className="text-xs text-ink/70">Київ</span>}
+            <SavedPlacesLink />
           </div>
 
           {result.expandedFrom && (

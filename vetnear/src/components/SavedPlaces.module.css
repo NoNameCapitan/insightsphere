@@ -1,0 +1,48 @@
+/* Saved places in the atlas language: paper, ink rules, one ochre accent. */
+.wrap { width: min(100%, 52rem); margin-inline: auto; padding: clamp(1rem, 3vw, 2.6rem) clamp(1rem, 3.5vw, 2.5rem) 1.5rem; color: var(--atlas-ink); }
+.back { display: inline-flex; align-items: center; min-height: 44px; color: #285241; font-size: .85rem; font-weight: 720; }
+.kicker { display: flex; align-items: center; gap: .6rem; font-size: .68rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: #3d5146; }
+.kicker::before { content: ""; width: 1.4rem; border-top: 3px double #6f7d6c; }
+.intro { padding-bottom: 1.3rem; border-bottom: 1px solid var(--atlas-ink); }
+.intro h1 { margin-top: .9rem; font-family: var(--font-atlas-display); font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 620; line-height: .98; letter-spacing: -.055em; }
+.intro h1 em { font-weight: 480; }
+.intro > p:not(.kicker) { margin-top: .9rem; max-width: 36rem; color: #47584c; line-height: 1.55; }
+.intro > .small { margin-top: .4rem; }
+.small { font-size: .82rem; color: #4f5d52; line-height: 1.55; }
+.loading { height: 12rem; margin-top: 1.5rem; }
+.count { margin-top: 1.3rem; font-size: .9rem; color: #47584c; }
+.count strong { color: var(--atlas-ink); }
+.list { display: grid; gap: .9rem; margin-top: .9rem; }
+.list + .small, .note + .small { margin-top: 1.2rem; }
+.empty { padding-block: 2rem 1rem; }
+.empty h2 { font-family: var(--font-atlas-display); font-size: clamp(1.55rem, 3.4vw, 2.2rem); font-weight: 610; letter-spacing: -.035em; line-height: 1.12; }
+.empty p { margin-top: .7rem; max-width: 34rem; color: #47584c; line-height: 1.55; }
+.inkAction, .plate { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .55rem 1rem; border: 1px solid var(--atlas-ink); font-size: .9rem; font-weight: 720; }
+.inkAction { margin-top: 1.3rem; background: var(--atlas-ink); color: #fffbed; }
+.plate { margin-top: .8rem; background: #fbf6e8; color: var(--atlas-ink); box-shadow: 2px 2px 0 var(--atlas-ink); }
+.textLink { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-top: .6rem; font-size: .88rem; font-weight: 750; color: var(--atlas-ink); text-decoration: underline; text-underline-offset: .2em; }
+.note { margin-top: 1.3rem; padding: .95rem 1.1rem; border-left: 3px solid #c9952c; background: #f3ebd2; color: #3e4a40; font-size: .9rem; line-height: 1.55; }
+.note > .textLink { display: flex; }
+
+/* Heart on place cards: a small ink-ringed seal; saved = ochre. */
+.favoriteWrap { position: relative; display: inline-grid; }
+.heart { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid #a3a68d; border-radius: 50%; background: #fbf6e8; color: #56635a; transition: background-color .15s, color .15s, border-color .15s; }
+.heart svg { width: 1.2rem; height: 1.2rem; }
+.heart[aria-pressed="true"] { border-color: #8a5d22; background: #f3dfa6; color: #8a3f22; }
+.heart:disabled { opacity: .6; }
+.heart:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+.compact { width: 36px; height: 36px; }
+.compact svg { width: 1rem; height: 1rem; }
+.favoriteError { position: absolute; right: 0; top: calc(100% + .35rem); z-index: 5; width: min(18rem, 80vw); padding: .55rem .7rem; border-left: 3px solid #954438; background: #f2e4d8; color: #713428; font-size: .78rem; line-height: 1.45; }
+
+/* Entry link (nearby, home, footer). */
+.entry { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .85rem; font-weight: 750; color: var(--atlas-ink); }
+.entry svg { width: 1rem; height: 1rem; }
+.entryCount { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; border: 1px solid var(--atlas-ink); font-size: .72rem; font-variant-numeric: tabular-nums; background: #f3dfa6; }
+
+@media (hover: hover) and (pointer: fine) {
+  .heart:not([aria-pressed="true"]):hover { border-color: var(--atlas-ink); color: var(--atlas-ink); }
+  .inkAction:hover { background: #1f4236; }
+  .plate:hover { background: #efe9d3; }
+  .entry:hover, .textLink:hover { text-decoration: underline; text-underline-offset: .2em; }
+}
