@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadSession } from "@/lib/auth/client";
 import { AUTH_ERROR_TEXT, DEFAULT_AFTER_LOGIN, safeNextPath } from "@/lib/auth/shared";
+import styles from "@/components/account/Account.module.css";
 
 /**
  * Landing page of the default Supabase sign-in e-mail. The tokens arrive in
@@ -51,17 +52,17 @@ export default function AuthCallbackPage() {
   }, []);
 
   return (
-    <div className="container-px mx-auto max-w-md py-14 text-center">
+    <div className={styles.wrap}>
       {error ? (
-        <div className="rounded-3xl border border-brand-100 bg-surface p-6 shadow-card" role="alert">
-          <h1 className="font-display text-xl font-bold text-ink">Не вдалося увійти</h1>
-          <p className="mt-2 text-sm leading-6 text-ink/65">{error}</p>
-          <Link href="/auth" className="btn btn-brand mt-5 w-full">Надіслати нове посилання</Link>
+        <div className={styles.card} role="alert">
+          <h1 className={styles.title}>Не вдалося увійти</h1>
+          <p className={styles.lead}>{error}</p>
+          <div className={styles.stack}><Link href="/auth" className={styles.action}>Надіслати нове посилання</Link></div>
         </div>
       ) : (
         <div aria-busy="true" role="status">
           <div className="skeleton mx-auto h-16 w-16 rounded-full" />
-          <p className="mt-4 text-sm text-ink/60">Входимо в акаунт…</p>
+          <p className={`${styles.lead} ${styles.center}`}>Входимо в акаунт…</p>
         </div>
       )}
     </div>

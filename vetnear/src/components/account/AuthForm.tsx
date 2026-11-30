@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { GoogleButton } from "@/components/account/GoogleButton";
-import { TileIcon } from "@/components/icons/ServiceIcons";
 import { requestMagicLink, useSession } from "@/lib/auth/client";
 import { AUTH_ERROR_TEXT, normalizeEmail, type AuthErrorCode } from "@/lib/auth/shared";
+import styles from "./Account.module.css";
 
 const asCode = (value: string | undefined): AuthErrorCode | null =>
   value && value in AUTH_ERROR_TEXT ? (value as AuthErrorCode) : value ? "unknown" : null;
@@ -40,72 +40,70 @@ export function AuthForm({ next, initialError }: { next: string; initialError?: 
 
   if (session && !session.configured) {
     return (
-      <div className="text-center">
-        <h1 className="font-display text-2xl font-bold text-ink">Акаунти ще не ввімкнено</h1>
-        <p className="mt-2 text-sm leading-6 text-ink/60">{AUTH_ERROR_TEXT.config}</p>
-        <Link href="/nearby" className="btn btn-brand mt-6 w-full">Знайти клініку</Link>
+      <div>
+        <p className={styles.kicker}>Акаунт</p>
+        <h1 className={styles.title}>Акаунти ще не ввімкнено</h1>
+        <p className={styles.lead}>{AUTH_ERROR_TEXT.config}</p>
+        <div className={styles.stack}><Link href="/nearby" className={styles.action}>Знайти клініку</Link></div>
       </div>
     );
   }
 
   if (session?.user) {
     return (
-      <div className="text-center">
-        <h1 className="font-display text-2xl font-bold text-ink">Ви вже увійшли</h1>
-        <p className="mt-2 break-all text-sm text-ink/60">{session.user.email}</p>
-        <Link href={next} className="btn btn-brand mt-6 w-full">Продовжити</Link>
-        <Link href="/account" className="btn btn-ghost mt-2.5 w-full">Акаунт</Link>
+      <div>
+        <p className={styles.kicker}>Акаунт</p>
+        <h1 className={styles.title}>Ви вже увійшли</h1>
+        <p className={`${styles.lead} break-all`}>{session.user.email}</p>
+        <div className={styles.stack}>
+          <Link href={next} className={styles.action}>Продовжити</Link>
+          <Link href="/account" className={styles.ghost}>Акаунт</Link>
+        </div>
       </div>
     );
   }
 
   if (sentTo) {
     return (
-      <div className="text-center" role="status">
-        <span className="icon3d mx-auto h-16 w-16"><TileIcon name="verified" /></span>
-        <h1 className="mt-4 font-display text-2xl font-bold text-ink">Перевірте пошту</h1>
-        <p className="mt-2 text-sm leading-6 text-ink/65">
-          Ми надіслали посилання для входу на <strong className="break-words text-ink">{sentTo}</strong>.
+      <div role="status">
+        <p className={styles.kicker}>Лист надіслано</p>
+        <h1 className={styles.title}>Перевірте <em>пошту</em></h1>
+        <p className={styles.lead}>
+          Ми надіслали посилання для входу на <strong className="break-words">{sentTo}</strong>.
           Відкрийте лист і натисніть кнопку — ви повернетесь сюди вже в акаунті.
         </p>
-        <p className="mt-3 text-xs leading-5 text-ink/45">Лист не прийшов за хвилину? Перевірте «Спам» або надішліть ще раз.</p>
-        <button type="button" onClick={() => setSentTo(null)} className="mt-4 text-sm font-semibold text-brand hover:underline">
-          Вказати іншу адресу
-        </button>
+        <p className={styles.small}>Лист не прийшов за хвилину? Перевірте «Спам» або надішліть ще раз.</p>
+        <button type="button" onClick={() => setSentTo(null)} className={styles.textButton}>Вказати іншу адресу</button>
       </div>
     );
   }
 
   return (
     <div>
-      <span className="icon3d mx-auto h-16 w-16"><TileIcon name="pet" /></span>
-      <h1 className="mt-4 text-center font-display text-2xl font-bold text-ink">Вхід до VetNear</h1>
-      <p className="mt-2 text-center text-sm leading-6 text-ink/60">
+      <p className={styles.kicker}>Акаунт VetNear</p>
+      <h1 className={styles.title}>Вхід до <em>VetNear</em></h1>
+      <p className={styles.lead}>
         Щоб зберігати картки тварин і бачити їх на будь-якому пристрої. Пошук клінік працює без акаунта.
       </p>
-      {error && (
-        <p role="alert" className="mt-4 rounded-2xl border border-emergency/15 bg-emergency-50 px-4 py-3 text-sm text-emergency-700">
-          {AUTH_ERROR_TEXT[error]}
-        </p>
-      )}
+      {error && <p role="alert" className={styles.error}>{AUTH_ERROR_TEXT[error]}</p>}
 
       {/* Fixed-height slot: the layout does not jump while the session loads. */}
       {session === null ? (
-        <div className="skeleton mt-5 h-[52px] rounded-2xl" aria-hidden />
+        <div className="skeleton mt-5 h-[52px]" aria-hidden />
       ) : google ? (
         <GoogleButton next={next} className="mt-5 w-full" />
       ) : null}
 
       {google && !showEmail && (
-        <button type="button" onClick={() => setEmailOpen(true)} className="mx-auto mt-4 block text-sm font-semibold text-ink/60 underline-offset-4 hover:text-brand hover:underline">
+        <button type="button" onClick={() => setEmailOpen(true)} className={styles.textButton}>
           або увійти через email
         </button>
       )}
 
       {showEmail && (
-        <form onSubmit={(event) => { void submit(event); }} noValidate className={google ? "mt-5 border-t border-brand-100 pt-5" : "mt-5"}>
-          {google && <p className="mb-3 text-center text-xs font-semibold uppercase tracking-wide text-ink/40">або через email</p>}
-          <label htmlFor="auth-email" className="mb-1.5 block text-sm font-medium text-ink/70">Електронна пошта</label>
+        <form onSubmit={(event) => { void submit(event); }} noValidate>
+          {google && <p className={styles.divider}>або через email</p>}
+          <label htmlFor="auth-email" className={styles.label}>Електронна пошта</label>
           <input
             id="auth-email"
             type="email"
@@ -118,18 +116,18 @@ export function AuthForm({ next, initialError }: { next: string; initialError?: 
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-2xl border border-brand-100 bg-white px-3.5 py-3 text-ink outline-none placeholder:text-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/10"
+            className={styles.field}
           />
-          <button type="submit" disabled={busy} className={`btn mt-3 w-full ${google ? "btn-ghost" : "btn-brand"}`}>
+          <button type="submit" disabled={busy} className={google ? styles.ghost : styles.action}>
             {busy ? "Надсилаємо…" : "Надіслати посилання для входу"}
           </button>
-          <p className="mt-2 text-center text-xs leading-5 text-ink/45">Без пароля: надішлемо одноразове посилання.</p>
+          <p className={styles.small}>Без пароля: надішлемо одноразове посилання.</p>
         </form>
       )}
 
-      <p className="mt-5 text-center text-xs leading-5 text-ink/45">
-        Продовжуючи, ви погоджуєтесь з <Link href="/terms" className="underline hover:text-brand">умовами</Link> та{" "}
-        <Link href="/privacy" className="underline hover:text-brand">політикою конфіденційності</Link>.
+      <p className={styles.small}>
+        Продовжуючи, ви погоджуєтесь з <Link href="/terms">умовами</Link> та{" "}
+        <Link href="/privacy">політикою конфіденційності</Link>.
       </p>
     </div>
   );

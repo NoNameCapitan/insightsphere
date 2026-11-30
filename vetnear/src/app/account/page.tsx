@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { AccountPanel } from "@/components/account/AccountPanel";
+import styles from "@/components/account/Account.module.css";
 
 export const metadata: Metadata = { title: "Акаунт", robots: { index: false, follow: false } };
 
 export default function AccountPage() {
   return (
-    <div className="container-px mx-auto max-w-xl py-8">
+    <div className={`${styles.wrap} ${styles.wide}`}>
       <AccountPanel />
     </div>
   );
