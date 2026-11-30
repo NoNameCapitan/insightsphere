@@ -58,7 +58,7 @@
 .searchForm:focus-within { outline: 2px solid #277268; outline-offset: 2px; }
 .searchForm input:focus { outline: none; }
 .searchForm input { max-width: 100%; font-size: 1rem; }
-.searchForm :global(.btn) { border-radius: 1px; background: var(--ink); color: #fff; }
+.searchForm :global(.btn) { border-radius: 1px; background: var(--ink); color: var(--atlas-on-ink); }
 .origin { margin-bottom: .65rem; border-bottom: 1px solid var(--rule); }
 .advanced { display: grid; gap: .6rem; }
 .advanced > div { border-radius: 3px; }
@@ -84,7 +84,7 @@
   color: var(--ink);
   border-radius: 2px;
 }
-.directory .categories > .categoryButton[aria-pressed="true"] { box-shadow: none; border-color: var(--ink); background: var(--mark); color: var(--ink); }
+.directory .categories > .categoryButton[aria-pressed="true"] { box-shadow: none; border-color: var(--ink); background: var(--mark); color: var(--atlas-plate, #142f28); }
 .urgentFilters { padding-inline: .7rem; border: 1px solid var(--rule); background: #faf6ea; }
 .resultCount {
   display: flex;
@@ -140,7 +140,7 @@
   line-height: 1.15;
 }
 .recordActions :global(.btn) { padding-inline: .9rem; }
-.recordActions :global(.btn-brand), .profileActions :global(.btn-brand) { background: var(--ink, #112e29); color: #fff; }
+.recordActions :global(.btn-brand), .profileActions :global(.btn-brand) { background: var(--ink, #112e29); color: var(--atlas-on-ink); }
 .recordActions :global(.btn-ghost), .profileActions :global(.btn-ghost), .contactPanel :global(.btn-ghost) {
   color: var(--ink, #112e29); border: 1px solid #859687; background: transparent;
 }
@@ -201,7 +201,7 @@
 @media (hover: hover) {
   .recordName a:hover, .backLink:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
   .categoryButton:hover, .viewButton[aria-pressed="false"]:hover { background: #e6e5d3; }
-  .recordActions :global(.btn-brand):hover, .profileActions :global(.btn-brand):hover { background: #245142; }
+  .recordActions :global(.btn-brand):hover, .profileActions :global(.btn-brand):hover { background: var(--atlas-ink-hover); }
   .recordActions :global(.btn-ghost):hover, .contactPanel :global(.btn-ghost):hover { background: #e5e7d8; }
 }
 @media (min-width: 680px) {
@@ -256,3 +256,41 @@
   .directory[data-urgent="true"] .recordHeader { grid-template-columns: minmax(0,1fr) auto; }
   .directory[data-urgent="true"] .recordEngraving { display: none; }
 }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .directory, :global(:where(html[data-theme="dark"])) .profile { --rule: #4a625a; --muted: #c6ccc8; }
+:global(:where(html[data-theme="dark"])) .searchForm { background: #17241f; }
+:global(:where(html[data-theme="dark"])) .searchForm:focus-within { outline: 2px solid #c0dbd7; }
+:global(:where(html[data-theme="dark"])) .advanced > div:has(button[aria-controls="nearby-advanced-filters"]) { background: #182521; }
+:global(:where(html[data-theme="dark"])) .urgentFilters { background: #182622; }
+:global(:where(html[data-theme="dark"])) .emptyResults { background: #2d2b22; }
+:global(:where(html[data-theme="dark"])) .recordEngraving { background: #2c2920; border: 1px solid #4e5045; }
+:global(:where(html[data-theme="dark"])) .recordHeader :global(.favorite-place) { color: #c3cdc8; border: 1px solid #4f544a; }
+:global(:where(html[data-theme="dark"])) .street { color: #d1dad6; }
+:global(:where(html[data-theme="dark"])) .recordActions :global(.btn-ghost), :global(:where(html[data-theme="dark"])) .profileActions :global(.btn-ghost), :global(:where(html[data-theme="dark"])) .contactPanel :global(.btn-ghost) { border: 1px solid #516b62; }
+:global(:where(html[data-theme="dark"])) .recordLinks > a:first-child { text-decoration-color: #abb2ac; }
+:global(:where(html[data-theme="dark"])) .backLink { color: #cbd7d1; }
+:global(:where(html[data-theme="dark"])) .profileHeader { background: #2c2920; }
+:global(:where(html[data-theme="dark"])) .profileCategory { color: #ccd6d2; }
+:global(:where(html[data-theme="dark"])) .profileStreet { color: #d0dad6; }
+:global(:where(html[data-theme="dark"])) .verifiedMeta a { color: #cedfd9; }
+:global(:where(html[data-theme="dark"])) .locator, :global(:where(html[data-theme="dark"])) .profileArt { background-color: #2c3028; border-top: 1px solid #4f6860; }
+:global(:where(html[data-theme="dark"])) .locator figcaption { color: #dae7e2; }
+:global(:where(html[data-theme="dark"])) .inlineList > span { color: #cfd7d2; }
+:global(:where(html[data-theme="dark"])) .inlineList > span:not(:last-child)::after { color: #b6bcb6; }
+:global(:where(html[data-theme="dark"])) .detailMap > div { border: 1px solid #496159; }
+@media (hover: hover) {
+  :global(:where(html[data-theme="dark"])) .categoryButton:hover, :global(:where(html[data-theme="dark"])) .viewButton[aria-pressed="false"]:hover { background: #2e2d25; }
+  :global(:where(html[data-theme="dark"])) .recordActions :global(.btn-ghost):hover, :global(:where(html[data-theme="dark"])) .contactPanel :global(.btn-ghost):hover { background: #2a2b24; }
+}
+@media (min-width: 680px) {
+  :global(:where(html[data-theme="dark"])) .locator, :global(:where(html[data-theme="dark"])) .profileArt { border-left: 1px solid #4f6860; }
+}
+@media (min-width: 880px) {
+  :global(:where(html[data-theme="dark"])) .searchRail { background: #2b2a22; }
+}
+:global(:where(html[data-theme="dark"])) .urgentNote { background: #29221d; color: #dabeba; }
+@media (min-width: 880px) {
+  :global(:where(html[data-theme="dark"])) .searchRail .urgentNote { border-bottom: 1px solid #695851; }
+}
+/* @generated dark-theme:end */

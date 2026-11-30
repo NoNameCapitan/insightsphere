@@ -13,7 +13,7 @@
 .albumHead p { margin-top: .65rem; max-width: 34rem; }
 .empty { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(1.5rem, 6vw, 5rem); align-items: center; margin-block: clamp(1.35rem, 3vw, 2.75rem); }
 .plate { display: grid; place-items: center; min-height: clamp(14rem, 25vw, 19rem); background: #dfe3d0; border: 1px solid #b8c1b0; }
-.book { background: #e7c878; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: clamp(8rem, 15vw, 10rem); aspect-ratio: .77; padding: .95rem .7rem .8rem 1.25rem; border: 1px solid var(--atlas-ink); border-left: .55rem solid var(--atlas-ink); border-radius: .15rem .32rem .32rem .15rem; transform: rotate(-7deg); box-shadow: 3px 3px 0 #f9f2db, 4px 4px 0 #334b3e; }
+.book { background: #e7c878; color: var(--atlas-plate, #142f28); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: clamp(8rem, 15vw, 10rem); aspect-ratio: .77; padding: .95rem .7rem .8rem 1.25rem; border: 1px solid var(--atlas-ink); border-left: .55rem solid var(--atlas-ink); border-radius: .15rem .32rem .32rem .15rem; transform: rotate(-7deg); box-shadow: 3px 3px 0 #f9f2db, 4px 4px 0 #334b3e; }
 .book::before { content: ""; position: absolute; inset: .35rem; left: .5rem; border: 1px solid #536042; pointer-events: none; }
 .book span, .book i { font-family: var(--font-atlas-display); }
 .book span { font-weight: 620; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1; }
@@ -21,8 +21,8 @@
 .book img { width: 74%; height: auto; mix-blend-mode: multiply; }
 .emptyText h2 { font-size: clamp(2.1rem, 4.5vw, 3.65rem); max-width: 16ch; }
 .emptyText p { margin-block: 1rem 1.25rem; max-width: 26rem; }
-.action { display: inline-flex; align-items: center; justify-content: center; gap: 1.35rem; min-height: 46px; padding: .7rem 1rem; background: var(--atlas-ink); border: 1px solid var(--atlas-ink); border-radius: 3px; color: #fff8e4; font-size: .9rem; font-weight: 650; white-space: nowrap; }
-.action:hover { background: #294d3e; }
+.action { display: inline-flex; align-items: center; justify-content: center; gap: 1.35rem; min-height: 46px; padding: .7rem 1rem; background: var(--atlas-ink); border: 1px solid var(--atlas-ink); border-radius: 3px; color: var(--atlas-on-ink); font-size: .9rem; font-weight: 650; white-space: nowrap; }
+.action:hover { background: var(--atlas-ink-hover); }
 .action span { font-size: 1.12rem; line-height: 1; }
 .backup { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(1.5rem, 6vw, 5rem); border-top: 1px solid var(--atlas-rule); padding-top: clamp(1rem, 3vw, 2rem); margin-top: 1.4rem; }
 .backup h2 { font-size: clamp(1.55rem, 3vw, 2.3rem); }
@@ -56,8 +56,8 @@
 .formSheet button[aria-pressed], .recordSheet nav button { border-radius: 3px; box-shadow: none; }
 .recordSheet nav button[aria-pressed=true] { background: #e1e6d4; border-color: var(--atlas-ink); }
 .formSheet :global(.btn), .recordSheet :global(.btn) { border-radius: 3px; min-height: 44px; box-shadow: none; }
-.formSheet :global(.btn-brand), .recordSheet :global(.btn-brand) { background: var(--atlas-ink); color: #fff8e4; }
-.formSheet :global(.btn-brand):hover, .recordSheet :global(.btn-brand):hover { background: #294d3e; }
+.formSheet :global(.btn-brand), .recordSheet :global(.btn-brand) { background: var(--atlas-ink); color: var(--atlas-on-ink); }
+.formSheet :global(.btn-brand):hover, .recordSheet :global(.btn-brand):hover { background: var(--atlas-ink-hover); }
 .formSheet :global(.btn-ghost), .recordSheet :global(.btn-ghost) { border: 1px solid #98a594; background: transparent; color: var(--atlas-ink); }
 .recordSheet h2 { font-size: 1.55rem; }
 @media (max-width: 600px) {
@@ -81,7 +81,29 @@
 .tabName { display: block; overflow-wrap: anywhere; font-size: .9rem; font-weight: 650; }
 .recordTypes { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: 1.25rem; }
 .recordTypes button { min-height: 44px; padding: .4rem .75rem; border: 1px solid #96a392; color: #344d3b; font-size: .86rem; }
-.recordTypes button[aria-pressed=true] { background: var(--atlas-ink); color: #fff9e7; border-color: var(--atlas-ink); }
+.recordTypes button[aria-pressed=true] { background: var(--atlas-ink); color: var(--atlas-on-ink); border-color: var(--atlas-ink); }
 .attachMark { display: grid; width: 2.1rem; height: 2.1rem; place-items: center; border: 1px solid #93a38e; color: #405b43; font-size: 1.35rem; }
 @media (max-width: 420px) { .recordNav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print { .recordNav { display: none; } }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .albumHead p, :global(:where(html[data-theme="dark"])) .emptyText p, :global(:where(html[data-theme="dark"])) .backup p, :global(:where(html[data-theme="dark"])) .cardIdentity p { color: #c7ceca; }
+:global(:where(html[data-theme="dark"])) .plate { background: #2d2f26; border: 1px solid #4c5148; }
+:global(:where(html[data-theme="dark"])) .textLink { text-decoration-color: #aab0aa; }
+:global(:where(html[data-theme="dark"])) .petCard { background: #182520; }
+:global(:where(html[data-theme="dark"])) .portrait { border: 1px solid #4a625a; background: #2d2c23; }
+:global(:where(html[data-theme="dark"])) .portrait span { color: #cbd2ca; }
+:global(:where(html[data-theme="dark"])) .cardIdentity .active, :global(:where(html[data-theme="dark"])) .entry > p { color: #c4cac3; }
+:global(:where(html[data-theme="dark"])) .entry { border-top: 1px solid #4b4e45; }
+:global(:where(html[data-theme="dark"])) .progress { color: #c6ccc7; }
+:global(:where(html[data-theme="dark"])) .progress progress { background: #2e3029; }
+:global(:where(html[data-theme="dark"])) .progress progress::-webkit-progress-bar { background: #2e3029; }
+:global(:where(html[data-theme="dark"])) .formSheet :is(input:not([type=file]), select, textarea), :global(:where(html[data-theme="dark"])) .recordSheet :is(input:not([type=file]), select, textarea) { background-color: #15221e; border-color: #465d55; }
+:global(:where(html[data-theme="dark"])) .formSheet section, :global(:where(html[data-theme="dark"])) .recordSheet section, :global(:where(html[data-theme="dark"])) .recordSheet header { background: #182520; border-color: #485f58; }
+:global(:where(html[data-theme="dark"])) .recordSheet nav button[aria-pressed=true] { background: #2b2d24; }
+:global(:where(html[data-theme="dark"])) .formSheet :global(.btn-ghost), :global(:where(html[data-theme="dark"])) .recordSheet :global(.btn-ghost) { border: 1px solid #4c645c; }
+:global(:where(html[data-theme="dark"])) .formSheet :is([class~="text-ink/55"], [class~="text-ink/50"], [class~="text-ink/45"], [class~="text-ink/40"]), :global(:where(html[data-theme="dark"])) .recordSheet :is([class~="text-ink/60"], [class~="text-ink/55"], [class~="text-ink/50"], [class~="text-ink/45"], [class~="text-ink/40"], [class~="text-ink/35"]) { color: #c3c9c3; }
+:global(:where(html[data-theme="dark"])) .recordNav button { border-color: #485f58; background: #192723; }
+:global(:where(html[data-theme="dark"])) .recordTypes button { border: 1px solid #4c655d; color: #cfd8d2; }
+:global(:where(html[data-theme="dark"])) .attachMark { border: 1px solid #4d665e; color: #c8d2c9; }
+/* @generated dark-theme:end */

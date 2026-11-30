@@ -5,6 +5,10 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/source-serif-4/standard.css";
 import "@fontsource-variable/source-serif-4/standard-italic.css";
 import "./globals.css";
+import "./theme-dark.generated.css";
+import "./theme.css";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { THEME_BOOTSTRAP_SCRIPT, THEME_COLOR } from "@/lib/theme/theme";
 import { t } from "@/lib/i18n";
 import { SITE, websiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
@@ -53,7 +57,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F6F2E7",
+  // Follows the system scheme on first load; ThemeToggle updates it live.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+  ],
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -72,6 +81,7 @@ function Header() {
         <div className="flex items-center gap-0.5">
           <Link className="site-nav__link sm:hidden" href="/help">Підбір допомоги</Link>
           <AccountLink />
+          <ThemeToggle />
         </div>
       </nav>
     </header>
@@ -147,7 +157,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="uk">
+    <html lang="uk" data-theme="light" suppressHydrationWarning>
+      <head>
+        {/* Applies the saved/system theme before first paint (no flash of the wrong paper). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
+      </head>
       <body>
         <JsonLd data={websiteJsonLd()} />
         <a href="#main" className="skip-link">Перейти до вмісту</a>

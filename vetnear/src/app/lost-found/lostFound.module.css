@@ -33,7 +33,7 @@
   border: 1px solid var(--atlas-ink); font-size: .9rem; font-weight: 720; text-align: center;
 }
 .plate { background: #fbf6e8; color: var(--atlas-ink); box-shadow: 2px 2px 0 var(--atlas-ink); }
-.inkAction { background: var(--atlas-ink); color: #fffbed; }
+.inkAction { background: var(--atlas-ink); color: var(--atlas-on-ink); }
 
 /* Rescue note: a margin note in ochre, not an alert box. */
 .rescue {
@@ -51,7 +51,7 @@
 .modes { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--atlas-ink); margin-bottom: .9rem; }
 .mode { min-height: 44px; font-size: .92rem; font-weight: 700; color: #4b5b50; background: transparent; }
 .mode + .mode { border-left: 1px solid var(--atlas-ink); }
-.mode[aria-pressed="true"] { background: var(--atlas-ink); color: #fffbed; }
+.mode[aria-pressed="true"] { background: var(--atlas-ink); color: var(--atlas-on-ink); }
 .fields { display: grid; gap: .6rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .field {
@@ -62,7 +62,7 @@
 .field:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 1px; border-color: var(--atlas-ink); }
 .error { color: #8a3427; font-size: .9rem; font-weight: 600; }
 .submit {
-  min-height: 3rem; margin-top: .2rem; background: var(--atlas-ink); color: #fffbed; font-weight: 750;
+  min-height: 3rem; margin-top: .2rem; background: var(--atlas-ink); color: var(--atlas-on-ink); font-weight: 750;
   border: 1px solid var(--atlas-ink); box-shadow: 2px 2px 0 #c9952c;
 }
 .note { margin-top: 1.4rem; }
@@ -87,7 +87,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .plate:hover { background: #efe9d3; }
-  .inkAction:hover, .submit:hover { background: #1f4236; }
+  .inkAction:hover, .submit:hover { background: var(--atlas-ink-hover); }
   .mode:not([aria-pressed="true"]):hover { background: #efe9d3; }
 }
 @media (max-width: 640px) {
@@ -95,3 +95,26 @@
   .plate { box-shadow: 1.5px 1.5px 0 var(--atlas-ink); }
   .form { padding: 1rem .9rem; }
 }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .intro > p:last-child { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .registry > div > p:last-child { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .plate { background: #192722; }
+:global(:where(html[data-theme="dark"])) .rescue { background: #312d22; color: #d0d4d0; }
+:global(:where(html[data-theme="dark"])) .inline { color: #d0e2dc; }
+:global(:where(html[data-theme="dark"])) .form { background: #17231f; border: 1px solid #485f57; }
+:global(:where(html[data-theme="dark"])) .mode { color: #c7cdc9; }
+:global(:where(html[data-theme="dark"])) .field { border: 1px solid #5d5f54; background: #15221e; }
+:global(:where(html[data-theme="dark"])) .field::placeholder { color: #b9bdb9; }
+:global(:where(html[data-theme="dark"])) .error { color: #d8bab6; }
+:global(:where(html[data-theme="dark"])) .card { background: #17231f; border: 1px solid #485f57; }
+:global(:where(html[data-theme="dark"])) .badge { color: #ceded7; }
+:global(:where(html[data-theme="dark"])) .card[data-mode="lost"] .badge { color: #d8bab6; }
+:global(:where(html[data-theme="dark"])) .meta { color: #c2c7c4; }
+:global(:where(html[data-theme="dark"])) .cardText { color: #d0d4d0; }
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .plate:hover { background: #2e2b20; }
+  :global(:where(html[data-theme="dark"])) .mode:not([aria-pressed="true"]):hover { background: #2e2b20; }
+}
+/* @generated dark-theme:end */

@@ -148,7 +148,7 @@
   color: var(--ink); font-size: .85rem; text-align: left;
 }
 .districtPanel :global(.district-map__chip:hover) { background: #e9e6d4; }
-.districtPanel :global(.district-map__chip[aria-pressed="true"]) { background: var(--ink); color: #fffbed; }
+.districtPanel :global(.district-map__chip[aria-pressed="true"]) { background: var(--ink); color: var(--atlas-on-ink); }
 .districtPanel :global(.district-map__credit) { grid-area: credit; align-self: center; margin: 0; text-align: left; color: var(--secondary); }
 .updates { padding-top: clamp(2.5rem, 6vw, 5rem); }
 .edition { margin-top: .45rem; font-size: .82rem; }
@@ -207,6 +207,7 @@
   .sectionHeader { align-items: baseline; gap: .5rem; }
   .sectionHeader h2, .districtPanel h2 { font-size: clamp(1.85rem, 7vw, 2.65rem); }
   .textLink { font-size: .78rem; }
+  .headerLinks { flex-direction: column; align-items: flex-end; gap: .2rem; }
   .services { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .35rem; }
   .services li + li { border-left: 0; }
   .services li:nth-child(even) { border-left: 1px solid var(--rule); }
@@ -259,3 +260,19 @@
   .tools .search { grid-area: search; margin-bottom: .65rem; }
   .illustration img { object-position: 50% 33%; }
 }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .wrap { --ink: #e0ecea; --paper: #1a2823; --secondary: #c7cdca; --rule: #4f6860; }
+:global(:where(html[data-theme="dark"])) .kicker { color: #ccd4d0; }
+:global(:where(html[data-theme="dark"])) .search { background: #16221e; }
+:global(:where(html[data-theme="dark"])) .search input::placeholder { color: #c3c7c2; }
+:global(:where(html[data-theme="dark"])) .urgent { color: #d5b8b5; }
+:global(:where(html[data-theme="dark"])) .mapLink { background: #192722; }
+:global(:where(html[data-theme="dark"])) .districtPanel :global(.district-map__chip) { border-top: 1px solid #5d5f54; }
+:global(:where(html[data-theme="dark"])) .districtPanel :global(.district-map__chip:hover) { background: #2d2c23; }
+:global(:where(html[data-theme="dark"])) .wrap :is(a, button, summary):focus-visible { outline: 3px solid #c5dbd4; }
+@media (hover: hover) {
+  :global(:where(html[data-theme="dark"])) .service:hover { background: #2b2a22; }
+}
+:global(:where(html[data-theme="dark"])) .districtPanel :global(.district-map__compass) { color: #d6cdbf; background: #312d22; }
+/* @generated dark-theme:end */

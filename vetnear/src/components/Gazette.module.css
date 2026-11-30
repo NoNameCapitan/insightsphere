@@ -41,3 +41,17 @@
   .digest, .notes { grid-template-columns: 1fr; }
   .digest article { padding: .85rem 0 .45rem; }
 }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .dateline { color: #c9d1cb; }
+:global(:where(html[data-theme="dark"])) .masthead > p { color: #cbd2ce; }
+:global(:where(html[data-theme="dark"])) .sectionHead p, :global(:where(html[data-theme="dark"])) .dispatchMeta, :global(:where(html[data-theme="dark"])) .storyMeta, :global(:where(html[data-theme="dark"])) .verification { color: #c7cfc9; }
+:global(:where(html[data-theme="dark"])) .intro { color: #c9d0cb; }
+:global(:where(html[data-theme="dark"])) .digest article { border-top: 1px solid #506a61; }
+:global(:where(html[data-theme="dark"])) .storyMeta > :first-child { color: #d0d9d2; }
+:global(:where(html[data-theme="dark"])) .digest article > p, :global(:where(html[data-theme="dark"])) .dispatch p:not(.verification), :global(:where(html[data-theme="dark"])) .notes dd { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .sources :is(a) { text-decoration-color: #a2aaa3; }
+:global(:where(html[data-theme="dark"])) .urgent { background: #2c271f; }
+:global(:where(html[data-theme="dark"])) .urgent h2 { color: #ddcec9; }
+:global(:where(html[data-theme="dark"])) .notes { border-block: 1px solid #40544d; }
+/* @generated dark-theme:end */

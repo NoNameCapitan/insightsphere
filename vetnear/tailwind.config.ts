@@ -1,46 +1,27 @@
 import type { Config } from "tailwindcss";
 
 // Shared paper and ink for the Kyiv atlas. Emergency actions retain their own red.
+const v = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // Colours are CSS-variable channels (src/app/theme.css) so the night atlas can swap them
+      // while Tailwind opacity modifiers (text-ink/60, bg-brand/10…) keep working.
       colors: {
-        ink: "#142F28",
-        canvas: "#F6F2E7",
-        surface: "#FFFDF5",
-        // Apricot — the single warm accent. Emotion only (aura, care details),
-        // never for urgent actions (red stays reserved for emergency).
-        peach: {
-          DEFAULT: "#F2A47E",
-          50: "#FEF6F0",
-          100: "#FBE8DB",
-          200: "#F6D2BD",
-          700: "#A8573A",
-        },
+        ink: v("ink"),
+        canvas: v("canvas"),
+        surface: v("surface"),
+        // Apricot — the single warm accent. Emotion only, never for urgent actions.
+        peach: { DEFAULT: v("peach"), 50: v("peach-50"), 100: v("peach-100"), 200: v("peach-200"), 700: v("peach-700") },
         brand: {
-          DEFAULT: "#06756A", // deep teal, a touch more saturated (5.6:1 on white)
-          50: "#EEF9F5", // mint wash
-          100: "#DDF3EB",
-          200: "#BCE7D9", // mint
-          300: "#86D3BF",
-          400: "#12A892", // fresh teal: icons and active states, not body text
-          500: "#06756A",
-          600: "#05685E",
-          700: "#045A52",
-          800: "#034640",
-          900: "#02332F",
+          DEFAULT: v("brand"), 50: v("brand-50"), 100: v("brand-100"), 200: v("brand-200"), 300: v("brand-300"),
+          400: v("brand-400"), 500: v("brand"), 600: v("brand-600"), 700: v("brand-700"), 800: v("brand-800"), 900: v("brand-900"),
         },
-        emergency: {
-          DEFAULT: "#CF4436", // warm coral red — reserved strictly for emergency
-          50: "#FFF4F1",
-          100: "#FDE3DD",
-          600: "#B5382C",
-          700: "#8F2B22",
-        },
-        amber: {
-          DEFAULT: "#B26A12", // caution / alert text; tints come from opacity
-        },
+        // Warm coral red — reserved strictly for emergency.
+        emergency: { DEFAULT: v("emergency"), 50: v("emergency-50"), 100: v("emergency-100"), 600: v("emergency-600"), 700: v("emergency-700") },
+        amber: { DEFAULT: v("amber") },
       },
       fontFamily: {
         // Both self-hosted typefaces include Ukrainian Cyrillic.

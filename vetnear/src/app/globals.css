@@ -2150,7 +2150,7 @@ body { background: var(--atlas-paper); }
   font-size: 11px;
   transition: background-color 140ms ease-out, color 140ms ease-out;
 }
-.tabbar a[aria-current="page"] { color: var(--atlas-ink); background-color: #ead9a9; border-radius: 3px; }
+.tabbar a[aria-current="page"] { color: var(--atlas-plate, #142f28); background-color: #ead9a9; border-radius: 3px; }
 .tabbar a.tabbar__urgent { color: #913b31; }
 .tabbar a.tabbar__urgent[aria-current="page"] { background-color: #f9e8e3; }
 .tabbar svg { width: 21px; height: 21px; }
@@ -2696,7 +2696,7 @@ html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
   }
 }
 
-.site-footer { background-color: var(--atlas-ink); color: #f7f1df; border-top: 3px double #7a856b; }
+.site-footer { background-color: var(--atlas-plate, #142f28); color: #f7f1df; border-top: 3px double #7a856b; }
 .site-footer__heading { font-family: var(--font-atlas-display); font-size: 1.32rem; font-weight: 600; color: var(--atlas-ochre); }
 .site-footer .link-quiet { color: #f7f1df; }
 .site-footer :focus-visible { outline-color: var(--atlas-ochre); }
@@ -3387,7 +3387,7 @@ html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
   border-radius: 2px; border: 1px solid #a3a68d; background: #faf7ec; color: var(--atlas-ink); font-weight: 600;
 }
 .district-map__chip:hover { border-color: var(--atlas-ink); background: #efe9d3; color: var(--atlas-ink); }
-.district-map__chip[aria-pressed="true"] { border-color: var(--atlas-ink); background: var(--atlas-ink); color: #fffbed; }
+.district-map__chip[aria-pressed="true"] { border-color: var(--atlas-ink); background: var(--atlas-ink); color: var(--atlas-on-ink); }
 .district-map__credit { color: #56635a; }
 
 /* Margin note (disclaimers): an ochre rule and an ink mark — no emoji, no alert box. */

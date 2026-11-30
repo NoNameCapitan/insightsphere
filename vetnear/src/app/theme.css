@@ -1,0 +1,129 @@
+/* ===========================================================================
+   VetNear atlas — theme tokens (day + night).
+
+   Day is the printed atlas: paper, pine ink, ochre. Night is the same atlas
+   read under a desk lamp: the page becomes deep pine-black, the ink turns
+   to warm cream, ochre stays the one warm accent, brick red stays reserved
+   for urgent help. Tailwind reads the --c-* channels; atlas modules read the
+   --atlas-* tokens. <html data-theme> is set before first paint by the
+   bootstrap script in the root layout (src/lib/theme/theme.ts).
+=========================================================================== */
+:root {
+  /* Tailwind channels — day values are exactly the v1.35 atlas hex colours. */
+  --c-ink: 20 47 40;          /* #142F28 */
+  --c-canvas: 246 242 231;    /* #F6F2E7 */
+  --c-surface: 255 253 245;   /* #FFFDF5 */
+  --c-peach: 242 164 126;
+  --c-peach-50: 254 246 240;
+  --c-peach-100: 251 232 219;
+  --c-peach-200: 246 210 189;
+  --c-peach-700: 168 87 58;
+  --c-brand: 6 117 106;
+  --c-brand-50: 238 249 245;
+  --c-brand-100: 221 243 235;
+  --c-brand-200: 188 231 217;
+  --c-brand-300: 134 211 191;
+  --c-brand-400: 18 168 146;
+  --c-brand-600: 5 104 94;
+  --c-brand-700: 4 90 82;
+  --c-brand-800: 3 70 64;
+  --c-brand-900: 2 51 47;
+  --c-emergency: 207 68 54;
+  --c-emergency-50: 255 244 241;
+  --c-emergency-100: 253 227 221;
+  --c-emergency-600: 181 56 44;
+  --c-emergency-700: 143 43 34;
+  --c-amber: 178 106 18;
+
+  /* Text on an ink-filled control, and the deep plate of the footer. */
+  --atlas-on-ink: #fffbed;
+  --atlas-ink-hover: #1f4236;
+  --atlas-plate: #142f28;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --atlas-paper: #0e1b17;
+  --atlas-ink: #ece4cf;
+  --atlas-rule: #56665a;
+  --atlas-ochre: #e8bf62;
+  --atlas-on-ink: #0e1b17;
+  --atlas-ink-hover: #d6ccb1;
+  --atlas-plate: #08110e;
+
+  --c-ink: 236 228 207;
+  --c-canvas: 14 27 23;
+  --c-surface: 22 37 32;
+  --c-peach: 242 164 126;
+  --c-peach-50: 46 33 24;
+  --c-peach-100: 62 42 30;
+  --c-peach-200: 92 62 44;
+  --c-peach-700: 244 188 155;
+  /* DEFAULT/600 stay fills under white text; 50–300 are night tints; 700–900 are text. */
+  --c-brand: 6 117 106;
+  --c-brand-50: 20 45 39;
+  --c-brand-100: 29 58 50;
+  --c-brand-200: 42 80 69;
+  --c-brand-300: 70 122 106;
+  --c-brand-400: 110 205 178;
+  --c-brand-600: 5 104 94;
+  --c-brand-700: 150 220 196;
+  --c-brand-800: 188 234 216;
+  --c-brand-900: 220 245 235;
+  --c-emergency: 194 65 47;
+  --c-emergency-50: 48 24 20;
+  --c-emergency-100: 66 31 25;
+  --c-emergency-600: 169 56 40;
+  --c-emergency-700: 255 170 152;
+  --c-amber: 232 176 108;
+}
+
+/* Theme switch: colours cross-fade instead of snapping (never on first paint). */
+html[data-theme-ready] body,
+html[data-theme-ready] .site-header,
+html[data-theme-ready] .tabbar {
+  transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease;
+}
+
+/* --- Header toggle: a small printed seal ------------------------------------ */
+.theme-toggle {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none;
+  border: 1px solid transparent; color: var(--atlas-ink);
+  transition: background-color 150ms, border-color 150ms;
+}
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle:hover { border-color: var(--atlas-rule); }
+html[data-theme="dark"] .theme-toggle[data-preference="dark"] { color: var(--atlas-ochre); }
+
+/* ===========================================================================
+   Night overrides for surfaces with fixed colours (hand-written; win over
+   the generated file, which mirrors globals.css and the CSS modules).
+=========================================================================== */
+html[data-theme="dark"] body { background: var(--atlas-paper); color: var(--atlas-ink); }
+html[data-theme="dark"] ::selection { background: rgb(232 191 98 / 0.32); color: inherit; }
+html[data-theme="dark"] .site-footer { background-color: var(--atlas-plate); }
+/* The recommended plan keeps its ochre plate at night, so its type stays dark ink. */
+html[data-theme="dark"] [class*="plan"][data-available] { background: #e8cf8a; color: #142f28; }
+html[data-theme="dark"] [class*="plan"][data-available] :is(h3, p, li, span) { color: #142f28; }
+html[data-theme="dark"] [class*="plan"][data-available] [class*="badge"] { border-color: #142f28; }
+html[data-theme="dark"] .bg-white { background-color: rgb(var(--c-surface)); }
+html[data-theme="dark"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background-color: rgb(var(--c-surface)); color: rgb(var(--c-ink)); border-color: #3d4d43;
+}
+html[data-theme="dark"] select option { background: #16251f; color: #ece4cf; }
+html[data-theme="dark"] :where(input, textarea)::placeholder { color: #8f9a8e; }
+
+/* Muted ink on night paper: same rule as day, tuned for the dark canvas. */
+:where(html[data-theme="dark"]) :is(.text-ink\/40, .text-ink\/45, .text-ink\/50, .text-ink\/55, .text-ink\/60) { color: rgb(var(--c-ink) / 0.72); }
+
+/* Printed plates on the night desk: engravings and the district map stay paper,
+   slightly dimmed, so their dark ink lines remain legible. */
+html[data-theme="dark"] .district-map__stage { background-color: #d9d2bb; filter: brightness(.9); border-color: #6b6a55; }
+
+@media print {
+  html[data-theme="dark"] { color-scheme: light; }
+}
+
+/* Brand-coloured text links: the day teal is too dark on night paper. */
+html[data-theme="dark"] :is(.text-brand, .hover\:text-brand:hover) { color: #96dcc4; }

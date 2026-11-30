@@ -14,7 +14,7 @@
 .stack { display: grid; gap: .6rem; margin-top: 1.3rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1.3rem; }
 .action, .ghost { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 3rem; padding: .6rem 1rem; border: 1px solid var(--atlas-ink); font-size: .92rem; font-weight: 750; text-align: center; }
-.action { background: var(--atlas-ink); color: #fffbed; }
+.action { background: var(--atlas-ink); color: var(--atlas-on-ink); }
 .ghost { background: #fbf6e8; color: var(--atlas-ink); box-shadow: 2px 2px 0 var(--atlas-ink); }
 .action:disabled, .ghost:disabled { opacity: .65; }
 .textButton { display: inline-flex; align-items: center; min-height: 44px; margin-top: .4rem; font-size: .88rem; font-weight: 700; color: var(--atlas-ink); text-decoration: underline; text-underline-offset: .2em; }
@@ -34,7 +34,27 @@
 .loading { height: 12rem; }
 .wrap :is(a, button, input):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  .action:not(:disabled):hover { background: #1f4236; }
+  .action:not(:disabled):hover { background: var(--atlas-ink-hover); }
   .ghost:not(:disabled):hover { background: #efe9d3; }
 }
 @media (max-width: 480px) { .pair { grid-template-columns: 1fr; } }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .card { background: #17231f; border: 1px solid #485f57; }
+:global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .lead { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .small { color: #c6cbc7; }
+:global(:where(html[data-theme="dark"])) .ghost { background: #192722; }
+:global(:where(html[data-theme="dark"])) .danger { color: #d8bab6; }
+:global(:where(html[data-theme="dark"])) .divider { color: #c2c7c4; }
+:global(:where(html[data-theme="dark"])) .divider::before, :global(:where(html[data-theme="dark"])) .divider::after { border-top: 1px solid #59574c; }
+:global(:where(html[data-theme="dark"])) .field { border: 1px solid #5d5f54; background: #15221e; }
+:global(:where(html[data-theme="dark"])) .field::placeholder { color: #b9bdb9; }
+:global(:where(html[data-theme="dark"])) .error { background: #2c251f; color: #dac5c0; }
+:global(:where(html[data-theme="dark"])) .note { background: #2d2a1f; color: #d0d4d0; }
+:global(:where(html[data-theme="dark"])) .details { border-top: 1px solid #59574c; }
+:global(:where(html[data-theme="dark"])) .details dt { color: #c2c7c4; }
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .ghost:not(:disabled):hover { background: #2e2b20; }
+}
+/* @generated dark-theme:end */

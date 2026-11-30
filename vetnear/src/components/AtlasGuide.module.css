@@ -62,7 +62,7 @@
 .urgentRule { margin-top: 1rem; padding: .85rem 1rem; border-left: 4px solid #954438; background: #f2e4d8; color: #713428; font-size: .9rem; line-height: 1.55; }
 .paidSteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); margin-top: 1.1rem; }
 .paidSteps li { padding-top: .9rem; border-top: 1px solid var(--atlas-ink); }
-.paidSteps span { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--atlas-ink); font-family: var(--font-atlas-display); font-weight: 650; background: #f3dfa6; }
+.paidSteps span { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--atlas-ink); font-family: var(--font-atlas-display); font-weight: 650; background: #f3dfa6; color: var(--atlas-plate, #142f28); }
 .paidSteps h3 { margin-top: .6rem; font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; }
 .paidSteps p { margin-top: .35rem; color: #47584c; font-size: .9rem; line-height: 1.55; }
 @media (max-width: 760px) { .paid { grid-template-columns: 1fr; } }
@@ -91,9 +91,9 @@
 .impact > div { border: 1px solid #a3aa97; border-radius: 0; box-shadow: none; background: transparent; }
 .impact h2, .impact p[aria-hidden] { color: var(--atlas-ink); font-family: var(--font-atlas-display); }
 .impact ul { color: #47584c; }
-.join { display: grid; gap: 1.15rem; margin-top: 2rem; padding: clamp(1.2rem,3vw,2.2rem); background: var(--atlas-ink); color: #fff9e9; }
-.joinNote { margin-top: .6rem; color: #e2e8d7; font-size: .91rem; }
-.joinAction { justify-self: start; background: var(--atlas-ochre); color: var(--atlas-ink); }
+.join { display: grid; gap: 1.15rem; margin-top: 2rem; padding: clamp(1.2rem,3vw,2.2rem); background: var(--atlas-ink); color: var(--atlas-on-ink); }
+.joinNote { margin-top: .6rem; color: var(--atlas-on-ink); opacity: .86; font-size: .91rem; }
+.joinAction { justify-self: start; background: var(--atlas-ochre); color: var(--atlas-plate, #142f28); }
 .wrap :is(a,button,summary):focus-visible { outline: 2px solid #215b48; outline-offset: 3px; }
 .join .joinAction:focus-visible { outline-color: var(--atlas-ochre); }
 @media (hover: hover) {
@@ -118,3 +118,24 @@
   .clinicPrint { display: grid; place-items: center; position: absolute; top: 1.2rem; right: 0; width: 3.5rem; height: 3.5rem; background: var(--atlas-ochre); }
   .clinicPrint img { width: 3rem; height: 3rem; }
 }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .helpIntro p, :global(:where(html[data-theme="dark"])) .lead, :global(:where(html[data-theme="dark"])) .bodyCopy, :global(:where(html[data-theme="dark"])) .small, :global(:where(html[data-theme="dark"])) .disclaimer, :global(:where(html[data-theme="dark"])) .planNote { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .back { color: #ceded7; }
+:global(:where(html[data-theme="dark"])) .need { border-bottom: 1px solid #465d55; }
+:global(:where(html[data-theme="dark"])) .urgent { background: #2c251f; color: #dac5c0; }
+:global(:where(html[data-theme="dark"])) .answer { background: #17231f; border: 1px solid #485f57; }
+:global(:where(html[data-theme="dark"])) .note { background: #2e2b21; }
+:global(:where(html[data-theme="dark"])) .kicker { color: #ccd6cf; }
+:global(:where(html[data-theme="dark"])) .urgentRule { background: #2c251f; color: #dac5c0; }
+:global(:where(html[data-theme="dark"])) .paidSteps p { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .value { border-bottom: 1px solid #485f57; }
+:global(:where(html[data-theme="dark"])) .plan { background: #182521; }
+:global(:where(html[data-theme="dark"])) .features { border-top: 1px solid #5d5f54; }
+:global(:where(html[data-theme="dark"])) .impact > div { border: 1px solid #4a625a; }
+:global(:where(html[data-theme="dark"])) .impact ul { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .wrap :is(a,button,summary):focus-visible { outline: 2px solid #cbe0d9; }
+@media (hover: hover) {
+  :global(:where(html[data-theme="dark"])) .need:hover, :global(:where(html[data-theme="dark"])) .secondaryAction:hover { background-color: #2f2b21; }
+}
+/* @generated dark-theme:end */

@@ -18,7 +18,7 @@
 .empty h2 { font-family: var(--font-atlas-display); font-size: clamp(1.55rem, 3.4vw, 2.2rem); font-weight: 610; letter-spacing: -.035em; line-height: 1.12; }
 .empty p { margin-top: .7rem; max-width: 34rem; color: #47584c; line-height: 1.55; }
 .inkAction, .plate { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .55rem 1rem; border: 1px solid var(--atlas-ink); font-size: .9rem; font-weight: 720; }
-.inkAction { margin-top: 1.3rem; background: var(--atlas-ink); color: #fffbed; }
+.inkAction { margin-top: 1.3rem; background: var(--atlas-ink); color: var(--atlas-on-ink); }
 .plate { margin-top: .8rem; background: #fbf6e8; color: var(--atlas-ink); box-shadow: 2px 2px 0 var(--atlas-ink); }
 .textLink { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-top: .6rem; font-size: .88rem; font-weight: 750; color: var(--atlas-ink); text-decoration: underline; text-underline-offset: .2em; }
 .note { margin-top: 1.3rem; padding: .95rem 1.1rem; border-left: 3px solid #c9952c; background: #f3ebd2; color: #3e4a40; font-size: .9rem; line-height: 1.55; }
@@ -42,7 +42,23 @@
 
 @media (hover: hover) and (pointer: fine) {
   .heart:not([aria-pressed="true"]):hover { border-color: var(--atlas-ink); color: var(--atlas-ink); }
-  .inkAction:hover { background: #1f4236; }
+  .inkAction:hover { background: var(--atlas-ink-hover); }
   .plate:hover { background: #efe9d3; }
   .entry:hover, .textLink:hover { text-decoration: underline; text-underline-offset: .2em; }
 }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .back { color: #ceded7; }
+:global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .intro > p:not(.kicker) { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .small { color: #c6cbc7; }
+:global(:where(html[data-theme="dark"])) .count { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .empty p { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .plate { background: #192722; }
+:global(:where(html[data-theme="dark"])) .note { background: #2d2a1f; color: #d0d4d0; }
+:global(:where(html[data-theme="dark"])) .heart { border: 1px solid #5d5f54; background: #192722; color: #c2c7c4; }
+:global(:where(html[data-theme="dark"])) .favoriteError { background: #2c251f; color: #dac5c0; }
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .plate:hover { background: #2e2b20; }
+}
+/* @generated dark-theme:end */
