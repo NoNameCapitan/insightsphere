@@ -15,6 +15,13 @@ const CATEGORIES: { category: PlaceCategory; label: string; icon: string }[] = [
   { category: "pet_boarding", label: "Перетримка", icon: "boarding" },
 ];
 
+const QUICK: [string, string][] = [
+  ["/nearby?openNow=1", "Відкрито зараз"],
+  ["/nearby?category=vet_pharmacy", "Ветаптеки"],
+  ["/lost-found", "Загубилась тварина"],
+  ["/my-pets", "Медкартка"],
+];
+
 const categoryCounts = PLACES.reduce<Partial<Record<PlaceCategory, number>>>((counts, place) => {
   if (isSearchablePublicPlace(place) && !isDemoPlace(place)) {
     counts[place.category] = (counts[place.category] ?? 0) + 1;
@@ -63,6 +70,9 @@ export function HomeHero() {
             <input id="home-query" type="search" name="q" autoComplete="off" enterKeyHint="search" placeholder="Назва, вулиця або район…" />
             <button type="submit">Знайти <Arrow /></button>
           </form>
+          <nav className={styles.quick} aria-label="Швидкі сценарії">
+            {QUICK.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+          </nav>
 
         </div>
         <a href="#districts" className={styles.illustration} aria-label="Обрати район Києва">

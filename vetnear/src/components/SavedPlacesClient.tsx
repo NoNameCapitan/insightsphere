@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PlaceCard } from "@/components/PlaceCard";
+import { RecentPlaces } from "@/components/RecentPlaces";
 import { useFavoritePlaces } from "@/lib/favorites/useFavoritePlaces";
 import { favoritePlacesMessage, removeFavoritePlaces, resetFavoritePlaces } from "@/lib/favorites/store";
 import { PLACES } from "@/lib/data/places";
@@ -77,6 +78,7 @@ export function SavedPlacesClient() {
           <Link href="/nearby" className={styles.textLink}>Знайти ще місця <span aria-hidden>→</span></Link>
         </>
       )}
+      <RecentPlaces className={styles.recent} />
     </div>
   );
 }

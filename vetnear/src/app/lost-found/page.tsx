@@ -89,6 +89,11 @@ export default function LostFoundPage() {
         </details>
       </div>
 
+      <Link href="/lost-found/poster" className={styles.posterLink}>
+        <span><strong>Листівка A4 з відривними смужками</strong><small>Фото, прикмети й телефон на одному аркуші — плюс готовий текст для груп району</small></span>
+        <span aria-hidden="true">→</span>
+      </Link>
+
       <section className={styles.form} aria-label="Створити картку для поширення">
         <div className={styles.modes} role="group" aria-label="Тип картки">
           {(["lost", "found"] as const).map((m) => (
@@ -134,6 +139,7 @@ export default function LostFoundPage() {
             </div>
             {c.note && <p className={styles.cardText}>{c.note}</p>}
             <p className={styles.cardText}>Телефон: {c.contact}</p>
+            <Link href={`/lost-found/poster?card=${encodeURIComponent(c.id)}`} className={styles.cardPoster}>Зробити листівку для друку →</Link>
             <div className={styles.share}>
               <ShareRow
                 text={lostFoundShareText(c.mode, c.petName, districtLabel(c.district))}

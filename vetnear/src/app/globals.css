@@ -1608,6 +1608,8 @@ body { background: var(--atlas-paper); }
   section, article, header {
     break-inside: avoid;
   }
+  /* Pages with a printable sheet (lost-pet poster) print only that sheet. */
+  [data-print-hide], body:has([data-print-sheet]) :is(.tabbar, .skip-link) { display: none !important; }
 }
 
 /* Generated A–J visual assets — layered motion system.

@@ -1,0 +1,27 @@
+/* Recently viewed: a row of index slips, scrolls sideways on phones. */
+.section { color: var(--atlas-ink); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: .6rem; border-bottom: 1px solid var(--atlas-ink); }
+.head h2 { font-family: var(--font-atlas-display); font-size: clamp(1.35rem, 3vw, 1.8rem); font-weight: 620; letter-spacing: -.035em; }
+.clear { min-height: 44px; padding-inline: .3rem; font-size: .82rem; font-weight: 700; color: #47584c; text-decoration: underline; text-underline-offset: .18em; }
+.list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(13rem, 1fr); gap: .7rem; margin-top: .8rem; overflow-x: auto; padding-bottom: .4rem; scroll-snap-type: x mandatory; }
+.list li { scroll-snap-align: start; }
+.item {
+  display: grid; gap: .2rem; height: 100%; padding: .8rem .9rem; border: 1px solid #a9b0a0; border-top: 3px double var(--atlas-ink);
+  background: #fffaf0; color: var(--atlas-ink);
+}
+.item small { font-size: .66rem; font-weight: 760; letter-spacing: .1em; text-transform: uppercase; color: #3d5146; }
+.item strong { font-family: var(--font-atlas-display); font-size: 1.08rem; font-weight: 620; line-height: 1.15; letter-spacing: -.015em; }
+.item span { font-size: .8rem; color: #56635a; line-height: 1.35; }
+.section :is(a, button):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .item:hover { background: #efe9d3; border-color: var(--atlas-ink); } }
+@media (min-width: 900px) { .list { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; } }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .clear { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .item { border: 1px solid #485f57; background: #17231f; }
+:global(:where(html[data-theme="dark"])) .item small { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .item span { color: #c2c7c4; }
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .item:hover { background: #2e2b20; }
+}
+/* @generated dark-theme:end */

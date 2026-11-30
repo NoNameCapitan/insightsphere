@@ -1,0 +1,38 @@
+/* Phone crib sheet: a folded index card with ink rules. */
+.sheet { margin-top: .8rem; border: 1px solid var(--atlas-ink); background: #fffaf0; color: var(--atlas-ink); }
+.summary {
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 3.2rem; padding: .7rem .9rem;
+  cursor: pointer; list-style: none;
+}
+.summary::-webkit-details-marker { display: none; }
+.summary::after { content: "+"; flex: none; font-size: 1.3rem; line-height: 1; }
+.sheet[open] > .summary::after { content: "–"; }
+.summary strong { display: block; font-family: var(--font-atlas-display); font-size: 1.12rem; font-weight: 640; letter-spacing: -.02em; }
+.summary small { display: block; margin-top: .15rem; font-size: .8rem; color: #47584c; }
+.lines { margin: 0 .9rem; border-top: 3px double var(--atlas-ink); }
+.lines > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .6rem; padding: .5rem 0; border-bottom: 1px solid #c6c2a8; font-size: .86rem; line-height: 1.4; }
+.lines dt { font-weight: 750; }
+.lines dd { color: #6a7468; font-style: italic; }
+.lines > div[data-known] dd { color: var(--atlas-ink); font-style: normal; font-weight: 600; }
+.subhead { margin: .9rem .9rem .3rem; font-size: .68rem; font-weight: 780; letter-spacing: .12em; text-transform: uppercase; color: #3d5146; }
+.list { margin: 0 .9rem; display: grid; gap: .3rem; font-size: .86rem; line-height: 1.45; color: #33463b; }
+.list li { position: relative; padding-left: 1rem; }
+.list li::before { content: "—"; position: absolute; left: 0; }
+.copy {
+  margin: 1rem .9rem 0; min-height: 44px; width: calc(100% - 1.8rem); border: 1px solid var(--atlas-ink);
+  background: var(--atlas-ink); color: var(--atlas-on-ink); font-size: .9rem; font-weight: 750;
+}
+.fine { margin: .6rem .9rem .9rem; font-size: .76rem; color: #56635a; }
+.sheet :is(summary, button):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .copy:hover { background: var(--atlas-ink-hover); } }
+@media (max-width: 420px) { .lines > div { grid-template-columns: 1fr; gap: .1rem; } }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .sheet { background: #17231f; }
+:global(:where(html[data-theme="dark"])) .summary small { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .lines > div { border-bottom: 1px solid #555345; }
+:global(:where(html[data-theme="dark"])) .lines dd { color: #b9bdb9; }
+:global(:where(html[data-theme="dark"])) .subhead { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .list { color: #d3dad6; }
+:global(:where(html[data-theme="dark"])) .fine { color: #c2c7c4; }
+/* @generated dark-theme:end */

@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useGeolocation as useGeo } from "@/hooks/useGeolocation";
+import { CallScript } from "@/components/CallScript";
 import { ActivePetSelector } from "@/components/ActivePetSelector";
 import { FiltersBar } from "@/components/Filters";
 import { GeoFallback } from "@/components/GeoFallback";
@@ -255,6 +256,7 @@ export function NearbyClient() {
         {urgentIntent && !filters.emergency ? "Прийом у звичайних ветклініках потребує підтвердження. " : ""}
         Перед виїздом уточніть, чи приймає лікар зараз.
       </p>
+      <CallScript pet={pet} />
     </div>
   );
 

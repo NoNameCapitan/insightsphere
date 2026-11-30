@@ -125,6 +125,7 @@ export default function PetDetailPage() {
           <button type="button" onClick={() => { void shareRecord(); }} className="btn btn-ghost py-2.5 text-sm">{shared ? "Скопійовано" : "Поділитися"}</button>
           <button type="button" onClick={() => window.print()} className="btn btn-ghost py-2.5 text-sm">Експорт PDF</button>
         </div>
+        <Link href={`/lost-found/poster?pet=${encodeURIComponent(pet.id)}`} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-emergency-700 underline-offset-4 hover:underline print:hidden">Тварина загубилась? Зробити листівку для пошуку →</Link>
       </header>
 
       <section className="mt-4 rounded-3xl border border-brand-100 bg-white p-4 sm:p-5">

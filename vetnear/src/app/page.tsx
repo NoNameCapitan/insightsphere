@@ -5,14 +5,18 @@ import { FounderNote } from "@/components/FounderNote";
 import { HomeDistricts } from "@/components/HomeDistricts";
 import { HomeHero, HomeServices } from "@/components/HomeHero";
 import { HomeUpdatesStrip } from "@/components/HomeUpdatesStrip";
+import { RecentPlaces } from "@/components/RecentPlaces";
+import { WelcomeGuide } from "@/components/WelcomeGuide";
 import styles from "@/components/Home.module.css";
 
 export default function HomePage() {
   return (
     <>
       <HomeHero />
+      <div className={styles.wrap}><WelcomeGuide /></div>
       <EmergencyReadinessRail />
       <HomeServices />
+      <div className={styles.wrap}><RecentPlaces className={styles.recent} /></div>
       <HomeDistricts />
       <HomeUpdatesStrip />
 

@@ -21,6 +21,7 @@ import { placeJsonLd, SITE } from "@/lib/seo";
 import { computeBadges } from "@/lib/trust";
 import { isAlertRelevantClinic } from "@/lib/safety/placeAvailability";
 import type { PlaceWithDistance } from "@/lib/types";
+import { RecentPlaceRecorder } from "@/components/RecentPlaces";
 
 const DAY_LABELS = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 
@@ -89,6 +90,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
   return (
     <article className={styles.profile}>
       <JsonLd data={placeJsonLd(place)} />
+      <RecentPlaceRecorder place={{ id: place.id, slug: place.slug, name: place.name, category: place.category, address: place.address ?? "" }} />
 
       <Link href="/nearby" className={styles.backLink}>
         ← Пошук поруч

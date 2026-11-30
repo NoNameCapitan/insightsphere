@@ -47,6 +47,8 @@
   .entry:hover, .textLink:hover { text-decoration: underline; text-underline-offset: .2em; }
 }
 
+.recent { margin-top: 2.4rem; }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .back { color: #ceded7; }
 :global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }

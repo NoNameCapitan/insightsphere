@@ -1,0 +1,39 @@
+/* First-visit guide: three numbered columns printed on the atlas page. */
+.guide {
+  margin-top: clamp(1.4rem, 3vw, 2.4rem); padding: clamp(1rem, 2.6vw, 1.6rem);
+  border: 1px solid var(--atlas-ink); border-top: 4px double var(--atlas-ink); background: #fffaf0; color: var(--atlas-ink);
+}
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; }
+.kicker { font-size: .68rem; font-weight: 780; letter-spacing: .14em; text-transform: uppercase; color: #3d5146; }
+.head h2 { font-family: var(--font-atlas-display); font-size: clamp(1.5rem, 3.4vw, 2.1rem); font-weight: 620; letter-spacing: -.04em; line-height: 1.05; }
+.head h2 em { font-weight: 480; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 2.4vw, 1.6rem); margin-top: 1rem; }
+.steps li { display: grid; align-content: start; gap: .35rem; padding-top: .7rem; border-top: 1px solid var(--atlas-ink); }
+.number {
+  display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--atlas-ink);
+  background: #f3dfa6; color: var(--atlas-plate, #142f28); font-family: var(--font-atlas-display); font-weight: 650;
+}
+.steps li[data-urgent] .number { background: #8a3427; color: #fffdf7; border-color: #8a3427; }
+.steps h3 { margin-top: .2rem; font-family: var(--font-atlas-display); font-size: 1.15rem; font-weight: 620; letter-spacing: -.02em; }
+.steps p { font-size: .88rem; line-height: 1.5; color: #47584c; }
+.link { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-size: .9rem; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
+.steps li[data-urgent] .link { color: #8a3427; }
+.dismiss { margin-top: .6rem; min-height: 44px; padding: .4rem 1rem; border: 1px solid var(--atlas-ink); background: transparent; font-size: .88rem; font-weight: 700; color: var(--atlas-ink); }
+.guide :is(a, button):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .dismiss:hover { background: #efe9d3; } }
+@media (max-width: 760px) {
+  .steps { grid-template-columns: 1fr; gap: .4rem; }
+  .steps li { grid-template-columns: 2.4rem minmax(0, 1fr); column-gap: .6rem; }
+  .steps li > :not(.number) { grid-column: 2; }
+  .number { grid-row: 1 / span 3; }
+}
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .guide { background: #17231f; }
+:global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .steps p { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .steps li[data-urgent] .link { color: #d8bab6; }
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .dismiss:hover { background: #2e2b20; }
+}
+/* @generated dark-theme:end */

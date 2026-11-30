@@ -261,6 +261,16 @@
   .illustration img { object-position: 50% 33%; }
 }
 
+.recent { display: block; margin-top: clamp(1.75rem, 4vw, 3rem); }
+
+.quick { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
+.quick a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: .3rem .8rem; border: 1px solid #a3a68d;
+  background: #fbf6e8; color: var(--atlas-ink); font-size: .84rem; font-weight: 700;
+}
+.quick a:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .quick a:hover { border-color: var(--atlas-ink); background: #efe9d3; } }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .wrap { --ink: #e0ecea; --paper: #1a2823; --secondary: #c7cdca; --rule: #4f6860; }
 :global(:where(html[data-theme="dark"])) .kicker { color: #ccd4d0; }
@@ -275,4 +285,8 @@
   :global(:where(html[data-theme="dark"])) .service:hover { background: #2b2a22; }
 }
 :global(:where(html[data-theme="dark"])) .districtPanel :global(.district-map__compass) { color: #d6cdbf; background: #312d22; }
+:global(:where(html[data-theme="dark"])) .quick a { border: 1px solid #5d5f54; background: #192722; }
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .quick a:hover { background: #2e2b20; }
+}
 /* @generated dark-theme:end */

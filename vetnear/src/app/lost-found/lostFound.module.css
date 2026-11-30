@@ -67,6 +67,16 @@
 }
 .note { margin-top: 1.4rem; }
 
+/* Poster entry: a printed index line, not a banner. */
+.posterLink {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; padding: 1rem 1.1rem;
+  border: 1px solid var(--atlas-ink); background: #fbf6e8; color: var(--atlas-ink); box-shadow: 2px 2px 0 var(--atlas-ink);
+}
+.posterLink strong { display: block; font-family: var(--font-atlas-display); font-size: 1.15rem; font-weight: 620; letter-spacing: -.02em; }
+.posterLink small { display: block; margin-top: .2rem; color: #47584c; font-size: .86rem; line-height: 1.45; }
+.posterLink > span:last-child { font-size: 1.3rem; }
+.cardPoster { display: inline-flex; align-items: center; min-height: 44px; margin-top: .3rem; font-size: .88rem; font-weight: 720; color: #1f4f3e; text-decoration: underline; text-underline-offset: .18em; }
+
 /* Cards: printed slips; "lost" carries the brick rule, "found" the pine one. */
 .cards { display: grid; gap: .8rem; margin-top: 1.4rem; }
 .card { padding: 1rem 1.1rem; background: #fffaf0; border: 1px solid #a9b0a0; border-left: 4px solid #285241; }
@@ -86,7 +96,7 @@
 .wrap :is(a, button, summary):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 3px; }
 
 @media (hover: hover) and (pointer: fine) {
-  .plate:hover { background: #efe9d3; }
+  .plate:hover, .posterLink:hover { background: #efe9d3; }
   .inkAction:hover, .submit:hover { background: var(--atlas-ink-hover); }
   .mode:not([aria-pressed="true"]):hover { background: #efe9d3; }
 }
@@ -108,13 +118,16 @@
 :global(:where(html[data-theme="dark"])) .field { border: 1px solid #5d5f54; background: #15221e; }
 :global(:where(html[data-theme="dark"])) .field::placeholder { color: #b9bdb9; }
 :global(:where(html[data-theme="dark"])) .error { color: #d8bab6; }
+:global(:where(html[data-theme="dark"])) .posterLink { background: #192722; }
+:global(:where(html[data-theme="dark"])) .posterLink small { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .cardPoster { color: #d0e2dc; }
 :global(:where(html[data-theme="dark"])) .card { background: #17231f; border: 1px solid #485f57; }
 :global(:where(html[data-theme="dark"])) .badge { color: #ceded7; }
 :global(:where(html[data-theme="dark"])) .card[data-mode="lost"] .badge { color: #d8bab6; }
 :global(:where(html[data-theme="dark"])) .meta { color: #c2c7c4; }
 :global(:where(html[data-theme="dark"])) .cardText { color: #d0d4d0; }
 @media (hover: hover) and (pointer: fine) {
-  :global(:where(html[data-theme="dark"])) .plate:hover { background: #2e2b20; }
+  :global(:where(html[data-theme="dark"])) .plate:hover, :global(:where(html[data-theme="dark"])) .posterLink:hover { background: #2e2b20; }
   :global(:where(html[data-theme="dark"])) .mode:not([aria-pressed="true"]):hover { background: #2e2b20; }
 }
 /* @generated dark-theme:end */
