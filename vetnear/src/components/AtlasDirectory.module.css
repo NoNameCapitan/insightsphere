@@ -243,6 +243,11 @@
   .urgentNote { padding: .5rem .6rem; }
   .urgentNote h2 { font-size: .96rem; }
   .urgentNote p { font-size: .84rem; line-height: 1.35; }
+  /* One running paragraph instead of a heading block: saves a line on phones. */
+  .directory[data-urgent="true"] .urgentNote > :is(h2, p) { display: inline; font-size: .84rem; line-height: 1.35; }
+  .directory[data-urgent="true"] .resultCount { flex-wrap: nowrap; padding-block: .45rem .4rem; }
+  .directory[data-urgent="true"] .resultCount > p { font-size: .9rem; }
+  .directory[data-urgent="true"] .resultCount > span { font-size: .72rem; white-space: nowrap; }
 }
 @media (min-width: 880px) {
   .searchRail .urgentNote { background: transparent; padding: 0 0 .9rem; border-left: 0; border-bottom: 1px solid #ad8372; }

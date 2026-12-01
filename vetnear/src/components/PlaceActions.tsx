@@ -5,10 +5,14 @@ import { SocialRow } from "@/components/SocialRow";
 import { track } from "@/lib/analytics";
 import { reportLead } from "@/lib/leads/report";
 import { googleMapsRoute } from "@/lib/maps";
-import { getActivePetId } from "@/lib/pets/store";
+import { feedback } from "@/lib/feedback";
+import { useTravelMode } from "@/lib/route/travelMode";
+import { TravelModeSwitch } from "@/components/TravelModeSwitch";
+import { getActivePet, getActivePetId } from "@/lib/pets/store";
+import { CallScript } from "@/components/CallScript";
 import { createRequest } from "@/lib/requests/store";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
-import type { Place } from "@/lib/types";
+import type { PetProfile, Place } from "@/lib/types";
 import { AtlasActionIcon } from "./AtlasRecordArt";
 import styles from "./AtlasDirectory.module.css";
 import { useKyivAlert } from "@/hooks/useKyivAlert";
@@ -27,6 +31,20 @@ function ClinicActions({ place }: { place: Place }) {
 
 function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null }) {
   const noteId = useId();
+  const [travelMode] = useTravelMode();
+  const isClinic = place.category === "veterinary_clinic" || place.category === "emergency_vet";
+  const [pet, setPet] = useState<PetProfile | null>(null);
+  useEffect(() => { if (isClinic) setPet(getActivePet()); }, [isClinic]);
+  const onCall = () => {
+    track("call_clicked", { placeId: place.id });
+    reportLead(place.id, "call");
+    if (place.phone) feedback.call(place.name, place.phone);
+  };
+  const onRoute = () => {
+    track("route_clicked", { placeId: place.id, mode: travelMode });
+    reportLead(place.id, "route");
+    feedback.route(travelMode);
+  };
   const quickActions = useRef<HTMLDivElement>(null);
   const [showDock, setShowDock] = useState(false);
   useEffect(() => {
@@ -69,29 +87,25 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
       <div ref={quickActions} className={styles.quickActions}>
         {place.phone && <a
           href={`tel:${place.phone}`}
-          onClick={() => {
-            track("call_clicked", { placeId: place.id });
-            reportLead(place.id, "call");
-          }}
+          onClick={onCall}
           className="btn btn-brand min-w-0 px-2 text-sm sm:text-base"
         >
           <AtlasActionIcon name="phone" />
           Зателефонувати
         </a>}
         {blocked ? <span aria-disabled="true" aria-describedby={noteId} className="btn bg-ink/5 text-ink/75">Маршрут недоступний</span> : <a
-          href={googleMapsRoute(place)}
+          href={googleMapsRoute(place, null, travelMode)}
           aria-describedby={note ? noteId : undefined}
           {...EXTERNAL_LINK_PROPS}
-          onClick={() => {
-            track("route_clicked", { placeId: place.id });
-            reportLead(place.id, "route");
-          }}
+          onClick={onRoute}
           className={place.phone ? "btn btn-ghost min-w-0 px-2 text-sm sm:text-base" : "btn btn-brand"}
         >
           <AtlasActionIcon name="route" />
           Маршрут
         </a>}
       </div>
+      {!blocked && <TravelModeSwitch />}
+      {isClinic && place.phone && <CallScript pet={pet} />}
 
       {(website || email) && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
@@ -145,17 +159,17 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
         <div className="mx-auto flex max-w-3xl gap-2">
           {place.phone && <a
             href={`tel:${place.phone}`}
-            onClick={() => reportLead(place.id, "call")}
+            onClick={onCall}
             className="btn btn-brand min-h-11 min-w-0 flex-1 px-2 py-2.5 text-sm"
           >
             <AtlasActionIcon name="phone" />
             Зателефонувати
           </a>}
           {blocked ? <span aria-disabled="true" aria-describedby={noteId} className="btn flex-1 bg-ink/5 py-2.5 text-ink/75">Маршрут недоступний</span> : <a
-            href={googleMapsRoute(place)}
+            href={googleMapsRoute(place, null, travelMode)}
             aria-describedby={note ? noteId : undefined}
             {...EXTERNAL_LINK_PROPS}
-            onClick={() => reportLead(place.id, "route")}
+            onClick={onRoute}
             className={`btn min-h-11 min-w-0 flex-1 px-2 py-2.5 text-sm ${place.phone ? "btn-ghost" : "btn-brand"}`}
           >
             <AtlasActionIcon name="route" />

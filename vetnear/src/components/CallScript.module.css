@@ -27,6 +27,15 @@
 @media (hover: hover) and (pointer: fine) { .copy:hover { background: var(--atlas-ink-hover); } }
 @media (max-width: 420px) { .lines > div { grid-template-columns: 1fr; gap: .1rem; } }
 
+/* Compact: in urgent mode on phones the sheet folds into one quiet row so the
+   first clinic's call button stays above the tab bar. */
+@media (max-width: 679px) {
+  .sheet[data-compact] { margin-top: .5rem; }
+  .sheet[data-compact] > .summary { min-height: 2.75rem; padding: .4rem .7rem; }
+  .sheet[data-compact] > .summary strong { font-size: .98rem; }
+  .sheet[data-compact]:not([open]) > .summary small { display: none; }
+}
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .sheet { background: #17231f; }
 :global(:where(html[data-theme="dark"])) .summary small { color: #c9cfca; }

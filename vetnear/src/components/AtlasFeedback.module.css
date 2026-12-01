@@ -1,0 +1,27 @@
+/* A printed slip that slides up above the tab bar: ink plate, ochre rule. */
+.region {
+  position: fixed; z-index: 60; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--mobile-nav-height, calc(57px + env(safe-area-inset-bottom))) + .75rem);
+  width: min(calc(100% - 2rem), 26rem); pointer-events: none;
+}
+.slip {
+  --dark-keep: 1;
+  position: relative; padding: .75rem 2.6rem .75rem 1rem; pointer-events: auto;
+  background: var(--atlas-plate, #142f28); color: #fffbed; border-top: 3px solid var(--atlas-ochre, #edc469);
+  box-shadow: 0 10px 28px rgb(10 20 17 / .28);
+  animation: rise .22s ease-out;
+}
+.text { --dark-keep: 1; font-family: var(--font-atlas-display); font-size: 1.02rem; font-weight: 640; letter-spacing: -.01em; color: #fffbed; }
+.detail { --dark-keep: 1; margin-top: .15rem; font-size: .82rem; line-height: 1.4; color: #e2e8d7; font-variant-numeric: tabular-nums; }
+.close {
+  --dark-keep: 1;
+  position: absolute; top: .25rem; right: .25rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem;
+  font-size: 1.3rem; line-height: 1; color: #e2e8d7; background: transparent;
+}
+.close:focus-visible { outline: 2px solid var(--atlas-ochre, #edc469); outline-offset: -2px; }
+@keyframes rise { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slip { animation: none; } }
+@media (min-width: 640px) { .region { bottom: 1.5rem; left: 1.5rem; transform: none; } }
+@media print { .region { display: none; } }
+/* At night the slip is a lighter plate than the paper, so it still reads as a separate sheet. */
+:global(:where(html[data-theme="dark"])) .slip { --dark-keep: 1; background: #22392f; box-shadow: 0 10px 28px rgb(0 0 0 / .5); }

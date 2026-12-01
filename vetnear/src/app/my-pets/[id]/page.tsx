@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CallScript } from "@/components/CallScript";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -133,6 +134,8 @@ export default function PetDetailPage() {
         {upcoming.length > 0 && <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm print:hidden"><button type="button" onClick={addToCalendar} className="font-semibold text-brand hover:underline">Додати в календар</button><Link href="/nearby?category=veterinary_clinic" className="font-semibold text-brand hover:underline">Знайти клініку поруч</Link></div>}
         <Link href={`/my-pets/${pet.id}/records/new`} className="btn btn-brand mt-4 w-full py-3 print:hidden">Додати запис</Link>
       </section>
+
+      <div className="print:hidden"><CallScript pet={pet} /></div>
 
       <nav className={`${styles.recordNav} print:hidden`} aria-label="Розділи медкартки">
         {sections.map((item) => <button key={item.tab} type="button" aria-pressed={tab === item.tab} onClick={() => setTab(tab === item.tab ? "Огляд" : item.tab)} className={`pet-record-card rounded-2xl border bg-white p-3 text-left ${tab === item.tab ? "border-brand ring-1 ring-brand/20" : "border-brand-100"}`}><span className={styles.tabName}>{item.tab}</span><span className="block text-[11px] text-ink/45">{item.note}</span></button>)}

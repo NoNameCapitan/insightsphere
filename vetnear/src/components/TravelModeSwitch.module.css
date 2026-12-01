@@ -1,0 +1,18 @@
+/* Three printed tabs under the route button. */
+.switch { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0; font-size: .82rem; color: var(--atlas-ink); }
+.label { display: inline-flex; align-items: center; margin-right: .5rem; font-weight: 700; color: #47584c; }
+.option {
+  min-height: 40px; padding: .3rem .75rem; border: 1px solid #a3a68d; background: transparent; color: var(--atlas-ink); font-weight: 650;
+}
+.option + .option { border-left: 0; }
+.option[aria-pressed="true"] { background: var(--atlas-ink); border-color: var(--atlas-ink); color: var(--atlas-on-ink); }
+.option:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; position: relative; z-index: 1; }
+@media (hover: hover) and (pointer: fine) { .option:not([aria-pressed="true"]):hover { background: #efe9d3; } }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .label { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .option { border: 1px solid #5d5f54; }
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .option:not([aria-pressed="true"]):hover { background: #2e2b20; }
+}
+/* @generated dark-theme:end */

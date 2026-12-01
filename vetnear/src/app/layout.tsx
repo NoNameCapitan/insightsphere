@@ -16,6 +16,7 @@ import { AccountLink } from "@/components/account/AccountLink";
 import { HeaderNav } from "@/components/HeaderNav";
 import { TabBar } from "@/components/TabBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { AtlasFeedback } from "@/components/AtlasFeedback";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -169,6 +170,7 @@ export default function RootLayout({
         <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
         <TabBar />
+        <AtlasFeedback />
         <ServiceWorkerRegister />
       </body>
     </html>

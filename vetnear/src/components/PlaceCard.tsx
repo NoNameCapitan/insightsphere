@@ -14,6 +14,8 @@ import { shouldLabelAsPromoted } from "@/lib/places/tier";
 import { formatDistance, getOpenNowStatus } from "@/lib/distance";
 import { ANIMAL_LABELS, CATEGORY_LABELS, districtLabel } from "@/lib/labels";
 import { googleMapsRoute } from "@/lib/maps";
+import { feedback } from "@/lib/feedback";
+import { useTravelMode } from "@/lib/route/travelMode";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
 import { computeBadges } from "@/lib/trust";
 import { availabilityDuringAlert } from "@/lib/safety/placeAvailability";
@@ -52,6 +54,7 @@ export function PlaceCard({
   const promoted = shouldLabelAsPromoted(place, { emergency: emergencyMode });
   // Compute open-now after mount to avoid hydration mismatch.
   const [open, setOpen] = useState<boolean | null>(null);
+  const [travelMode] = useTravelMode();
   useEffect(() => setOpen(getOpenNowStatus(place)), [place]);
 
   const website = safeUrl(place.website);
@@ -143,6 +146,7 @@ export function PlaceCard({
           onClick={() => {
             track("call_clicked", { placeId: place.id });
             if (publicSlug) reportLead(place.id, "call");
+            feedback.call(place.name, place.phone!);
           }}
           className="btn btn-brand min-h-11 min-w-0 px-1.5 py-2 text-[13px] sm:text-sm"
         >
@@ -159,12 +163,13 @@ export function PlaceCard({
           </span>
         ) : (
           <a
-            href={googleMapsRoute(place, origin)}
+            href={googleMapsRoute(place, origin, travelMode)}
             aria-label={`Маршрут до ${place.name}`}
             {...EXTERNAL_LINK_PROPS}
             onClick={() => {
-              track("route_clicked", { placeId: place.id });
+              track("route_clicked", { placeId: place.id, mode: travelMode });
               if (publicSlug) reportLead(place.id, "route");
+              feedback.route(travelMode);
             }}
             className={`btn min-h-11 min-w-0 px-1.5 py-2 text-[13px] sm:text-sm ${place.phone ? "btn-ghost" : "btn-brand"}`}
           >

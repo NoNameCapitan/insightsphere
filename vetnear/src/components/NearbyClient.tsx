@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useGeolocation as useGeo } from "@/hooks/useGeolocation";
 import { CallScript } from "@/components/CallScript";
+import { TravelModeSwitch } from "@/components/TravelModeSwitch";
 import { ActivePetSelector } from "@/components/ActivePetSelector";
 import { FiltersBar } from "@/components/Filters";
 import { GeoFallback } from "@/components/GeoFallback";
@@ -246,17 +247,18 @@ export function NearbyClient() {
       <div className="mt-2.5 empty:hidden">
         <ActivePetSelector onChange={setPet} hideWhenEmpty />
       </div>
+      <TravelModeSwitch className="mt-3" />
     </>
   );
 
   const urgencyNote = emergencyMode && (
     <div className={styles.urgentNote}>
-      <h2 className="font-semibold">Спочатку зателефонуйте у клініку</h2>
+      <h2 className="font-semibold">Спочатку зателефонуйте у клініку.</h2>{" "}
       <p className="mt-1 text-sm leading-5">
         {urgentIntent && !filters.emergency ? "Прийом у звичайних ветклініках потребує підтвердження. " : ""}
         Перед виїздом уточніть, чи приймає лікар зараз.
       </p>
-      <CallScript pet={pet} />
+      <CallScript pet={pet} compact />
     </div>
   );
 

@@ -6,7 +6,7 @@ import type { PetProfile } from "@/lib/types";
 import styles from "./CallScript.module.css";
 
 /** Crib sheet for the call to a clinic in urgent mode. Uses the active medical card when there is one. */
-export function CallScript({ pet, defaultOpen = false }: { pet: PetProfile | null; defaultOpen?: boolean }) {
+export function CallScript({ pet, defaultOpen = false, compact = false }: { pet: PetProfile | null; defaultOpen?: boolean; compact?: boolean }) {
   const lines = buildCallScript(pet);
   const [copied, setCopied] = useState(false);
 
@@ -21,7 +21,7 @@ export function CallScript({ pet, defaultOpen = false }: { pet: PetProfile | nul
   };
 
   return (
-    <details className={styles.sheet} open={defaultOpen}>
+    <details className={styles.sheet} open={defaultOpen} data-compact={compact || undefined}>
       <summary className={styles.summary}>
         <span><strong>Що сказати по телефону</strong><small>{pet ? `Дані з медкартки «${pet.name}» уже підставлені` : "Шпаргалка, щоб нічого не забути"}</small></span>
       </summary>
