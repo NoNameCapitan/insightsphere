@@ -4,6 +4,7 @@ import { PlaceCardStatic } from "@/components/PlaceCardStatic";
 import { t } from "@/lib/i18n";
 import { itemListJsonLd, SITE } from "@/lib/seo";
 import type { Place } from "@/lib/types";
+import { URGENT_TRANSITION } from "@/lib/motion";
 
 /**
  * Reusable, statically-rendered landing layout for the SEO pages. It lists a
@@ -45,6 +46,7 @@ export function Landing({
         <Link
           href={ctaHref}
           className={`btn ${emergencyMode ? "btn-emergency" : "btn-brand"}`}
+          transitionTypes={emergencyMode ? URGENT_TRANSITION : undefined}
         >
           {ctaLabel}
         </Link>

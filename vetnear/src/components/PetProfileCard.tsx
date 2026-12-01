@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import Image from "next/image";
 import { ANIMAL_LABELS } from "@/lib/labels";
 import styles from "./PetAtlas.module.css";
@@ -33,9 +34,11 @@ export function PetProfileCard({ pet, active }: { pet: PetProfile; active?: bool
   return (
     <article className={styles.petCard}>
       <div className={styles.cardIdentity}>
-        <div className={styles.portrait}>
-          {pet.photoUrl ? <Image unoptimized src={pet.photoUrl} alt={`Фото тварини ${pet.name}`} width={88} height={88} /> : <span aria-hidden="true">{Array.from(pet.name.trim())[0]}</span>}
-        </div>
+        <ViewTransition name={`pet-portrait-${pet.id}`} share="morph" default="none">
+          <div className={styles.portrait}>
+            {pet.photoUrl ? <Image unoptimized src={pet.photoUrl} alt={`Фото тварини ${pet.name}`} width={88} height={88} /> : <span aria-hidden="true">{Array.from(pet.name.trim())[0]}</span>}
+          </div>
+        </ViewTransition>
         <div>
           {pet.sharedRole ? <span className={sharing.seal}>Спільна · {ROLE_LABEL[pet.sharedRole]}</span> : active && <p className={styles.active}>Активна картка</p>}
           <h2>{pet.name}</h2>
@@ -49,7 +52,7 @@ export function PetProfileCard({ pet, active }: { pet: PetProfile; active?: bool
       </div>
       <div className={styles.cardFoot}>
         <div className={styles.progress}><progress value={progress} max={100} aria-label="Заповнення картки" /><span>Картка {progress}%</span></div>
-        <Link href={`/my-pets/${pet.id}`} className={styles.textLink}>Відкрити медкартку <span aria-hidden="true">→</span></Link>
+        <Link href={`/my-pets/${pet.id}`} className={styles.textLink} data-press>Відкрити медкартку <span aria-hidden="true">→</span></Link>
       </div>
     </article>
   );

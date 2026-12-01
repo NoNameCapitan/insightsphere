@@ -1,0 +1,334 @@
+/* VetNear motion — the atlas in movement.
+   Paper and ink have depth: pages recede into the paper and rise out of it,
+   sections are printed onto the sheet as you reach them, every control
+   answers a touch at once. Three rules hold everywhere:
+     1. urgent navigation never waits on decoration (page-cut, < 100 ms);
+     2. prefers-reduced-motion turns all of it off;
+     3. only transform / opacity / clip-path move, so scrolling stays smooth. */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-press: cubic-bezier(0.3, 0.7, 0.4, 1);
+  --ease-swing: cubic-bezier(0.37, 0, 0.63, 1);
+  --dur-press: 140ms;
+  --dur-quick: 220ms;
+  --dur-base: 420ms;
+  --dur-scene: 900ms;
+  interpolate-size: allow-keywords;
+}
+
+/* ── Page transitions (React <ViewTransition> in app/template.tsx) ───────── */
+
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(root) {
+  animation-duration: 260ms;
+}
+
+/* The header and the tab bar are the fixed points of the map: they never move. */
+.site-header {
+  view-transition-name: site-header;
+}
+.tabbar {
+  view-transition-name: site-tabbar;
+}
+::view-transition-group(site-header),
+::view-transition-group(site-tabbar) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header),
+::view-transition-old(site-tabbar) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(site-tabbar) {
+  animation: none;
+}
+
+/* Forward: the old sheet sinks into the paper, the new one rises out of the light. */
+::view-transition-old(.page) {
+  transform-origin: 50% 40vh;
+  animation: 260ms var(--ease-in) both page-recede;
+}
+::view-transition-new(.page) {
+  transform-origin: 50% 40vh;
+  animation: 620ms var(--ease-out) 110ms both page-rise;
+}
+/* Back: the sheet lifts towards the reader, the previous one settles back. */
+::view-transition-old(.page-back) {
+  transform-origin: 50% 40vh;
+  animation: 240ms var(--ease-in) both page-lift;
+}
+::view-transition-new(.page-back) {
+  transform-origin: 50% 40vh;
+  animation: 560ms var(--ease-out) 90ms both page-settle;
+}
+/* Urgent: a clean cut. */
+::view-transition-old(.page-cut) {
+  animation: 80ms linear both fade-out;
+}
+::view-transition-new(.page-cut) {
+  animation: 80ms linear both fade-in;
+}
+
+@keyframes page-recede {
+  to { opacity: 0; transform: scale(0.955) translateY(-12px); filter: blur(5px) saturate(0.6); }
+}
+@keyframes page-rise {
+  from { opacity: 0; transform: scale(1.035) translateY(28px); filter: blur(7px); }
+}
+@keyframes page-lift {
+  to { opacity: 0; transform: scale(1.04) translateY(18px); filter: blur(5px); }
+}
+@keyframes page-settle {
+  from { opacity: 0; transform: scale(0.96) translateY(-16px); filter: blur(7px); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
+/* Phones: the same depth without blur (large blurred snapshots are costly). */
+@media (max-width: 699px) {
+  ::view-transition-old(.page) { animation-name: page-recede-lite; }
+  ::view-transition-new(.page) { animation-name: page-rise-lite; animation-duration: 520ms; }
+  ::view-transition-old(.page-back) { animation-name: page-lift-lite; }
+  ::view-transition-new(.page-back) { animation-name: page-settle-lite; }
+}
+@keyframes page-recede-lite { to { opacity: 0; transform: scale(0.96) translateY(-10px); } }
+@keyframes page-rise-lite { from { opacity: 0; transform: scale(1.03) translateY(24px); } }
+@keyframes page-lift-lite { to { opacity: 0; transform: scale(1.04) translateY(14px); } }
+@keyframes page-settle-lite { from { opacity: 0; transform: scale(0.965) translateY(-12px); } }
+
+/* Shared elements (a pet's portrait from the list into its record). */
+::view-transition-group(.morph) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: morph-ink;
+}
+@keyframes morph-ink {
+  40% { filter: blur(2px) sepia(0.3); }
+}
+
+/* ── Navigation progress: an ochre thread under the header ─────────────── */
+
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 200;
+  height: 3px;
+  transform-origin: 0 50%;
+  scale: 0 1;
+  opacity: 0;
+  background: linear-gradient(90deg, #c9952c, var(--atlas-ochre) 60%, #fff3c7);
+  box-shadow: 0 0 12px rgb(237 196 105 / 0.7);
+  pointer-events: none;
+}
+.nav-progress[data-state="loading"] {
+  opacity: 1;
+  animation: nav-thread 6s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+.nav-progress[data-state="done"] {
+  scale: 1 1;
+  opacity: 0;
+  transition: scale 180ms var(--ease-out), opacity 320ms ease 160ms;
+}
+@keyframes nav-thread {
+  from { scale: 0.04 1; }
+  to { scale: 0.92 1; }
+}
+
+/* ── Every control answers at once ─────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, .btn, summary, [data-press]) {
+    transition:
+      transform var(--dur-press) var(--ease-press),
+      translate var(--dur-quick) var(--ease-out),
+      box-shadow var(--dur-press) var(--ease-press),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+  /* A pressed stamp: the control sinks into the paper. */
+  :where(button:not(:disabled), .btn, summary, [data-press]):active {
+    transform: translate(1px, 1px) scale(0.975);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-press]):hover {
+      translate: 0 -2px;
+    }
+  }
+  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    animation: focus-ink 280ms var(--ease-out);
+  }
+}
+@keyframes focus-ink {
+  from { outline-offset: 8px; outline-color: transparent; }
+}
+
+/* ── Disclosures open like a folded sheet ──────────────────────────────── */
+
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size var(--dur-base) var(--ease-out),
+        opacity 300ms ease,
+        content-visibility var(--dur-base) allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+
+/* ── Content swaps inside one page (medcard sections, tabs) ────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .swap-in {
+    animation: swap-in 380ms var(--ease-out) both;
+  }
+}
+@keyframes swap-in {
+  from { opacity: 0; translate: 0 10px; }
+}
+
+/* ── Printing onto the sheet as you scroll (scroll-driven, no JavaScript) ─
+   Content already on screen at load is shown at once; only what scrolls into
+   view is printed in. Browsers without scroll timelines show it plainly. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-reveal],
+    [data-reveal-stagger] > * {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+    [data-reveal="ink"],
+    [data-motion="full"] :is(h2, .reveal-ink):not([data-reveal-off]) {
+      animation: reveal-ink linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    [data-reveal="rule"] {
+      animation-name: reveal-rule;
+      transform-origin: 0 50%;
+    }
+    [data-reveal="plate"] {
+      animation-name: reveal-plate;
+    }
+    [data-reveal-stagger] > * {
+      animation-range: entry calc(var(--i, 0) * 7%) entry calc(55% + var(--i, 0) * 7%);
+    }
+    [data-reveal-stagger] > :nth-child(2) { --i: 1; }
+    [data-reveal-stagger] > :nth-child(3) { --i: 2; }
+    [data-reveal-stagger] > :nth-child(4) { --i: 3; }
+    [data-reveal-stagger] > :nth-child(5) { --i: 4; }
+    [data-reveal-stagger] > :nth-child(6) { --i: 5; }
+    [data-reveal-stagger] > :nth-child(n + 7) { --i: 6; }
+  }
+}
+@keyframes reveal-rise {
+  from { opacity: 0; translate: 0 36px; }
+}
+@keyframes reveal-ink {
+  from { opacity: 0.15; clip-path: inset(-10% 100% -10% 0); translate: -10px 0; }
+  to { opacity: 1; clip-path: inset(-10% -2% -10% 0); translate: 0 0; }
+}
+@keyframes reveal-rule {
+  from { scale: 0 1; }
+}
+@keyframes reveal-plate {
+  from { opacity: 0; scale: 0.94; translate: 0 40px; clip-path: inset(12% 6% 12% 6%); }
+  to { opacity: 1; scale: 1; translate: 0 0; clip-path: inset(0 0 0 0); }
+}
+
+/* ── Service engravings act out what they depict ───────────────────────
+   As each scrolls into view it plays its gesture once (scrubbed by scroll);
+   hovering or focusing its link plays it again. */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-icon-motion] {
+    animation-duration: 900ms;
+    animation-timing-function: var(--ease-out);
+    animation-fill-mode: both;
+  }
+  [data-icon-motion="clinic"] { transform-origin: 50% 10%; animation-name: icon-swing; }
+  [data-icon-motion="pharmacy"] { transform-origin: 32% 94%; animation-name: icon-pour; }
+  [data-icon-motion="store"] { transform-origin: 50% 100%; animation-name: icon-hop; }
+  [data-icon-motion="grooming"] { transform-origin: 42% 58%; animation-name: icon-snip; }
+  [data-icon-motion="boarding"] { transform-origin: 50% 100%; animation-name: icon-home; }
+  @supports (animation-timeline: view()) {
+    [data-icon-motion] {
+      animation-timeline: view();
+      animation-range: entry 30% cover 40%;
+    }
+  }
+  :is(a, button):is(:hover, :focus-visible) [data-icon-motion] {
+    animation-timeline: auto;
+    animation-range: normal;
+    animation-duration: 900ms;
+    animation-iteration-count: 1;
+  }
+}
+@keyframes icon-swing {
+  0%, 100% { transform: rotate(0); }
+  16% { transform: rotate(10deg); }
+  36% { transform: rotate(-7deg); }
+  56% { transform: rotate(4deg); }
+  76% { transform: rotate(-1.5deg); }
+}
+@keyframes icon-pour {
+  0%, 100% { transform: rotate(0); }
+  35% { transform: rotate(-14deg) translateX(-2%); }
+  60% { transform: rotate(3deg); }
+  80% { transform: rotate(-1deg); }
+}
+@keyframes icon-hop {
+  0%, 100% { transform: none; }
+  28% { transform: translateY(-16%) scale(0.96, 1.06); }
+  50% { transform: translateY(0) scale(1.08, 0.9); }
+  68% { transform: translateY(-4%) scale(0.98, 1.02); }
+  84% { transform: none; }
+}
+@keyframes icon-snip {
+  0%, 100% { transform: rotate(0); }
+  12% { transform: rotate(-9deg) scale(1.04); }
+  24% { transform: rotate(4deg); }
+  38% { transform: rotate(-8deg) scale(1.04); }
+  52% { transform: rotate(3deg); }
+  70% { transform: rotate(0); }
+}
+@keyframes icon-home {
+  0%, 100% { transform: none; filter: none; }
+  30% { transform: translateY(-7%); }
+  52% { transform: scale(1.05, 0.94); filter: drop-shadow(0 0 7px rgb(237 196 105 / 0.95)); }
+  75% { transform: none; filter: drop-shadow(0 0 4px rgb(237 196 105 / 0.6)); }
+}
+
+/* ── Reduced motion: nothing moves, nothing waits ──────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .nav-progress {
+    display: none;
+  }
+}

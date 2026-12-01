@@ -1,3 +1,5 @@
+import { HeroScene } from "@/components/HeroScene";
+import { TrustSeal } from "@/components/TrustSeal";
 import { SavedPlacesLink } from "@/components/SavedPlacesLink";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,6 +8,7 @@ import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import type { PlaceCategory } from "@/lib/types";
 import styles from "./Home.module.css";
+import { URGENT_TRANSITION } from "@/lib/motion";
 
 const CATEGORIES: { category: PlaceCategory; label: string; icon: string }[] = [
   { category: "veterinary_clinic", label: "Ветклініки", icon: "clinic" },
@@ -54,7 +57,7 @@ export function HomeHero() {
 
         <div className={styles.tools}>
           <div className={styles.helpActions}>
-          <Link href={URGENT_RESULTS_HREF} className={styles.urgent}>
+          <Link href={URGENT_RESULTS_HREF} className={styles.urgent} transitionTypes={URGENT_TRANSITION}>
             <span className={styles.cross} aria-hidden="true">+</span>
             <strong>Терміново до ветклініки</strong>
             <Arrow />
@@ -71,22 +74,16 @@ export function HomeHero() {
             <button type="submit">Знайти <Arrow /></button>
           </form>
           <nav className={styles.quick} aria-label="Швидкі сценарії">
-            {QUICK.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+            {QUICK.map(([href, label]) => <Link key={href} href={href} data-press>{label}</Link>)}
           </nav>
 
         </div>
         <a href="#districts" className={styles.illustration} aria-label="Обрати район Києва">
-          <picture>
-            <source media="(max-width: 699px)" srcSet="/atlas/kyiv-companions-sm.webp" />
-            <Image
-              src="/atlas/kyiv-companions.webp" width={1040} height={832} alt=""
-              loading="eager" fetchPriority="high" unoptimized
-            />
-          </picture>
+          <HeroScene />
           <span className={styles.mapLink}>Обрати район <Arrow diagonal /></span>
         </a>
       </section>
-
+      <TrustSeal />
     </div>
   );
 }
@@ -99,14 +96,14 @@ export function HomeServices() {
           <h2 id="categories-title">Повсякденний догляд</h2>
           <span className={styles.headerLinks}><SavedPlacesLink /><Link href="/nearby" className={styles.textLink}>Усі заклади <Arrow /></Link></span>
         </div>
-        <ul className={styles.services}>
+        <ul className={styles.services} data-reveal-stagger>
           {CATEGORIES.map(({ category, label, icon }) => {
             const count = categoryCounts[category] ?? 0;
             if (!count) return null;
             return (
               <li key={category}>
-                <Link href={`/nearby?category=${category}`} className={styles.service}>
-                  <Image src={`/atlas/service-${icon}.webp`} width={64} height={64} alt="" className={styles.serviceIcon} unoptimized />
+                <Link href={`/nearby?category=${category}`} className={styles.service} data-press>
+                  <Image src={`/atlas/service-${icon}.webp`} width={64} height={64} alt="" className={styles.serviceIcon} data-icon-motion={icon} unoptimized />
                   <span><strong>{label}</strong><small>{countLabel(count)}</small></span>
                   <Arrow diagonal />
                 </Link>
@@ -128,10 +125,10 @@ export function HomeCare() {
           <h2 id="care-title">Догляд і вибір</h2>
           <Link href="/care" className={styles.textLink}>Усі посібники <Arrow /></Link>
         </div>
-        <ul className={styles.careLinks}>
-          <li><Link href="/care#match"><strong>Яка тварина вам підходить</strong><span>Девʼять запитань — і чесні поради під ваш ритм</span></Link></li>
-          <li><Link href="/care"><strong>Кролики, агами, папуги…</strong><span>Житло, харчування й тривожні ознаки для 10 видів</span></Link></li>
-          <li><Link href="/care/adoption"><strong>Взяти з притулку</strong><span>Як підготуватися й де шукати в Києві</span></Link></li>
+        <ul className={styles.careLinks} data-reveal-stagger>
+          <li><Link href="/care#match" data-press><strong>Яка тварина вам підходить</strong><span>Девʼять запитань — і чесні поради під ваш ритм</span></Link></li>
+          <li><Link href="/care" data-press><strong>Кролики, агами, папуги…</strong><span>Житло, харчування й тривожні ознаки для 10 видів</span></Link></li>
+          <li><Link href="/care/adoption" data-press><strong>Взяти з притулку</strong><span>Як підготуватися й де шукати в Києві</span></Link></li>
         </ul>
       </section>
     </div>

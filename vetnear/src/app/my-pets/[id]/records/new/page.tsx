@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import styles from "@/components/PetAtlas.module.css";
+import { BACK_TRANSITION } from "@/lib/motion";
 import { PLACES } from "@/lib/data/places";
 import { addMonths, DEFAULT_INTERVAL_MONTHS, type RecordKind } from "@/lib/pets/calendar";
 import { commitPetChanges } from "@/lib/pets/sync";
@@ -104,7 +105,7 @@ export default function NewMedicalRecordPage() {
   if (pet.sharedRole === "viewer") return <div className="container-px py-12 text-center"><p className="text-ink/55">У вас доступ лише на перегляд цієї картки. Додавати записи може власник або член сімʼї з правом редагування.</p><Link href={`/my-pets/${pet.id}`} className="btn btn-brand mt-4">До медкартки</Link></div>;
 
   return <div className={styles.formSheet}>
-    <Link href={`/my-pets/${pet.id}`} className="text-sm font-medium text-brand hover:underline">Медкартка {pet.name}</Link>
+    <Link href={`/my-pets/${pet.id}`} className="text-sm font-medium text-brand hover:underline" transitionTypes={BACK_TRANSITION}>← Медкартка {pet.name}</Link>
     <div className="mt-3">
       <div><h1 className={styles.formTitle}>Додати запис</h1><p className="mt-2 text-sm leading-6 text-ink/55">Збережіть лише те, що потрібно. Додаткові поля можна залишити порожніми.</p></div>
     </div>

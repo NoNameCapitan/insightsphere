@@ -1,0 +1,79 @@
+/* An inked seal beside the directory's own numbers: pressed once into the
+   paper, its legend turning slowly like a stamp ring. */
+.seal {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--atlas-rule);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #3e4f43;
+}
+.seal strong {
+  color: var(--atlas-ink);
+}
+.seal a {
+  font-weight: 700;
+  color: var(--atlas-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.ring {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  color: #7a3b2a;
+  overflow: visible;
+}
+.ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.ring text {
+  fill: currentColor;
+  font: 700 9px/1 "Manrope Variable", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+}
+.tick {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.turn {
+  transform-origin: 50px 50px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring {
+    animation: seal-press 900ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both;
+  }
+  .tick {
+    stroke-dasharray: 40;
+    animation: seal-tick 700ms cubic-bezier(0.22, 1, 0.36, 1) 1200ms both;
+  }
+  .turn {
+    animation: seal-turn 60s linear infinite;
+  }
+}
+@keyframes seal-press {
+  0% { opacity: 0; transform: scale(1.8) rotate(-24deg); }
+  55% { opacity: 1; transform: scale(0.92) rotate(3deg); }
+  100% { transform: none; }
+}
+@keyframes seal-tick {
+  from { stroke-dashoffset: 40; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes seal-turn {
+  to { transform: rotate(360deg); }
+}
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .seal { color: #cdd4cf; }
+:global(:where(html[data-theme="dark"])) .ring { color: #d8c2bc; }
+/* @generated dark-theme:end */

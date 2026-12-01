@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import styles from "./WelcomeGuide.module.css";
+import { URGENT_TRANSITION } from "@/lib/motion";
 
 export const WELCOME_KEY = "vetnear:welcome-dismissed";
 
@@ -56,7 +57,7 @@ export function WelcomeGuide() {
             <span className={styles.number} aria-hidden="true">{index + 1}</span>
             <h3>{step.title}</h3>
             <p>{step.text}</p>
-            <Link href={step.href} className={styles.link} onClick={dismiss}>{step.action} <span aria-hidden="true">→</span></Link>
+            <Link href={step.href} className={styles.link} onClick={dismiss} transitionTypes={index === 0 ? URGENT_TRANSITION : undefined}>{step.action} <span aria-hidden="true">→</span></Link>
           </li>
         ))}
       </ol>

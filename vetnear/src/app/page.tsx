@@ -4,7 +4,7 @@ import { EmergencyReadinessRail } from "@/components/EmergencyReadinessRail";
 import { FounderNote } from "@/components/FounderNote";
 import { HomeDistricts } from "@/components/HomeDistricts";
 import { HomeCare, HomeHero, HomeServices } from "@/components/HomeHero";
-import { HomeUpdatesStrip } from "@/components/HomeUpdatesStrip";
+import { NewsBand } from "@/components/NewsBand";
 import { RecentPlaces } from "@/components/RecentPlaces";
 import { WelcomeGuide } from "@/components/WelcomeGuide";
 import styles from "@/components/Home.module.css";
@@ -19,12 +19,12 @@ export default function HomePage() {
       <div className={styles.wrap}><RecentPlaces className={styles.recent} /></div>
       <HomeCare />
       <HomeDistricts />
-      <HomeUpdatesStrip />
+      <NewsBand />
 
       <section className={`${styles.wrap} ${styles.about}`} aria-label="Про довідник">
         <details>
           <summary>Як VetNear перевіряє заклади <span aria-hidden="true">+</span></summary>
-          <div className={styles.aboutContent}>
+          <div className={styles.aboutContent} id="how-we-check">
             <DatasetSummary />
             <p>У картці закладу можна переглянути джерело та статус перевірки. Цілодобовий невідкладний прийом позначаємо після підтвердження дзвінком.</p>
             <p><Link href="/help">Потрібна допомога з вибором?</Link> Коротке опитування підкаже, який тип закладу шукати.</p>

@@ -10,6 +10,7 @@ import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { PLACES } from "@/lib/data/places";
 import { getActivePet } from "@/lib/pets/store";
 import type { AnimalType, PetProfile, PlaceCategory } from "@/lib/types";
+import { URGENT_TRANSITION } from "@/lib/motion";
 
 const DISCLAIMER =
   "VetNear не ставить діагнози і не замінює ветеринара. Ми допомагаємо швидко знайти відповідний сервіс поруч.";
@@ -110,7 +111,7 @@ export function NeedRouter() {
       {/* Step 1 — choose a need (option cards only, no result cards mixed in). */}
       {step === "root" ? (
         <div ref={list} className={styles.needList}>
-          <Link href={URGENT_RESULTS_HREF} className={styles.urgent}>
+          <Link href={URGENT_RESULTS_HREF} className={styles.urgent} transitionTypes={URGENT_TRANSITION}>
             <strong className="block text-base">Термінова ситуація — знайти клініку <span aria-hidden>→</span></strong>
             <span className="mt-1 block text-sm leading-5">Якщо є загроза життю (кровотеча, утруднене дихання, отруєння, судоми, травма), телефонуйте у клініку зараз.</span>
           </Link>

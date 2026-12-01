@@ -7,6 +7,7 @@ import "@fontsource-variable/source-serif-4/standard-italic.css";
 import "./globals.css";
 import "./theme-dark.generated.css";
 import "./theme.css";
+import "./motion.css";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { THEME_BOOTSTRAP_SCRIPT, THEME_COLOR } from "@/lib/theme/theme";
 import { t } from "@/lib/i18n";
@@ -18,6 +19,7 @@ import { TabBar } from "@/components/TabBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { AtlasFeedback } from "@/components/AtlasFeedback";
 import { NetworkNotice } from "@/components/NetworkNotice";
+import { NavProgress } from "@/components/NavProgress";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -131,7 +133,7 @@ function Footer() {
   return (
     <footer className="site-footer mt-16">
       <div className="site-footer__inner py-8 text-sm">
-        <nav aria-label="Розділи сайту" className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
+        <nav aria-label="Розділи сайту" className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3" data-reveal-stagger>
           {FOOTER_GROUPS.map((g) => (
             <div key={g.title}>
               <p className="site-footer__heading">{g.title}</p>
@@ -170,6 +172,7 @@ export default function RootLayout({
       <body>
         <JsonLd data={websiteJsonLd()} />
         <a href="#main" className="skip-link">Перейти до вмісту</a>
+        <NavProgress />
         <Header />
         <NetworkNotice />
         <main id="main" tabIndex={-1}>{children}</main>

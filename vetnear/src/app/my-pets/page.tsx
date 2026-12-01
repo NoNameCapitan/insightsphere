@@ -64,7 +64,7 @@ export default function MyPetsPage() {
           <div className={styles.plate} aria-hidden="true">
             <div className={styles.book}>
               <span>Медкартка</span>
-              <Image src="/atlas/service-clinic.webp" alt="" width={116} height={116} />
+              <Image src="/atlas/service-clinic.webp" alt="" width={116} height={116} data-icon-motion="clinic" />
               <i>VetNear</i>
             </div>
           </div>
@@ -76,7 +76,7 @@ export default function MyPetsPage() {
         </section>
       ) : (
         <>
-          <ul className={styles.cards}>
+          <ul className={styles.cards} data-reveal-stagger>
             {pets.map((pet) => <li key={pet.id}><PetProfileCard pet={pet} active={pet.id === activeId} /></li>)}
           </ul>
           <Link href="/nearby" className={styles.textLink}>Знайти допомогу поруч <span aria-hidden="true">→</span></Link>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { useEffect } from "react";
+import { URGENT_TRANSITION } from "@/lib/motion";
 
 export default function Error({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
@@ -19,7 +20,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
       </p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
         <button type="button" onClick={() => retry()} className="btn btn-brand">Спробувати ще раз</button>
-        <Link href={URGENT_RESULTS_HREF} className="btn btn-emergency">Термінова допомога</Link>
+        <Link href={URGENT_RESULTS_HREF} className="btn btn-emergency" transitionTypes={URGENT_TRANSITION}>Термінова допомога</Link>
         <Link href="/" className="btn btn-ghost">На головну</Link>
       </div>
     </section>

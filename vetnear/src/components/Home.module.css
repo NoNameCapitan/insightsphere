@@ -83,6 +83,7 @@
 .illustration {
   grid-area: picture; position: relative; isolation: isolate; display: block;
   min-height: 23rem; overflow: hidden; background: #e8bd55; border-left: 1px solid var(--ink);
+  container-type: size;
 }
 .illustration picture, .illustration img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .illustration img { object-fit: cover; object-position: center 44%; }

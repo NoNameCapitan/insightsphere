@@ -1,0 +1,241 @@
+/* The home engraving in motion. Coordinates are those of the 1100×880 source,
+   so every layer and overlay stays registered like plates in a press.
+   The stage reproduces object-fit: cover with the same focal point as before. */
+.stage {
+  --px: 0.5;
+  --py: 0.44;
+  --mx: 0;
+  --my: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+@supports (width: 1cqw) {
+  .stage {
+    --sw: max(100cqw, 125cqh);
+    inset: auto;
+    width: var(--sw);
+    height: calc(var(--sw) * 0.8);
+    left: calc((100cqw - var(--sw)) * var(--px));
+    top: calc((100cqh - var(--sw) * 0.8) * var(--py));
+  }
+}
+@media (max-width: 699px) {
+  .stage { --py: 0.33; }
+}
+@supports not (width: 1cqw) {
+  .nose, .lids { display: none; }
+}
+
+.base, .scene, .layer, .drift, .depth, .breath {
+  position: absolute;
+  inset: 0;
+}
+.stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.scene {
+  opacity: 0;
+  pointer-events: none;
+}
+.stage[data-ready="true"] .scene {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Arrival: the plates settle into register. */
+  .stage[data-ready="true"] .scene { animation: scene-in 900ms var(--ease-out) both; }
+  .bgLayer { animation: bg-in 1800ms var(--ease-out) both; }
+  .dialLayer { animation: dial-in 2000ms var(--ease-out) 150ms both; }
+  .animalsLayer { animation: animals-in 1400ms var(--ease-out) 100ms both; }
+
+  /* Depth: each plate answers the pointer by its distance from the reader. */
+  .bgLayer, .dialLayer, .animalsLayer {
+    transition: translate 1100ms var(--ease-out);
+  }
+  .bgLayer { translate: calc(var(--mx) * -5px) calc(var(--my) * -4px); }
+  .dialLayer { translate: calc(var(--mx) * -9px) calc(var(--my) * -7px); }
+  .animalsLayer { translate: calc(var(--mx) * 14px) calc(var(--my) * 9px); }
+
+  /* The city behind breathes slowly towards the river. */
+  .drift {
+    transform-origin: 28% 78%;
+    animation: drift 28s ease-in-out infinite alternate;
+  }
+  /* The astrolabe swings on its axis (beyond the plate, so its cut ends stay hidden). */
+  .dialLayer img {
+    transform-origin: 45.5% 48.9%;
+    animation: dial-swing 11s var(--ease-swing) infinite alternate;
+  }
+  /* Dog and cat breathe. */
+  .breath {
+    transform-origin: 62% 100%;
+    animation: breathe 5.6s ease-in-out infinite;
+  }
+  /* The dog sniffs the wind now and then. */
+  .nose {
+    transform-origin: 17.45% 32.16%;
+    animation: sniff 7.5s ease-in-out 2.4s infinite;
+  }
+  /* The cat's slow blink. */
+  .lid {
+    animation: blink 9s ease-in-out 3.2s infinite;
+  }
+  /* Scrolling away, the animals come forward of the city. */
+  @supports (animation-timeline: view()) {
+    .depth {
+      animation: depth-scroll linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+  .river span { animation: glint 5.2s ease-in-out infinite; }
+  .river::before { animation: current 9s linear infinite; }
+  .glow { animation: glow 8s ease-in-out infinite alternate; }
+  .motes i { animation: mote 16s linear infinite; }
+
+  .stage[data-active="false"] * { animation-play-state: paused !important; }
+}
+
+/* The Dnipro: current lines and sun glints, clipped to the river. */
+.river {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 73%, 39.5% 72.5%, 36% 100%, 0 100%);
+  mix-blend-mode: screen;
+}
+.river::before {
+  content: "";
+  position: absolute;
+  inset: 70% -20% 0 -20%;
+  background: repeating-linear-gradient(176deg, transparent 0 10px, rgb(255 236 180 / 0.16) 11px 12px, transparent 13px 22px);
+}
+.river span {
+  position: absolute;
+  height: 0.5%;
+  width: 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 250 225 / 0.95), transparent);
+  opacity: 0;
+}
+.river span:nth-child(1) { left: 6%; top: 79%; animation-delay: 0s; }
+.river span:nth-child(2) { left: 18%; top: 86%; animation-delay: 1.7s; width: 18%; }
+.river span:nth-child(3) { left: 4%; top: 93%; animation-delay: 3.1s; }
+.river span:nth-child(4) { left: 22%; top: 76%; animation-delay: 4.2s; width: 10%; }
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 84% 12%, rgb(255 246 205 / 0.7), transparent 42%);
+  mix-blend-mode: soft-light;
+}
+
+.motes { position: absolute; inset: 0; }
+.motes i {
+  position: absolute;
+  width: 0.45%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 248 222 / 0.85);
+  box-shadow: 0 0 6px rgb(255 240 190 / 0.8);
+  opacity: 0;
+}
+.motes i:nth-child(1) { left: 58%; top: 18%; animation-duration: 15s; }
+.motes i:nth-child(2) { left: 72%; top: 9%; animation-duration: 19s; animation-delay: -4s; }
+.motes i:nth-child(3) { left: 90%; top: 30%; animation-duration: 14s; animation-delay: -8s; }
+.motes i:nth-child(4) { left: 64%; top: 38%; animation-duration: 21s; animation-delay: -2s; }
+.motes i:nth-child(5) { left: 82%; top: 22%; animation-duration: 17s; animation-delay: -11s; }
+.motes i:nth-child(6) { left: 30%; top: 30%; animation-duration: 18s; animation-delay: -6s; }
+.motes i:nth-child(7) { left: 12%; top: 46%; animation-duration: 16s; animation-delay: -13s; }
+.motes i:nth-child(8) { left: 95%; top: 12%; animation-duration: 20s; animation-delay: -9s; }
+.motes i:nth-child(9) { left: 48%; top: 6%; animation-duration: 22s; animation-delay: -15s; }
+
+/* Dog's nose: the same engraving, magnified a breath. */
+.nose {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  -webkit-mask-image: radial-gradient(ellipse 5.4% 6.8% at 17.45% 32.16%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 5.4% 6.8% at 17.45% 32.16%, #000 62%, transparent 100%);
+}
+
+/* The cat's eyelids: cream fur with an inked lash line. */
+.lids {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lid {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+.lid path {
+  fill: none;
+  stroke: #1c3427;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+@keyframes scene-in { from { opacity: 0; } }
+@keyframes bg-in { from { transform: scale(1.06); filter: blur(4px) saturate(1.2); } }
+@keyframes dial-in { from { transform: rotate(-7deg); opacity: 0; } }
+@keyframes animals-in { from { transform: translateY(5%) scale(0.97); filter: blur(5px); } }
+@keyframes drift {
+  from { transform: scale(1.015) translate(0, 0); }
+  to { transform: scale(1.06) translate(-0.8%, 0.6%); }
+}
+@keyframes dial-swing {
+  from { transform: rotate(-1.8deg); }
+  to { transform: rotate(1.8deg); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1, 1); }
+  45% { transform: scale(1.006, 1.013); }
+}
+@keyframes sniff {
+  0%, 82%, 100% { transform: scale(1); }
+  85% { transform: scale(1.065) translateX(-0.6%); }
+  88% { transform: scale(1); }
+  91% { transform: scale(1.05) translateX(-0.4%); }
+  94% { transform: scale(1); }
+}
+@keyframes blink {
+  0%, 78%, 100% { transform: scaleY(0); }
+  82%, 86% { transform: scaleY(1); }
+  91% { transform: scaleY(0); }
+}
+@keyframes depth-scroll {
+  to { transform: translateY(-6%) scale(1.04); }
+}
+@keyframes glint {
+  0%, 100% { opacity: 0; transform: translateX(-30%) scaleX(0.5); }
+  40% { opacity: 0.9; }
+  70% { opacity: 0.3; transform: translateX(40%) scaleX(1.2); }
+}
+@keyframes current {
+  from { transform: translateX(0); }
+  to { transform: translateX(-44px); }
+}
+@keyframes glow {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+@keyframes mote {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 0.8; }
+  85% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(-60px, -70px); }
+}
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .motes i { background: #1a2823d9; }
+/* @generated dark-theme:end */

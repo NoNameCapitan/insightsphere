@@ -64,7 +64,7 @@ export default function KyivUpdatesPage() {
         <p className={styles.intro}>Публічні джерела підтверджують адреси й заяви надавачів послуг. Перед поїздкою уточніть умови телефоном.</p>
         <div>
           {KYIV_OPERATIONAL_UPDATES.map((item) => (
-            <article key={item.id} className={styles.dispatch}>
+            <article key={item.id} id={item.id} className={`${styles.dispatch} scroll-mt-24`}>
               <div className={styles.dispatchMeta}>
                 <time dateTime={item.date}>{displayDate(item.date)}</time>
                 <span>{item.area}</span>

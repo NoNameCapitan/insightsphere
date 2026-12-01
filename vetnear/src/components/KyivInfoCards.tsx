@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import { activeKyivInfo, kyivDay, type KyivInfoKind } from "@/lib/data/kyivUpdates";
 import { EXTERNAL_LINK_PROPS } from "@/lib/security/url";
 
-const labels: Record<KyivInfoKind, string> = {
+export const KYIV_INFO_LABELS: Record<KyivInfoKind, string> = {
   event: "У календарі", safety: "Догляд", campaign: "Допомога притулкам", service: "Сервіс",
 };
 
@@ -30,15 +30,20 @@ function subscribeDay(notify: () => void) {
   };
 }
 
-export function KyivInfoCards({ compact = false }: { compact?: boolean }) {
-  const day = useSyncExternalStore<string | null>(subscribeDay, currentDay, initialDay);
-  const items = activeKyivInfo(day, compact);
+/** Today in Kyiv (null until hydrated, so the server never shows expired events). */
+export function useKyivDay(): string | null {
+  return useSyncExternalStore<string | null>(subscribeDay, currentDay, initialDay);
+}
+
+export function KyivInfoCards({ compact = false, kinds }: { compact?: boolean; kinds?: KyivInfoKind[] }) {
+  const day = useKyivDay();
+  const items = activeKyivInfo(day, compact && !kinds).filter((item) => !kinds || kinds.includes(item.kind));
   return (
-    <div className={`${styles.digest} ${compact ? styles.compact : ""}`}>
+    <div className={`${styles.digest} ${compact ? styles.compact : ""}`} data-reveal-stagger>
       {items.map((item) => (
         <article key={item.id}>
           <div className={styles.storyMeta}>
-            <span>{labels[item.kind]}</span>
+            <span>{KYIV_INFO_LABELS[item.kind]}</span>
             <span>{item.dateLabel}</span>
           </div>
           <h3>{item.title}</h3>

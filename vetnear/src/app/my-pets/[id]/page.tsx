@@ -5,7 +5,8 @@ import { CallScript } from "@/components/CallScript";
 import { CareTipsForPet } from "@/components/care/CareTipsForPet";
 import Image from "next/image";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, ViewTransition } from "react";
+import { BACK_TRANSITION } from "@/lib/motion";
 import { PetProfileForm } from "@/components/PetProfileForm";
 import { PassportPanel } from "@/components/sharing/PassportPanel";
 import { PetAccessPanel } from "@/components/sharing/PetAccessPanel";
@@ -115,16 +116,18 @@ export default function PetDetailPage() {
 
   return (
     <article className={styles.recordSheet}>
-      <div className="flex items-center justify-between print:hidden"><Link href="/my-pets" className="text-sm font-medium text-brand hover:underline">Мої тварини</Link>{pet.sharedRole ? <span className={sharing.seal}>Спільна · {ROLE_LABEL[pet.sharedRole]}</span> : <span className="text-xs text-ink/40">{session?.user ? "Приватна картка у вашому акаунті" : "Приватна картка на цьому пристрої"}</span>}</div>
+      <div className="flex items-center justify-between print:hidden"><Link href="/my-pets" className="text-sm font-medium text-brand hover:underline" transitionTypes={BACK_TRANSITION}>← Мої тварини</Link>{pet.sharedRole ? <span className={sharing.seal}>Спільна · {ROLE_LABEL[pet.sharedRole]}</span> : <span className="text-xs text-ink/40">{session?.user ? "Приватна картка у вашому акаунті" : "Приватна картка на цьому пристрої"}</span>}</div>
       {pet.transferOffer && <p className={`${sharing.note} print:hidden`} role="status">Вам пропонують стати власником цієї картки. <a href="#family-access-title" className="font-bold underline underline-offset-4">Переглянути пропозицію</a></p>}
       {role === "viewer" && <p className={`${sharing.note} print:hidden`}>Ви бачите цю картку з дозволу власника. Змінювати дані й записи може лише власник або член сімʼї з правом редагування.</p>}
 
       <header className="relative mt-4 overflow-hidden rounded-3xl border border-brand-100 bg-white p-5 shadow-card sm:p-6">
         <div className="grid items-start gap-4">
         <div className="flex items-start gap-4">
-          <div className={styles.portrait}>
-            {pet.photoUrl ? <Image unoptimized src={pet.photoUrl} alt={`Фото тварини ${pet.name}`} width={80} height={80} className="h-full w-full object-cover" /> : <span aria-hidden="true">{Array.from(pet.name.trim())[0]}</span>}
-          </div>
+          <ViewTransition name={`pet-portrait-${pet.id}`} share="morph" default="none">
+            <div className={styles.portrait}>
+              {pet.photoUrl ? <Image unoptimized src={pet.photoUrl} alt={`Фото тварини ${pet.name}`} width={80} height={80} className="h-full w-full object-cover" /> : <span aria-hidden="true">{Array.from(pet.name.trim())[0]}</span>}
+            </div>
+          </ViewTransition>
           <div className="min-w-0 flex-1">
             <h1 className={styles.recordName}>{pet.name}</h1>
             <p className="mt-1 text-sm text-ink/55">{ANIMAL_LABELS[pet.animalType]}{pet.breed ? ` · ${pet.breed}` : ""}{pet.ageYears != null ? ` · ${pet.ageYears} р.` : ""}</p>
@@ -152,6 +155,7 @@ export default function PetDetailPage() {
       </nav>
       {tab !== "Огляд" && <button type="button" onClick={() => setTab("Огляд")} className="mt-4 text-sm font-semibold text-brand hover:underline print:hidden">← Огляд картки</button>}
 
+      <div key={tab} className="swap-in">
       {(tab === "Огляд" || typeof window === "undefined") && <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <section className="rounded-3xl border border-brand-100 bg-white p-5 sm:col-span-2"><div className="flex items-center gap-3"><div><h2 className="font-display text-lg font-bold text-ink">Медичне резюме</h2><p className="text-xs text-ink/45">Ключове перед зверненням до лікаря</p></div></div><dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3"><SummaryField label="Алергії" value={pet.allergies} /><SummaryField label="Хронічні стани" value={pet.importantNotes} /><SummaryField label="Для невідкладної ситуації" value={pet.emergencyNote} /></dl></section>
         <section className="rounded-3xl border border-brand-100 bg-white p-5"><div className="flex items-center gap-3"><div><h2 className="font-display text-lg font-bold text-ink">Вага</h2><p className="text-xs text-ink/45">Останні вимірювання</p></div></div><div className="mt-3"><WeightChart entries={pet.weightHistory ?? []} /></div></section>
@@ -166,6 +170,7 @@ export default function PetDetailPage() {
       {tab === "Документи" && <RecordSection title="Документи" empty="Завантажте фото ветпаспорта, довідки або результату." items={(pet.documents ?? []).map((item) => ({ id: item.id, title: item.title, date: item.date, meta: item.fileName || "Документ", href: item.dataUrl }))} addHref={editable ? `/my-pets/${pet.id}/records/new?type=document` : undefined} />}
 
       {tab === "Нагадування" && <section className="mt-5 rounded-3xl border border-brand-100 bg-white p-5 print:hidden"><div className="flex items-center gap-3"><div><h2 className="font-display text-xl font-bold text-ink">Нагадування</h2><p className="text-xs text-ink/45">Позначайте виконане. Щоб не пропустити — додайте в календар.</p></div></div>{(pet.reminders ?? []).length ? <div className="mt-4 space-y-2">{(pet.reminders ?? []).map((item) => <label key={item.id} className="flex cursor-pointer items-center gap-3 rounded-2xl bg-canvas px-3 py-2.5 text-sm"><input type="checkbox" className="h-4 w-4 accent-brand" checked={Boolean(item.completed)} disabled={!editable} onChange={() => { toggleReminder(pet.id, item.id); refresh(); }} /><span className={`flex-1 ${item.completed ? "text-ink/35 line-through" : "text-ink/70"}`}>{item.title}</span><span className="text-xs text-ink/45">{formatDate(item.date)}</span></label>)}</div> : <p className="mt-4 rounded-2xl bg-canvas p-4 text-sm text-ink/50">Нагадувань поки немає.</p>}{editable && <Link href={`/my-pets/${pet.id}/records/new?type=reminder`} className="btn btn-brand mt-4 w-full py-2.5 text-sm">Додати нагадування</Link>}</section>}
+      </div>
 
       <div className="mt-5 hidden space-y-5 print:block">
         <PrintGroup title="Вакцинації" items={(pet.vaccinations ?? []).map((item) => `${formatDate(item.date)} — ${item.name}${item.clinicName ? ` · ${item.clinicName}` : ""}`)} />

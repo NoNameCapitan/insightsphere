@@ -9,6 +9,7 @@ import { ANIMAL_LABELS } from "@/lib/labels";
 import { passportPath } from "@/lib/pets/passport";
 import { qrMatrix, qrPath, type QrMatrix } from "@/lib/pets/qr";
 import { loadPassportState, type PassportState } from "@/lib/pets/sharingClient";
+import { BACK_TRANSITION } from "@/lib/motion";
 
 type Load = { kind: "loading" } | { kind: "failed" } | { kind: "off" } | { kind: "ready"; state: PassportState; link: string; matrix: QrMatrix };
 
@@ -38,7 +39,7 @@ export default function PassportPrintPage() {
     return () => { cancelled = true; };
   }, [id]);
 
-  const back = <Link href={`/my-pets/${encodeURIComponent(id)}`} className={styles.back} data-print-hide>← До медкартки</Link>;
+  const back = <Link href={`/my-pets/${encodeURIComponent(id)}`} className={styles.back} data-print-hide transitionTypes={BACK_TRANSITION}>← До медкартки</Link>;
 
   if (load.kind === "loading") return <div className={styles.wrap} aria-busy="true" aria-label="Готуємо картку"><div className="skeleton h-72" /></div>;
   if (load.kind !== "ready") {

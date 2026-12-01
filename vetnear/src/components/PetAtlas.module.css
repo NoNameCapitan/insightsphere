@@ -86,6 +86,13 @@
 @media (max-width: 420px) { .recordNav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print { .recordNav { display: none; } }
 
+/* The empty record book is laid onto its plate, then rests there breathing. */
+@media (prefers-reduced-motion: no-preference) {
+  .book { animation: book-lay 1100ms cubic-bezier(.22,1,.36,1) 150ms both, book-rest 6s ease-in-out 1.4s infinite; }
+}
+@keyframes book-lay { from { opacity: 0; transform: rotate(-22deg) translate(-18%, -26%) scale(1.12); box-shadow: 14px 18px 0 #f9f2db00, 16px 20px 0 #334b3e00; } }
+@keyframes book-rest { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(-6deg) translateY(-3px); } }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .albumHead p, :global(:where(html[data-theme="dark"])) .emptyText p, :global(:where(html[data-theme="dark"])) .backup p, :global(:where(html[data-theme="dark"])) .cardIdentity p { color: #c7ceca; }
 :global(:where(html[data-theme="dark"])) .plate { background: #2d2f26; border: 1px solid #4c5148; }

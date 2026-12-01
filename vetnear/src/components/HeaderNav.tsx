@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { NavigationLocation } from "./NavigationLocation";
+import { URGENT_TRANSITION } from "@/lib/motion";
 
 const LINKS: { href: string; label: string; urgent?: boolean; match: (p: string) => boolean }[] = [
   { href: URGENT_RESULTS_HREF, label: "Терміново", urgent: true, match: (p) => p === URGENT_RESULTS_HREF },
@@ -30,6 +31,7 @@ function HeaderLinks({ location }: { location: string }) {
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={`site-nav__link ${link.urgent ? "site-nav__link--urgent" : ""}`}
+            transitionTypes={link.urgent ? URGENT_TRANSITION : undefined}
           >
             {link.label}
           </Link>

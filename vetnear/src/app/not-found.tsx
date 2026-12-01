@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { GeneratedVisual } from "@/components/GeneratedVisual";
+import { URGENT_TRANSITION } from "@/lib/motion";
 
 export const metadata: Metadata = {
   title: "Сторінку не знайдено",
@@ -26,7 +27,7 @@ export default function NotFound() {
         Можливо, посилання застаріло або заклад прибрали з каталогу. Допомогу поруч можна знайти звідси:
       </p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
-        <Link href={URGENT_RESULTS_HREF} className="btn btn-emergency">Потрібна допомога зараз</Link>
+        <Link href={URGENT_RESULTS_HREF} className="btn btn-emergency" transitionTypes={URGENT_TRANSITION}>Потрібна допомога зараз</Link>
         <Link href="/nearby" className="btn btn-brand">Заклади поруч</Link>
         <Link href="/" className="btn btn-ghost">На головну</Link>
       </div>

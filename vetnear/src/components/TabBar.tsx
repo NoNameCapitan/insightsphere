@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { NavigationLocation } from "./NavigationLocation";
+import { URGENT_TRANSITION } from "@/lib/motion";
 
 const TABS = [
   {
@@ -66,6 +67,7 @@ function MobileTabs({ location }: { location: string }) {
           href={tab.href}
           aria-current={tab.match(location) ? "page" : undefined}
           className={tab.urgent ? "tabbar__urgent" : undefined}
+          transitionTypes={tab.urgent ? URGENT_TRANSITION : undefined}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             {tab.icon}
