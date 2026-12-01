@@ -271,6 +271,14 @@
 .quick a:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .quick a:hover { border-color: var(--atlas-ink); background: #efe9d3; } }
 
+/* The relief plate earns more room than the flat schematic did. */
+.districtPanel:has(canvas) { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+.districtPanel :global(.district-map__stage):has(canvas) { max-width: 36rem; aspect-ratio: 1 / .94 !important; }
+@media (max-width: 699px) {
+  .districtPanel:has(canvas) { grid-template-columns: 1fr; }
+  .districtPanel :global(.district-map__stage):has(canvas) { max-width: none; }
+}
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .wrap { --ink: #e0ecea; --paper: #1a2823; --secondary: #c7cdca; --rule: #4f6860; }
 :global(:where(html[data-theme="dark"])) .kicker { color: #ccd4d0; }

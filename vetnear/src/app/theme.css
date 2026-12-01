@@ -119,7 +119,9 @@ html[data-theme="dark"] :where(input, textarea)::placeholder { color: #8f9a8e; }
 
 /* Printed plates on the night desk: engravings and the district map stay paper,
    slightly dimmed, so their dark ink lines remain legible. */
-html[data-theme="dark"] .district-map__stage { background-color: #d9d2bb; filter: brightness(.9); border-color: #6b6a55; }
+html[data-theme="dark"] .district-map__stage:not(:has(canvas)) { background-color: #d9d2bb; filter: brightness(.9); border-color: #6b6a55; }
+/* The relief draws its own night plate. */
+html[data-theme="dark"] .district-map__stage:has(canvas) { background-color: var(--atlas-paper); border-color: #56665a; }
 
 @media print {
   html[data-theme="dark"] { color-scheme: light; }

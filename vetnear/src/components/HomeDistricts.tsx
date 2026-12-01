@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { DistrictMap3D } from "@/components/DistrictMap3D";
+import { KyivRelief } from "@/components/KyivRelief";
 import styles from "./Home.module.css";
 
 export function HomeDistricts() {
@@ -11,11 +11,9 @@ export function HomeDistricts() {
       <div className={styles.districtPanel}>
         <div>
           <h2 id="districts-title">Райони Києва</h2>
-          <p>Оберіть район на схемі або у списку, щоб переглянути заклади без геолокації.</p>
+          <p>Правий берег на пагорбах, лівий — на рівнині, між ними Дніпро. Оберіть район на рельєфі або у списку, щоб переглянути заклади без геолокації.</p>
         </div>
-        <DistrictMap3D value={null} allowAll={false} showBearing onChange={(district) => {
-          if (district !== "all") router.push(`/nearby?district=${district}&radius=10000`);
-        }} />
+        <KyivRelief onChange={(district) => router.push(`/nearby?district=${district}&radius=10000`)} />
       </div>
     </section>
   );

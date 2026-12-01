@@ -1,0 +1,62 @@
+/* Kyiv relief plate. The stage is paper; the canvas sits on it like a printed
+   board; labels are small engraved name plates pinned to the ground. */
+.relief { --relief-ink: var(--atlas-ink, #142f28); }
+.stage {
+  position: relative; width: 100%; aspect-ratio: 1 / .94; overflow: hidden;
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(ellipse at 50% 46%, transparent 55%, color-mix(in srgb, var(--relief-ink) 7%, transparent) 100%);
+}
+.stage:active { cursor: grabbing; }
+.stage:focus-visible { outline: 2px solid var(--relief-ink); outline-offset: 3px; }
+
+.print { position: absolute; inset: 9% 9% 9% 9%; width: 82%; height: 82%; transition: opacity .5s cubic-bezier(.16, 1, .3, 1); }
+.print path { fill: var(--atlas-paper, #f6f2e7); stroke: var(--relief-ink); stroke-width: .9; stroke-linejoin: round; }
+.relief[data-mode="relief"] .print { opacity: 0; }
+
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .45s cubic-bezier(.16, 1, .3, 1); }
+.relief[data-mode="relief"] .canvas { opacity: 1; }
+
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.label {
+  position: absolute; left: 0; top: 0; will-change: transform;
+  opacity: 0; transition: opacity .35s cubic-bezier(.16, 1, .3, 1);
+}
+.stage[data-lifted] .label { opacity: 1; }
+/* A thin pin from the plate up to the name, like a surveyor's flag. */
+.label::before {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 1px;
+  height: var(--rise, 1.1rem);
+  background: var(--relief-ink); transform: translateX(-.5px);
+}
+.stage[data-lifted] .label[data-hidden] { opacity: 0; }
+.labelPlate {
+  position: absolute; left: 0; bottom: var(--rise, 1.05rem); transform: translateX(-50%);
+  display: inline-flex; align-items: baseline; gap: .3rem; padding: .12rem .4rem;
+  border: 1px solid var(--relief-ink); background: var(--atlas-paper, #f6f2e7); color: var(--relief-ink);
+  font-family: var(--font-atlas-display); font-size: .74rem; font-weight: 620; letter-spacing: -.005em; white-space: nowrap;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--relief-ink) 25%, transparent);
+  transition: background-color .18s ease, color .18s ease, transform .2s cubic-bezier(.16, 1, .3, 1);
+}
+.labelPlate small { font-family: "Manrope Variable", system-ui, sans-serif; font-size: .62rem; font-weight: 750; font-variant-numeric: tabular-nums; opacity: .8; }
+.label[data-active] { z-index: 2; }
+.label[data-active] .labelPlate { background: var(--atlas-ochre, #edc469); color: var(--atlas-plate, #142f28); border-color: var(--atlas-plate, #142f28); transform: translateX(-50%) translateY(-.2rem); }
+
+.compass {
+  position: absolute; top: .5rem; right: .5rem; z-index: 3; display: grid; place-items: center;
+  width: 2.75rem; height: 2.75rem; padding: .2rem; border-radius: 50%;
+  background: color-mix(in srgb, var(--atlas-paper, #f6f2e7) 88%, transparent); color: var(--relief-ink);
+  transition: transform .16s cubic-bezier(.23, 1, .32, 1), opacity .2s ease;
+  opacity: .55;
+}
+.compass[data-turned] { opacity: 1; }
+.compass:active { transform: scale(.94); }
+.compass:focus-visible { outline: 2px solid var(--relief-ink); outline-offset: 2px; opacity: 1; }
+.compass text { font-family: "Manrope Variable", system-ui, sans-serif; font-weight: 750; }
+
+@media (max-width: 560px) {
+  .labelPlate { font-size: .64rem; padding: .08rem .3rem; }
+  .labelPlate small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print, .canvas, .label, .labelPlate { transition-duration: .01ms; }
+}
