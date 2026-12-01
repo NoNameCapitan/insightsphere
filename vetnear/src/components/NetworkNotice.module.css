@@ -1,0 +1,9 @@
+/* A narrow ink rule under the header while offline. */
+.notice {
+  --dark-keep: 1;
+  position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .5rem;
+  padding: .55rem 1rem; background: #6f271e; color: #fff6ee; font-size: .88rem; font-weight: 650; text-align: center;
+}
+.notice a { --dark-keep: 1; color: #fff6ee; text-decoration: underline; text-underline-offset: .18em; font-weight: 780; min-height: 24px; }
+.notice a:focus-visible { outline: 2px solid #fff6ee; outline-offset: 2px; }
+@media print { .notice { display: none; } }

@@ -17,6 +17,7 @@ import { HeaderNav } from "@/components/HeaderNav";
 import { TabBar } from "@/components/TabBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { AtlasFeedback } from "@/components/AtlasFeedback";
+import { NetworkNotice } from "@/components/NetworkNotice";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -105,6 +106,7 @@ const FOOTER_GROUPS: { title: string; links: [string, string][] }[] = [
     links: [
       ["/help", "Потрібна допомога"],
       ["/emergency-vet-near-me", "Термінова ситуація"],
+      ["/offline", "Телефони без мережі"],
       ["/lost-found", "Загублені / знайдені"],
       ["/kyiv-updates", "Оновлення Києва"],
       ["/city/kyiv/shelters", "Притулки Києва"],
@@ -167,6 +169,7 @@ export default function RootLayout({
         <JsonLd data={websiteJsonLd()} />
         <a href="#main" className="skip-link">Перейти до вмісту</a>
         <Header />
+        <NetworkNotice />
         <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
         <TabBar />

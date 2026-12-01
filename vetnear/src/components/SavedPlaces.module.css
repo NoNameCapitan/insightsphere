@@ -38,7 +38,7 @@
 /* Entry link (nearby, home, footer). */
 .entry { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .85rem; font-weight: 750; color: var(--atlas-ink); }
 .entry svg { width: 1rem; height: 1rem; }
-.entryCount { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; border: 1px solid var(--atlas-ink); font-size: .72rem; font-variant-numeric: tabular-nums; background: #f3dfa6; }
+.entryCount { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; border: 1px solid var(--atlas-ink); font-size: .72rem; font-variant-numeric: tabular-nums; background: #f3dfa6; color: var(--atlas-plate, #142f28); }
 
 @media (hover: hover) and (pointer: fine) {
   .heart:not([aria-pressed="true"]):hover { border-color: var(--atlas-ink); color: var(--atlas-ink); }

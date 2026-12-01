@@ -1,0 +1,25 @@
+/* "Your clinic": a bookmark slip above the urgent list — ochre rule, ink call button. */
+.mine { margin: .7rem 0 .2rem; padding: .7rem .8rem .55rem; border: 1px solid var(--atlas-ink); border-left: 4px solid var(--atlas-ochre, #edc469); background: #fffaf0; color: var(--atlas-ink); }
+.mine h2 { font-size: .68rem; font-weight: 780; letter-spacing: .12em; text-transform: uppercase; color: #3d5146; }
+.mine ul { margin-top: .3rem; }
+.mine li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem .8rem; padding: .45rem 0; }
+.mine li + li { border-top: 1px solid #c6c2a8; }
+.name { font-family: var(--font-atlas-display); font-size: 1.1rem; font-weight: 640; line-height: 1.15; letter-spacing: -.015em; }
+.address { margin-top: .1rem; font-size: .8rem; color: #56635a; }
+.call {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .4rem .9rem;
+  background: var(--atlas-ink); color: var(--atlas-on-ink); border: 1px solid var(--atlas-ink); font-size: .88rem; font-weight: 750;
+}
+.call svg { width: 1rem; height: 1rem; }
+.note { margin-top: .3rem; font-size: .74rem; color: #56635a; }
+.mine :is(a):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .call:hover { background: var(--atlas-ink-hover); } }
+@media (max-width: 380px) { .mine li { grid-template-columns: 1fr; } .call { width: 100%; } }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .mine { background: #17231f; }
+:global(:where(html[data-theme="dark"])) .mine h2 { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .mine li + li { border-top: 1px solid #555345; }
+:global(:where(html[data-theme="dark"])) .address { color: #c2c7c4; }
+:global(:where(html[data-theme="dark"])) .note { color: #c2c7c4; }
+/* @generated dark-theme:end */

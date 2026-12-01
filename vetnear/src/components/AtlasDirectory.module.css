@@ -9,6 +9,14 @@
   padding: clamp(1.1rem, 3vw, 2.5rem) clamp(1rem, 3.5vw, 2.5rem) 3rem;
   color: var(--ink);
 }
+/* A record carries its own ink scope, so a place card reads the same outside
+   the search page (saved places, home) in both themes. */
+.record {
+  --ink: var(--atlas-ink, #112e29);
+  --rule: #a1aa9a;
+  --muted: #4b5e52;
+  --mark: var(--atlas-ochre, #edc469);
+}
 .directoryTitle, .recordName, .profileTitle, .railTitle, .profileSections h2 {
   font-family: var(--font-atlas-display, Georgia, serif);
   color: var(--ink, #112e29);
@@ -264,6 +272,7 @@
 
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .directory, :global(:where(html[data-theme="dark"])) .profile { --rule: #4a625a; --muted: #c6ccc8; }
+:global(:where(html[data-theme="dark"])) .record { --rule: #4a625a; --muted: #c6ccc8; }
 :global(:where(html[data-theme="dark"])) .searchForm { background: #17241f; }
 :global(:where(html[data-theme="dark"])) .searchForm:focus-within { outline: 2px solid #c0dbd7; }
 :global(:where(html[data-theme="dark"])) .advanced > div:has(button[aria-controls="nearby-advanced-filters"]) { background: #182521; }

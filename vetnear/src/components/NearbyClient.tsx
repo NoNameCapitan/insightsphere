@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useGeolocation as useGeo } from "@/hooks/useGeolocation";
 import { CallScript } from "@/components/CallScript";
 import { TravelModeSwitch } from "@/components/TravelModeSwitch";
+import { YourClinics } from "@/components/YourClinics";
 import { ActivePetSelector } from "@/components/ActivePetSelector";
 import { FiltersBar } from "@/components/Filters";
 import { GeoFallback } from "@/components/GeoFallback";
@@ -307,6 +308,8 @@ export function NearbyClient() {
             {origin ? <span className="text-xs text-ink/70">Радіус {result.appliedRadius / 1000} км</span> : emergencyMode && <span className="text-xs text-ink/70">Київ</span>}
             <SavedPlacesLink />
           </div>
+
+          {urgentIntent && <YourClinics places={eligiblePlaces} />}
 
           {result.expandedFrom && (
             <p className="mb-3 rounded-2xl bg-amber/10 px-4 py-2 text-sm text-amber">

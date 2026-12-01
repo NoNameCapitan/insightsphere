@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/assistant",
     "/lost-found",
     "/lost-found/poster",
+    "/offline",
     "/kyiv-updates",
     "/questionnaire",
     "/add-place",
