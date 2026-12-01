@@ -9,6 +9,7 @@ const LINKS: { href: string; label: string; urgent?: boolean; match: (p: string)
   { href: "/help", label: "Підбір допомоги", match: (p) => p === "/help" },
   { href: "/nearby", label: "Поруч", match: (p) => p === "/nearby" || p.startsWith("/place") },
   { href: "/my-pets", label: "Мої тварини", match: (p) => p.startsWith("/my-pets") },
+  { href: "/care", label: "Догляд", match: (p) => p.startsWith("/care") },
   { href: "/kyiv-updates", label: "Актуальне", match: (p) => p.startsWith("/kyiv-updates") },
   
 ];

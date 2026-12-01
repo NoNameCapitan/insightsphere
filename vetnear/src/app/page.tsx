@@ -3,7 +3,7 @@ import { DatasetSummary } from "@/components/DatasetSummary";
 import { EmergencyReadinessRail } from "@/components/EmergencyReadinessRail";
 import { FounderNote } from "@/components/FounderNote";
 import { HomeDistricts } from "@/components/HomeDistricts";
-import { HomeHero, HomeServices } from "@/components/HomeHero";
+import { HomeCare, HomeHero, HomeServices } from "@/components/HomeHero";
 import { HomeUpdatesStrip } from "@/components/HomeUpdatesStrip";
 import { RecentPlaces } from "@/components/RecentPlaces";
 import { WelcomeGuide } from "@/components/WelcomeGuide";
@@ -17,6 +17,7 @@ export default function HomePage() {
       <EmergencyReadinessRail />
       <HomeServices />
       <div className={styles.wrap}><RecentPlaces className={styles.recent} /></div>
+      <HomeCare />
       <HomeDistricts />
       <HomeUpdatesStrip />
 

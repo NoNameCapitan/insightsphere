@@ -116,6 +116,8 @@ const FOOTER_GROUPS: { title: string; links: [string, string][] }[] = [
     title: "VetNear",
     links: [
       ["/my-pets", "Мої тварини"],
+      ["/care", "Догляд і вибір тварини"],
+      ["/care/adoption", "Взяти з притулку"],
       ["/saved", "Збережені місця"],
       ["/add-place", "Додати заклад"],
       ["/for-partners", "Партнерам"],

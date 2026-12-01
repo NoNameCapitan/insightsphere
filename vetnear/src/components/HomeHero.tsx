@@ -118,3 +118,22 @@ export function HomeServices() {
     </div>
   );
 }
+
+/** Entry to the care & choice module: three ways in, printed as an index strip. */
+export function HomeCare() {
+  return (
+    <div className={styles.wrap}>
+      <section className={styles.careStrip} aria-labelledby="care-title">
+        <div className={styles.sectionHeader}>
+          <h2 id="care-title">Догляд і вибір</h2>
+          <Link href="/care" className={styles.textLink}>Усі посібники <Arrow /></Link>
+        </div>
+        <ul className={styles.careLinks}>
+          <li><Link href="/care#match"><strong>Яка тварина вам підходить</strong><span>Девʼять запитань — і чесні поради під ваш ритм</span></Link></li>
+          <li><Link href="/care"><strong>Кролики, агами, папуги…</strong><span>Житло, харчування й тривожні ознаки для 10 видів</span></Link></li>
+          <li><Link href="/care/adoption"><strong>Взяти з притулку</strong><span>Як підготуватися й де шукати в Києві</span></Link></li>
+        </ul>
+      </section>
+    </div>
+  );
+}

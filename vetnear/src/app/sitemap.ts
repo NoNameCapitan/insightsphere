@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { PLACES } from "@/lib/data/places";
 import { ALL_DISTRICTS } from "@/lib/labels";
 import { SITE } from "@/lib/seo";
+import { SPECIES } from "@/lib/care/species";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -14,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/lost-found",
     "/lost-found/poster",
     "/offline",
+    "/care",
+    "/care/adoption",
     "/kyiv-updates",
     "/questionnaire",
     "/add-place",
@@ -57,5 +60,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  return [...staticEntries, ...districtEntries, ...placeEntries];
+  const careEntries: MetadataRoute.Sitemap = SPECIES.map((s) => ({
+    url: `${SITE.url}/care/${s.id}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  return [...staticEntries, ...districtEntries, ...placeEntries, ...careEntries];
 }

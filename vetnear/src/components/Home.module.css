@@ -279,6 +279,21 @@
   .districtPanel :global(.district-map__stage):has(canvas) { max-width: none; }
 }
 
+/* Care & choice entry strip. */
+.careStrip { margin-top: clamp(1.75rem, 4vw, 3.25rem); }
+.careLinks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: .8rem; border-block: 1px solid var(--ink); }
+.careLinks li + li { border-left: 1px solid var(--rule); }
+.careLinks a { display: grid; gap: .3rem; height: 100%; padding: 1rem 1rem 1.1rem; color: var(--ink); }
+.careLinks strong { font-family: var(--font-atlas-display); font-size: clamp(1.05rem, 1.6vw, 1.28rem); font-weight: 620; letter-spacing: -.015em; line-height: 1.2; }
+.careLinks span { color: var(--secondary); font-size: .86rem; line-height: 1.45; }
+.careLinks a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .careLinks a:hover { background: #efe9d3; } .careLinks a:hover strong { text-decoration: underline; text-underline-offset: .18em; } }
+@media (max-width: 699px) {
+  .careLinks { grid-template-columns: 1fr; }
+  .careLinks li + li { border-left: 0; border-top: 1px solid var(--rule); }
+  .careLinks a { padding-inline: 0; }
+}
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .wrap { --ink: #e0ecea; --paper: #1a2823; --secondary: #c7cdca; --rule: #4f6860; }
 :global(:where(html[data-theme="dark"])) .kicker { color: #ccd4d0; }
@@ -296,5 +311,8 @@
 :global(:where(html[data-theme="dark"])) .quick a { border: 1px solid #5d5f54; background: #192722; }
 @media (hover: hover) and (pointer: fine) {
   :global(:where(html[data-theme="dark"])) .quick a:hover { background: #2e2b20; }
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .careLinks a:hover { background: #2e2b20; }
 }
 /* @generated dark-theme:end */
