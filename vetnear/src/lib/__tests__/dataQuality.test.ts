@@ -26,6 +26,27 @@ describe("the live catalogue (release invariant)", () => {
   });
 });
 
+describe("open-source desk check of candidates (2026-12-01)", () => {
+  const candidates = PLACES.filter((p) => p.verificationStatus === "needs_review");
+  it("covers every candidate, keeps them under review and says so on the record", () => {
+    for (const place of candidates) {
+      expect(place.openSourceCheck?.checkedAt, place.id).toBe("2026-12-01");
+      expect(place.dataWarning, place.id).toMatch(/01\.12\.2026/);
+      expect(place.verified).toBe(false);
+    }
+  });
+  it("never keeps a phone or site that belonged to another business", () => {
+    const pups = PLACES.find((p) => p.name.includes("PUPS&CUPS"))!;
+    expect(pups.phone).toBeUndefined();
+    expect(pups.website).toBeUndefined();
+  });
+  it("flags addresses missing from the chain's official list", () => {
+    const missing = candidates.filter((p) => p.openSourceCheck?.outcome === "not_found");
+    expect(missing.length).toBeGreaterThan(0);
+    for (const place of missing) expect(auditPlace(place, NOW).map((i) => i.code)).toContain("source_not_found");
+  });
+});
+
 describe("audit rules", () => {
   it("flags urgent claims without confirmation as critical, 24/7 from the source as a call to make", () => {
     expect(auditPlace({ ...base, emergencyAvailable: true, phoneConfirmedAt: null }, NOW).find((i) => i.code === "urgent_unconfirmed")?.severity).toBe("critical");

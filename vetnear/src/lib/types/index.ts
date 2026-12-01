@@ -317,6 +317,16 @@ export interface Place {
   alertPolicy?: "municipal_severity_based";
   /** Prefer the official postal address over approximate seed coordinates in external routing. */
   routeByAddress?: boolean;
+  /**
+   * Desk check against open sources (official chain sites, public directories).
+   * It is not a phone verification: the record stays "needs_review" until called.
+   */
+  openSourceCheck?: {
+    checkedAt: string;
+    outcome: "confirmed" | "corrected" | "not_found" | "unconfirmed";
+    note: string;
+    sourceUrl?: string;
+  };
   // Commercial tier (v1.9). Absent => "free". See PlaceTier.
   tier?: PlaceTier;
   promotedUntil?: string | null;

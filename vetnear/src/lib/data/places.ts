@@ -2989,7 +2989,7 @@ export const PLACES: Place[] = [
     "district": "holosiivskyi",
     "latitude": 50.433,
     "longitude": 30.515,
-    "phone": "+380800351088",
+    "phone": "+380681516107",
     "website": "https://aldenvet.ua",
     "workingHours": [
       {
@@ -3066,9 +3066,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://aldenvet.ua/contacts/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Дані уточнено за відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "corrected",
+      "note": "Адресу підтверджено на офіційному сайті мережі; телефон замінено на прямий номер філії.",
+      "sourceUrl": "https://aldenvet.ua/contacts/"
+    }
   },
   {
     "id": "alden-vet-solomianka-c2",
@@ -3080,7 +3086,7 @@ export const PLACES: Place[] = [
     "district": "solomianskyi",
     "latitude": 50.418,
     "longitude": 30.472,
-    "phone": "+380800351088",
+    "phone": "+380635698521",
     "website": "https://aldenvet.ua",
     "workingHours": [
       {
@@ -3157,9 +3163,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://aldenvet.ua/contacts/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Дані уточнено за відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "corrected",
+      "note": "Адресу підтверджено на офіційному сайті мережі; телефон замінено на прямий номер філії.",
+      "sourceUrl": "https://aldenvet.ua/contacts/"
+    }
   },
   {
     "id": "alden-vet-nyvky-estonska-c3",
@@ -3250,7 +3262,13 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
     "sourceUrl": "https://aldenvet.ua/contacts/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Цієї адреси немає в офіційному списку мережі (перевірка 01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "not_found",
+      "note": "Цієї адреси немає в офіційному списку клінік мережі. Філія мережі на Нивках зазначена на вул. Мрії, 30.",
+      "sourceUrl": "https://aldenvet.ua/contacts/"
+    }
   },
   {
     "id": "alden-vet-pozniaky-hryshka-c4",
@@ -3258,11 +3276,11 @@ export const PLACES: Place[] = [
     "name": "Алден-Вет (Позняки, Гришка)",
     "category": "veterinary_clinic",
     "description": "Алден-Вет (Позняки, Гришка) — ветеринарна клініка в Києві. Дані зібрано з офіційних і публічних джерел; графік та невідкладний прийом уточнюйте за телефоном.",
-    "address": "вул. Михайла Гришка, 4",
+    "address": "вул. Михайла Гришка, 4А",
     "district": "darnytskyi",
     "latitude": 50.398,
     "longitude": 30.635,
-    "phone": "+380800351088",
+    "phone": "+380962251049",
     "website": "https://aldenvet.ua",
     "workingHours": [
       {
@@ -3339,9 +3357,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://aldenvet.ua/contacts/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Дані уточнено за відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "corrected",
+      "note": "Уточнено номер будинку (4А) і прямий телефон філії за офіційним сайтом мережі.",
+      "sourceUrl": "https://aldenvet.ua/contacts/"
+    }
   },
   {
     "id": "vetpro-holosiiv-c5",
@@ -3353,7 +3377,7 @@ export const PLACES: Place[] = [
     "district": "holosiivskyi",
     "latitude": 50.4025,
     "longitude": 30.517,
-    "phone": "+380970156141",
+    "phone": "+380955825745",
     "website": "https://aldenvet.ua",
     "workingHours": [
       {
@@ -3430,9 +3454,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://aldenvet.ua/contacts/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Дані уточнено за відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "corrected",
+      "note": "Офіційний сайт мережі «Алден-Вет» підтверджує ВетПро на Васильківській, 16; телефон оновлено.",
+      "sourceUrl": "https://aldenvet.ua/contacts/"
+    }
   },
   {
     "id": "vetpro-pozniaky-drahomanova-c6",
@@ -3523,7 +3553,13 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
     "sourceUrl": "https://aldenvet.ua/contacts/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Цієї адреси немає в офіційному списку мережі (перевірка 01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "not_found",
+      "note": "Цієї адреси немає в офіційному списку: ВетПро зазначено на Васильківській, 16 та просп. Володимира Івасюка, 6, корп. 6 (Оболонь).",
+      "sourceUrl": "https://aldenvet.ua/contacts/"
+    }
   },
   {
     "id": "zooliuks-tsentr-dmytrivska-c7",
@@ -3612,9 +3648,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://zoolux.clinic",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу й телефон звірено з офіційним сайтом мережі.",
+      "sourceUrl": "https://zoolux.clinic"
+    }
   },
   {
     "id": "zooliuks-kharkivskyi-revutskoho-c8",
@@ -3703,9 +3745,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://zoolux.clinic",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу й телефон звірено з офіційним сайтом мережі.",
+      "sourceUrl": "https://zoolux.clinic"
+    }
   },
   {
     "id": "zooliuks-obolon-c9",
@@ -3794,9 +3842,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://zoolux.clinic",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу й телефон звірено з офіційним сайтом мережі.",
+      "sourceUrl": "https://zoolux.clinic"
+    }
   },
   {
     "id": "artvet-troieshchyna-c10",
@@ -3887,7 +3941,12 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
     "sourceUrl": "https://artvet.kiev.ua",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "unconfirmed",
+      "note": "Не вдалося знайти відкрите джерело з цією адресою й телефоном."
+    }
   },
   {
     "id": "artvet-antonovycha-c11",
@@ -3978,7 +4037,12 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
     "sourceUrl": "https://artvet.kiev.ua",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "unconfirmed",
+      "note": "Не вдалося знайти відкрите джерело з цією адресою й телефоном."
+    }
   },
   {
     "id": "lessi-obolon-c12",
@@ -3990,7 +4054,7 @@ export const PLACES: Place[] = [
     "district": "obolonskyi",
     "latitude": 50.511,
     "longitude": 30.501,
-    "phone": "+380444266976",
+    "phone": "+380506040782",
     "website": "https://lessy.kiev.ua",
     "workingHours": [
       {
@@ -4067,9 +4131,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://lessy.kiev.ua",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Дані уточнено за відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "corrected",
+      "note": "Адресу підтверджено на офіційному сайті клініки; телефон оновлено за сайтом.",
+      "sourceUrl": "https://lessy.kiev.ua"
+    }
   },
   {
     "id": "vetservis-holosiiv-c13",
@@ -4158,8 +4228,12 @@ export const PLACES: Place[] = [
     "lastVerifiedAt": null,
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://petlive.com.ua/biz/clinics-alden-vet-4",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "unconfirmed",
+      "note": "У відкритих джерелах не знайдено клініки з цією назвою за цією адресою; попереднє посилання вело на сторінку іншої клініки."
+    }
   },
   {
     "id": "vetdopomoha-palma-troieshchyna-c14",
@@ -4248,8 +4322,14 @@ export const PLACES: Place[] = [
     "lastVerifiedAt": null,
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://locator.ua/kyiv/veterynarni-kliniky/troeshchyna/en/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceUrl": "https://top20.ua/kyiv/dom-i-byit/domashnie-zhivotnyie/palma-veterinarnaya-klinika.html",
+    "dataWarning": "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "unconfirmed",
+      "note": "Адресу (вул. Миколи Закревського, 9) підтверджує публічний каталог; телефон там прихований, тому номер не підтверджено.",
+      "sourceUrl": "https://top20.ua/kyiv/dom-i-byit/domashnie-zhivotnyie/palma-veterinarnaya-klinika.html"
+    }
   },
   {
     "id": "alden-vet-troieshchyna-balzaka-c15",
@@ -4339,8 +4419,14 @@ export const PLACES: Place[] = [
     "lastVerifiedAt": null,
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://locator.ua/kyiv/veterynarni-kliniky/troeshchyna/en/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceUrl": "https://aldenvet.ua/contacts/",
+    "dataWarning": "Цієї адреси немає в офіційному списку мережі (перевірка 01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "not_found",
+      "note": "Цієї адреси немає в офіційному списку клінік мережі. Філія на Троєщині зазначена на вул. Миколи Закревського, 87.",
+      "sourceUrl": "https://aldenvet.ua/contacts/"
+    }
   },
   {
     "id": "masterzoo-ocean-plaza-c16",
@@ -4429,9 +4515,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-retroville-c17",
@@ -4520,9 +4612,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-new-way-c18",
@@ -4611,9 +4709,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-arkadiia-borshchahivska-c19",
@@ -4702,9 +4806,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-rehina-c20",
@@ -4793,9 +4903,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-smart-plaza-c21",
@@ -4884,9 +5000,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-akadem-siti-c22",
@@ -4975,9 +5097,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-prorizna-c23",
@@ -5066,9 +5194,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/novini/zoomagazin-u-m.-kiiv-vul.-prorizna-22/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-piramida-c24",
@@ -5158,8 +5292,14 @@ export const PLACES: Place[] = [
     "lastVerifiedAt": null,
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "unconfirmed",
+      "note": "Магазину за цією адресою немає серед відкритих сторінок магазинів мережі.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-balzaka-c25",
@@ -5248,9 +5388,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-novus-bazhana-c26",
@@ -5340,8 +5486,14 @@ export const PLACES: Place[] = [
     "lastVerifiedAt": null,
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "unconfirmed",
+      "note": "Магазину за цією адресою немає серед відкритих сторінок магазинів мережі.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-good-life-c27",
@@ -5430,9 +5582,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "masterzoo-tts-darnytsia-c28",
@@ -5521,9 +5679,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://masterzoo.ua/ua/zoomarketi/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу звірено зі сторінкою магазину мережі MasterZoo.",
+      "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/"
+    }
   },
   {
     "id": "dambo-grooming-pozniaky-c29",
@@ -5610,8 +5774,14 @@ export const PLACES: Place[] = [
     "lastVerifiedAt": null,
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://dambo.com.ua/ua/grooming-salon",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceUrl": "https://top20.ua/kyiv/dim-i-pobut/zoomagazini/dambo-zootsentr.html",
+    "dataWarning": "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "unconfirmed",
+      "note": "Публічний каталог називає за цією адресою зооцентр Dambo; грумінг згадано лише у відгуках, телефон не підтверджено.",
+      "sourceUrl": "https://top20.ua/kyiv/dim-i-pobut/zoomagazini/dambo-zootsentr.html"
+    }
   },
   {
     "id": "hrumernia-alden-vet-tsentr-c30",
@@ -5700,7 +5870,12 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
     "sourceUrl": "https://aldenvet.ua",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "unconfirmed",
+      "note": "Офіційна сторінка контактів мережі не згадує грумінг за цією адресою."
+    }
   },
   {
     "id": "kaviarnia-hrumernia-pups-cups-obolon-c31",
@@ -5712,8 +5887,6 @@ export const PLACES: Place[] = [
     "district": "obolonskyi",
     "latitude": 50.49,
     "longitude": 30.525,
-    "phone": "+380800351088",
-    "website": "https://aldenvet.ua",
     "workingHours": [
       {
         "day": 0,
@@ -5787,9 +5960,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
-    "sourceUrl": "https://aldenvet.ua",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
+    "sourceUrl": "https://top20.ua/kyiv/dim-i-pobut/zoomagazini/kievskaya-masterskaya-gruminga-pitomnik.html",
+    "dataWarning": "Телефон і сайт, які були в записі, належали іншій мережі — ми їх прибрали. Назву за цією адресою не підтверджено (01.12.2026); зверніться до закладу на місці або через його сторінки.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "corrected",
+      "note": "За адресою публічний каталог показує грумінг із кав'ярнею під іншою назвою. Телефон і сайт належали іншій мережі — їх прибрано.",
+      "sourceUrl": "https://top20.ua/kyiv/dim-i-pobut/zoomagazini/kievskaya-masterskaya-gruminga-pitomnik.html"
+    }
   },
   {
     "id": "hruminh-a-vet-obolon-c32",
@@ -5876,9 +6055,15 @@ export const PLACES: Place[] = [
     "verificationStatus": "needs_review",
     "lastVerifiedAt": null,
     "verifiedBy": null,
-    "sourceLabel": "Публічні джерела (потребує перевірки)",
+    "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://avet.kiev.ua/gruming/",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "confirmed",
+      "note": "Адресу й телефон звірено з офіційною сторінкою грумінгу.",
+      "sourceUrl": "https://avet.kiev.ua/gruming/"
+    }
   },
   {
     "id": "vetapteka-zooliuks-dmytrivska-c33",
@@ -5966,7 +6151,13 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Публічні джерела (потребує перевірки)",
     "sourceUrl": "https://zoolux.clinic",
-    "dataWarning": "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом."
+    "dataWarning": "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
+    "openSourceCheck": {
+      "checkedAt": "2026-12-01",
+      "outcome": "unconfirmed",
+      "note": "Клініку за адресою підтверджено, але окремої ветаптеки на офіційному сайті не знайдено.",
+      "sourceUrl": "https://zoolux.clinic"
+    }
   },
   {
     "id": "vetapteka-a-vet-obolon-c34",

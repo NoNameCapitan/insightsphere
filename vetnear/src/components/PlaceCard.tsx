@@ -183,6 +183,13 @@ export function PlaceCard({
         )}
       </div>
 
+      {(place.openSourceCheck?.outcome === "not_found" || place.openSourceCheck?.outcome === "unconfirmed") && (
+        <p className="mt-2 text-sm leading-5 text-amber">
+          {place.openSourceCheck.outcome === "not_found"
+            ? "Цієї адреси немає в офіційному списку мережі. Зателефонуйте, перш ніж їхати."
+            : "Дані не підтверджено у відкритих джерелах. Зателефонуйте, перш ніж їхати."}
+        </p>
+      )}
       <AllDayHoursNote place={place} />
       {!emergencyMode && place.services.length > 0 && (
         <p className="mt-2 text-sm leading-5 text-ink/70">

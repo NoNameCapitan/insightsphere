@@ -21,10 +21,15 @@ describe("dataset invariants — data honesty rules", () => {
     for (const p of PLACES) {
       expect(p.address, p.id).toBeTruthy();
       if (!p.phone) {
-        expect(p.category, p.id).toBe("pet_store");
-        expect(p.verificationStatus, p.id).toBe("source_checked");
-        expect(p.website, p.id).toMatch(/^https:\/\//);
-        expect(p.dataWarning, p.id).toContain("телефон");
+        // Either a source-checked shop that publishes no phone, or a candidate
+        // whose wrong phone was removed by the desk check — explained on the record.
+        expect(p.dataWarning, p.id).toMatch(/[Тт]елефон/);
+        if (p.verificationStatus === "needs_review") expect(p.openSourceCheck?.outcome, p.id).toBeTruthy();
+        else {
+          expect(p.category, p.id).toBe("pet_store");
+          expect(p.verificationStatus, p.id).toBe("source_checked");
+          expect(p.website, p.id).toMatch(/^https:\/\//);
+        }
       }
     }
   });
@@ -85,7 +90,8 @@ describe("dataset invariants — data honesty rules", () => {
     for (const p of candidates) {
       expect(p.verified, p.id).toBe(false);
       expect(p.dataSource, p.id).toBe("manual_unverified");
-      expect(p.sourceUrl, p.id).toBeTruthy();
+      // A wrong source is removed rather than kept; the desk-check note says why.
+      if (!p.sourceUrl) expect(p.openSourceCheck?.outcome, p.id).toMatch(/unconfirmed|not_found/);
       expect(p.dataWarning, p.id).toBeTruthy();
       expect(p.lastVerifiedAt, p.id).toBeNull();
       expect(p.verifiedBy, p.id).toBeNull();

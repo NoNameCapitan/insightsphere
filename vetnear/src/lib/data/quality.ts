@@ -44,7 +44,9 @@ export type IssueCode =
   | "no_hours"
   | "approximate_coordinates"
   | "under_review"
-  | "review_overdue";
+  | "review_overdue"
+  | "source_not_found"
+  | "source_unconfirmed";
 
 export const ISSUE_META: Record<IssueCode, { severity: IssueSeverity; label: string }> = {
   urgent_unconfirmed: { severity: "critical", label: "Невідкладна допомога без підтвердження дзвінком" },
@@ -64,6 +66,8 @@ export const ISSUE_META: Record<IssueCode, { severity: IssueSeverity; label: str
   no_hours: { severity: "notice", label: "Немає графіка роботи" },
   approximate_coordinates: { severity: "notice", label: "Приблизні координати (маршрут за адресою)" },
   under_review: { severity: "notice", label: "Запис ще на перевірці" },
+  source_not_found: { severity: "warning", label: "Адреси немає в офіційному списку мережі — подзвонити або прибрати" },
+  source_unconfirmed: { severity: "notice", label: "Не підтверджено у відкритих джерелах" },
   review_overdue: { severity: "warning", label: `Кандидат на перевірці понад ${REVIEW_LIMIT_DAYS} днів — перевірити або прибрати` },
 };
 
@@ -142,6 +146,8 @@ export function auditPlace(place: Place, now: Date = new Date()): DataIssue[] {
   if (!isDemoPlace(place) && !place.sourceUrl?.trim() && !place.sourceLabel?.trim()) add("no_source");
   if (!place.isOpen24_7 && !place.workingHours.length) add("no_hours");
   if (place.routeByAddress) add("approximate_coordinates");
+  if (place.openSourceCheck?.outcome === "not_found") add("source_not_found", place.openSourceCheck.note);
+  if (place.openSourceCheck?.outcome === "unconfirmed") add("source_unconfirmed", place.openSourceCheck.note);
   if (place.verificationStatus === "needs_review") {
     const added = validDay(place.createdAt);
     const waiting = added ? Math.floor((now.getTime() - Date.parse(`${added}T00:00:00Z`)) / DAY_MS) : null;
