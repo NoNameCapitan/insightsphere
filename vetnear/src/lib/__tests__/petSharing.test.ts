@@ -96,7 +96,7 @@ describe("tokens", () => {
 // ── Routes, with a small programmable stand-in for supabase-js ──────────────
 type Op = { table: string; op: string; payload?: unknown; filters: Record<string, unknown> };
 const ops: Op[] = [];
-const store: { petRow: Record<string, unknown> | null; passport: Record<string, unknown> | null; updateHits: number; rpc: unknown } = { petRow: null, passport: null, updateHits: 1, rpc: null };
+const store: { petRow: Record<string, unknown> | null; passport: Record<string, unknown> | null; updateHits: number; rpc: unknown; memberRows: unknown[]; petList: unknown[] | null; familyRows: unknown[]; offers: unknown[] } = { petRow: null, passport: null, updateHits: 1, rpc: null, memberRows: [], petList: null, familyRows: [], offers: [] };
 
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => {
@@ -104,8 +104,12 @@ vi.mock("@supabase/supabase-js", () => ({
       const filters: Record<string, unknown> = {};
       const result = () => {
         ops.push({ table, op, payload, filters });
-        if (op === "select" && table === "pets") return { data: store.petRow, error: null };
+        if (op === "select" && table === "pets") return { data: store.petList ?? store.petRow, error: null };
+        if (op === "select" && table === "pet_members" && "owner_id" in filters) return { data: store.familyRows, error: null };
+        if (op === "select" && table === "pet_transfers") return { data: store.offers, error: null };
         if (op === "select" && table === "pet_passports") return { data: store.passport, error: null };
+        if (op === "select" && table === "pet_members") return { data: store.memberRows, error: null };
+        if (op === "insert" && table === "pet_transfers") return { data: { ...(payload as object), created_at: "c", expires_at: "e" }, error: null };
         if (op === "update" && table === "pets") return { data: store.updateHits ? { ...(payload as object), owner_id: filters.owner_id, id: filters.id, created_at: "x", updated_at: "x" } : null, error: null };
         if (op === "insert" && table === "pet_invites") return { data: { id: "inv-1", ...(payload as object), created_at: "x", expires_at: "y" }, error: null };
         return { data: op === "select" ? [] : [{}], error: null };
@@ -141,7 +145,7 @@ const req = (url: string, method: string, body?: unknown) => new Request(`https:
 describe("sharing and passport routes", () => {
   beforeEach(() => {
     ops.length = 0;
-    store.petRow = null; store.passport = null; store.updateHits = 1; store.rpc = null;
+    store.petRow = null; store.passport = null; store.updateHits = 1; store.rpc = null; store.memberRows = []; store.petList = null; store.familyRows = []; store.offers = [];
     process.env.SUPABASE_URL = "https://db.example";
     process.env.SUPABASE_ANON_KEY = "anon-key";
   });
@@ -179,6 +183,47 @@ describe("sharing and passport routes", () => {
     store.rpc = family("owner");
     const asOwner = await (await route.GET(req(`/api/pets/pet-barni1/access?owner=${OWNER}`, "GET"), ctx)).json();
     expect(asOwner.access.members[1].email).toBe("vira@example.com");
+  });
+
+  it("marks cards offered to you and counts the family on your own cards", async () => {
+    const route = await import("@/app/api/pets/route");
+    const row = (owner: string, id: string) => ({ owner_id: owner, id, name: "Б", species: "dog", breed: null, sex: null, birth_date: null, weight_kg: null, notes: null, record: {} });
+    store.petList = [row(ANNA, "pet-own0001"), row(OWNER, "pet-shared01"), row(OWNER, "pet-shared02")];
+    store.memberRows = [{ owner_id: OWNER, pet_id: "pet-shared01", role: "editor" }, { owner_id: OWNER, pet_id: "pet-shared02", role: "viewer" }];
+    store.familyRows = [{ pet_id: "pet-own0001" }, { pet_id: "pet-own0001" }];
+    store.offers = [{ owner_id: OWNER, pet_id: "pet-shared01" }];
+    const { pets } = await (await route.GET(req("/api/pets", "GET"))).json() as { pets: Record<string, unknown>[] };
+    expect(pets.map((p) => [p.id, p.sharedRole ?? null, p.transferOffer ?? null, p.familyCount ?? null])).toEqual([
+      ["pet-own0001", null, null, 2],
+      ["pet-shared01", "editor", true, null],
+      ["pet-shared02", "viewer", null, null],
+    ]);
+    const offersQuery = ops.find((o) => o.table === "pet_transfers")!;
+    expect(offersQuery.filters).toMatchObject({ to_user: ANNA });
+  });
+
+  it("a device of the former owner cannot recreate a handed-over card as its own", async () => {
+    const route = await import("@/app/api/pets/[id]/route");
+    store.memberRows = [{ owner_id: OWNER }];
+    const res = await route.PUT(req(`/api/pets/pet-barni1`, "PUT", { pet: { name: "Барні", animalType: "dog" } }), ctx);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "Moved" });
+    expect(ops.some((o) => o.op === "upsert")).toBe(false);
+  });
+
+  it("offers a card only as the caller, and accepts only through the database function", async () => {
+    const route = await import("@/app/api/pets/[id]/transfer/route");
+    expect((await route.POST(req(`/api/pets/pet-barni1/transfer`, "POST", { action: "offer", userId: ANNA }), ctx)).status).toBe(422); // not to yourself
+    const offered = await route.POST(req(`/api/pets/pet-barni1/transfer`, "POST", { action: "offer", userId: OWNER.toUpperCase() }), ctx);
+    expect(offered.status).toBe(200);
+    expect(ops.find((o) => o.op === "insert" && o.table === "pet_transfers")!.payload).toEqual({ owner_id: ANNA, pet_id: "pet-barni1", to_user: OWNER });
+
+    store.rpc = { ok: false, error: "expired" };
+    const refused = await route.POST(req(`/api/pets/pet-barni1/transfer?owner=${OWNER}`, "POST", { action: "accept" }), ctx);
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toEqual({ ok: false, error: "expired" });
+    expect(ops.find((o) => o.op === "rpc")).toMatchObject({ table: "accept_pet_transfer", payload: { p_owner: OWNER, p_pet: "pet-barni1" } });
+    expect((await route.POST(req(`/api/pets/pet-barni1/transfer`, "POST", { action: "accept" }), ctx)).status).toBe(422); // own card
   });
 
   it("creates an invite link once and stores only the token's hash", async () => {

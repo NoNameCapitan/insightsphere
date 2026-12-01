@@ -39,6 +39,7 @@ export function PetProfileCard({ pet, active }: { pet: PetProfile; active?: bool
         <div>
           {pet.sharedRole ? <span className={sharing.seal}>Спільна · {ROLE_LABEL[pet.sharedRole]}</span> : active && <p className={styles.active}>Активна картка</p>}
           <h2>{pet.name}</h2>
+          {pet.transferOffer && <p className={sharing.offerLine}>Вам пропонують стати власником</p>}
           <p>{ANIMAL_LABELS[pet.animalType]}{pet.breed ? ` · ${pet.breed}` : ""}{age ? ` · ${age}` : ""}</p>
         </div>
       </div>

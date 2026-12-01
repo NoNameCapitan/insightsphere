@@ -6,6 +6,7 @@ import { useState } from "react";
 import { deleteAccountRequest, signOutRequest, useSession } from "@/lib/auth/client";
 import { describeProviders } from "@/lib/auth/providers";
 import { stopPetSync } from "@/lib/pets/sync";
+import type { PetProfile } from "@/lib/types";
 import styles from "./Account.module.css";
 
 export function AccountPanel() {
@@ -13,6 +14,7 @@ export function AccountPanel() {
   const router = useRouter();
   const [busy, setBusy] = useState<"out" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [family, setFamily] = useState<PetProfile[] | null>(null);
 
   if (!session) return <div className={`skeleton ${styles.loading}`} aria-busy="true" />;
 
@@ -36,8 +38,23 @@ export function AccountPanel() {
     router.push("/");
   };
 
-  const remove = async () => {
-    if (!window.confirm("Видалити акаунт і всі картки тварин назавжди? Це не можна скасувати.")) return;
+  /** Before deleting: own cards the family also uses are offered for hand-over first. */
+  const prepareRemove = async () => {
+    setError(null);
+    setBusy("delete");
+    const res = await fetch("/api/pets", { cache: "no-store", credentials: "same-origin" }).catch(() => null);
+    const pets = res?.ok ? ((await res.json().catch(() => ({}))) as { pets?: PetProfile[] }).pets ?? null : null;
+    setBusy(null);
+    const shared = pets ? pets.filter((pet) => !pet.sharedRole && (pet.familyCount ?? 0) > 0) : null;
+    if (shared && shared.length) { setFamily(shared); return; }
+    await remove(shared === null);
+  };
+
+  const remove = async (unchecked = false) => {
+    const text = unchecked
+      ? "Видалити акаунт і всі ваші картки тварин назавжди? Якщо ви ділилися картками з родиною, вони зникнуть і в них. Це не можна скасувати."
+      : "Видалити акаунт і всі ваші картки тварин назавжди? Картки, якими поділилися з вами, залишаться в їхніх власників. Це не можна скасувати.";
+    if (!window.confirm(text)) return;
     setBusy("delete");
     setError(null);
     const ok = await deleteAccountRequest();
@@ -77,9 +94,30 @@ export function AccountPanel() {
           <Link href="/privacy">Політика конфіденційності</Link> · <Link href="/terms">Умови</Link>
         </p>
         {error && <p role="alert" className={styles.error}>{error}</p>}
-        <button type="button" onClick={() => { void remove(); }} disabled={busy !== null} className={`${styles.textButton} ${styles.danger}`}>
-          {busy === "delete" ? "Видаляємо…" : "Видалити акаунт і всі дані"}
-        </button>
+        {family ? (
+          <div className={styles.note} role="region" aria-labelledby="family-before-delete">
+            <p id="family-before-delete" className="font-semibold">Цими картками користується ваша родина</p>
+            <p className="mt-1">Якщо видалити акаунт, вони зникнуть і в родини. Передайте їх комусь із сімʼї — людина має погодитися, на це є 7 днів.</p>
+            <ul className="mt-2 grid gap-1">
+              {family.map((pet) => (
+                <li key={pet.id}>
+                  <Link href={`/my-pets/${encodeURIComponent(pet.id)}#family-access-title`} className={styles.inline}>Передати «{pet.name}»</Link>
+                  {" "}· у сімʼї {pet.familyCount}
+                </li>
+              ))}
+            </ul>
+            <div className={styles.pair}>
+              <button type="button" onClick={() => setFamily(null)} className={styles.ghost}>Не видаляти</button>
+              <button type="button" onClick={() => { void remove(); }} disabled={busy !== null} className={`${styles.textButton} ${styles.danger}`}>
+                {busy === "delete" ? "Видаляємо…" : "Однаково видалити все"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" onClick={() => { void prepareRemove(); }} disabled={busy !== null} className={`${styles.textButton} ${styles.danger}`}>
+            {busy === "delete" ? "Перевіряємо…" : "Видалити акаунт і всі дані"}
+          </button>
+        )}
       </section>
     </div>
   );

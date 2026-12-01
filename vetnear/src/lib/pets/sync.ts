@@ -78,9 +78,11 @@ function onLocalChange(kind: "upsert" | "remove", id: string) {
 }
 
 const ACCESS_CHANGED = "Власник змінив ваш доступ до спільної картки — останні зміни не збережено. Оновлюємо картки.";
+const HANDED_OVER = "Цю картку вже передано новому власнику — останні зміни не збережено. Оновлюємо картки.";
 
 async function push(): Promise<void> {
   let revoked = false;
+  let handedOver = false;
   const queue = pending();
   if (!ownerId || (!queue.upsert.length && !queue.remove.length)) return;
   const headers = { "content-type": "application/json" };
@@ -106,9 +108,16 @@ async function push(): Promise<void> {
       revoked = true;
       continue;
     }
+    if (!shared && res.status === 409 && (await res.clone().json().catch(() => null))?.error === "Moved") {
+      // This account handed the card over: never recreate it as a private copy.
+      done("upsert", id);
+      handedOver = true;
+      continue;
+    }
     if (!res.ok) throw new PetSyncError(errorFor(res.status));
     done("upsert", id);
   }
+  if (handedOver) throw new PetSyncError(HANDED_OVER);
   if (revoked) throw new PetSyncError(ACCESS_CHANGED);
 }
 
@@ -122,7 +131,7 @@ export function flushPetSync(): Promise<void> {
     } catch (cause) {
       const message = cause instanceof PetSyncError ? cause.message : errorFor(0);
       setError(message);
-      if (message === ACCESS_CHANGED) window.setTimeout(() => void pullPets(), 0);
+      if (message === ACCESS_CHANGED || message === HANDED_OVER) window.setTimeout(() => void pullPets(), 0);
       throw new PetSyncError(message);
     }
   });

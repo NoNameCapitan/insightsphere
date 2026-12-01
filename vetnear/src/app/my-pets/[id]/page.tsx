@@ -116,6 +116,7 @@ export default function PetDetailPage() {
   return (
     <article className={styles.recordSheet}>
       <div className="flex items-center justify-between print:hidden"><Link href="/my-pets" className="text-sm font-medium text-brand hover:underline">Мої тварини</Link>{pet.sharedRole ? <span className={sharing.seal}>Спільна · {ROLE_LABEL[pet.sharedRole]}</span> : <span className="text-xs text-ink/40">{session?.user ? "Приватна картка у вашому акаунті" : "Приватна картка на цьому пристрої"}</span>}</div>
+      {pet.transferOffer && <p className={`${sharing.note} print:hidden`} role="status">Вам пропонують стати власником цієї картки. <a href="#family-access-title" className="font-bold underline underline-offset-4">Переглянути пропозицію</a></p>}
       {role === "viewer" && <p className={`${sharing.note} print:hidden`}>Ви бачите цю картку з дозволу власника. Змінювати дані й записи може лише власник або член сімʼї з правом редагування.</p>}
 
       <header className="relative mt-4 overflow-hidden rounded-3xl border border-brand-100 bg-white p-5 shadow-card sm:p-6">

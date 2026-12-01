@@ -22,6 +22,7 @@ import {
 import { pullPets } from "@/lib/pets/sync";
 import type { PetProfile } from "@/lib/types";
 import s from "./Sharing.module.css";
+import { OwnerTransfer, TransferOfferCard } from "./TransferBlocks";
 
 const shortDate = (iso: string) => new Intl.DateTimeFormat("uk-UA", { day: "numeric", month: "long" }).format(new Date(iso));
 
@@ -72,6 +73,7 @@ function AccessBody({ pet, userId }: { pet: PetProfile; userId: string }) {
   const router = useRouter();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [notice, setNotice] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const cachedRole = roleOf(pet);
   const { id, ownerId } = pet;
@@ -128,6 +130,10 @@ function AccessBody({ pet, userId }: { pet: PetProfile; userId: string }) {
           ? "Члени сімʼї бачать картку у своїх «Моїх тваринах». Видалити картку, керувати доступом і паспортом можете лише ви."
           : `Картку веде власник. ${access.you === "editor" ? "Ви можете змінювати дані й записи." : "Ви бачите картку, але не змінюєте її."}`}
       </p>
+      {success && <p className={s.note} role="status">{success}</p>}
+      {!isOwner && access.transfer?.toUserId === userId && (
+        <TransferOfferCard pet={pet} access={access} onDone={async (message) => { setSuccess(message); await refresh(); }} />
+      )}
 
       <ul className={s.list} aria-label="Люди з доступом">
         <li className={s.row}>
@@ -180,7 +186,7 @@ function AccessBody({ pet, userId }: { pet: PetProfile; userId: string }) {
       {notice && <p className={s.error} role="alert">{notice}</p>}
 
       {isOwner
-        ? <OwnerInvites pet={pet} invites={invites} busy={busy} onChanged={refresh} act={act} />
+        ? <><OwnerInvites pet={pet} invites={invites} busy={busy} onChanged={refresh} act={act} /><OwnerTransfer pet={pet} access={access} onChanged={refresh} /></>
         : <button type="button" className={`${s.link} ${s.danger} mt-3`} disabled={busy} onClick={() => { void leave(); }}>Вийти зі спільного доступу</button>}
     </Shell>
   );

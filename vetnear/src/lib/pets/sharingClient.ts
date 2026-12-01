@@ -4,7 +4,7 @@
 // and /api/invites. Every answer the interface acts on comes from the server;
 // a failed call never grants anything (fail closed).
 import type { PassportSettings, PassportSnapshot } from "@/lib/pets/passport";
-import type { InviteSummary, MemberRole, PetAccess, PetRole } from "@/lib/pets/sharing";
+import type { InviteSummary, MemberRole, PetAccess, PetRole, TransferOffer } from "@/lib/pets/sharing";
 import type { PetProfile } from "@/lib/types";
 
 const JSON_HEADERS = { "content-type": "application/json" };
@@ -24,7 +24,7 @@ async function call<T>(href: string, init?: RequestInit): Promise<Result<T>> {
 export type CardRef = Pick<PetProfile, "id" | "ownerId">;
 
 /** Shared cards are addressed by their real owner; own cards by the caller. */
-const url = (pet: Pick<PetProfile, "id" | "ownerId">, path: "access" | "invites") =>
+const url = (pet: Pick<PetProfile, "id" | "ownerId">, path: "access" | "invites" | "transfer") =>
   `/api/pets/${encodeURIComponent(pet.id)}/${path}${pet.ownerId ? `?owner=${encodeURIComponent(pet.ownerId)}` : ""}`;
 
 export const roleOf = (pet: Pick<PetProfile, "sharedRole">): PetRole => pet.sharedRole ?? "owner";
@@ -50,6 +50,21 @@ export function createInvite(pet: CardRef, role: MemberRole, email: string) {
 
 export function revokeInvite(pet: CardRef, inviteId: string) {
   return call<{ ok: true }>(url(pet, "invites"), { method: "DELETE", headers: JSON_HEADERS, body: JSON.stringify({ inviteId }) });
+}
+
+// ── Handing a card over (owner → family member) ─────────────────────────────
+export function offerTransfer(pet: CardRef, userId: string) {
+  return call<{ transfer: TransferOffer }>(url(pet, "transfer"), { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ action: "offer", userId }) });
+}
+
+/** The recipient accepts; the database moves the card in one step. */
+export function acceptTransfer(pet: CardRef) {
+  return call<{ ok: boolean; error?: string; ownerId?: string; petId?: string }>(url(pet, "transfer"), { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ action: "accept" }) });
+}
+
+/** The owner withdraws the offer, or the recipient declines it. */
+export function withdrawTransfer(pet: CardRef) {
+  return call<{ ok: true }>(url(pet, "transfer"), { method: "DELETE", headers: JSON_HEADERS });
 }
 
 export interface InvitePreview { ok: boolean; error?: string; petName?: string; species?: string; role?: MemberRole; emailBound?: boolean; status?: string }

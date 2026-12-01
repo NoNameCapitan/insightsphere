@@ -110,6 +110,10 @@ export interface PetProfile {
   ownerId?: string; // account that owns the card (set in account mode)
   /** Set only on cards shared WITH this account (never stored): the member's role. */
   sharedRole?: "editor" | "viewer";
+  /** Client-only, never stored: the owner offers this shared card to you. */
+  transferOffer?: boolean;
+  /** Client-only, never stored: how many family members share your own card. */
+  familyCount?: number;
   name: string;
   animalType: AnimalType;
   breed?: string;

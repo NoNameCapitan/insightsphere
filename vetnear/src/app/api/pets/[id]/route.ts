@@ -36,6 +36,14 @@ export async function PUT(req: Request, ctx: Context): Promise<Response> {
     return withSession(NextResponse.json({ pet: rowToPet(data as PetRow) }), session);
   }
 
+  // A card this account once owned and has handed over: a stale device must
+  // not recreate it as a private copy (the new owner keeps the real one).
+  const membership = await db.from("pet_members").select("owner_id").eq("user_id", session.user.id).eq("pet_id", id).limit(1);
+  if (membership.data?.length) {
+    const own = await db.from("pets").select("id").eq("owner_id", session.user.id).eq("id", id).maybeSingle();
+    if (!own.data) return withSession(NextResponse.json({ error: "Moved" }, { status: 409 }), session);
+  }
+
   // owner_id is set explicitly from the verified session; RLS re-checks it.
   const { data, error } = await db
     .from("pets")

@@ -136,4 +136,33 @@ describe("pet account sync", () => {
     expect(await commitPetChanges()).toBeNull();
     expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
   });
+
+  it("a device of the former owner does not recreate a card it handed over", async () => {
+    remote = [{ id: "pet-moved-0001", ownerId: "user-1", name: "Барні", animalType: "dog", createdAt: "", updatedAt: "" }];
+    await startPetSync("user-1");
+    // Meanwhile the card was handed over: the account now sees it as family.
+    const after = [{ id: "pet-moved-0001", ownerId: "owner-new", sharedRole: "editor" as const, name: "Барні", animalType: "dog" as const, createdAt: "", updatedAt: "" }];
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      calls.push({ method: init?.method ?? "GET", url });
+      if ((init?.method ?? "GET") === "PUT") return new Response(JSON.stringify({ error: "Moved" }), { status: 409 });
+      return new Response(JSON.stringify({ pets: after }), { status: 200 });
+    });
+    addWeight("pet-moved-0001", { date: "2026-12-01", weightKg: 31 });
+    expect(await commitPetChanges()).toMatch(/передано новому власнику/);
+    await vi.waitFor(() => expect(getPets()[0]).toMatchObject({ ownerId: "owner-new", sharedRole: "editor" }));
+    calls = [];
+    expect(await commitPetChanges()).toBeNull();
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
+  });
+
+  it("a full account (409 without «Moved») still reports the limit, not a hand-over", async () => {
+    await startPetSync("user-1");
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      calls.push({ method: init?.method ?? "GET", url });
+      if ((init?.method ?? "GET") === "PUT") return new Response(JSON.stringify({ error: "Pet limit reached" }), { status: 409 });
+      return new Response(JSON.stringify({ pets: [] }), { status: 200 });
+    });
+    createPet({ name: "Двадцять перша", animalType: "cat" });
+    expect(await commitPetChanges()).not.toMatch(/передано/);
+  });
 });

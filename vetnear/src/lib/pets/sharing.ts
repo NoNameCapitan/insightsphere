@@ -6,10 +6,13 @@ export type PetRole = "owner" | "editor" | "viewer";
 export type MemberRole = Exclude<PetRole, "owner">;
 
 export interface AccessMember { userId: string; email: string | null; role: MemberRole; joinedAt: string }
+export interface TransferOffer { toUserId: string; createdAt: string; expiresAt: string }
 export interface PetAccess {
   owner: { userId: string; email: string | null };
   members: AccessMember[];
   you: PetRole;
+  /** An open hand-over offer; shown to the owner and the recipient only. */
+  transfer?: TransferOffer | null;
 }
 export interface InviteSummary { id: string; role: MemberRole; email: string | null; createdAt: string; expiresAt: string }
 
@@ -53,6 +56,18 @@ export const INVITE_ERRORS: Record<string, string> = {
 
 export function inviteErrorText(code: unknown): string {
   return (typeof code === "string" && INVITE_ERRORS[code]) || "Не вдалося прийняти запрошення. Спробуйте ще раз.";
+}
+
+export const TRANSFER_ERRORS: Record<string, string> = {
+  not_found: "Пропозиції вже немає: власник її скасував або змінився склад сімʼї.",
+  expired: "Термін пропозиції минув (7 днів). Попросіть власника запропонувати знову.",
+  id_clash: "У вашому акаунті вже є картка з тим самим внутрішнім номером, тож прийняти цю не вийде.",
+  pet_limit: "У вашому акаунті вже 20 карток — це максимум. Звільніть місце й спробуйте знову.",
+  unauthorized: "Увійдіть, щоб прийняти картку.",
+};
+
+export function transferErrorText(code: unknown): string {
+  return (typeof code === "string" && TRANSFER_ERRORS[code]) || "Не вдалося завершити передачу. Спробуйте ще раз.";
 }
 
 /** Shows an address in a family list without printing it whole to everyone nearby. */
