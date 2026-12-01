@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { MAX_PET_BODY_BYTES, isValidPetId, petToRow, rowToPet, sanitizePet, type PetRow } from "@/lib/pets/cloudModel";
 import { readJsonBody } from "@/lib/server/requestBody";
-import { refreshPassportSnapshot } from "@/lib/server/passportStore";
 import { guardPetRequest, ownerFrom } from "@/lib/server/petRoutes";
 import { withSession } from "@/lib/server/userAuth";
 
@@ -51,9 +50,8 @@ export async function PUT(req: Request, ctx: Context): Promise<Response> {
       session,
     );
   }
-  const saved = rowToPet(data as PetRow);
-  await refreshPassportSnapshot(db, session.user.id, saved);
-  return withSession(NextResponse.json({ pet: saved }), session);
+  // The public passport is built from the live card on every read (migration 009).
+  return withSession(NextResponse.json({ pet: rowToPet(data as PetRow) }), session);
 }
 
 /** DELETE /api/pets/:id — only the owner deletes a card (members leave via /access). */

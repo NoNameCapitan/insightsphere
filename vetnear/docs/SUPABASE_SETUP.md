@@ -15,6 +15,7 @@ localStorage залишається offline-копією — без бекенд
    - `supabase/migrations/006_billing_foundation.sql` (основа під оплати, v1.31).
    - `supabase/migrations/007_prepaid_billing.sql` (передоплата, v1.32).
    - `supabase/migrations/008_pet_sharing_passport.sql` (сімейний доступ до медкартки й публічний QR-паспорт, v1.43: `pet_members`, `pet_invites`, `pet_passports` з RLS; анонімно доступна лише функція `public_passport()`).
+   - `supabase/migrations/009_passport_live_snapshot.sql` (v1.43.1: публічний паспорт збирається з актуальної картки під час кожного перегляду).
    Це створює `partner_submissions`, `moderation_events`, `place_reports`
    з увімкненим RLS **без публічних політик** — таблиці доступні лише
    service-ролі (тобто лише нашим API-роутам).

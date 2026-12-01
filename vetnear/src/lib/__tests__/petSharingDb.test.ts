@@ -4,6 +4,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
+import { rowToPet, type PetRow } from "@/lib/pets/cloudModel";
+import { buildSnapshot, DEFAULT_SETTINGS, sanitizeSettings, type PassportSettings } from "@/lib/pets/passport";
 
 const DIR = join(process.cwd(), "supabase/migrations");
 const ANNA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"; // owner
@@ -116,17 +118,59 @@ describe("family access and passport (migration 008)", () => {
     expect(await as("authenticated", BORYS, () => rows(`update pets set weight_kg = 2 where id='pet-barni1' returning id`))).toHaveLength(0);
   });
 
-  it("the passport keeps only allow-listed fields and is public only while enabled", async () => {
+  it("the public passport is built from the live card: allow-listed fields, only while enabled", async () => {
+    const settings = sanitizeSettings({ ...DEFAULT_SETTINGS, fields: { ...DEFAULT_SETTINGS.fields, contact: true }, phone: "+380671234567", marks: "біла пляма" });
     await as("authenticated", ANNA, () => rows(
-      `insert into pet_passports (pet_id, slug, enabled, snapshot) values ('pet-barni1','abcdefgh12345678', true, $1)`,
-      [JSON.stringify({ name: "Барні", chipped: true, microchipNumber: "804098100123456", vaccinations: [1], address: "вул. X", phone: "+380671234567" })],
+      `insert into pet_passports (pet_id, slug, enabled, snapshot, settings) values ('pet-barni1','abcdefgh12345678', true, $1, $2)`,
+      [JSON.stringify({ name: "Барні", microchipNumber: "804098100123456", vaccinations: [1], address: "вул. X" }), JSON.stringify(settings)],
     ));
-    const pub = await as("anon", null, async () => (await rows<{ r: { snapshot: Record<string, unknown> } | null }>(`select public_passport('abcdefgh12345678') r`))[0].r);
-    expect(pub?.snapshot).toEqual({ name: "Барні", chipped: true, phone: "+380671234567" });
-    expect(JSON.stringify(pub)).not.toMatch(/804098|вул\./);
+    // Whatever the application stores, the saved snapshot keeps only allow-listed keys.
+    const stored = (await rows<{ snapshot: Record<string, unknown> }>(`select snapshot from pet_passports`))[0].snapshot;
+    expect(stored).toEqual({ name: "Барні" });
+    const read = async (slug = "abcdefgh12345678") => as("anon", null, async () => (await rows<{ r: { snapshot: Record<string, unknown> } | null }>(`select public_passport($1) r`, [slug]))[0].r);
+    const pub = await read();
+    expect(pub?.snapshot).toEqual({ name: "Барні", species: "dog", chipped: true, marks: "біла пляма", phone: "+380671234567", message: DEFAULT_SETTINGS.message });
+    expect(JSON.stringify(pub)).not.toMatch(/804098|вул\.|v1/);
     await as("authenticated", ANNA, () => rows(`update pet_passports set enabled = false`));
-    expect(await as("anon", null, async () => (await rows<{ r: unknown }>(`select public_passport('abcdefgh12345678') r`))[0].r)).toBeNull();
-    expect(await as("anon", null, async () => (await rows<{ r: unknown }>(`select public_passport('bad slug') r`))[0].r)).toBeNull();
+    expect(await read()).toBeNull();
+    expect(await read("bad slug")).toBeNull();
+    await as("authenticated", ANNA, () => rows(`update pet_passports set enabled = true`));
+  });
+
+  it("a family member's edit reaches the public passport at once", async () => {
+    await as("authenticated", ANNA, () => rows(`update pet_members set role='editor' where user_id=$1`, [BORYS]));
+    expect(await as("authenticated", BORYS, () => rows(`update pets set name='Барні Великий', breed='Лабрадор' where id='pet-barni1' returning id`))).toHaveLength(1);
+    const pub = await as("anon", null, async () => (await rows<{ r: { snapshot: Record<string, unknown> } }>(`select public_passport('abcdefgh12345678') r`))[0].r);
+    expect(pub.snapshot).toMatchObject({ name: "Барні Великий", breed: "Лабрадор" });
+    // ...but the family member still cannot touch the passport itself.
+    expect(await as("authenticated", BORYS, () => rows(`update pet_passports set enabled = false returning pet_id`))).toHaveLength(0);
+  });
+
+  it("the database builds exactly the snapshot the app previews (parity with buildSnapshot)", async () => {
+    const photo = `data:image/png;base64,${"A".repeat(40)}`;
+    const cards: [Omit<PetRow, "record"> & { record: Record<string, unknown> }, PassportSettings][] = [
+      [{ id: "pet-parity1", name: "  Мурка   Люся ", species: "cat", breed: null, sex: null, birth_date: null, weight_kg: null, notes: "алергія", record: { photoUrl: photo, microchipNumber: " " } }, DEFAULT_SETTINGS],
+      [{ id: "pet-parity2", name: "Рекс", species: "dog", breed: "Вівчарка", sex: "male", birth_date: null, weight_kg: 30, notes: null, record: { photoUrl: "https://evil.example/x.png", microchipNumber: "900111" } },
+        { fields: { name: true, species: false, breed: true, photo: true, chipped: true, marks: true, contact: true, message: false }, marks: "  шрам  на вусі ", phone: "+380501112233", telegram: "rex_home", message: "x" }],
+      [{ id: "pet-parity3", name: "Кеша", species: "bird", breed: "Хвилястий", sex: null, birth_date: null, weight_kg: null, notes: null, record: {} },
+        { fields: { name: false, species: true, breed: false, photo: false, chipped: false, marks: false, contact: true, message: true }, marks: "", phone: "", telegram: "", message: "Я  говорю «привіт»" }],
+    ];
+    for (const [card, settings] of cards) {
+      await as("authenticated", ANNA, () => rows(
+        `insert into pets (id, name, species, breed, sex, weight_kg, notes, record) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [card.id, card.name, card.species, card.breed, card.sex, card.weight_kg, card.notes, JSON.stringify(card.record)],
+      ));
+      const clean = sanitizeSettings(settings);
+      const [db] = await rows<{ snap: Record<string, unknown>; row: PetRow }>(
+        `select passport_snapshot($1::jsonb, p) snap, to_jsonb(p) row from pets p where id = $2`, [JSON.stringify(clean), card.id]);
+      expect(db.snap, card.id).toEqual(JSON.parse(JSON.stringify(buildSnapshot(rowToPet(db.row), clean))));
+      await rows(`delete from pets where id = $1`, [card.id]);
+    }
+  });
+
+  it("strangers cannot call the snapshot builder directly", async () => {
+    expect((await as("anon", null, () => attempt(`select passport_text('x', 5)`))).error).toMatch(/permission denied/);
+    expect((await as("authenticated", STRANGER, () => attempt(`select passport_snapshot('{}'::jsonb, p) from pets p`))).error).toMatch(/permission denied/);
   });
 
   it("strangers, members and guests cannot read or write passports directly", async () => {
