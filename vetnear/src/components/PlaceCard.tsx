@@ -18,6 +18,7 @@ import { feedback } from "@/lib/feedback";
 import { useTravelMode } from "@/lib/route/travelMode";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
 import { computeBadges } from "@/lib/trust";
+import { formatCheckDate } from "@/lib/data/quality";
 import { availabilityDuringAlert } from "@/lib/safety/placeAvailability";
 import type { KyivAlertStatus } from "@/lib/safety/types";
 import type { AnimalType, Coordinates, PlaceWithDistance } from "@/lib/types";
@@ -71,6 +72,8 @@ export function PlaceCard({
     .filter(Boolean)
     .join(" · ");
   const alertAvailability = availabilityDuringAlert(place, alert ?? null);
+  // Trust is visible: when the record was last checked, right next to how.
+  const checkedOn = formatCheckDate(place.lastVerifiedAt);
   const routeBlocked = alertAvailability === "closed";
 
   return (
@@ -123,6 +126,7 @@ export function PlaceCard({
           <span className="rounded-full bg-ink/5 px-2 py-0.5 text-[11px] text-ink/75">Графік не підтверджено</span>
         )}
         <DataBadgeChip place={place} />
+        {checkedOn && <span className="text-[11px] tabular-nums text-ink/70">перевірка {checkedOn}</span>}
         {promoted && (
           <span
             title="Заклад оплатив просування. Це не впливає на перевірку даних і не діє в термінових запитах."

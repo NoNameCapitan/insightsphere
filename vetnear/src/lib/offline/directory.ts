@@ -17,6 +17,8 @@ export interface OfflinePlace {
   phone: string;
   /** True only for a phone-confirmed urgent provider. */
   confirmedUrgent: boolean;
+  /** A candidate whose details nobody has checked yet: shown, but labelled. */
+  underReview: boolean;
   lastVerifiedAt: string | null;
 }
 
@@ -33,6 +35,7 @@ export function toOfflinePlace(place: Place): OfflinePlace | null {
     district: place.district ? districtLabel(place.district) : "",
     phone,
     confirmedUrgent: isPhoneConfirmedEmergency(place),
+    underReview: place.verificationStatus === "needs_review",
     lastVerifiedAt: place.lastVerifiedAt ?? null,
   };
 }
@@ -45,7 +48,7 @@ export function offlinePhoneBook(places: Place[]): OfflinePlace[] {
   });
 }
 
-/** Clinics grouped by district: confirmed urgent providers first, then by name. */
+/** Clinics grouped by district: confirmed urgent first, then checked records, then by name. */
 export function offlineClinicsByDistrict(book: OfflinePlace[]): { district: string; clinics: OfflinePlace[] }[] {
   const groups = new Map<string, OfflinePlace[]>();
   for (const entry of book) {
@@ -57,7 +60,8 @@ export function offlineClinicsByDistrict(book: OfflinePlace[]): { district: stri
     .sort(([a], [b]) => a.localeCompare(b, "uk"))
     .map(([district, clinics]) => ({
       district,
-      clinics: clinics.sort((a, b) => Number(b.confirmedUrgent) - Number(a.confirmedUrgent) || a.name.localeCompare(b.name, "uk")),
+      clinics: clinics.sort((a, b) => Number(b.confirmedUrgent) - Number(a.confirmedUrgent)
+        || Number(a.underReview) - Number(b.underReview) || a.name.localeCompare(b.name, "uk")),
     }));
 }
 

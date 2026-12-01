@@ -32,6 +32,7 @@ export function OfflineYourPlaces({ book }: { book: OfflinePlace[] }) {
                 <p className={styles.tag}>{place.tag}</p>
                 <p className={styles.name}>{place.name}</p>
                 {place.address && <p className={styles.address}>{place.address}</p>}
+                {place.underReview && <p className={styles.reviewMark}>Дані ще на перевірці</p>}
               </div>
               <a href={`tel:${place.phone}`} className={styles.call} aria-label={`Зателефонувати у ${place.name}: ${place.phone}`}>
                 <span>Зателефонувати</span>

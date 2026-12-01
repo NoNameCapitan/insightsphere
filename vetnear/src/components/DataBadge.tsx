@@ -4,8 +4,10 @@ import { isEmergencyPlace, isEmergencySearchSafe } from "@/lib/data/verification
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
 import type { Place } from "@/lib/types";
 
+import { formatCheckDate, formatCheckDateLong, freshnessOf } from "@/lib/data/quality";
+
 // Computed once at module load (not during render) to satisfy purity rules.
-const STALE_BEFORE_MS = Date.now() - 180 * 24 * 60 * 60 * 1000;
+const LOADED_AT = new Date();
 
 // Provenance chips carry an icon + color code (teal = verified, amber = demo,
 // neutral gray = awaiting review / unverified — honesty, not an error) so data transparency reads as a feature.
@@ -77,10 +79,10 @@ export function VerifiedMeta({
 }) {
   const sourceOnly = place.verificationStatus === "source_checked";
   if (!isVerifiedPlace(place) && !sourceOnly) return null;
-  const checked = place.lastVerifiedAt;
+  const checked = compact ? formatCheckDate(place.lastVerifiedAt) : formatCheckDateLong(place.lastVerifiedAt);
   const source = place.sourceLabel;
   const sourceHref = safeUrl(place.sourceUrl);
-  const stale = checked ? new Date(checked).getTime() < STALE_BEFORE_MS : false;
+  const stale = freshnessOf(place, LOADED_AT) === "outdated";
 
   if (compact) {
     return (

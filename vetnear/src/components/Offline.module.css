@@ -24,6 +24,7 @@
 .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem 1rem; padding: .7rem 0; border-bottom: 1px solid #c6c2a8; }
 .name { font-family: var(--font-atlas-display); font-size: 1.12rem; font-weight: 620; line-height: 1.15; letter-spacing: -.015em; }
 .address { margin-top: .1rem; font-size: .82rem; color: #56635a; }
+.reviewMark { margin-top: .25rem; font-size: .76rem; font-style: italic; color: #56635a; }
 .urgentMark { margin-top: .25rem; font-size: .76rem; font-weight: 700; color: #802e24; }
 .call {
   display: grid; justify-items: center; gap: .05rem; min-height: 48px; min-width: 10.5rem; padding: .4rem .8rem;
@@ -53,6 +54,7 @@
 :global(:where(html[data-theme="dark"])) .district ul { border-top: 1px solid #485f57; }
 :global(:where(html[data-theme="dark"])) .entry { border-bottom: 1px solid #555345; }
 :global(:where(html[data-theme="dark"])) .address { color: #c2c7c4; }
+:global(:where(html[data-theme="dark"])) .reviewMark { color: #c2c7c4; }
 :global(:where(html[data-theme="dark"])) .urgentMark { color: #dabeba; }
 :global(:where(html[data-theme="dark"])) .footnote { color: #c9cfca; }
 /* @generated dark-theme:end */

@@ -58,6 +58,7 @@ export default function OfflinePage() {
                     <p className={styles.name}>{clinic.name}</p>
                     {clinic.address && <p className={styles.address}>{clinic.address}</p>}
                     {clinic.confirmedUrgent && <p className={styles.urgentMark}>Невідкладний прийом підтверджено дзвінком</p>}
+                    {clinic.underReview && <p className={styles.reviewMark}>Дані ще на перевірці — уточніть адресу телефоном</p>}
                   </div>
                   <a href={`tel:${clinic.phone}`} className={styles.call} aria-label={`Зателефонувати у ${clinic.name}: ${clinic.phone}`}>
                     <span>Зателефонувати</span>
