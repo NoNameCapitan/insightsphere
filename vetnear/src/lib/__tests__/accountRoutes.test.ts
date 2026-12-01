@@ -11,12 +11,25 @@ let refreshOk = false;
 vi.mock("@supabase/supabase-js", () => ({
   createClient: (_url: string, key: string, options?: { global?: { headers?: Record<string, string> } }) => {
     const authorization = options?.global?.headers?.Authorization;
+    // Chainable read query: any filters, then awaited (list) or maybeSingle (one row: none).
+    const query = (name: string) => {
+      calls.push({ key, authorization, table: name, op: "select" });
+      const q: Record<string, unknown> = {};
+      for (const m of ["eq", "is", "gt", "order", "limit"]) q[m] = () => q;
+      q.maybeSingle = async () => ({ data: null, error: null });
+      q.then = (resolve: (v: unknown) => unknown) => resolve({ data: [], error: null });
+      return q;
+    };
     const table = (name: string) => ({
-      select: () => ({ order: () => ({ limit: async () => { calls.push({ key, authorization, table: name, op: "select" }); return { data: [], error: null }; } }) }),
+      select: () => query(name),
       upsert: (payload: Record<string, unknown>) => ({
         select: () => ({ single: async () => { calls.push({ key, authorization, table: name, op: "upsert", payload }); return { data: { ...payload, created_at: "2026-11-12T10:00:00Z", updated_at: "2026-11-12T10:00:00Z" }, error: null }; } }),
       }),
-      delete: () => ({ eq: async (_c: string, id: string) => { calls.push({ key, authorization, table: name, op: "delete", filter: id }); return { error: null }; } }),
+      delete: () => {
+        const filters: string[] = [];
+        const d = { eq: (_c: string, v: string) => { filters.push(v); return d; }, then: (resolve: (v: unknown) => unknown) => { calls.push({ key, authorization, table: name, op: "delete", filter: filters.at(-1) }); return resolve({ error: null }); } };
+        return d;
+      },
     });
     return {
       from: table,

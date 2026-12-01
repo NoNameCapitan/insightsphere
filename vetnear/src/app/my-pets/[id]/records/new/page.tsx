@@ -82,7 +82,7 @@ export default function NewMedicalRecordPage() {
   };
 
   const save = async () => {
-    if (!pet) { setError("Медкартку не знайдено."); return; }
+    if (!pet || pet.sharedRole === "viewer") { setError("Медкартку не знайдено."); return; }
     if (!date || !name.trim()) { setError(type === "weight" ? "Вкажіть вагу й дату." : "Заповніть назву та дату."); return; }
     if (type === "vaccination") addVaccination(pet.id, { date, name: name.trim(), nextDate: effectiveNext || undefined, clinicName: clinic.trim() || undefined, batchNumber: batch.trim() || undefined, documentDataUrl: dataUrl || undefined });
     if (type === "deworming" || type === "flea_tick") addTreatment(pet.id, { kind: type, date, name: name.trim(), nextDate: effectiveNext || undefined, weightKg: weight ? Number(weight) : undefined, documentDataUrl: dataUrl || undefined });
@@ -101,6 +101,7 @@ export default function NewMedicalRecordPage() {
 
   if (!loaded) return <div className="container-px mx-auto max-w-xl py-8" aria-busy="true"><div className="skeleton h-64" /></div>;
   if (!pet) return <div className="container-px py-12 text-center"><p className="text-ink/55">Медкартку не знайдено.</p><Link href="/my-pets" className="btn btn-brand mt-4">Мої тварини</Link></div>;
+  if (pet.sharedRole === "viewer") return <div className="container-px py-12 text-center"><p className="text-ink/55">У вас доступ лише на перегляд цієї картки. Додавати записи може власник або член сімʼї з правом редагування.</p><Link href={`/my-pets/${pet.id}`} className="btn btn-brand mt-4">До медкартки</Link></div>;
 
   return <div className={styles.formSheet}>
     <Link href={`/my-pets/${pet.id}`} className="text-sm font-medium text-brand hover:underline">Медкартка {pet.name}</Link>

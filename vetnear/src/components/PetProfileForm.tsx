@@ -89,7 +89,7 @@ export function PetProfileForm({ existing }: { existing?: PetProfile }) {
   };
 
   const remove = async () => {
-    if (existing && window.confirm("Видалити медичну картку цієї тварини?")) {
+    if (existing && !existing.sharedRole && window.confirm("Видалити медичну картку цієї тварини?")) {
       deletePet(existing.id);
       const failure = await commitPetChanges();
       if (failure) { setError(failure); return; }
@@ -146,7 +146,7 @@ export function PetProfileForm({ existing }: { existing?: PetProfile }) {
         </div>}
       </section>
 
-      {existing && <button type="button" onClick={() => { void remove(); }} className="mx-auto mt-6 block text-sm font-medium text-emergency-700 hover:underline">Видалити медкартку</button>}
+      {existing && !existing.sharedRole && <button type="button" onClick={() => { void remove(); }} className="mx-auto mt-6 block text-sm font-medium text-emergency-700 hover:underline">Видалити медкартку</button>}
     </div>
   );
 }

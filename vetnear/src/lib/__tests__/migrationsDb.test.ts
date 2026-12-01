@@ -68,7 +68,8 @@ describe("migrations on a real database", () => {
     expect(await as("authenticated", BOB, () => rows(`update pets set name='x' where id='pet-aaaaaa' returning id`))).toHaveLength(0);
     expect(await as("authenticated", BOB, () => rows(`delete from pets where id='pet-aaaaaa' returning id`))).toHaveLength(0);
     expect((await as("authenticated", BOB, () => attempt(`insert into pets (owner_id, id, name, species) values ($1,'pet-bbbbbb','x','cat')`, [ALICE]))).error).toMatch(/row-level security/);
-    expect((await as("authenticated", ALICE, () => attempt(`update pets set owner_id=$1 where id='pet-aaaaaa'`, [BOB]))).error).toMatch(/row-level security/);
+    // Refused either by RLS or, since 008, earlier by the immutable-keys trigger.
+    expect((await as("authenticated", ALICE, () => attempt(`update pets set owner_id=$1 where id='pet-aaaaaa'`, [BOB]))).error).toMatch(/row-level security|immutable/);
   });
 
   it("guests have no access to pet cards at all", async () => {

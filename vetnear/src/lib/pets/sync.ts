@@ -55,6 +55,9 @@ function errorFor(status: number): string {
 
 function onLocalChange(kind: "upsert" | "remove", id: string) {
   if (!ownerId) return;
+  const shared = cache().find((item) => item.id === id);
+  // A viewer's copy never goes to the account; the screens do not offer edits.
+  if (shared?.sharedRole === "viewer") return;
   const queue = pending();
   queue.upsert = queue.upsert.filter((item) => item !== id);
   queue.remove = queue.remove.filter((item) => item !== id);
@@ -64,7 +67,8 @@ function onLocalChange(kind: "upsert" | "remove", id: string) {
     // Cards created while signed in belong to this account.
     const pets = cache();
     const pet = pets.find((item) => item.id === id);
-    if (pet && pet.ownerId !== ownerId) {
+    // Shared cards keep their real owner; only device-only cards are adopted.
+    if (pet && !pet.sharedRole && pet.ownerId !== ownerId) {
       pet.ownerId = ownerId;
       writeJSON(KEY, pets);
     }
@@ -73,7 +77,10 @@ function onLocalChange(kind: "upsert" | "remove", id: string) {
   timer = window.setTimeout(() => void flushPetSync().catch(() => {}), 600);
 }
 
+const ACCESS_CHANGED = "Власник змінив ваш доступ до спільної картки — останні зміни не збережено. Оновлюємо картки.";
+
 async function push(): Promise<void> {
+  let revoked = false;
   const queue = pending();
   if (!ownerId || (!queue.upsert.length && !queue.remove.length)) return;
   const headers = { "content-type": "application/json" };
@@ -90,14 +97,19 @@ async function push(): Promise<void> {
   for (const id of queue.upsert) {
     const pet = cache().find((item) => item.id === id);
     if (!pet) { done("upsert", id); continue; }
-    const res = await fetch(`/api/pets/${encodeURIComponent(id)}`, {
-      method: "PUT",
-      headers,
-      body: JSON.stringify({ pet: stripFiles(pet) }),
-    });
+    const shared = Boolean(pet.sharedRole && pet.ownerId && pet.ownerId !== ownerId);
+    const url = `/api/pets/${encodeURIComponent(id)}${shared ? `?owner=${encodeURIComponent(pet.ownerId!)}` : ""}`;
+    const res = await fetch(url, { method: "PUT", headers, body: JSON.stringify({ pet: stripFiles(pet) }) });
+    if (shared && res.status === 403) {
+      // Access changed on the owner's side: stop retrying, reload the truth.
+      done("upsert", id);
+      revoked = true;
+      continue;
+    }
     if (!res.ok) throw new PetSyncError(errorFor(res.status));
     done("upsert", id);
   }
+  if (revoked) throw new PetSyncError(ACCESS_CHANGED);
 }
 
 /** Sends pending changes now. Rejects with a user-readable PetSyncError. */
@@ -110,6 +122,7 @@ export function flushPetSync(): Promise<void> {
     } catch (cause) {
       const message = cause instanceof PetSyncError ? cause.message : errorFor(0);
       setError(message);
+      if (message === ACCESS_CHANGED) window.setTimeout(() => void pullPets(), 0);
       throw new PetSyncError(message);
     }
   });
@@ -137,7 +150,12 @@ export async function pullPets(): Promise<void> {
     setError(res?.status === 401 ? errorFor(401) : "Не вдалося завантажити картки з акаунта. Показуємо збережені на пристрої.");
     return;
   }
-  const { pets: remote } = (await res.json()) as { pets: PetProfile[] };
+  const { pets: received } = (await res.json()) as { pets: PetProfile[] };
+  // Card ids are unique per owner; on the rare clash with a shared card, the
+  // caller's own card wins so routes by id stay unambiguous.
+  const seen = new Set<string>();
+  const remote = [...received].sort((a, b) => Number(Boolean(a.sharedRole)) - Number(Boolean(b.sharedRole)))
+    .filter((pet) => (seen.has(pet.id) ? false : (seen.add(pet.id), true)));
   const local = new Map(cache().map((pet) => [pet.id, pet]));
   const queue = pending();
   const merged = remote

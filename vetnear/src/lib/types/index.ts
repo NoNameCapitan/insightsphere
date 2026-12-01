@@ -107,7 +107,9 @@ export type Permission =
 // ── Pet profiles (Module 1) ────────────────────────────────────────────────────
 export interface PetProfile {
   id: string;
-  ownerId?: string; // reserved for future auth
+  ownerId?: string; // account that owns the card (set in account mode)
+  /** Set only on cards shared WITH this account (never stored): the member's role. */
+  sharedRole?: "editor" | "viewer";
   name: string;
   animalType: AnimalType;
   breed?: string;

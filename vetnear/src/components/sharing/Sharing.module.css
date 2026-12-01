@@ -1,0 +1,83 @@
+/* Family access and the public passport, in the atlas language: ruled lists,
+   serif headings, ink actions, an ochre seal for shared cards. */
+.kicker { display: flex; align-items: center; gap: .55rem; font-size: .68rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: #3d5146; }
+.kicker::before { content: ""; width: 1.3rem; border-top: 3px double #6f7d6c; }
+.title { margin-top: .45rem; font-family: var(--font-atlas-display); font-size: 1.55rem; font-weight: 620; line-height: 1.1; letter-spacing: -.03em; }
+.lead { margin-top: .4rem; color: #47584c; font-size: .9rem; line-height: 1.55; }
+
+.list { margin-top: 1rem; border-top: 1px solid #b9bfae; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .9rem; padding-block: .7rem; border-bottom: 1px solid #d3d6c6; }
+.who { min-width: 0; flex: 1 1 12rem; }
+.who strong { display: block; font-size: .95rem; font-weight: 650; overflow-wrap: anywhere; }
+.who > span { display: block; margin-top: .1rem; font-size: .8rem; color: #4f5f53; }
+.you { display: inline-block; margin-left: .4rem; padding: .05rem .4rem; border: 1px solid #8f9b8b; font-size: .68rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; vertical-align: .12em; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; }
+.select { min-height: 44px; padding: .35rem .5rem; border: 1px solid #a3a68d; border-radius: 2px; background: #fffdf6; color: var(--atlas-ink); font: inherit; font-size: .85rem; }
+
+.link { display: inline-flex; align-items: center; min-height: 44px; font-size: .86rem; font-weight: 700; color: var(--atlas-ink); text-decoration: underline; text-decoration-color: #809081; text-underline-offset: .18em; }
+.link:hover { text-decoration-color: currentColor; }
+.danger { color: #8a3427; text-decoration-color: #c09088; }
+
+.action, .ghost { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .55rem 1rem; border: 1px solid var(--atlas-ink); border-radius: 3px; font-size: .9rem; font-weight: 700; text-align: center; }
+.action { background: var(--atlas-ink); color: var(--atlas-on-ink); }
+.ghost { background: transparent; color: var(--atlas-ink); }
+.action:disabled, .ghost:disabled { opacity: .6; }
+.wide { width: 100%; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+
+.form { margin-top: 1rem; padding-top: 1rem; border-top: 3px double #8c9786; }
+.roles { display: grid; gap: .5rem; margin: 0; padding: 0; border: 0; }
+.roles legend { margin-bottom: .45rem; font-size: .85rem; font-weight: 700; }
+.role { display: flex; gap: .7rem; align-items: flex-start; padding: .7rem .8rem; border: 1px solid #a9b0a0; cursor: pointer; }
+.role:has(input:checked) { border-color: var(--atlas-ink); background: #efecdc; box-shadow: inset 4px 0 0 var(--atlas-ink); }
+.role:has(input:focus-visible) { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+.role input { margin-top: .25rem; accent-color: var(--atlas-ink); }
+.role strong { display: block; font-size: .92rem; }
+.role span { display: block; margin-top: .1rem; font-size: .8rem; line-height: 1.45; color: #4f5f53; }
+.label { display: block; margin: 1rem 0 .35rem; font-size: .85rem; font-weight: 700; }
+.field { width: 100%; min-height: 46px; padding: .55rem .75rem; border: 1px solid #a3a68d; border-radius: 2px; background: #fffdf6; color: var(--atlas-ink); font: inherit; }
+.hint { margin-top: .35rem; font-size: .78rem; line-height: 1.45; color: #4f5f53; }
+
+.ticket { margin-top: 1rem; padding: .9rem 1rem; border: 1px dashed #7d8a79; background: #f4efdc; }
+.ticket p { font-size: .85rem; line-height: 1.5; }
+.ticket .field { margin-block: .6rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; }
+
+.note { margin-top: 1rem; padding: .7rem .9rem; border-left: 3px solid #c9952c; background: #f3ebd2; color: #3e4a40; font-size: .85rem; line-height: 1.55; }
+.error { margin-top: 1rem; padding: .7rem .9rem; border-left: 4px solid #954438; background: #f2e4d8; color: #713428; font-size: .86rem; line-height: 1.5; }
+.empty { margin-top: .9rem; padding: .8rem .9rem; border: 1px dashed #a9b0a0; color: #4f5f53; font-size: .85rem; line-height: 1.5; }
+
+/* The ochre seal on a shared card. */
+.seal { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .55rem; border: 1px solid #8d6d22; background: #edc469; color: #142f28; font-size: .7rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.seal::before { content: ""; width: .45rem; height: .45rem; border: 1px solid currentColor; border-radius: 50%; }
+
+.panel :is(a, button, input, select):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .action:not(:disabled):hover { background: var(--atlas-ink-hover); }
+  .ghost:not(:disabled):hover { background: #efe9d3; }
+}
+@media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .lead { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .list { border-top: 1px solid #435851; }
+:global(:where(html[data-theme="dark"])) .row { border-bottom: 1px solid #484a3e; }
+:global(:where(html[data-theme="dark"])) .who > span { color: #c5cac6; }
+:global(:where(html[data-theme="dark"])) .you { border: 1px solid #4f6860; }
+:global(:where(html[data-theme="dark"])) .select { border: 1px solid #5d5f54; background: #15221e; }
+:global(:where(html[data-theme="dark"])) .link { text-decoration-color: #aab0aa; }
+:global(:where(html[data-theme="dark"])) .danger { color: #d8bab6; }
+:global(:where(html[data-theme="dark"])) .form { border-top: 3px double #506b62; }
+:global(:where(html[data-theme="dark"])) .role { border: 1px solid #485f57; }
+:global(:where(html[data-theme="dark"])) .role:has(input:checked) { background: #2a291f; }
+:global(:where(html[data-theme="dark"])) .role span { color: #c5cac6; }
+:global(:where(html[data-theme="dark"])) .field { border: 1px solid #5d5f54; background: #15221e; }
+:global(:where(html[data-theme="dark"])) .hint { color: #c5cac6; }
+:global(:where(html[data-theme="dark"])) .ticket { border: 1px dashed #557067; background: #2a281d; }
+:global(:where(html[data-theme="dark"])) .note { background: #2d2a1f; color: #d0d4d0; }
+:global(:where(html[data-theme="dark"])) .error { background: #2c251f; color: #dac5c0; }
+:global(:where(html[data-theme="dark"])) .empty { border: 1px dashed #485f57; color: #c5cac6; }
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .ghost:not(:disabled):hover { background: #2e2b20; }
+}
+/* @generated dark-theme:end */

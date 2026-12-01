@@ -94,7 +94,9 @@ self.addEventListener("fetch", (event) => {
   // them independently of the offline shell. Never serve yesterday's payload.
   if (url.searchParams.has("_rsc") || request.headers?.get("RSC") === "1") return;
   // Internal tools are never stored in the offline cache (shared devices).
-  if (/^\/(admin|partner)(\/|$)/.test(url.pathname)) return;
+  // Invitation links and public passports are never kept either: a revoked
+  // invite or a passport switched off must stop working on this device too.
+  if (/^\/(admin|partner|share|p)(\/|$)/.test(url.pathname)) return;
 
   if (request.mode === "navigate") {
     event.respondWith(

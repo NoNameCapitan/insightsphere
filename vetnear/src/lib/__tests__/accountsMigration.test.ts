@@ -37,10 +37,18 @@ describe("accounts: database and configuration guarantees", () => {
   it("uses the service role for accounts only to delete the verified user", () => {
     const account = read("src/app/api/account/route.ts");
     expect(account.indexOf("getUserSession(req)")).toBeLessThan(account.indexOf("deleteUser(session.user.id)"));
-    for (const file of ["src/app/api/pets/route.ts", "src/app/api/pets/[id]/route.ts"]) {
+    // Card, family-access and passport routes all run as the signed-in user,
+    // either directly or through the shared guard, so RLS decides every row.
+    const guard = read("src/lib/server/petRoutes.ts");
+    expect(guard).not.toContain("getSupabaseAdmin");
+    expect(guard).toContain("getUserClient(session.accessToken)");
+    for (const file of [
+      "src/app/api/pets/route.ts", "src/app/api/pets/[id]/route.ts", "src/app/api/pets/[id]/access/route.ts",
+      "src/app/api/pets/[id]/invites/route.ts", "src/app/api/pets/[id]/passport/route.ts", "src/app/api/invites/route.ts",
+    ]) {
       const route = read(file);
       expect(route, file).not.toContain("getSupabaseAdmin");
-      expect(route, file).toContain("getUserClient(session.accessToken)");
+      expect(route.includes("getUserClient(session.accessToken)") || route.includes("guardPetRequest("), file).toBe(true);
     }
   });
 

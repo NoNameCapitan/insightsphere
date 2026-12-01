@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { addVaccination, createPet, deletePet, getPets } from "@/lib/pets/store";
+import { addVaccination, addWeight, createPet, deletePet, getPets } from "@/lib/pets/store";
 import { commitPetChanges, getGuestPets, importGuestPets, pullPets, startPetSync, stopPetSync } from "@/lib/pets/sync";
 import type { PetProfile } from "@/lib/types";
 
@@ -102,5 +102,38 @@ describe("pet account sync", () => {
     await startPetSync("user-2");
     expect(getPets()).toHaveLength(0);
     expect(getGuestPets()).toHaveLength(0);
+  });
+
+  it("saves a shared card to its real owner and never adopts it", async () => {
+    remote = [{ id: "pet-shared-0001", ownerId: "owner-anna", sharedRole: "editor", name: "Барні", animalType: "dog", createdAt: "", updatedAt: "" }];
+    await startPetSync("user-1");
+    addWeight("pet-shared-0001", { date: "2026-12-01", weightKg: 31.5 });
+    expect(await commitPetChanges()).toBeNull();
+    const put = calls.find((c) => c.method === "PUT")!;
+    expect(put.url).toBe("/api/pets/pet-shared-0001?owner=owner-anna");
+    expect(getPets()[0].ownerId).toBe("owner-anna");
+  });
+
+  it("never queues a viewer's changes", async () => {
+    remote = [{ id: "pet-shared-0002", ownerId: "owner-anna", sharedRole: "viewer", name: "Мурка", animalType: "cat", createdAt: "", updatedAt: "" }];
+    await startPetSync("user-1");
+    addWeight("pet-shared-0002", { date: "2026-12-01", weightKg: 4 });
+    expect(await commitPetChanges()).toBeNull();
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
+  });
+
+  it("stops retrying when the owner took edit rights away, and says so", async () => {
+    remote = [{ id: "pet-shared-0003", ownerId: "owner-anna", sharedRole: "editor", name: "Рекс", animalType: "dog", createdAt: "", updatedAt: "" }];
+    await startPetSync("user-1");
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      calls.push({ method: init?.method ?? "GET", url });
+      if ((init?.method ?? "GET") === "PUT") return new Response("{}", { status: 403 });
+      return new Response(JSON.stringify({ pets: remote }), { status: 200 });
+    });
+    addWeight("pet-shared-0003", { date: "2026-12-01", weightKg: 20 });
+    expect(await commitPetChanges()).toMatch(/змінив ваш доступ/);
+    calls = [];
+    expect(await commitPetChanges()).toBeNull();
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
   });
 });

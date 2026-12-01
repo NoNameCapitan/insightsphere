@@ -2,6 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { ANIMAL_LABELS } from "@/lib/labels";
 import styles from "./PetAtlas.module.css";
+import sharing from "./sharing/Sharing.module.css";
+import { ROLE_LABEL } from "@/lib/pets/sharing";
 import type { PetProfile } from "@/lib/types";
 
 function formatDate(value: string) {
@@ -35,7 +37,7 @@ export function PetProfileCard({ pet, active }: { pet: PetProfile; active?: bool
           {pet.photoUrl ? <Image unoptimized src={pet.photoUrl} alt={`Фото тварини ${pet.name}`} width={88} height={88} /> : <span aria-hidden="true">{Array.from(pet.name.trim())[0]}</span>}
         </div>
         <div>
-          {active && <p className={styles.active}>Активна картка</p>}
+          {pet.sharedRole ? <span className={sharing.seal}>Спільна · {ROLE_LABEL[pet.sharedRole]}</span> : active && <p className={styles.active}>Активна картка</p>}
           <h2>{pet.name}</h2>
           <p>{ANIMAL_LABELS[pet.animalType]}{pet.breed ? ` · ${pet.breed}` : ""}{age ? ` · ${age}` : ""}</p>
         </div>

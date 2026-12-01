@@ -7,11 +7,14 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { PetProfileForm } from "@/components/PetProfileForm";
+import { PetAccessPanel } from "@/components/sharing/PetAccessPanel";
+import sharing from "@/components/sharing/Sharing.module.css";
 import styles from "@/components/PetAtlas.module.css";
 import { ANIMAL_LABELS } from "@/lib/labels";
 import { PLACES } from "@/lib/data/places";
 import { buildIcs } from "@/lib/pets/calendar";
 import { useSession } from "@/lib/auth/client";
+import { ROLE_LABEL, canEdit } from "@/lib/pets/sharing";
 import { PETS_CHANGED_EVENT } from "@/lib/pets/sync";
 import { getPet, toggleReminder } from "@/lib/pets/store";
 import type { PetProfile } from "@/lib/types";
@@ -93,22 +96,26 @@ export default function PetDetailPage() {
     URL.revokeObjectURL(url);
   };
 
-  const count = (n: number | undefined, empty: string) => (n ? `${n} зап.` : empty);
+  // Shared cards: the role decides what is offered; the server enforces the same.
+  const role = pet.sharedRole ?? "owner";
+  const editable = canEdit(role);
+  const count = (n: number | undefined, empty: string) => (n ? `${n} зап.` : editable ? empty : "Порожньо");
   const openReminders = (pet.reminders ?? []).filter((item) => !item.completed).length;
   const sections: { tab: Tab; note: string }[] = [
     { tab: "Вакцинації", note: count(pet.vaccinations?.length, "Додати") },
     { tab: "Обробки", note: count(pet.treatments?.length, "Додати") },
     { tab: "Візити", note: count(pet.visits?.length, "Додати") },
-    { tab: "Вага", note: pet.weightKg ? `${pet.weightKg} кг` : "Додати" },
+    { tab: "Вага", note: pet.weightKg ? `${pet.weightKg} кг` : editable ? "Додати" : "Порожньо" },
     { tab: "Документи", note: count(pet.documents?.length, "Додати") },
-    { tab: "Нагадування", note: openReminders ? `${openReminders} активн.` : "Додати" },
+    { tab: "Нагадування", note: openReminders ? `${openReminders} активн.` : editable ? "Додати" : "Порожньо" },
   ];
 
   const recordCount = (pet.vaccinations?.length ?? 0) + (pet.treatments?.length ?? 0) + (pet.visits?.length ?? 0) + (pet.documents?.length ?? 0);
 
   return (
     <article className={styles.recordSheet}>
-      <div className="flex items-center justify-between print:hidden"><Link href="/my-pets" className="text-sm font-medium text-brand hover:underline">Мої тварини</Link><span className="text-xs text-ink/40">{session?.user ? "Приватна картка у вашому акаунті" : "Приватна картка на цьому пристрої"}</span></div>
+      <div className="flex items-center justify-between print:hidden"><Link href="/my-pets" className="text-sm font-medium text-brand hover:underline">Мої тварини</Link>{pet.sharedRole ? <span className={sharing.seal}>Спільна · {ROLE_LABEL[pet.sharedRole]}</span> : <span className="text-xs text-ink/40">{session?.user ? "Приватна картка у вашому акаунті" : "Приватна картка на цьому пристрої"}</span>}</div>
+      {role === "viewer" && <p className={`${sharing.note} print:hidden`}>Ви бачите цю картку з дозволу власника. Змінювати дані й записи може лише власник або член сімʼї з правом редагування.</p>}
 
       <header className="relative mt-4 overflow-hidden rounded-3xl border border-brand-100 bg-white p-5 shadow-card sm:p-6">
         <div className="grid items-start gap-4">
@@ -131,9 +138,9 @@ export default function PetDetailPage() {
       </header>
 
       <section className="mt-4 rounded-3xl border border-brand-100 bg-white p-4 sm:p-5">
-        <div className="flex items-start gap-3"><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Найближче</p>{upcoming.length ? <div className="mt-2 space-y-2">{upcoming.slice(0, 2).map((item) => <div key={`${item.date}-${item.title}`} className="flex items-center justify-between gap-3 text-sm"><span className="truncate text-ink/65">{item.title}</span><span className="shrink-0 font-semibold text-brand-700">{formatDate(item.date)}</span></div>)}</div> : <p className="mt-1 text-sm text-ink/50">Додайте наступну вакцинацію, обробку або нагадування.</p>}</div></div>
+        <div className="flex items-start gap-3"><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Найближче</p>{upcoming.length ? <div className="mt-2 space-y-2">{upcoming.slice(0, 2).map((item) => <div key={`${item.date}-${item.title}`} className="flex items-center justify-between gap-3 text-sm"><span className="truncate text-ink/65">{item.title}</span><span className="shrink-0 font-semibold text-brand-700">{formatDate(item.date)}</span></div>)}</div> : <p className="mt-1 text-sm text-ink/50">{editable ? "Додайте наступну вакцинацію, обробку або нагадування." : "Запланованих подій немає."}</p>}</div></div>
         {upcoming.length > 0 && <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm print:hidden"><button type="button" onClick={addToCalendar} className="font-semibold text-brand hover:underline">Додати в календар</button><Link href="/nearby?category=veterinary_clinic" className="font-semibold text-brand hover:underline">Знайти клініку поруч</Link></div>}
-        <Link href={`/my-pets/${pet.id}/records/new`} className="btn btn-brand mt-4 w-full py-3 print:hidden">Додати запис</Link>
+        {editable && <Link href={`/my-pets/${pet.id}/records/new`} className="btn btn-brand mt-4 w-full py-3 print:hidden">Додати запис</Link>}
       </section>
 
       <div className="print:hidden"><CallScript pet={pet} /><CareTipsForPet pet={pet} /></div>
@@ -150,13 +157,13 @@ export default function PetDetailPage() {
         <section className="rounded-3xl border border-brand-100 bg-white p-5 sm:col-span-2"><div className="flex items-center gap-3"><div><h2 className="font-display text-lg font-bold text-ink">Останні записи</h2><p className="text-xs text-ink/45">Медична історія за датою</p></div></div><Timeline items={timeline.slice(0, 6)} /></section>
       </div>}
 
-      {tab === "Вакцинації" && <RecordSection title="Вакцинації" empty="Додайте першу вакцинацію та наступну дату." items={(pet.vaccinations ?? []).map((item) => ({ id: item.id, title: item.name, date: item.date, meta: [item.clinicName, item.nextDate ? `Наступна: ${formatDate(item.nextDate)}` : null].filter(Boolean).join(" · ") }))} addHref={`/my-pets/${pet.id}/records/new?type=vaccination`} />}
-      {tab === "Обробки" && <RecordSection title="Обробки" empty="Додайте протиглисну обробку або захист від кліщів." items={(pet.treatments ?? []).map((item) => ({ id: item.id, title: item.name, date: item.date, meta: `${item.kind === "deworming" ? "Від глистів" : "Блохи й кліщі"}${item.nextDate ? ` · Наступна: ${formatDate(item.nextDate)}` : ""}` }))} addHref={`/my-pets/${pet.id}/records/new?type=treatment`} />}
-      {tab === "Візити" && <RecordSection title="Візити" empty="Після першого візиту тут зʼявиться історія візитів." items={(pet.visits ?? []).map((item) => ({ id: item.id, title: item.reason, date: item.date, meta: [item.clinicName, item.outcome].filter(Boolean).join(" · ") }))} addHref={`/my-pets/${pet.id}/records/new?type=visit`} />}
-      {tab === "Вага" && <RecordSection title="Історія ваги" empty="Додайте перше вимірювання." items={(pet.weightHistory ?? []).map((item) => ({ id: item.id, title: `${item.weightKg} кг`, date: item.date, meta: "Вимірювання" }))} addHref={`/my-pets/${pet.id}/records/new?type=weight`} />}
-      {tab === "Документи" && <RecordSection title="Документи" empty="Завантажте фото ветпаспорта, довідки або результату." items={(pet.documents ?? []).map((item) => ({ id: item.id, title: item.title, date: item.date, meta: item.fileName || "Документ", href: item.dataUrl }))} addHref={`/my-pets/${pet.id}/records/new?type=document`} />}
+      {tab === "Вакцинації" && <RecordSection title="Вакцинації" empty="Додайте першу вакцинацію та наступну дату." items={(pet.vaccinations ?? []).map((item) => ({ id: item.id, title: item.name, date: item.date, meta: [item.clinicName, item.nextDate ? `Наступна: ${formatDate(item.nextDate)}` : null].filter(Boolean).join(" · ") }))} addHref={editable ? `/my-pets/${pet.id}/records/new?type=vaccination` : undefined} />}
+      {tab === "Обробки" && <RecordSection title="Обробки" empty="Додайте протиглисну обробку або захист від кліщів." items={(pet.treatments ?? []).map((item) => ({ id: item.id, title: item.name, date: item.date, meta: `${item.kind === "deworming" ? "Від глистів" : "Блохи й кліщі"}${item.nextDate ? ` · Наступна: ${formatDate(item.nextDate)}` : ""}` }))} addHref={editable ? `/my-pets/${pet.id}/records/new?type=treatment` : undefined} />}
+      {tab === "Візити" && <RecordSection title="Візити" empty="Після першого візиту тут зʼявиться історія візитів." items={(pet.visits ?? []).map((item) => ({ id: item.id, title: item.reason, date: item.date, meta: [item.clinicName, item.outcome].filter(Boolean).join(" · ") }))} addHref={editable ? `/my-pets/${pet.id}/records/new?type=visit` : undefined} />}
+      {tab === "Вага" && <RecordSection title="Історія ваги" empty="Додайте перше вимірювання." items={(pet.weightHistory ?? []).map((item) => ({ id: item.id, title: `${item.weightKg} кг`, date: item.date, meta: "Вимірювання" }))} addHref={editable ? `/my-pets/${pet.id}/records/new?type=weight` : undefined} />}
+      {tab === "Документи" && <RecordSection title="Документи" empty="Завантажте фото ветпаспорта, довідки або результату." items={(pet.documents ?? []).map((item) => ({ id: item.id, title: item.title, date: item.date, meta: item.fileName || "Документ", href: item.dataUrl }))} addHref={editable ? `/my-pets/${pet.id}/records/new?type=document` : undefined} />}
 
-      {tab === "Нагадування" && <section className="mt-5 rounded-3xl border border-brand-100 bg-white p-5 print:hidden"><div className="flex items-center gap-3"><div><h2 className="font-display text-xl font-bold text-ink">Нагадування</h2><p className="text-xs text-ink/45">Позначайте виконане. Щоб не пропустити — додайте в календар.</p></div></div>{(pet.reminders ?? []).length ? <div className="mt-4 space-y-2">{(pet.reminders ?? []).map((item) => <label key={item.id} className="flex cursor-pointer items-center gap-3 rounded-2xl bg-canvas px-3 py-2.5 text-sm"><input type="checkbox" className="h-4 w-4 accent-brand" checked={Boolean(item.completed)} onChange={() => { toggleReminder(pet.id, item.id); refresh(); }} /><span className={`flex-1 ${item.completed ? "text-ink/35 line-through" : "text-ink/70"}`}>{item.title}</span><span className="text-xs text-ink/45">{formatDate(item.date)}</span></label>)}</div> : <p className="mt-4 rounded-2xl bg-canvas p-4 text-sm text-ink/50">Нагадувань поки немає.</p>}<Link href={`/my-pets/${pet.id}/records/new?type=reminder`} className="btn btn-brand mt-4 w-full py-2.5 text-sm">Додати нагадування</Link></section>}
+      {tab === "Нагадування" && <section className="mt-5 rounded-3xl border border-brand-100 bg-white p-5 print:hidden"><div className="flex items-center gap-3"><div><h2 className="font-display text-xl font-bold text-ink">Нагадування</h2><p className="text-xs text-ink/45">Позначайте виконане. Щоб не пропустити — додайте в календар.</p></div></div>{(pet.reminders ?? []).length ? <div className="mt-4 space-y-2">{(pet.reminders ?? []).map((item) => <label key={item.id} className="flex cursor-pointer items-center gap-3 rounded-2xl bg-canvas px-3 py-2.5 text-sm"><input type="checkbox" className="h-4 w-4 accent-brand" checked={Boolean(item.completed)} disabled={!editable} onChange={() => { toggleReminder(pet.id, item.id); refresh(); }} /><span className={`flex-1 ${item.completed ? "text-ink/35 line-through" : "text-ink/70"}`}>{item.title}</span><span className="text-xs text-ink/45">{formatDate(item.date)}</span></label>)}</div> : <p className="mt-4 rounded-2xl bg-canvas p-4 text-sm text-ink/50">Нагадувань поки немає.</p>}{editable && <Link href={`/my-pets/${pet.id}/records/new?type=reminder`} className="btn btn-brand mt-4 w-full py-2.5 text-sm">Додати нагадування</Link>}</section>}
 
       <div className="mt-5 hidden space-y-5 print:block">
         <PrintGroup title="Вакцинації" items={(pet.vaccinations ?? []).map((item) => `${formatDate(item.date)} — ${item.name}${item.clinicName ? ` · ${item.clinicName}` : ""}`)} />
@@ -165,7 +172,8 @@ export default function PetDetailPage() {
         <PrintGroup title="Документи" items={(pet.documents ?? []).map((item) => `${formatDate(item.date)} — ${item.title}`)} />
       </div>
 
-      <section className="mt-5 rounded-3xl border border-brand-100 bg-white p-5 print:hidden"><details><summary className="cursor-pointer font-semibold text-brand">Налаштування медкартки</summary><div className="mt-5"><PetProfileForm existing={pet} /></div></details></section>
+      <PetAccessPanel pet={pet} />
+      {editable && <section className="mt-5 rounded-3xl border border-brand-100 bg-white p-5 print:hidden"><details><summary className="cursor-pointer font-semibold text-brand">Налаштування медкартки</summary><div className="mt-5"><PetProfileForm existing={pet} /></div></details></section>}
       <div className="mt-5 print:hidden"><Link href="/nearby" className="btn btn-ghost w-full">Знайти допомогу поруч</Link></div>
 
     </article>
@@ -185,6 +193,6 @@ function PrintGroup({ title, items }: { title: string; items: string[] }) {
   return <section className="rounded-2xl border border-brand-100 p-4"><h2 className="font-display text-lg font-bold">{title}</h2>{items.length ? <ul className="mt-2 space-y-1 text-sm">{items.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul> : <p className="mt-2 text-sm text-ink/45">Записів немає</p>}</section>;
 }
 
-function RecordSection({ title, empty, items, addHref }: { title: string; empty: string; items: { id: string; title: string; date: string; meta: string; href?: string }[]; addHref: string }) {
-  return <section className="mt-5 rounded-3xl border border-brand-100 bg-white p-5"><div className="flex items-center gap-3"><div><h2 className="font-display text-xl font-bold text-ink">{title}</h2><p className="text-xs text-ink/45">{items.length} записів</p></div></div>{items.length ? <div className="mt-4 divide-y divide-brand-100">{items.map((item) => <div key={item.id} className="py-3"><div className="flex justify-between gap-3"><p className="font-semibold text-ink">{item.title}</p><time className="shrink-0 text-xs text-ink/45">{formatDate(item.date)}</time></div><p className="mt-1 text-sm text-ink/50">{item.meta}</p>{item.href && <a href={item.href} download={item.meta} className="mt-1 inline-block text-xs font-semibold text-brand hover:underline">Відкрити документ</a>}</div>)}</div> : <p className="mt-4 rounded-2xl bg-canvas p-4 text-sm text-ink/50">{empty}</p>}<Link href={addHref} className="btn btn-brand mt-4 w-full py-2.5 text-sm print:hidden">Додати запис</Link></section>;
+function RecordSection({ title, empty, items, addHref }: { title: string; empty: string; items: { id: string; title: string; date: string; meta: string; href?: string }[]; addHref?: string }) {
+  return <section className="mt-5 rounded-3xl border border-brand-100 bg-white p-5"><div className="flex items-center gap-3"><div><h2 className="font-display text-xl font-bold text-ink">{title}</h2><p className="text-xs text-ink/45">{items.length} записів</p></div></div>{items.length ? <div className="mt-4 divide-y divide-brand-100">{items.map((item) => <div key={item.id} className="py-3"><div className="flex justify-between gap-3"><p className="font-semibold text-ink">{item.title}</p><time className="shrink-0 text-xs text-ink/45">{formatDate(item.date)}</time></div><p className="mt-1 text-sm text-ink/50">{item.meta}</p>{item.href && <a href={item.href} download={item.meta} className="mt-1 inline-block text-xs font-semibold text-brand hover:underline">Відкрити документ</a>}</div>)}</div> : <p className="mt-4 rounded-2xl bg-canvas p-4 text-sm text-ink/50">{addHref ? empty : "Записів поки немає."}</p>}{addHref && <Link href={addHref} className="btn btn-brand mt-4 w-full py-2.5 text-sm print:hidden">Додати запис</Link>}</section>;
 }

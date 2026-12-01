@@ -78,6 +78,11 @@ const nextConfig = {
       { source: "/api/auth/:path*", headers: privateHeaders },
       { source: "/api/pets/:path*", headers: privateHeaders },
       { source: "/api/account", headers: privateHeaders },
+      { source: "/api/invites", headers: privateHeaders },
+      // Invitation links and public passports: the URL itself is the secret,
+      // so it never leaves in a Referer, and nothing is kept once revoked.
+      { source: "/share/:path*", headers: [...privateHeaders, { key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/p/:path*", headers: [...privateHeaders, { key: "Referrer-Policy", value: "no-referrer" }] },
     ];
   },
 
