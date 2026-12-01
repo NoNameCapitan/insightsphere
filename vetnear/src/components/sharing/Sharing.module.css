@@ -57,6 +57,16 @@
 }
 @media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
 
+/* Passport: status stamp, field checklist, QR plate. */
+.stamp { display: inline-flex; align-items: center; padding: .15rem .55rem; border: 1px dashed #7d8a79; color: #3d5146; font-size: .7rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.check { display: flex; gap: .7rem; align-items: flex-start; padding-block: .55rem; border-bottom: 1px solid #d3d6c6; cursor: pointer; }
+.check input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: .15rem; accent-color: var(--atlas-ink); }
+.check strong { display: block; font-size: .92rem; }
+.check span span { display: block; margin-top: .1rem; font-size: .8rem; line-height: 1.45; color: #4f5f53; }
+.qrRow { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: .8rem; }
+.qr { --dark-keep: 1; flex: none; width: 8.5rem; aspect-ratio: 1; padding: .35rem; border: 1px solid var(--atlas-ink); background: #ffffff; box-shadow: 3px 3px 0 #d9cfa9; }
+.qr svg { display: block; width: 100%; height: 100%; }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }
 :global(:where(html[data-theme="dark"])) .lead { color: #c9cfca; }
@@ -80,4 +90,7 @@
 @media (hover: hover) and (pointer: fine) {
   :global(:where(html[data-theme="dark"])) .ghost:not(:disabled):hover { background: #2e2b20; }
 }
+:global(:where(html[data-theme="dark"])) .stamp { border: 1px dashed #557067; color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .check { border-bottom: 1px solid #484a3e; }
+:global(:where(html[data-theme="dark"])) .check span span { color: #c5cac6; }
 /* @generated dark-theme:end */

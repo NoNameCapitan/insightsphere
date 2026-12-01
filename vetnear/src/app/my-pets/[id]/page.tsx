@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { PetProfileForm } from "@/components/PetProfileForm";
+import { PassportPanel } from "@/components/sharing/PassportPanel";
 import { PetAccessPanel } from "@/components/sharing/PetAccessPanel";
 import sharing from "@/components/sharing/Sharing.module.css";
 import styles from "@/components/PetAtlas.module.css";
@@ -173,6 +174,7 @@ export default function PetDetailPage() {
       </div>
 
       <PetAccessPanel pet={pet} />
+      <PassportPanel pet={pet} />
       {editable && <section className="mt-5 rounded-3xl border border-brand-100 bg-white p-5 print:hidden"><details><summary className="cursor-pointer font-semibold text-brand">Налаштування медкартки</summary><div className="mt-5"><PetProfileForm existing={pet} /></div></details></section>}
       <div className="mt-5 print:hidden"><Link href="/nearby" className="btn btn-ghost w-full">Знайти допомогу поруч</Link></div>
 

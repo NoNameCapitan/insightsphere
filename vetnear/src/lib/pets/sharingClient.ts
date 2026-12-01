@@ -3,6 +3,7 @@
 // Browser side of family access: thin calls to /api/pets/[id]/access|invites
 // and /api/invites. Every answer the interface acts on comes from the server;
 // a failed call never grants anything (fail closed).
+import type { PassportSettings, PassportSnapshot } from "@/lib/pets/passport";
 import type { InviteSummary, MemberRole, PetAccess, PetRole } from "@/lib/pets/sharing";
 import type { PetProfile } from "@/lib/types";
 
@@ -60,4 +61,29 @@ export function previewInvite(token: string) {
 
 export function acceptInvite(token: string) {
   return call<InviteAccepted>("/api/invites", { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ action: "accept", token }) });
+}
+
+// ── Public passport (owner only) ────────────────────────────────────────────
+export interface PassportState {
+  enabled: boolean;
+  slug: string | null;
+  settings: PassportSettings;
+  preview: PassportSnapshot;
+  hasChip: boolean;
+  hasPhoto: boolean;
+}
+
+const passportUrl = (petId: string) => `/api/pets/${encodeURIComponent(petId)}/passport`;
+
+export function loadPassportState(petId: string) {
+  return call<PassportState>(passportUrl(petId));
+}
+
+export function savePassport(petId: string, input: { enabled?: boolean; settings?: PassportSettings }) {
+  return call<PassportState>(passportUrl(petId), { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(input) });
+}
+
+/** A new address: the old link and every printed QR stop working. */
+export function newPassportLink(petId: string) {
+  return call<PassportState>(passportUrl(petId), { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ action: "new-link" }) });
 }

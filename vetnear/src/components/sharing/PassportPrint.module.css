@@ -1,0 +1,53 @@
+/* Printable passport: one tag card and a strip of small collar tags to cut out.
+   Paper and ink only; the QR stays black-on-white in every theme. */
+.wrap { width: min(100%, 46rem); margin-inline: auto; padding: clamp(1.25rem, 4vw, 2.5rem) 1rem 2.5rem; color: var(--atlas-ink); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding-bottom: 1rem; border-bottom: 3px double var(--atlas-ink); }
+.bar h1 { font-family: var(--font-atlas-display); font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 620; letter-spacing: -.04em; line-height: 1.05; }
+.bar p { margin-top: .3rem; font-size: .88rem; color: #47584c; }
+.print { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .55rem 1.1rem; border: 1px solid var(--atlas-ink); border-radius: 3px; background: var(--atlas-ink); color: var(--atlas-on-ink); font-weight: 700; }
+.back { display: inline-flex; min-height: 44px; align-items: center; font-size: .86rem; font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+
+.sheet { --dark-keep: 1; display: grid; gap: 8mm; margin-top: 1.25rem; padding: 6mm; background: #ffffff; color: #142f28; border: 1px solid #a9b0a0; }
+.card { display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: center; padding: 7mm; border: 1.5pt dashed #6f7d6c; border-top: 4mm solid #142f28; }
+.kicker { font-size: 8pt; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; color: #3d5146; }
+.name { margin-top: 2mm; font-family: var(--font-atlas-display); font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 620; line-height: 1; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.kind { margin-top: 1.5mm; font-size: 11pt; color: #3e4a40; }
+.ask { margin-top: 4mm; font-family: var(--font-atlas-display); font-size: 14pt; font-style: italic; line-height: 1.3; }
+.phone { margin-top: 3mm; font-size: 13pt; font-weight: 750; }
+.url { margin-top: 3mm; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8pt; color: #3e4a40; overflow-wrap: anywhere; }
+.qrBig { width: clamp(8rem, 30vw, 58mm); aspect-ratio: 1; }
+.qrBig svg, .qrSmall svg { display: block; width: 100%; height: 100%; }
+
+.tags { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3mm; }
+.tag { display: grid; justify-items: center; gap: 1.5mm; padding: 3mm; border: 1pt dashed #6f7d6c; text-align: center; }
+.qrSmall { width: 100%; max-width: 30mm; aspect-ratio: 1; }
+.tagName { font-family: var(--font-atlas-display); font-size: 12pt; font-weight: 620; line-height: 1.05; overflow-wrap: anywhere; }
+.tagAsk { font-size: 7pt; line-height: 1.25; color: #3e4a40; }
+.cut { font-size: .78rem; color: #4f5d52; }
+
+.state { margin-top: 1.25rem; padding: 1.1rem 1.2rem; border-left: 3px solid #c9952c; background: #f3ebd2; font-size: .92rem; line-height: 1.55; }
+
+@media (max-width: 560px) {
+  .card { grid-template-columns: 1fr; }
+  .qrBig { justify-self: center; width: min(100%, 14rem); }
+  .tags { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  @page { size: A4; margin: 10mm; }
+  .wrap { width: 100%; padding: 0; }
+  .sheet { border: 0; padding: 0; margin: 0; }
+  .card { grid-template-columns: 1fr 58mm; }
+  .qrBig { width: 58mm; }
+  .tags { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card, .sheet { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .bar p { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .kind { color: #d0d4d0; }
+:global(:where(html[data-theme="dark"])) .url { color: #d0d4d0; }
+:global(:where(html[data-theme="dark"])) .tagAsk { color: #d0d4d0; }
+:global(:where(html[data-theme="dark"])) .cut { color: #c6cbc7; }
+:global(:where(html[data-theme="dark"])) .state { background: #2d2a1f; }
+/* @generated dark-theme:end */
