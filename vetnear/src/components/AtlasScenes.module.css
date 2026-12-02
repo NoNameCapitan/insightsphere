@@ -139,6 +139,56 @@
   70% { opacity: 0.25; transform: translateX(40%) scaleX(1.2); }
 }
 
+/* ── 404: compass needle, puppy's nose, drifting clouds ───────────────── */
+.window {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.window i {
+  position: absolute;
+  inset: 0;
+  background: url("/atlas/scenes/lost-way.webp") center / 100% 100% no-repeat;
+}
+@media (max-width: 699px) {
+  .window i { background-image: url("/atlas/scenes/lost-way-sm.webp"); }
+}
+.dial { clip-path: ellipse(9% 6.2% at 52.4% 76.2%); }
+.dial i { transform-origin: 52.36% 76.1%; }
+.sniff {
+  -webkit-mask-image: radial-gradient(ellipse 3% 3.8% at 48.2% 63.4%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 3% 3.8% at 48.2% 63.4%, #000 60%, transparent 100%);
+}
+.sniff i { transform-origin: 48.2% 63.4%; }
+.clouds { clip-path: inset(0 38% 92% 34%); }
+@media (prefers-reduced-motion: no-preference) {
+  .dial i { animation: needle-seek 5.5s ease-in-out infinite; }
+  .sniff i { animation: nose-sniff 6s ease-in-out 1.5s infinite; }
+  .clouds i { animation: cloud-drift 18s ease-in-out infinite alternate; }
+}
+@media print {
+  .window { display: none; }
+}
+@keyframes needle-seek {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(-7deg); }
+  32% { transform: rotate(4deg); }
+  44% { transform: rotate(-2deg); }
+  54% { transform: rotate(0.8deg); }
+  62% { transform: rotate(0); }
+}
+@keyframes nose-sniff {
+  0%, 80%, 100% { transform: none; }
+  84% { transform: scale(1.05) translateY(-0.3%); }
+  88% { transform: none; }
+  92% { transform: scale(1.04) translateY(-0.2%); }
+  96% { transform: none; }
+}
+@keyframes cloud-drift {
+  from { transform: translateX(-1.2%); }
+  to { transform: translateX(1.4%); }
+}
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .caption { color: #c6cbc7; }
 /* @generated dark-theme:end */

@@ -4,7 +4,7 @@ import s from "./AtlasScenes.module.css";
 // aria-hidden where they move. Calm pages (offline, lost & found) show them
 // still and after the content that matters; motion lives only on care & help.
 
-type SceneName = "night-call" | "lost-pet" | "offline" | "care-plate";
+type SceneName = "night-call" | "lost-pet" | "offline" | "care-plate" | "lost-way";
 
 function Picture({ name, eager = false, small = false }: { name: SceneName; eager?: boolean; small?: boolean }) {
   return (
@@ -53,6 +53,21 @@ export function NightCallScene() {
       <span className={`${s.star} ${s.star2}`} />
       <span className={`${s.star} ${s.star3}`} />
       <span className={s.river}><i /><i /><i /></span>
+    </div>
+  );
+}
+
+/**
+ * 404: a mongrel puppy sniffs a brass compass on Kyiv cobbles. The needle
+ * trembles looking for north, the puppy sniffs, clouds drift past the signpost.
+ */
+export function LostWayScene() {
+  return (
+    <div className={`${s.frame} ${s.stage}`} aria-hidden="true">
+      <Picture name="lost-way" />
+      <span className={`${s.window} ${s.clouds}`}><i /></span>
+      <span className={`${s.window} ${s.dial}`}><i /></span>
+      <span className={`${s.window} ${s.sniff}`}><i /></span>
     </div>
   );
 }
