@@ -57,9 +57,14 @@ describe("open-source desk checks of candidates (2026-12-01/02)", () => {
     expect(pups.website).toBeUndefined();
   });
   it("flags addresses missing from the chain's official list", () => {
-    const missing = candidates.filter((p) => p.openSourceCheck?.outcome === "not_found");
-    expect(missing.length).toBeGreaterThan(0);
-    for (const place of missing) expect(auditPlace(place, NOW).map((i) => i.code)).toContain("source_not_found");
+    const missing = { ...candidates[0], openSourceCheck: { ...candidates[0].openSourceCheck!, outcome: "not_found" as const } };
+    expect(auditPlace(missing, NOW).map((i) => i.code)).toContain("source_not_found");
+  });
+  it("withdraws the three addresses the network does not list, without renumbering the rest", () => {
+    const ids = new Set(PLACES.map((p) => p.id));
+    for (const id of ["alden-vet-nyvky-estonska-c3", "vetpro-pozniaky-drahomanova-c6", "alden-vet-troieshchyna-balzaka-c15"]) expect(ids.has(id), id).toBe(false);
+    for (const id of ["alden-vet-pozniaky-hryshka-c4", "zooliuks-tsentr-dmytrivska-c7", "masterzoo-ocean-plaza-c16"]) expect(ids.has(id), id).toBe(true);
+    expect(PLACES.filter((p) => p.openSourceCheck?.outcome === "not_found")).toEqual([]);
   });
 });
 

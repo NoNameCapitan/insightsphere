@@ -314,6 +314,16 @@ const WARN = {
   unconfirmed: (at) => `Не вдалося підтвердити дані у відкритих джерелах (${displayDay(at)}). Зателефонуйте, перш ніж їхати.`,
 };
 
+// ── WITHDRAWN (2026-12-02, owner decision) ───────────────────────────────────
+// Missing from the network's own branch list on two desk checks in a row. A
+// night visitor must not be sent there, so they leave the catalogue entirely.
+// Filtered AFTER numbering: the other candidates keep their ids and URLs.
+const WITHDRAWN = new Set([
+  "Алден-Вет (Нивки, Естонська)",
+  "ВетПро (Позняки, Драгоманова)",
+  "Алден-Вет (Троєщина, Бальзака)",
+]);
+
 const candidates = RAW_CANDIDATES.map(([name, category, district, rawAddress, rawPhone, rawWebsite, lat, lng, rawSourceUrl], i) => {
   const check = latestCheck(name);
   // An official page that lists this branch's address and phone: the record is
@@ -375,7 +385,7 @@ const candidates = RAW_CANDIDATES.map(([name, category, district, rawAddress, ra
     ...(check && !isAvetPharmacy ? { openSourceCheck: { checkedAt: check.at, outcome: check.outcome, note: check.note, ...(check.sourceUrl ? { sourceUrl: check.sourceUrl } : {}) } } : {}),
     ...(isAvetPharmacy ? { autonomousPower: true } : {}),
   };
-});
+}).filter((place) => !WITHDRAWN.has(place.name));
 
 // Stand-alone editorial additions: never apply the category presets (hours,
 // ratings, delivery, pickup) to a store where the operator did not confirm them.

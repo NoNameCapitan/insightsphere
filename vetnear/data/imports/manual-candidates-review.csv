@@ -2,10 +2,8 @@ id,name,category,district,address,phone,website,source_url,check_phone_ok,check_
 "mavet-clinic-groom","MAVET Clinic & Groom",veterinary_clinic,sviatoshynskyi,"Берестейський просп., 109А",+380676617979,"https://mavetkyiv.com/","https://mavetkyiv.com/",,"так, офіційний сайт","щодня 09:00–21:00","Опубліковано за офіційним сайтом; телефон, ліцензію та нічний режим ще перевірити. 24/7 на зв'язку ≠ 24/7 прийом; магазин ще не відкритий."
 "alden-vet-tsentr-antonovycha-c1","Алден-Вет (Центр, Антоновича)",veterinary_clinic,holosiivskyi,"вул. Антоновича, 32",+380800351088,"https://aldenvet.ua","https://aldenvet.ua/contacts/",,,,
 "alden-vet-solomianka-c2","Алден-Вет (Солом'янка)",veterinary_clinic,solomianskyi,"просп. Валерія Лобановського, 10А",+380800351088,"https://aldenvet.ua","https://aldenvet.ua/contacts/",,,,
-"alden-vet-nyvky-estonska-c3","Алден-Вет (Нивки, Естонська)",veterinary_clinic,shevchenkivskyi,"вул. Естонська, 51",+380800351088,"https://aldenvet.ua","https://aldenvet.ua/contacts/",,,,
 "alden-vet-pozniaky-hryshka-c4","Алден-Вет (Позняки, Гришка)",veterinary_clinic,darnytskyi,"вул. Михайла Гришка, 4",+380800351088,"https://aldenvet.ua","https://aldenvet.ua/contacts/",,,,
 "vetpro-holosiiv-c5","ВетПро (Голосіїв)",veterinary_clinic,holosiivskyi,"вул. Васильківська, 16",+380970156141,"https://aldenvet.ua","https://aldenvet.ua/contacts/",,,,
-"vetpro-pozniaky-drahomanova-c6","ВетПро (Позняки, Драгоманова)",veterinary_clinic,darnytskyi,"вул. Драгоманова, 31В",+380681507015,"https://aldenvet.ua","https://aldenvet.ua/contacts/",,,,
 "zooliuks-tsentr-dmytrivska-c7","Зоолюкс (Центр, Дмитрівська)",veterinary_clinic,shevchenkivskyi,"вул. Дмитрівська, 39",+380443448888,"https://zoolux.clinic","https://zoolux.clinic",,,,
 "zooliuks-kharkivskyi-revutskoho-c8","Зоолюкс (Харківський, Ревуцького)",veterinary_clinic,darnytskyi,"вул. Ревуцького, 42В",+380443448888,"https://zoolux.clinic","https://zoolux.clinic",,,,
 "zooliuks-obolon-c9","Зоолюкс (Оболонь)",veterinary_clinic,obolonskyi,"просп. Володимира Івасюка, 2Д",+380443448888,"https://zoolux.clinic","https://zoolux.clinic",,,,
@@ -14,7 +12,6 @@ id,name,category,district,address,phone,website,source_url,check_phone_ok,check_
 "lessi-obolon-c12","Лессі (Оболонь)",veterinary_clinic,obolonskyi,"вул. Зої Гайдай, 5",+380444266976,"https://lessy.kiev.ua","https://lessy.kiev.ua",,,,
 "vetservis-holosiiv-c13","Ветсервіс (Голосіїв)",veterinary_clinic,holosiivskyi,"просп. Голосіївський, 82",+380730717042,"","https://petlive.com.ua/biz/clinics-alden-vet-4",,,,
 "vetdopomoha-palma-troieshchyna-c14","Ветдопомога «Пальма» (Троєщина)",veterinary_clinic,desnianskyi,"вул. Миколи Закревського, 9",+380445478034,"","https://locator.ua/kyiv/veterynarni-kliniky/troeshchyna/en/",,,,
-"alden-vet-troieshchyna-balzaka-c15","Алден-Вет (Троєщина, Бальзака)",veterinary_clinic,desnianskyi,"вул. Оноре де Бальзака, 6",+380442363322,"https://aldenvet.ua","https://locator.ua/kyiv/veterynarni-kliniky/troeshchyna/en/",,,,
 "masterzoo-ocean-plaza-c16","MasterZoo (Ocean Plaza)",pet_store,holosiivskyi,"вул. Антоновича, 176, ТРЦ «Ocean Plaza»",+380800212002,"https://masterzoo.ua","https://masterzoo.ua/ua/zoomarketi/",,,,
 "masterzoo-retroville-c17","MasterZoo (Retroville)",pet_store,podilskyi,"просп. Європейського Союзу, 47, ТРЦ «Retroville»",+380800212002,"https://masterzoo.ua","https://masterzoo.ua/ua/zoomarketi/",,,,
 "masterzoo-new-way-c18","MasterZoo (New Way)",pet_store,darnytskyi,"вул. Архітектора Вербицького, 1, ТЦ «New Way»",+380800212002,"https://masterzoo.ua","https://masterzoo.ua/ua/zoomarketi/",,,,
