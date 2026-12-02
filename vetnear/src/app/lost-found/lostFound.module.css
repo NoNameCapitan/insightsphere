@@ -85,7 +85,7 @@
 .cardHead > p { font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; }
 .badge {
   display: inline-block; margin-right: .35rem; padding: .1rem .4rem; border: 1px solid currentColor;
-  font-family: "Manrope Variable", system-ui, sans-serif; font-size: .7rem; font-weight: 750; letter-spacing: .06em;
+  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif; font-size: .7rem; font-weight: 750; letter-spacing: .06em;
   text-transform: uppercase; vertical-align: .2em; color: #285241;
 }
 .card[data-mode="lost"] .badge { color: #8a3427; }

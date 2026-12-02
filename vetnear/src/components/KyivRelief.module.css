@@ -37,7 +37,7 @@
   box-shadow: 0 1px 0 color-mix(in srgb, var(--relief-ink) 25%, transparent);
   transition: background-color .18s ease, color .18s ease, transform .2s cubic-bezier(.16, 1, .3, 1);
 }
-.labelPlate small { font-family: "Manrope Variable", system-ui, sans-serif; font-size: .62rem; font-weight: 750; font-variant-numeric: tabular-nums; opacity: .8; }
+.labelPlate small { font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif; font-size: .62rem; font-weight: 750; font-variant-numeric: tabular-nums; opacity: .8; }
 .label[data-active] { z-index: 2; }
 .label[data-active] .labelPlate { background: var(--atlas-ochre, #edc469); color: var(--atlas-plate, #142f28); border-color: var(--atlas-plate, #142f28); transform: translateX(-50%) translateY(-.2rem); }
 
@@ -51,7 +51,7 @@
 .compass[data-turned] { opacity: 1; }
 .compass:active { transform: scale(.94); }
 .compass:focus-visible { outline: 2px solid var(--relief-ink); outline-offset: 2px; opacity: 1; }
-.compass text { font-family: "Manrope Variable", system-ui, sans-serif; font-weight: 750; }
+.compass text { font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif; font-weight: 750; }
 
 @media (max-width: 560px) {
   .labelPlate { font-size: .64rem; padding: .08rem .3rem; }

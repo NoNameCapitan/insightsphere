@@ -26,7 +26,7 @@ const config: Config = {
       fontFamily: {
         // Both self-hosted typefaces include Ukrainian Cyrillic.
         display: ["var(--font-atlas-display)"],
-        sans: ["'Manrope Variable'", "system-ui", "-apple-system", "'Segoe UI'", "sans-serif"],
+        sans: ["'Manrope Variable'", "'Manrope Fallback'", "system-ui", "-apple-system", "'Segoe UI'", "sans-serif"],
       },
       borderRadius: {
         xl: "0.875rem",

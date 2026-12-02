@@ -1,3 +1,22 @@
+/* Metric-matched fallbacks: while Manrope and Source Serif 4 load, text is set
+   in Arial / Times New Roman scaled to the same width and line box, so nothing
+   jumps when the real fonts arrive (CLS). Values: measured against the woff2 metrics (see RELEASE_NOTES_V1_48_UK, 1.48.2). */
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 101.5%;
+  ascent-override: 105%;
+  descent-override: 29.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Source Serif Fallback";
+  src: local("Times New Roman"), local("Times"), local("Liberation Serif");
+  ascent-override: 103.6%;
+  descent-override: 33.5%;
+  line-gap-override: 0%;
+}
+
 @tailwind base;
 /*
  * Design reminder — Care Field Notes: a high-trust city guide with a clear,
@@ -9,7 +28,7 @@
 
 :root {
   color-scheme: light;
-  --font-atlas-display: "Source Serif 4 Variable", Georgia, serif;
+  --font-atlas-display: "Source Serif 4 Variable", "Source Serif Fallback", Georgia, serif;
   --atlas-paper: #f6f2e7;
   --atlas-ink: #142f28;
   --atlas-rule: #9aa79a;
@@ -2539,7 +2558,7 @@ html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
   box-shadow: -1px 0 0 rgb(6 117 106 / 0.1);
 }
 .hero-stats dd {
-  font-family: "Manrope Variable", system-ui, sans-serif;
+  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
   font-size: 30px;
   font-weight: 800;
   line-height: 1.05;
@@ -2668,7 +2687,7 @@ html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
 
 /* --- Tagline: words light up in reading order ----------------------------- */
 .tagline {
-  font-family: "Manrope Variable", system-ui, sans-serif;
+  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
   font-size: clamp(1.75rem, 5.4vw, 3rem);
   font-weight: 700;
   line-height: 1.16;

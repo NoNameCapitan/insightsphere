@@ -30,7 +30,7 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: "Manrope Variable", system-ui, sans-serif;
+  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
   font-size: 0.68rem;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -55,7 +55,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  font-family: "Manrope Variable", system-ui, sans-serif;
+  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
 }
 .counts span {
   padding: 0.15rem 0.55rem;
@@ -75,7 +75,7 @@
 }
 .seal {
   grid-area: seal;
-  font-family: "Manrope Variable", system-ui, sans-serif;
+  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
   font-size: 0.74rem;
   color: #4f5d52;
 }

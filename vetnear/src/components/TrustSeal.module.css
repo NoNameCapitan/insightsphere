@@ -34,7 +34,7 @@
 }
 .ring text {
   fill: currentColor;
-  font: 700 9px/1 "Manrope Variable", system-ui, sans-serif;
+  font: 700 9px/1 "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
   letter-spacing: 0.08em;
 }
 .tick {
