@@ -74,12 +74,14 @@ export function TriageResultCard({
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as { explanation?: string | null; advice?: string[] };
+      const data = (await res.json()) as { explanation?: string | null; advice?: string[]; aiUsed?: boolean };
       // Якщо текст встигли змінити — відповідь застаріла, ігноруємо.
       if (currentTextRef.current !== askedText) return;
+      // Without an AI service on the server there is no explanation: say so.
+      if (!data.aiUsed || !data.explanation) { setAi({ status: "error" }); return; }
       setAi({
         status: "done",
-        explanation: data.explanation ?? undefined,
+        explanation: data.explanation,
         advice: data.advice,
       });
     } catch {
@@ -124,17 +126,20 @@ export function TriageResultCard({
             className="text-xs font-semibold text-brand hover:underline disabled:opacity-50"
           >
             {ai.status === "loading"
-              ? "ШІ думає…"
+              ? "Готуємо пояснення…"
               : ai.status === "done"
                 ? "Оновити пояснення"
-                : "Пояснення від ШІ"}
+                : "Пояснення від ШІ (Claude)"}
           </button>
         </div>
+        {ai.status === "idle" && (
+          <p className="mt-1 text-xs text-ink/55">Кнопка надсилає відповіді й ваш опис до сервісу ШІ Anthropic. Не вказуйте імен, адрес і телефонів.</p>
+        )}
         {ai.status === "done" && ai.explanation && (
           <p className="mt-2 text-ink/80">{ai.explanation}</p>
         )}
         {ai.status === "error" && (
-          <p className="mt-2 text-ink/50">ШІ недоступний — показуємо базові поради.</p>
+          <p className="mt-2 text-ink/50">Пояснення від ШІ зараз не ввімкнене — нижче базові поради.</p>
         )}
         <ul className="mt-2 space-y-1 text-ink/70">
           {advice.map((a) => (

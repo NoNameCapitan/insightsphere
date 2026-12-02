@@ -36,7 +36,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/city/kyiv/pet-stores",
     "/city/kyiv/vet-pharmacies",
     "/city/kyiv/grooming",
-    "/city/kyiv/shelters",
   ];
 
   const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((path) => ({

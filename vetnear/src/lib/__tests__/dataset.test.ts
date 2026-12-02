@@ -106,11 +106,12 @@ describe("dataset invariants — data honesty rules", () => {
     }
   });
 
-  it("verified places keep the honest method label (public sources, not phone)", () => {
+  it("verified places keep the honest method label (public sources, or a dated phone call)", () => {
     const verified = PLACES.filter((p) => p.verificationStatus === "verified");
-    expect(verified.length).toBe(32);
+    // 32 from public sources; answered phone calls (data/imports/phone-checks.csv) may add or demote a few.
+    expect(verified.length).toBeGreaterThanOrEqual(30);
     for (const p of verified) {
-      expect(p.verifiedBy, p.id).toContain("public");
+      expect(p.verifiedBy, p.id).toMatch(/public|phone call/);
     }
   });
 

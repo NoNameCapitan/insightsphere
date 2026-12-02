@@ -29,10 +29,11 @@ export function guestContacts(query: NearbyQuery, places: Place[] = PLACES, now 
 }
 
 /** Actual server HTML, not a noscript tag: also works during a partial JS download. */
-export function UrgentGuestContacts({ query }: { query: NearbyQuery }) {
+export function UrgentGuestContacts({ query, heading = "h1" }: { query: NearbyQuery; heading?: "h1" | "h2" }) {
   const now = new Date(), contacts = guestContacts(query, PLACES, now);
+  const Heading = heading;
   return <section className="container-px mx-auto max-w-2xl py-4" aria-labelledby="urgent-guest">
-    <h1 id="urgent-guest" className="font-display text-2xl font-semibold">Термінова допомога</h1>
+    <Heading id="urgent-guest" className="font-display text-2xl font-semibold">{heading === "h1" ? "Термінова допомога" : "Подзвонити зараз"}</Heading>
     <p className="mt-2 text-sm">Перед виїздом зателефонуйте. Це номери клінік, а не підтвердження прийому зараз.</p>
     {contacts.length > 0 ? <ul className="mt-3 divide-y divide-brand-100">{contacts.map(p => {
       const proof = recordEvidence(p, now);

@@ -76,15 +76,15 @@ export default function AssistantPage() {
           <PawIcon className="h-8 w-8" />
         </span>
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-ink">ШІ-асистент</h1>
+          <h1 className="font-display text-2xl font-extrabold text-ink">Помічник</h1>
           <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-            Безпечний навігаційний помічник
+            Підказки за правилами, без ШІ
           </span>
         </div>
       </div>
       <p className="mt-2 text-ink/60">
-        Допомагає знайти послугу поруч, але не ставить діагнози. Працює локально,
-        без передавання ваших запитів стороннім сервісам.
+        Підказує, куди звернутися, і показує заклади поруч, але не ставить діагнозів.
+        Відповіді складаються за правилами у вашому браузері: запити нікуди не надсилаються.
       </p>
 
       <div className="mt-4">
@@ -112,7 +112,7 @@ export default function AssistantPage() {
         {/* Greeting — always the first assistant bubble. */}
         <div className="w-fit max-w-[90%] rounded-2xl border border-brand-100 bg-surface px-4 py-3 text-sm text-ink/80">
           <p>
-            Вітаю! Я ШІ-асистент VetNear 🐾 Підкажу, куди звернутися: ветклініка,
+            Вітаю! Я помічник VetNear 🐾 Підкажу, куди звернутися: ветклініка,
             ветаптека, зоомагазин, грумінг чи перетримка — і покажу заклади поруч.
             Опишіть, що потрібно, або оберіть підказку нижче.
           </p>

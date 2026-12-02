@@ -25,7 +25,7 @@ describe("motion system", () => {
 
   it("search, urgent help, clinic pages and found-pet passports stay calm", () => {
     for (const path of ["/nearby", "/emergency-vet-near-me", "/place/alden-vet", "/p/abcdefgh12345678", "/offline", "/lost-found"]) expect(isCalmRoute(path), path).toBe(true);
-    for (const path of ["/", "/care", "/my-pets", "/kyiv-updates", "/placement", "/pet-scan"]) expect(isCalmRoute(path), path).toBe(false);
+    for (const path of ["/", "/care", "/my-pets", "/kyiv-updates", "/placement", "/care/adoption"]) expect(isCalmRoute(path), path).toBe(false);
   });
 
   it("reduced motion switches off page transitions and the progress thread", () => {

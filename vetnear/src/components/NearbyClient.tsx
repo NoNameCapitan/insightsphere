@@ -424,7 +424,7 @@ export function NearbyClient() {
                     непідтверджені адреси. Ось що можна зробити зараз:
                   </p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
-                    <Link href="/city/kyiv/shelters" className="btn btn-brand py-2 text-sm">Притулки Києва</Link>
+                    <Link href="/care/adoption" className="btn btn-brand py-2 text-sm">Притулки: як взяти тварину</Link>
                     <Link href="/lost-found" className="btn btn-ghost py-2 text-sm">Знайшли тварину?</Link>
                     <Link href="/add-place" className="btn btn-ghost py-2 text-sm">Додати притулок</Link>
                   </div>

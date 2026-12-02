@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Landing } from "@/components/Landing";
+import { UrgentGuestContacts } from "@/components/UrgentGuestContacts";
 import { PLACES } from "@/lib/data/places";
 import {
   hasPhoneConfirmedEmergency,
@@ -40,9 +41,11 @@ export default function Page() {
           </Link>
         </div>
       </div>
+      {/* Someone arriving from a search at night gets numbers first, before any list or map. */}
+      <UrgentGuestContacts query={{ intent: "urgent" }} heading="h2" />
       <Landing
         h1="Термінова ситуація з твариною — найближчі ветклініки"
-        intro="Дані про термінову/цілодобову допомогу мають бути підтверджені вручну перед публічним запуском. У критичній ситуації телефонуйте у клініку напряму."
+        intro="Цілодобовий прийом позначаємо лише після підтвердження дзвінком у конкретну філію. Відкритий графік ще не означає, що лікар прийме саме зараз, тож телефонуйте перед виїздом."
         places={places}
         path={PATH}
         ctaHref={URGENT_RESULTS_HREF}

@@ -112,7 +112,6 @@ const FOOTER_GROUPS: { title: string; links: [string, string][] }[] = [
       ["/offline", "Телефони без мережі"],
       ["/lost-found", "Загублені / знайдені"],
       ["/kyiv-updates", "Оновлення Києва"],
-      ["/city/kyiv/shelters", "Притулки Києва"],
     ],
   },
   {

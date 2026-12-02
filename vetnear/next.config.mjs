@@ -58,6 +58,16 @@ const nextConfig = {
   // Build worker pool capped to 1 (memory/IPC) for constrained CI.
   experimental: { cpus: 1 },
 
+  // 1.52: demo surfaces retired. /pet-scan analysed nothing; /products-nearby
+  // showed invented prices and stock at real shops. Old links land somewhere useful.
+  async redirects() {
+    return [
+      { source: "/pet-scan", destination: "/care", permanent: true },
+      { source: "/products-nearby", destination: "/nearby?category=pet_store", permanent: true },
+      { source: "/city/kyiv/shelters", destination: "/care/adoption", permanent: true },
+    ];
+  },
+
   async headers() {
     const privateHeaders = [
       { key: "Cache-Control", value: "no-store" },

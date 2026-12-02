@@ -1,6 +1,6 @@
 # VetNear
 
-**VetNear — міський ветеринарний атлас Києва.** Коли тварині погано, вона загубилася чи потрібна клініка поруч, першими мають бути контакт і чесна відповідь: що саме перевірено? [Продуктові правила](docs/PRODUCT_CHARTER_UK.md) · [Реліз 1.51](docs/RELEASE_NOTES_V1_51_UK.md).
+**VetNear — міський ветеринарний атлас Києва.** Коли тварині погано, вона загубилася чи потрібна клініка поруч, першими мають бути контакт і чесна відповідь: що саме перевірено? [Продуктові правила](docs/PRODUCT_CHARTER_UK.md) · [Реліз 1.52](docs/RELEASE_NOTES_V1_52_UK.md) · [Аркуш дзвінків](docs/CALL_SHEET_UK.md).
 
 **v1.46 · Київський атлас.** [Що змінилося, як перевірити й підготувати до запуску](docs/RELEASE_NOTES_V1_46_UK.md).
 
@@ -275,7 +275,7 @@ Demo emergency **place profiles** remain reachable but always carry a strong war
 
 ## How to add real data
 
-1. `src/lib/data/places.ts` is a **manually curated** Kyiv dataset (regenerate via `scripts/build-verified-places.mjs`). `products.ts` is still synthetic (regenerate via `scripts/gen-products.mjs`). To extend the real dataset, edit the curated list in `build-verified-places.mjs` or follow `docs/DATASET_NOTES.md`.
+1. `src/lib/data/places.ts` is a **manually curated** Kyiv dataset (regenerate via `scripts/build-verified-places.mjs`). There is no product inventory: the synthetic demo catalogue was retired in 1.52. To extend the real dataset, edit the curated list in `build-verified-places.mjs` or follow `docs/DATASET_NOTES.md`.
 2. Keep each record shaped like the `Place` / `Product` / `InventoryItem` types in `src/lib/types`.
 3. When moving to a database: the types are serializable and DB-friendly. Map `Place` → a `places` table (+ PostGIS `geography(Point)` for `latitude/longitude`), gate writes behind RLS by `ownerId`, and replace the localStorage stores with API calls of the same shape.
 
