@@ -4,6 +4,7 @@ import { OfflineYourPlaces } from "@/components/OfflineYourPlaces";
 import styles from "@/components/Offline.module.css";
 import { PLACES } from "@/lib/data/places";
 import { offlineClinicsByDistrict, offlineDataDate, offlinePhoneBook } from "@/lib/offline/directory";
+import { AtlasPlate } from "@/components/AtlasScenes";
 
 export const metadata: Metadata = {
   title: "Без мережі — телефони ветклінік",
@@ -73,6 +74,8 @@ export default function OfflinePage() {
           </section>
         ))}
       </section>
+
+      <AtlasPlate name="offline" small caption="Ця сторінка зберігається на пристрої: номери відкриються навіть під час відключення світла, якщо ви вже заходили сюди з мережею." />
 
       <p className={styles.footnote}>
         Коли мережа повернеться — <Link href="/nearby?intent=urgent">відкрийте термінову допомогу</Link>: там карта, відстань і актуальний статус тривоги.

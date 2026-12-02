@@ -11,6 +11,7 @@ import { posterFromCard, posterPostText } from "@/lib/lostfound/poster";
 import { isValidPhone } from "@/lib/security/url";
 import type { AnimalType, KyivDistrict } from "@/lib/types";
 import styles from "./lostFound.module.css";
+import { AtlasPlate } from "@/components/AtlasScenes";
 
 export default function LostFoundPage() {
   const [cards, setCards] = useState<LostFoundCard[]>([]);
@@ -147,6 +148,8 @@ export default function LostFoundPage() {
           </li>
         ))}
       </ul>
+
+      <AtlasPlate name="lost-pet" caption="Листівку A4 з відривними телефонами можна зробити без реєстрації. Що і де поширити — вирішуєте ви." />
     </div>
   );
 }

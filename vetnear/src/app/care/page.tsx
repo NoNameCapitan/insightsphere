@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CarePlate } from "@/components/AtlasScenes";
 import { CareMatcher } from "@/components/care/CareMatcher";
 import { FactPlates } from "@/components/care/FactPlates";
 import { SpeciesIndex } from "@/components/care/SpeciesIndex";
@@ -15,13 +16,16 @@ export const metadata: Metadata = {
 export default function CarePage() {
   return (
     <div className={styles.wrap}>
-      <header className={styles.intro}>
+      <header className={`${styles.intro} ${styles.introWithArt}`}>
+        <div>
         <p className={styles.kicker}>Довідка атласу · догляд і вибір</p>
         <h1>Тварина, яка <em>підійде вашому життю</em></h1>
         <p className={styles.lead}>
           Перш ніж брати кролика, агаму чи собаку, варто знати, що вони потребуватимуть щодня і впродовж років.
           Пройдіть короткий підбір — і посібники з догляду підкажуть саме вам, на що зважити.
         </p>
+        </div>
+        <div className={styles.introArt}><CarePlate /></div>
       </header>
 
       <section id="match" className={`${styles.section} scroll-mt-24`} aria-labelledby="match-title">

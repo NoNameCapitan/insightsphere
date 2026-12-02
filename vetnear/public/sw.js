@@ -2,7 +2,7 @@
    Cache-first for same-origin static assets; network-first for navigations.
    Offline, the emergency path ends on /offline: a phone book of clinics that
    is plain HTML (works without JS), stored together with its styles. */
-const CACHE = "vetnear-v1.47";
+const CACHE = "vetnear-v1.48";
 const OFFLINE = "/offline";
 const OFFLINE_STAMP = "/__vetnear-offline-stamp";
 const OFFLINE_REFRESH_MS = 6 * 60 * 60 * 1000;
@@ -11,7 +11,8 @@ const SHELL = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 /** Same-origin build assets a page references, so it renders without the network. */
 function pageAssets(html) {
   const urls = new Set();
-  const pattern = /(?:href|src)="(\/_next\/static\/[^"?#]+\.(?:css|js|woff2))"/g;
+  // Build assets, plus the atlas engraving the offline page shows.
+  const pattern = /(?:href|src)="(\/(?:_next\/static\/[^"?#]+\.(?:css|js|woff2)|atlas\/scenes\/[a-z-]+-sm\.webp))"/g;
   let match;
   while ((match = pattern.exec(html))) urls.add(match[1]);
   return [...urls];
