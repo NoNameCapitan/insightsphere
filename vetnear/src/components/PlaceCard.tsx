@@ -6,6 +6,7 @@ import { RecordEvidenceLine } from "./RecordEvidenceLine";
 import { supportsPublicRoute } from "@/lib/data/recordEvidence";
 import { PlaceVerdict } from "./PlaceVerdict";
 import { PetCallPocket } from "./PetCallPocket";
+import { CallMark } from "./CallChain";
 import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
 import { AtlasActionIcon, ServiceEngraving } from "./AtlasRecordArt";
 import styles from "./AtlasDirectory.module.css";
@@ -102,9 +103,10 @@ export function PlaceCard({
       </div>
 
       <RecordEvidenceLine place={place} />
+      <CallMark placeId={place.id} />
       <div className={styles.recordActions}>
         {place.phone && <a
-          href={`tel:${place.phone}`}
+          href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
           aria-label={`Зателефонувати у ${place.name}`}
           onClick={() => {
             track("call_clicked", { placeId: place.id });

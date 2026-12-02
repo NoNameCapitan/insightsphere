@@ -15,6 +15,7 @@ import { FiltersBar } from "@/components/Filters";
 import { GeoFallback } from "@/components/GeoFallback";
 import { Disclaimer } from "@/components/JsonLd";
 import { PlaceCard } from "@/components/PlaceCard";
+import { CallChain } from "@/components/CallChain";
 import { isSearchablePublicPlace } from "@/lib/data/provenance";
 import { PLACES } from "@/lib/data/places";
 import { EMERGENCY_EMPTY_STATE, getUrgentSearchFilters, hasPhoneConfirmedEmergency } from "@/lib/data/verification";
@@ -448,6 +449,8 @@ export function NearbyClient() {
               )}
             </div>
           ) : (
+            <>
+            {emergencyMode && <CallChain places={result.places} />}
             <ul className={styles.records}>
               {result.places.map((p) => (
                 <li key={p.id} id={`record-${p.id}`} tabIndex={-1} className={styles.recordAnchor}
@@ -470,6 +473,7 @@ export function NearbyClient() {
                 </li>
               ))}
             </ul>
+            </>
           )}
 
         </div>

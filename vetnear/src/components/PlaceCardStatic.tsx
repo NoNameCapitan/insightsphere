@@ -47,7 +47,7 @@ export function PlaceCardStatic({ place }: { place: Place }) {
       </div>
 
       <div className={`mt-3 grid gap-2 ${place.phone ? "grid-cols-3" : "grid-cols-2"}`}>
-        {place.phone && <a href={`tel:${place.phone}`} className="btn btn-brand py-2 text-sm">
+        {place.phone && <a href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name} className="btn btn-brand py-2 text-sm">
           Зателефонувати
         </a>}
         {supportsPublicRoute(place) && <a

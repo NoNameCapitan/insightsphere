@@ -91,7 +91,7 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
       </p>}
       <div ref={quickActions} className={styles.quickActions}>
         {place.phone && <a
-          href={`tel:${place.phone}`}
+          href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
           onClick={onCall}
           className="btn btn-brand min-w-0 px-2 text-sm sm:text-base"
         >
@@ -163,7 +163,7 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
         className="fixed inset-x-0 z-30 border-t border-brand-100 bg-surface px-3 py-2 sm:hidden">
         <div className="mx-auto flex max-w-3xl gap-2">
           {place.phone && <a
-            href={`tel:${place.phone}`}
+            href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
             onClick={onCall}
             className="btn btn-brand min-h-11 min-w-0 flex-1 px-2 py-2.5 text-sm"
           >

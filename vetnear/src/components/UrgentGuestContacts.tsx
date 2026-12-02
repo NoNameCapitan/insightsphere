@@ -35,7 +35,7 @@ export function UrgentGuestContacts({ query }: { query: NearbyQuery }) {
     {contacts.length > 0 ? <ul className="mt-3 divide-y divide-brand-100">{contacts.map(p => {
       const proof = recordEvidence(p, now);
       return <li key={p.id} className="py-2">
-        <a className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" href={`tel:${p.phone}`}>{p.name} · {p.phone}</a>
+        <a className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" href={`tel:${p.phone}`} data-call-place={p.id} data-call-name={p.name}>{p.name} · {p.phone}</a>
         <p className="text-sm text-ink/75">{districtLabel(p.district)} · {p.address}</p>
         <p className="text-xs text-ink/70">{proof.label} · {proof.checked}</p>
       </li>;

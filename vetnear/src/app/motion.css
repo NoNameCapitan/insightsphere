@@ -332,3 +332,26 @@
     display: none;
   }
 }
+
+/* ── Paper never waits for motion ──────────────────────────────────────
+   Printing (a medical record, a lost-pet notice, a page of the atlas) shows
+   everything in its final state: no half-printed reveals, no frozen gestures. */
+@media print {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-reveal],
+  [data-reveal-stagger] > *,
+  [data-motion="full"] :is(h2, .reveal-ink) {
+    opacity: 1 !important;
+    clip-path: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+  .nav-progress {
+    display: none !important;
+  }
+}

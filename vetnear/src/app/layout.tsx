@@ -18,6 +18,7 @@ import { HeaderNav } from "@/components/HeaderNav";
 import { TabBar } from "@/components/TabBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { AtlasFeedback } from "@/components/AtlasFeedback";
+import { CallLogHost } from "@/components/CallLogHost";
 import { NetworkNotice } from "@/components/NetworkNotice";
 import { NavProgress } from "@/components/NavProgress";
 
@@ -179,6 +180,7 @@ export default function RootLayout({
         <Footer />
         <TabBar />
         <AtlasFeedback />
+        <CallLogHost />
         <ServiceWorkerRegister />
       </body>
     </html>

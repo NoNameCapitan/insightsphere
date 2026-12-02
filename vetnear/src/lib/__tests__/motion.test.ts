@@ -36,4 +36,11 @@ describe("motion system", () => {
     // Decorative reveals and presses exist only under no-preference.
     expect(css).toMatch(/no-preference\)[\s\S]*\[data-reveal\]/);
   });
+
+  it("printing shows every revealed element in its final state", () => {
+    const css = read("src/app/motion.css");
+    const print = css.slice(css.lastIndexOf("@media print"));
+    expect(print).toMatch(/animation: none !important/);
+    expect(print).toMatch(/\[data-reveal\][\s\S]*opacity: 1 !important/);
+  });
 });

@@ -1,0 +1,189 @@
+/* Night call log: the outcome slip and the chain above urgent results. */
+.host {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--mobile-nav-height, calc(57px + env(safe-area-inset-bottom))) + 0.75rem);
+  width: min(calc(100% - 1.5rem), 27rem);
+}
+.ask,
+.done {
+  --dark-keep: 1;
+  position: relative;
+  padding: 0.9rem 1rem 0.8rem;
+  background: var(--atlas-plate, #142f28);
+  color: #fffbed;
+  border-top: 3px solid var(--atlas-ochre, #edc469);
+  box-shadow: 0 12px 30px rgb(10 20 17 / 0.32);
+}
+.askTitle {
+  --dark-keep: 1;
+  padding-right: 4.5rem;
+  font-family: var(--font-atlas-display);
+  font-size: 1.08rem;
+  font-weight: 640;
+  line-height: 1.25;
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+.choice,
+.choiceMain {
+  --dark-keep: 1;
+  min-height: 44px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #b9c4b2;
+  background: transparent;
+  color: #fffbed;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: left;
+}
+.choiceMain {
+  --dark-keep: 1;
+  border-color: var(--atlas-ochre, #edc469);
+  background: var(--atlas-ochre, #edc469);
+  color: #142f28;
+}
+.askNote,
+.done {
+  --dark-keep: 1;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #e2e8d7;
+}
+.askNote {
+  margin-top: 0.6rem;
+}
+.done strong {
+  --dark-keep: 1;
+  color: #fffbed;
+}
+.skip {
+  --dark-keep: 1;
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  color: #e2e8d7;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ask :is(button):focus-visible {
+  outline: 2px solid var(--atlas-ochre, #edc469);
+  outline-offset: 2px;
+}
+
+.mark {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #5a4612;
+}
+.mark[data-outcome="accepted"] {
+  color: #1f5a3c;
+}
+
+.chain {
+  margin: 0.75rem 0 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #a9b0a0;
+  border-left: 5px solid #c9952c;
+  background: #fbf6e6;
+  color: var(--atlas-ink);
+}
+.chainHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.chainTitle {
+  font-family: var(--font-atlas-display);
+  font-size: 1.15rem;
+  font-weight: 620;
+}
+.clear {
+  min-height: 44px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.chainList {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.4rem;
+}
+.chainList li {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding-block: 0.3rem;
+  border-bottom: 1px dashed #c3c8b9;
+  font-size: 0.86rem;
+}
+.chainList time {
+  font-variant-numeric: tabular-nums;
+  color: #4f5d52;
+}
+.chainName {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.chainOutcome {
+  font-size: 0.78rem;
+  color: #4f5d52;
+}
+.next {
+  margin-top: 0.7rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.next a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.chainNote {
+  margin-top: 0.4rem;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: #4f5d52;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ask,
+  .done {
+    animation: slip-up 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes slip-up {
+  from { opacity: 0; transform: translateY(0.75rem); }
+}
+@media (min-width: 640px) {
+  .host { bottom: 1.5rem; left: 1.5rem; transform: none; }
+}
+@media print {
+  .host { display: none; }
+}
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .mark { color: #e5dfce; }
+:global(:where(html[data-theme="dark"])) .mark[data-outcome="accepted"] { color: #cbe1d6; }
+:global(:where(html[data-theme="dark"])) .chain { border: 1px solid #485f57; background: #192722; }
+:global(:where(html[data-theme="dark"])) .chainList li { border-bottom: 1px dashed #4b4e45; }
+:global(:where(html[data-theme="dark"])) .chainList time { color: #c6cbc7; }
+:global(:where(html[data-theme="dark"])) .chainOutcome { color: #c6cbc7; }
+:global(:where(html[data-theme="dark"])) .chainNote { color: #c6cbc7; }
+/* @generated dark-theme:end */
