@@ -228,11 +228,11 @@ export default function AdminLeadsPage() {
 
       <section className="mt-4 rounded-2xl border border-brand-100 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-bold text-ink">Запити на платні тарифи{interest ? ` · нових: ${interest.filter((i) => i.status === "new").length}` : ""}</h2>
+          <h2 className="font-display text-lg font-bold text-ink">Запити партнерів{interest ? ` · нових: ${interest.filter((i) => i.status === "new").length}` : ""}</h2>
           <button onClick={() => { void loadInterest(); }} className="btn btn-ghost py-2 text-sm">Завантажити</button>
         </div>
         <p className="mt-1 text-sm text-ink/60">
-          Заявки з форми на сторінці «Партнерам». Оплата поки вручну: звʼяжіться, узгодьте умови, потім поставте тариф вище.
+          Для наявної філії спершу звірте повноваження через незалежний публічний контакт. Запит сам по собі не дає доступу чи тарифу.
         </p>
         {interestError && <p className="mt-2 text-sm text-emergency-700">{interestError}</p>}
         {interest && interest.length === 0 && <p className="mt-2 text-sm text-ink/50">Запитів поки немає.</p>}
@@ -240,6 +240,7 @@ export default function AdminLeadsPage() {
           <ul className="mt-3 divide-y divide-brand-100 text-sm">
             {interest.map((item) => (
               <li key={item.id} className="py-2.5">
+                {item.place_id && <p className="text-xs text-brand">Запит щодо наявної філії · {item.place_id}</p>}
                 <p className="font-semibold text-ink">{item.place_name} <span className="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">{item.plan}</span></p>
                 <p className="mt-0.5 text-ink/65">
                   <a href={`tel:${item.phone}`} className="text-brand hover:underline">{item.phone}</a> ·{" "}

@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {activeKyivInfo, kyivDay, KYIV_INFO_ITEMS, KYIV_OPERATIONAL_UPDATES, KYIV_UPDATES_AS_OF} from "@/lib/data/kyivUpdates";
+import {activeKyivInfo, kyivDay, itemAction, itemPhase, recentDispatches, KYIV_INFO_ITEMS, KYIV_OPERATIONAL_UPDATES, KYIV_UPDATES_AS_OF} from "@/lib/data/kyivUpdates";
 
 describe("Kyiv owner updates", () => {
   it("keeps the batch dated and every card tied to a source", () => {
@@ -26,6 +26,28 @@ describe("Kyiv owner updates", () => {
   it("uses Kyiv midnight rather than the device or UTC date", () => {
     expect(kyivDay(new Date("2026-11-28T21:59:59Z"))).toBe("2026-11-28");
     expect(kyivDay(new Date("2026-11-28T22:00:00Z"))).toBe("2026-11-29");
+  });
+
+  it("does not promote historical operational notices or show tomorrow’s update today", () => {
+    expect(recentDispatches(null)).toEqual([]);
+    expect(recentDispatches("2026-11-22").map(x => x.id)).not.toContain("hau-temporarily-paused");
+    expect(recentDispatches("2026-11-29").map(x => x.id)).toContain("hau-temporarily-paused");
+    expect(recentDispatches("2026-11-30")).toEqual([]);
+  });
+
+  it("exposes useful actions with a known scope and no invented meeting point", () => {
+    for (const item of KYIV_INFO_ITEMS) {
+      expect(item.area).toBeTruthy();
+      expect(itemAction(item).label).toBeTruthy();
+      expect(itemAction(item).href).toMatch(/^(https:\/\/|\/(?!\/))/);
+    }
+    const item = KYIV_INFO_ITEMS[0];
+    for (const scheduleStatus of ["postponed", "cancelled"] as const) {
+      const withdrawn = {...item, scheduleStatus, actionHref: "/nearby"};
+      expect(itemPhase(withdrawn, item.activeUntil!)).toBe(scheduleStatus);
+      expect(itemPhase(withdrawn, "2030-01-01")).toBe(scheduleStatus);
+      expect(itemAction(withdrawn).href).toBe(item.sources[0].url);
+    }
   });
 
   it.each([true, false])("keeps events through their own last day (compact=%s)", (compact) => {

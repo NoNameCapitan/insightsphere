@@ -37,7 +37,7 @@ export default function OfflinePage() {
       <header className={styles.intro}>
         <p className={styles.kicker}>Довідка атласу · працює без мережі</p>
         <h1>Телефони <em>під рукою</em></h1>
-        <p>Ця сторінка збережена на вашому пристрої. Дзвінок працює і без інтернету — потрібен лише мобільний звʼязок.</p>
+        <p>Тут можна знайти номер без геолокації та акаунта. Без інтернету довідник відкриється, якщо пристрій уже зберіг його; для дзвінка потрібен телефонний зв’язок.</p>
         <p className={styles.callFirst}><strong>Спочатку зателефонуйте.</strong> Графік у довіднику не гарантує, що лікар приймає зараз. Під час тривоги комунальні клініки можуть не приймати.</p>
       </header>
 
@@ -48,8 +48,11 @@ export default function OfflinePage() {
           <h2 id="offline-clinics">Ветклініки Києва за районами</h2>
           <p>{clinicsLabel(total)} з телефоном{AS_OF ? ` · найсвіжіша перевірка — ${formatDate(AS_OF)}` : ""}</p>
         </div>
-        {GROUPS.map((group) => (
-          <section key={group.district} className={styles.district} aria-label={group.district}>
+        <details className="my-2 text-sm"><summary className="cursor-pointer py-3 font-semibold">Перейти до свого району</summary>
+          <ul className="flex flex-wrap gap-x-4">{GROUPS.map((g, i) => <li key={g.district}><a href={`#district-${i}`} className="inline-flex min-h-11 items-center underline">{g.district}</a></li>)}</ul>
+        </details>
+        {GROUPS.map((group, i) => (
+          <section key={group.district} id={`district-${i}`} className={styles.district + " scroll-mt-20"} aria-label={group.district}>
             <h3>{group.district}</h3>
             <ul>
               {group.clinics.map((clinic) => (
@@ -57,7 +60,7 @@ export default function OfflinePage() {
                   <div>
                     <p className={styles.name}>{clinic.name}</p>
                     {clinic.address && <p className={styles.address}>{clinic.address}</p>}
-                    {clinic.confirmedUrgent && <p className={styles.urgentMark}>Невідкладний прийом підтверджено дзвінком</p>}
+                    <p className={styles.address}>{clinic.lastVerifiedAt ? "Остання перевірка: " + formatDate(clinic.lastVerifiedAt) : "Дата перевірки невідома"}</p>
                     {clinic.underReview && <p className={styles.reviewMark}>Дані ще на перевірці — уточніть адресу телефоном</p>}
                   </div>
                   <a href={`tel:${clinic.phone}`} className={styles.call} aria-label={`Зателефонувати у ${clinic.name}: ${clinic.phone}`}>

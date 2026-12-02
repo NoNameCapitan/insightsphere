@@ -1,48 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { track } from "@/lib/analytics";
-import { EXTERNAL_LINK_PROPS } from "@/lib/security/url";
-import { buildShareLinks } from "@/lib/share";
 
-export function ShareRow({ text, url }: { text: string; url: string }) {
-  const links = buildShareLinks(text, url);
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      setCopied(true);
-      track("share_clicked", { network: "copy" });
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* ignore */
+/** A local lost-pet notice has no public URL. Share only user-previewed text,
+ * with a destination chosen by the person, never a generic or private link. */
+export function ShareRow({ text, disabled = false }: { text: string; disabled?: boolean }) {
+  const [feedback, setFeedback] = useState("");
+  const [manual, setManual] = useState(false);
+  async function send(copy: boolean) {
+    setFeedback(""); setManual(false);
+    if (!copy && typeof navigator.share === "function") {
+      try { await navigator.share({ text }); return; }
+      catch (error) { if (error && typeof error === "object" && "name" in error && error.name === "AbortError") return; }
     }
-  };
-
-  const Btn = ({ href, label, net }: { href?: string; label: string; net: string }) =>
-    href ? (
-      <a
-        href={href}
-        {...EXTERNAL_LINK_PROPS}
-        onClick={() => track("share_clicked", { network: net })}
-        className="rounded-full border border-brand-100 px-3 py-1.5 text-sm text-ink/70 hover:border-brand hover:text-brand"
-      >
-        {label}
-      </a>
-    ) : null;
-
-  return (
+    try { await navigator.clipboard.writeText(text); setFeedback("Текст скопійовано. Вставте його в обрану групу."); }
+    catch { setManual(true); setFeedback("Виділіть і скопіюйте текст для своєї групи."); }
+  }
+  return <div>
     <div className="flex flex-wrap gap-2">
-      <Btn href={links.telegram} label="Telegram" net="telegram" />
-      <Btn href={links.viber} label="Viber" net="viber" />
-      <Btn href={links.facebook} label="Facebook" net="facebook" />
-      <button
-        onClick={copy}
-        className="rounded-full border border-brand-100 px-3 py-1.5 text-sm text-ink/70 hover:border-brand hover:text-brand"
-      >
-        {copied ? "Скопійовано ✓" : "Копіювати"}
-      </button>
+      <button type="button" disabled={disabled} className="btn btn-brand min-h-11 text-sm" onClick={() => void send(false)}>Поділитися оголошенням</button>
+      <button type="button" disabled={disabled} className="btn btn-ghost min-h-11 text-sm" onClick={() => void send(true)}>Скопіювати текст</button>
     </div>
-  );
+    <p role="status" className="mt-1 text-sm">{feedback}</p>
+    {manual && !disabled && <textarea readOnly value={text} rows={5} aria-label="Текст для копіювання" onFocus={e => e.currentTarget.select()} className="w-full rounded-lg border p-2" />}
+  </div>;
 }

@@ -114,6 +114,7 @@ export function ServerModerationPanel() {
                   {CATEGORY_LABELS[s.category]} · {DISTRICT_LABELS[s.district]} · {s.phone}
                 </div>
                 <div className="text-slate-600">{s.address}</div>
+                {s.requestedPlan && <div>Цікавить план: {s.requestedPlan} (не активований заявкою)</div>}
                 {s.status === "pending_review" && (
                   <div className="flex gap-2 pt-1">
                     <button

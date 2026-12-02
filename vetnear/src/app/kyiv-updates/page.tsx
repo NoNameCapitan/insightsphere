@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "@/components/Gazette.module.css";
-import { KyivInfoCards } from "@/components/KyivInfoCards";
+import { CalendarArchive, KyivInfoCards } from "@/components/KyivInfoCards";
 import {
   EMERGENCY_VERIFICATION_FIELDS,
   KYIV_OPERATIONAL_UPDATES,
@@ -42,6 +42,7 @@ export default function KyivUpdatesPage() {
       <section aria-labelledby="news-events-heading" className={styles.section}>
         <h2 id="news-events-heading" className={styles.sectionTitle}>Новини та події</h2>
         <KyivInfoCards />
+        <CalendarArchive />
         <noscript><p className="mt-3 text-sm text-ink/70">Для календаря подій з актуальними датами відкрийте <a className="font-semibold text-brand underline" href="https://ukc.org.ua/vistavki/" {...EXTERNAL_LINK_PROPS}>сторінку організатора</a>.</p></noscript>
       </section>
 
@@ -58,7 +59,7 @@ export default function KyivUpdatesPage() {
 
       <section aria-labelledby="changes-heading" className={styles.section}>
         <div className={styles.sectionHead}>
-          <h2 id="changes-heading" className={styles.sectionTitle}>Що змінилося у Києві</h2>
+          <h2 id="changes-heading" className={styles.sectionTitle}>Хроніка змін у Києві</h2>
           <p>Зведення оновлено <time dateTime={KYIV_UPDATES_AS_OF}>{displayDate(KYIV_UPDATES_AS_OF)}</time></p>
         </div>
         <p className={styles.intro}>Публічні джерела підтверджують адреси й заяви надавачів послуг. Перед поїздкою уточніть умови телефоном.</p>

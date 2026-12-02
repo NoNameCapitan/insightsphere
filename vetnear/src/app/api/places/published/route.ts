@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getPublishedPlaces } from "@/lib/server/placesFeed";
 
 export const runtime = "nodejs";
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 /**
  * GET /api/places/published
@@ -20,8 +20,8 @@ export async function GET(): Promise<Response> {
     { places, count: places.length },
     {
       headers: {
-        // Short public cache: a newly approved place appears within a minute.
-        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        // Runtime evidence can expire while a previously published row is unchanged.
+        "Cache-Control": "no-store",
       },
     },
   );

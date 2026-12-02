@@ -95,6 +95,16 @@ describe("getRecommendedPlaces — discovery pipeline", () => {
     expect(res.appliedRadius).toBe(1000);
   });
 
+  it("only broadens an interactive urgent search after the radius is deliberately increased, preserving clinical eligibility", () => {
+    const confirmed = makePlace({ ...AT_2KM, id: "confirmed", emergencyAvailable: true, phoneConfirmedAt: "2026-06-25", phoneConfirmedBy: "moderator" });
+    const ordinary = makePlace({ ...AT_500M, id: "ordinary", emergencyAvailable: false });
+    const request = { exactRadius: true, urgentIntent: true, now: NOON, filters: makeFilters({ radius: 1000, emergency: true }) };
+    const first = getRecommendedPlaces([ordinary, confirmed], KYIV_CENTER, request);
+    expect(first).toMatchObject({ places: [], appliedRadius: 1000, expandedFrom: null });
+    const next = getRecommendedPlaces([ordinary, confirmed], KYIV_CENTER, { ...request, filters: { ...request.filters, radius: 3000 } });
+    expect(next.places.map((p) => p.id)).toEqual(["confirmed"]);
+  });
+
   it("emergency filter hides unverified emergency listings (no fake 24/7)", () => {
     const demoEmergency = makePlace({
       name: "DemoEmergency",

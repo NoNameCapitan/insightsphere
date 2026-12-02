@@ -20,22 +20,30 @@ import {
   type PosterData,
 } from "@/lib/lostfound/poster";
 import { getPet } from "@/lib/pets/store";
-import { buildShareLinks } from "@/lib/share";
-import { SITE } from "@/lib/seo";
-import { EXTERNAL_LINK_PROPS } from "@/lib/security/url";
+import { isValidSlug, passportPath } from "@/lib/pets/passport";
+import { qrMatrix, qrPath, type QrMatrix } from "@/lib/pets/qr";
+import { loadPassportState } from "@/lib/pets/sharingClient";
+import { ShareRow } from "./ShareRow";
 import type { AnimalType, KyivDistrict } from "@/lib/types";
 import styles from "./LostPoster.module.css";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Kyiv" }).format(new Date());
 
 export function LostPosterClient() {
   const params = useSearchParams();
   const petId = params.get("pet");
   const cardId = params.get("card");
-  const [data, setData] = useState<PosterData>(() => emptyPoster(today()));
+  return <PosterEditor key={JSON.stringify([petId, cardId])} petId={petId} cardId={cardId} />;
+}
+
+function PosterEditor({ petId, cardId }: { petId: string | null; cardId: string | null }) {
+  const [data, setData] = useState<PosterData>(emptyPoster);
   const [photo, setPhoto] = useState<string | null>(null);
   const [source, setSource] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [passport, setPassport] = useState<{ url: string; matrix: QrMatrix } | null>(null);
+  const [qrNote, setQrNote] = useState("");
+  const [checking, setChecking] = useState(false);
+  const qrRequest = useRef(0);
   const objectUrl = useRef<string | null>(null);
 
   // Prefill from a medical card or a lost/found card kept in this browser.
@@ -43,14 +51,14 @@ export function LostPosterClient() {
     if (petId) {
       const pet = getPet(petId);
       if (pet) {
-        setData(posterFromPet(pet, today()));
+        setData(posterFromPet(pet));
         if (pet.photoUrl) setPhoto(pet.photoUrl);
         setSource(`Дані взято з медкартки «${pet.name}». Номер чипа на листівку не потрапляє.`);
       }
     } else if (cardId) {
       const card = getCards().find((item) => item.id === cardId);
       if (card) {
-        setData(posterFromCard(card, today()));
+        setData(posterFromCard(card));
         setSource("Дані взято з вашої картки на цьому пристрої.");
       }
     }
@@ -67,8 +75,7 @@ export function LostPosterClient() {
   };
 
   const { ready, missing } = posterIsReady(data);
-  const postText = posterPostText(data);
-  const shareLinks = buildShareLinks(postText, `${SITE.url}/lost-found`);
+  const postText = posterPostText(data) + (passport && data.mode === "lost" ? "\nПублічний паспорт: " + passport.url : "");
   const lost = data.mode === "lost";
   const tab = tearTab(data);
 
@@ -77,16 +84,28 @@ export function LostPosterClient() {
     window.print();
   };
 
-  const copy = async () => {
+  async function addQr() {
+    if (!petId || !lost || checking) return;
+    const attempt = ++qrRequest.current;
+    setChecking(true); setQrNote("");
     try {
-      await navigator.clipboard.writeText(postText);
-      setCopied(true);
-      track("lost_poster_used", { action: "copy", mode: data.mode });
-      window.setTimeout(() => setCopied(false), 1800);
+      // Read-only owner endpoint; this request must never create or enable a passport.
+      const res = await loadPassportState(petId);
+      if (attempt !== qrRequest.current) return;
+      if (!res.ok || !res.data?.enabled || !isValidSlug(res.data.slug)) {
+        setQrNote("Активний паспорт не підтверджено. Листівку можна друкувати з телефоном, без QR."); return;
+      }
+      const url = new URL(passportPath(res.data.slug), window.location.origin).href;
+      const matrix = await qrMatrix(url);
+      if (attempt === qrRequest.current) setPassport({ url, matrix });
     } catch {
-      /* clipboard blocked: the text stays visible below to copy by hand */
-    }
-  };
+      if (attempt === qrRequest.current) setQrNote("Не вдалося додати QR. Телефон і текст листівки доступні.");
+    } finally { if (attempt === qrRequest.current) setChecking(false); }
+  }
+
+  function resetQr() {
+    ++qrRequest.current; setPassport(null); setChecking(false); setQrNote("");
+  }
 
   return (
     <div className={styles.wrap}>
@@ -102,7 +121,7 @@ export function LostPosterClient() {
           {source && <p className={styles.source}>{source}</p>}
           <div className={styles.modes} role="group" aria-label="Тип листівки">
             {(["lost", "found"] as const).map((mode) => (
-              <button key={mode} type="button" aria-pressed={data.mode === mode} className={styles.mode} onClick={() => set("mode", mode)}>
+              <button key={mode} type="button" aria-pressed={data.mode === mode} className={styles.mode} onClick={() => { if (mode !== data.mode) resetQr(); set("mode", mode); }}>
                 {mode === "lost" ? "Загубилась" : "Знайшли"}
               </button>
             ))}
@@ -144,6 +163,7 @@ export function LostPosterClient() {
             <div className={styles.pair}>
               <label className={styles.label}>Район
                 <select className={styles.field} value={data.district} onChange={(e) => set("district", e.target.value as KyivDistrict)}>
+                  <option value="">Оберіть район або введіть орієнтир</option>
                   {ALL_DISTRICTS.map((district) => <option key={district} value={district}>{DISTRICT_LABELS[district]}</option>)}
                 </select>
               </label>
@@ -164,6 +184,11 @@ export function LostPosterClient() {
             <label className={styles.label}>Що ще важливо <span className={styles.hint}>необовʼязково</span>
               <textarea className={styles.field} rows={2} value={data.note} onChange={(e) => set("note", e.target.value)} placeholder={lost ? "Боїться людей — не женіться, зателефонуйте" : "Тварина в безпеці, перетримка є"} />
             </label>
+            {petId && lost && <div>
+              <p className={styles.hint}>Необов’язково. Додає посилання на вже ввімкнений паспорт до аркуша й тексту для груп. Не змінює налаштування приватності.</p>
+              <button type="button" className={styles.secondary} disabled={checking} onClick={passport ? resetQr : () => void addQr()}>{checking ? "Перевіряємо паспорт…" : passport ? "Прибрати QR і посилання" : "Додати QR активного паспорта"}</button>
+              <p role="status" className={styles.hint}>{qrNote}</p>
+            </div>}
           </fieldset>
 
           <p className={styles.secret}>
@@ -176,9 +201,7 @@ export function LostPosterClient() {
         <div className={styles.previewCol}>
           <div className={styles.actions} data-print-hide>
             <button type="button" className={styles.primary} onClick={print} disabled={!ready}>Надрукувати листівку</button>
-            <button type="button" className={styles.secondary} onClick={() => { void copy(); }} disabled={!ready}>
-              {copied ? "Скопійовано ✓" : "Скопіювати текст для груп"}
-            </button>
+            <a href="#post-title" className={styles.secondary}>Текст для районної групи</a>
             <p className={styles.status} role="status" aria-live="polite">
               {ready ? "Готово до друку й поширення." : `Ще потрібно: ${missing.join(", ")}.`}
             </p>
@@ -200,6 +223,11 @@ export function LostPosterClient() {
               {data.note.trim() && <p className={styles.sheetNote}>{data.note.trim()}</p>}
               <p className={styles.sheetCall}>{lost ? "Бачили? Телефонуйте:" : "Впізнали? Телефонуйте:"}</p>
               <p className={styles.sheetPhone}>{data.contact.trim() || "+380 …"}</p>
+              {lost && passport && <div className={styles.sheetQr}>
+                <svg viewBox={`0 0 ${passport.matrix.length + 8} ${passport.matrix.length + 8}`} width="80" height="80" shapeRendering="crispEdges" role="img" aria-label="QR публічного паспорта">
+                  <rect width="100%" height="100%" fill="white"/><path d={qrPath(passport.matrix)} fill="black"/>
+                </svg><span>Паспорт тварини</span>
+              </div>}
             </div>
             <ul className={styles.tabs} aria-hidden="true">
               {Array.from({ length: POSTER_TEAR_TABS }, (_, index) => <li key={index}><span>{tab.name}</span><span>{tab.phone || "+380 …"}</span></li>)}
@@ -209,11 +237,7 @@ export function LostPosterClient() {
           <section className={styles.post} data-print-hide aria-labelledby="post-title">
             <h2 id="post-title">Текст для груп району</h2>
             <pre className={styles.postText}>{postText}</pre>
-            <div className={styles.shareRow}>
-              {shareLinks.telegram && <a href={shareLinks.telegram} {...EXTERNAL_LINK_PROPS} onClick={() => track("share_clicked", { network: "telegram" })}>Telegram</a>}
-              {shareLinks.viber?.startsWith("viber:") && <a href={shareLinks.viber} {...EXTERNAL_LINK_PROPS} onClick={() => track("share_clicked", { network: "viber" })}>Viber</a>}
-              {shareLinks.facebook && <a href={shareLinks.facebook} {...EXTERNAL_LINK_PROPS} onClick={() => track("share_clicked", { network: "facebook" })}>Facebook</a>}
-            </div>
+            <ShareRow text={postText} disabled={!ready} />
             <p className={styles.hint}>Також перевірте <a href="https://pets.kyivcity.gov.ua/lost-animals" target="_blank" rel="noopener noreferrer">міський реєстр</a> і попросіть найближчі ветклініки повісити листівку.</p>
           </section>
         </div>

@@ -9,6 +9,7 @@
 // and return the seed layer only.
 import "server-only";
 import { PLACES } from "@/lib/data/places";
+import { publicClinicalClaims } from "@/lib/data/publicClaims";
 import { isPlaceLike, mergePlaceLayers } from "@/lib/places/publish";
 import { getSupabaseAdmin } from "@/lib/server/supabase";
 import type { Place, PlaceTier } from "@/lib/types";
@@ -57,7 +58,7 @@ export async function getPublishedPlaces(): Promise<Place[]> {
       console.warn("[placesFeed] skipped malformed published row:", row.id);
       continue;
     }
-    out.push(withCommercialFields(row.data, row));
+    out.push(publicClinicalClaims(withCommercialFields(row.data, row)));
   }
   return out;
 }

@@ -17,67 +17,15 @@ export const PLACES: Place[] = [
     "longitude": 30.6285,
     "phone": "+380800351088",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -85,7 +33,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -107,67 +55,15 @@ export const PLACES: Place[] = [
     "longitude": 30.4985,
     "phone": "+380800351088",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -175,7 +71,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -197,67 +93,15 @@ export const PLACES: Place[] = [
     "longitude": 30.601,
     "phone": "+380800351088",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -265,7 +109,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.9,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -287,67 +131,15 @@ export const PLACES: Place[] = [
     "longitude": 30.412,
     "phone": "+380800351088",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -355,7 +147,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -377,67 +169,15 @@ export const PLACES: Place[] = [
     "longitude": 30.498,
     "phone": "+380800351088",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -445,7 +185,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.8,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -467,67 +207,15 @@ export const PLACES: Place[] = [
     "longitude": 30.496,
     "phone": "+380800351088",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -535,7 +223,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -550,74 +238,29 @@ export const PLACES: Place[] = [
     "slug": "a-vet-obolon-7",
     "name": "А-Вет (Оболонь)",
     "category": "veterinary_clinic",
-    "description": "Цілодобове стаціонарне відділення для собак і котів на Оболоні. Офіційний сайт заявляє нічного лікаря, невідкладний прийом, автономне живлення, операційну та стаціонар; перед виїздом зателефонуйте.",
+    "description": "Сайт А-Вет описує стаціонар для собак і котів, операційну та автономне живлення. Нічний прийом пацієнтів дзвінком не підтверджено.",
     "address": "просп. Володимира Івасюка, 8, корп. 8",
     "district": "obolonskyi",
     "latitude": 50.5045,
     "longitude": 30.4975,
     "phone": "+380505371000",
     "website": "https://avet.kiev.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "00:00",
-        "close": "23:59"
-      },
-      {
-        "day": 1,
-        "open": "00:00",
-        "close": "23:59"
-      },
-      {
-        "day": 2,
-        "open": "00:00",
-        "close": "23:59"
-      },
-      {
-        "day": 3,
-        "open": "00:00",
-        "close": "23:59"
-      },
-      {
-        "day": 4,
-        "open": "00:00",
-        "close": "23:59"
-      },
-      {
-        "day": 5,
-        "open": "00:00",
-        "close": "23:59"
-      },
-      {
-        "day": 6,
-        "open": "00:00",
-        "close": "23:59"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": true,
     "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
       "Стаціонар",
-      "Невідкладний прийом",
-      "Кисневі бокси"
+      "Кисневі бокси",
+      "Операційна"
     ],
     "animalTypes": [
       "dog",
       "cat"
     ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
+    "tags": [],
     "hasSurgery": true,
     "hasUltrasound": true,
     "hasXray": true,
-    "hasPharmacy": true,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -625,7 +268,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-09-21T09:00:00.000Z",
     "updatedAt": "2026-11-06T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -633,7 +276,7 @@ export const PLACES: Place[] = [
     "lastVerifiedAt": "2026-11-06",
     "verifiedBy": "VetNear team (official provider website and an independent directory checked; not phone-confirmed)",
     "sourceLabel": "Офіційний сайт А-Вет",
-    "dataWarning": "Режим 24/7, нічний лікар і автономне живлення підтверджені актуальним сайтом закладу та незалежним каталогом, але правила прийому під час червоної загрози ще не підтверджено дзвінком.",
+    "dataWarning": "Заклад заявляє режим 24/7 та нічного лікаря. Нічний прийом і умови роботи під час тривоги дзвінком не підтверджено.",
     "emergencyNotes": "Зателефонуйте дорогою. Нічний прийом заявлений на Івасюка, 8, корп. 8; амбулаторія на Івасюка, 4 працює 09:00–21:00.",
     "nightDoctorOnSite": true,
     "emergencyIntakeMode": "call_first",
@@ -657,67 +300,15 @@ export const PLACES: Place[] = [
     "latitude": 50.396,
     "longitude": 30.623,
     "phone": "+380681060160",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -725,7 +316,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.9,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -745,67 +336,15 @@ export const PLACES: Place[] = [
     "latitude": 50.464,
     "longitude": 30.51,
     "phone": "+380677789422",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -813,7 +352,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -833,67 +372,15 @@ export const PLACES: Place[] = [
     "latitude": 50.392,
     "longitude": 30.475,
     "phone": "+380662534451",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -901,7 +388,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.8,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -921,67 +408,15 @@ export const PLACES: Place[] = [
     "latitude": 50.488,
     "longitude": 30.628,
     "phone": "+380443315010",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -989,7 +424,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -1056,21 +491,15 @@ export const PLACES: Place[] = [
       "УЗД",
       "Лабораторія"
     ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
+    "animalTypes": [],
     "tags": [
       "Комунальна клініка",
-      "Вакцинація",
-      "Call-first під час тривоги"
+      "Вакцинація"
     ],
     "hasSurgery": true,
     "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -1150,21 +579,15 @@ export const PLACES: Place[] = [
       "УЗД",
       "Лабораторія"
     ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
+    "animalTypes": [],
     "tags": [
       "Комунальна клініка",
-      "Вакцинація",
-      "Call-first під час тривоги"
+      "Вакцинація"
     ],
     "hasSurgery": true,
     "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -1244,21 +667,15 @@ export const PLACES: Place[] = [
       "УЗД",
       "Лабораторія"
     ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
+    "animalTypes": [],
     "tags": [
       "Комунальна клініка",
-      "Вакцинація",
-      "Call-first під час тривоги"
+      "Вакцинація"
     ],
     "hasSurgery": true,
     "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -1291,67 +708,15 @@ export const PLACES: Place[] = [
     "latitude": 50.397,
     "longitude": 30.63,
     "phone": "+380970754715",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -1359,7 +724,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.8,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -1379,67 +744,15 @@ export const PLACES: Place[] = [
     "latitude": 50.515,
     "longitude": 30.497,
     "phone": "+380682400203",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -1447,7 +760,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -1467,67 +780,15 @@ export const PLACES: Place[] = [
     "latitude": 50.428,
     "longitude": 30.608,
     "phone": "+380443626159",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -1535,7 +796,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -1617,8 +878,8 @@ export const PLACES: Place[] = [
     ],
     "hasSurgery": true,
     "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -1626,7 +887,7 @@ export const PLACES: Place[] = [
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.9,
+    "rating": 0,
     "createdAt": "2026-09-07T09:00:00.000Z",
     "updatedAt": "2026-09-07T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -1643,82 +904,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-dream-town-19",
     "name": "MasterZoo (Dream Town)",
     "category": "pet_store",
-    "description": "MasterZoo (Dream Town) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Dream Town) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "Оболонський просп., 21Б, ТРЦ «Dream Town»",
     "district": "obolonskyi",
     "latitude": 50.523,
     "longitude": 30.499,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -1733,82 +942,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-river-mall-20",
     "name": "MasterZoo (River Mall)",
     "category": "pet_store",
-    "description": "MasterZoo (River Mall) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (River Mall) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "Дніпровська наб., 12, ТРЦ «River Mall»",
     "district": "darnytskyi",
     "latitude": 50.396,
     "longitude": 30.6135,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.8,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -1823,82 +980,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-sky-mall-21",
     "name": "MasterZoo (Sky Mall)",
     "category": "pet_store",
-    "description": "MasterZoo (Sky Mall) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Sky Mall) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "просп. Романа Шухевича, 2т, ТРЦ «Sky Mall»",
     "district": "dniprovskyi",
     "latitude": 50.513,
     "longitude": 30.602,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -1913,82 +1018,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-raion-22",
     "name": "MasterZoo (Район)",
     "category": "pet_store",
-    "description": "MasterZoo (Район) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Район) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Миколи Лаврухіна, 4, ТРЦ «Район»",
     "district": "desnianskyi",
     "latitude": 50.5185,
     "longitude": 30.6155,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2003,82 +1056,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-khit-mall-23",
     "name": "MasterZoo (Хіт Mall)",
     "category": "pet_store",
-    "description": "MasterZoo (Хіт Mall) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Хіт Mall) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "Берестейський просп., 134/1, ТРЦ «Хіт Mall»",
     "district": "sviatoshynskyi",
     "latitude": 50.456,
     "longitude": 30.404,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.9,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2093,82 +1094,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-teremky-24",
     "name": "MasterZoo (Теремки)",
     "category": "pet_store",
-    "description": "MasterZoo (Теремки) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Теремки) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Самійла Кішки, 10/1",
     "district": "holosiivskyi",
     "latitude": 50.3585,
     "longitude": 30.466,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2183,82 +1132,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-respublika-25",
     "name": "MasterZoo (Республіка)",
     "category": "pet_store",
-    "description": "MasterZoo (Республіка) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Республіка) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "Кільцева дорога, 1, ТРЦ «Республіка»",
     "district": "holosiivskyi",
     "latitude": 50.347,
     "longitude": 30.448,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.8,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2273,82 +1170,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-podil-26",
     "name": "MasterZoo (Поділ)",
     "category": "pet_store",
-    "description": "MasterZoo (Поділ) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Поділ) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Ярославська, 56",
     "district": "podilskyi",
     "latitude": 50.466,
     "longitude": 30.512,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2363,82 +1208,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-lavina-27",
     "name": "MasterZoo (Lavina)",
     "category": "pet_store",
-    "description": "MasterZoo (Lavina) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Lavina) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Берковецька, 6Д, ТРЦ «Lavina Mall»",
     "district": "sviatoshynskyi",
     "latitude": 50.488,
     "longitude": 30.405,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2453,82 +1246,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-sofii-rusovoi-28",
     "name": "MasterZoo (Софії Русової)",
     "category": "pet_store",
-    "description": "MasterZoo (Софії Русової) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Софії Русової) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Софії Русової, 3",
     "district": "darnytskyi",
     "latitude": 50.398,
     "longitude": 30.631,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.9,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2543,67 +1284,18 @@ export const PLACES: Place[] = [
     "slug": "vetapteka-alden-vet-obolon-29",
     "name": "Ветаптека Алден-Вет (Оболонь)",
     "category": "vet_pharmacy",
-    "description": "Ветаптека Алден-Вет (Оболонь) — ветеринарна аптека: препарати, вакцини та засоби догляду.",
+    "description": "Ветаптека Алден-Вет (Оболонь) — запис у розділі ветаптек Києва. Наявність потрібного препарату уточнюйте перед візитом.",
     "address": "вул. Героїв Дніпра, 18",
     "district": "obolonskyi",
     "latitude": 50.5226,
     "longitude": 30.4986,
     "phone": "+380800351088",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Ветпрепарати",
-      "Вакцини",
-      "Засоби догляду"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Ветпрепарати",
-      "Вакцини",
-      "Засоби догляду"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
@@ -2611,11 +1303,11 @@ export const PLACES: Place[] = [
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
-    "pickupAvailable": true,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2630,67 +1322,18 @@ export const PLACES: Place[] = [
     "slug": "vetapteka-alden-vet-pozniaky-30",
     "name": "Ветаптека Алден-Вет (Позняки)",
     "category": "vet_pharmacy",
-    "description": "Ветаптека Алден-Вет (Позняки) — ветеринарна аптека: препарати, вакцини та засоби догляду.",
+    "description": "Ветаптека Алден-Вет (Позняки) — запис у розділі ветаптек Києва. Наявність потрібного препарату уточнюйте перед візитом.",
     "address": "вул. Анни Ахматової, 16А",
     "district": "darnytskyi",
     "latitude": 50.3999,
     "longitude": 30.6286,
     "phone": "+380800351088",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Ветпрепарати",
-      "Вакцини",
-      "Засоби догляду"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Ветпрепарати",
-      "Вакцини",
-      "Засоби догляду"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
@@ -2698,11 +1341,11 @@ export const PLACES: Place[] = [
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
-    "pickupAvailable": true,
+    "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.8,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2717,79 +1360,29 @@ export const PLACES: Place[] = [
     "slug": "hruminh-salon-na-sobornosti-31",
     "name": "Грумінг-салон на Соборності",
     "category": "grooming",
-    "description": "Грумінг-салон на Соборності — салон грумінгу: стрижка, купання та гігієнічний догляд за собаками й котами. Запис за телефоном.",
+    "description": "Грумінг-салон на Соборності — запис у розділі грумінгу Києва. Уточніть послугу й умови запису.",
     "address": "просп. Соборності, 7Б",
     "district": "dniprovskyi",
     "latitude": 50.438,
     "longitude": 30.605,
     "phone": "+380962070004",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "20:00",
-        "closed": true
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "20:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд",
-      "Чищення вух",
-      "Підстригання кігтів"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat"
-    ],
-    "tags": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
-    "appointmentRequired": true,
+    "appointmentRequired": false,
     "deliveryAvailable": false,
     "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2803,7 +1396,7 @@ export const PLACES: Place[] = [
     "slug": "puggi-berezniaky-32",
     "name": "PUGGI (Березняки)",
     "category": "grooming",
-    "description": "PUGGI (Березняки) — салон грумінгу: стрижка, купання та гігієнічний догляд за собаками й котами. Запис за телефоном.",
+    "description": "PUGGI (Березняки) — запис у розділі грумінгу Києва. Уточніть послугу й умови запису.",
     "address": "просп. Павла Тичини, 18/1",
     "district": "dniprovskyi",
     "latitude": 50.43,
@@ -2813,73 +1406,23 @@ export const PLACES: Place[] = [
     "socialLinks": {
       "instagram": "https://instagram.com/puggi.grooming"
     },
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "20:00",
-        "closed": true
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "20:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд",
-      "Чищення вух",
-      "Підстригання кігтів"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat"
-    ],
-    "tags": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
-    "appointmentRequired": true,
+    "appointmentRequired": false,
     "deliveryAvailable": false,
     "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2894,7 +1437,7 @@ export const PLACES: Place[] = [
     "slug": "dog-city-vdnkh-33",
     "name": "Dog City (ВДНХ)",
     "category": "pet_boarding",
-    "description": "Dog City (ВДНХ) — готель і денний догляд для тварин, догляд та грумінг. Деталі за телефоном.",
+    "description": "Dog City (ВДНХ) — перетримка у Києві. Уточніть умови та наявність місць.",
     "address": "Голосіївський р-н (ВДНХ), Київ",
     "district": "holosiivskyi",
     "latitude": 50.376,
@@ -2905,71 +1448,23 @@ export const PLACES: Place[] = [
       "instagram": "https://instagram.com/dogcityua",
       "facebook": "https://facebook.com/DogCityUa"
     },
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "08:00",
-        "close": "20:00"
-      },
-      {
-        "day": 1,
-        "open": "08:00",
-        "close": "20:00"
-      },
-      {
-        "day": 2,
-        "open": "08:00",
-        "close": "20:00"
-      },
-      {
-        "day": 3,
-        "open": "08:00",
-        "close": "20:00"
-      },
-      {
-        "day": 4,
-        "open": "08:00",
-        "close": "20:00"
-      },
-      {
-        "day": 5,
-        "open": "08:00",
-        "close": "20:00"
-      },
-      {
-        "day": 6,
-        "open": "08:00",
-        "close": "20:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Готель для тварин",
-      "Денний догляд",
-      "Грумінг",
-      "Догляд"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat"
-    ],
-    "tags": [
-      "Готель для тварин",
-      "Денний догляд",
-      "Грумінг"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
-    "appointmentRequired": true,
+    "appointmentRequired": false,
     "deliveryAvailable": false,
     "pickupAvailable": false,
     "verified": true,
     "claimed": false,
     "status": "approved",
-    "rating": 4.9,
+    "rating": 0,
     "createdAt": "2026-06-29T09:00:00.000Z",
     "updatedAt": "2026-06-29T09:00:00.000Z",
     "dataSource": "manual_verified",
@@ -2991,67 +1486,15 @@ export const PLACES: Place[] = [
     "longitude": 30.515,
     "phone": "+380681516107",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -3059,7 +1502,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.3,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -3088,67 +1531,15 @@ export const PLACES: Place[] = [
     "longitude": 30.472,
     "phone": "+380635698521",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -3156,7 +1547,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -3185,67 +1576,15 @@ export const PLACES: Place[] = [
     "longitude": 30.419,
     "phone": "+380800351088",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -3253,7 +1592,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.4,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -3282,67 +1621,15 @@ export const PLACES: Place[] = [
     "longitude": 30.635,
     "phone": "+380962251049",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -3350,7 +1637,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -3379,67 +1666,15 @@ export const PLACES: Place[] = [
     "longitude": 30.517,
     "phone": "+380955825745",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -3447,7 +1682,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -3476,67 +1711,15 @@ export const PLACES: Place[] = [
     "longitude": 30.636,
     "phone": "+380681507015",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -3544,7 +1727,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.3,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -3573,67 +1756,15 @@ export const PLACES: Place[] = [
     "longitude": 30.489,
     "phone": "+380443448888",
     "website": "https://zoolux.clinic",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -3641,7 +1772,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -3650,7 +1781,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://zoolux.clinic",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -3670,67 +1801,15 @@ export const PLACES: Place[] = [
     "longitude": 30.656,
     "phone": "+380443448888",
     "website": "https://zoolux.clinic",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -3738,7 +1817,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.4,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -3747,7 +1826,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://zoolux.clinic",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -3767,67 +1846,15 @@ export const PLACES: Place[] = [
     "longitude": 30.493,
     "phone": "+380443448888",
     "website": "https://zoolux.clinic",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -3835,7 +1862,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -3844,7 +1871,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://zoolux.clinic",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -3864,67 +1891,15 @@ export const PLACES: Place[] = [
     "longitude": 30.611,
     "phone": "+380673863270",
     "website": "https://artvet.kiev.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -3932,7 +1907,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -3960,67 +1935,15 @@ export const PLACES: Place[] = [
     "longitude": 30.519,
     "phone": "+380673863270",
     "website": "https://artvet.kiev.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -4028,7 +1951,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.3,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -4056,67 +1979,15 @@ export const PLACES: Place[] = [
     "longitude": 30.501,
     "phone": "+380506040782",
     "website": "https://lessy.kiev.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -4124,7 +1995,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -4152,67 +2023,15 @@ export const PLACES: Place[] = [
     "latitude": 50.383,
     "longitude": 30.489,
     "phone": "+380730717042",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -4220,7 +2039,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.4,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -4246,67 +2065,15 @@ export const PLACES: Place[] = [
     "latitude": 50.504,
     "longitude": 30.589,
     "phone": "+380445478034",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -4314,7 +2081,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -4343,67 +2110,15 @@ export const PLACES: Place[] = [
     "longitude": 30.602,
     "phone": "+380442363322",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація",
-      "УЗД",
-      "Аналізи",
-      "Стаціонар"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Терапія",
-      "Хірургія",
-      "Вакцинація"
-    ],
-    "hasSurgery": true,
-    "hasUltrasound": true,
-    "hasXray": true,
-    "hasPharmacy": true,
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
+    "hasSurgery": false,
+    "hasUltrasound": false,
+    "hasXray": false,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
@@ -4411,7 +2126,7 @@ export const PLACES: Place[] = [
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -4433,82 +2148,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-ocean-plaza-c16",
     "name": "MasterZoo (Ocean Plaza)",
     "category": "pet_store",
-    "description": "MasterZoo (Ocean Plaza) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Ocean Plaza) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Антоновича, 176, ТРЦ «Ocean Plaza»",
     "district": "holosiivskyi",
     "latitude": 50.412,
     "longitude": 30.521,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.3,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -4517,7 +2180,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -4530,82 +2193,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-retroville-c17",
     "name": "MasterZoo (Retroville)",
     "category": "pet_store",
-    "description": "MasterZoo (Retroville) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Retroville) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "просп. Європейського Союзу, 47, ТРЦ «Retroville»",
     "district": "podilskyi",
     "latitude": 50.498,
     "longitude": 30.444,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -4614,7 +2225,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -4627,82 +2238,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-new-way-c18",
     "name": "MasterZoo (New Way)",
     "category": "pet_store",
-    "description": "MasterZoo (New Way) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (New Way) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Архітектора Вербицького, 1, ТЦ «New Way»",
     "district": "darnytskyi",
     "latitude": 50.411,
     "longitude": 30.652,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.4,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -4711,7 +2270,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -4724,82 +2283,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-arkadiia-borshchahivska-c19",
     "name": "MasterZoo (Аркадія, Борщагівська)",
     "category": "pet_store",
-    "description": "MasterZoo (Аркадія, Борщагівська) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Аркадія, Борщагівська) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Борщагівська, 154А, ТЦ «Аркадія»",
     "district": "solomianskyi",
     "latitude": 50.448,
     "longitude": 30.453,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -4808,7 +2315,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -4821,82 +2328,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-rehina-c20",
     "name": "MasterZoo (Регіна)",
     "category": "pet_store",
-    "description": "MasterZoo (Регіна) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Регіна) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Академіка Булаховського, 3А, ТЦ «Регіна»",
     "district": "sviatoshynskyi",
     "latitude": 50.465,
     "longitude": 30.369,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -4905,7 +2360,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -4918,82 +2373,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-smart-plaza-c21",
     "name": "MasterZoo (Smart Plaza)",
     "category": "pet_store",
-    "description": "MasterZoo (Smart Plaza) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Smart Plaza) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "просп. Оболонський, 19, ТЦ «Smart Plaza»",
     "district": "obolonskyi",
     "latitude": 50.501,
     "longitude": 30.498,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.3,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5002,7 +2405,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -5015,82 +2418,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-akadem-siti-c22",
     "name": "MasterZoo (Академ Сіті)",
     "category": "pet_store",
-    "description": "MasterZoo (Академ Сіті) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Академ Сіті) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "просп. Академіка Палладіна, 16, ТЦ «Академ Сіті»",
     "district": "sviatoshynskyi",
     "latitude": 50.463,
     "longitude": 30.339,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5099,7 +2450,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -5112,82 +2463,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-prorizna-c23",
     "name": "MasterZoo (Прорізна)",
     "category": "pet_store",
-    "description": "MasterZoo (Прорізна) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Прорізна) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Прорізна, 22",
     "district": "shevchenkivskyi",
     "latitude": 50.447,
     "longitude": 30.517,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.4,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5196,7 +2495,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -5209,82 +2508,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-piramida-c24",
     "name": "MasterZoo (Piramida)",
     "category": "pet_store",
-    "description": "MasterZoo (Piramida) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Piramida) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Олександра Мишуги, 4, ТРЦ «Piramida»",
     "district": "darnytskyi",
     "latitude": 50.397,
     "longitude": 30.639,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5306,82 +2553,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-balzaka-c25",
     "name": "MasterZoo (Бальзака)",
     "category": "pet_store",
-    "description": "MasterZoo (Бальзака) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Бальзака) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Оноре де Бальзака, 85",
     "district": "desnianskyi",
     "latitude": 50.523,
     "longitude": 30.625,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5390,7 +2585,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -5403,82 +2598,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-novus-bazhana-c26",
     "name": "MasterZoo (Novus, Бажана)",
     "category": "pet_store",
-    "description": "MasterZoo (Novus, Бажана) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Novus, Бажана) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "просп. Миколи Бажана, 8, ТЦ «Novus»",
     "district": "darnytskyi",
     "latitude": 50.392,
     "longitude": 30.627,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.3,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5500,82 +2643,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-good-life-c27",
     "name": "MasterZoo (Good Life)",
     "category": "pet_store",
-    "description": "MasterZoo (Good Life) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (Good Life) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "вул. Іоанна Павла II, 5, ТЦ «Good Life»",
     "district": "pecherskyi",
     "latitude": 50.423,
     "longitude": 30.543,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5584,7 +2675,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -5597,82 +2688,30 @@ export const PLACES: Place[] = [
     "slug": "masterzoo-tts-darnytsia-c28",
     "name": "MasterZoo (ТЦ Дарниця)",
     "category": "pet_store",
-    "description": "MasterZoo (ТЦ Дарниця) — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.",
+    "description": "MasterZoo (ТЦ Дарниця) — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.",
     "address": "просп. Соборності, 2/1А, ТЦ «Дарниця»",
     "district": "dniprovskyi",
     "latitude": 50.445,
     "longitude": 30.603,
     "phone": "+380800212002",
     "website": "https://masterzoo.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "22:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "22:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки",
-      "Наповнювачі",
-      "Доставка"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "bird",
-      "rodent",
-      "reptile"
-    ],
-    "tags": [
-      "Корми",
-      "Аксесуари",
-      "Іграшки"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
-    "deliveryAvailable": true,
-    "pickupAvailable": true,
+    "deliveryAvailable": false,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.4,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5681,7 +2720,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://masterzoo.zakaz.ua/en/stores/kyiv/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -5694,79 +2733,30 @@ export const PLACES: Place[] = [
     "slug": "dambo-grooming-pozniaky-c29",
     "name": "Dambo Grooming (Позняки)",
     "category": "grooming",
-    "description": "Dambo Grooming (Позняки) — салон грумінгу: стрижка, купання та гігієнічний догляд за собаками й котами. Запис за телефоном.",
+    "description": "Dambo Grooming (Позняки) — запис у розділі грумінгу Києва. Уточніть послугу й умови запису.",
     "address": "вул. Олександра Мишуги, 12",
     "district": "darnytskyi",
     "latitude": 50.395,
     "longitude": 30.636,
     "phone": "+380800335902",
     "website": "https://dambo.com.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "20:00",
-        "closed": true
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "20:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд",
-      "Чищення вух",
-      "Підстригання кігтів"
-    ],
-    "animalTypes": [
-      "dog"
-    ],
-    "tags": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
-    "appointmentRequired": true,
+    "appointmentRequired": false,
     "deliveryAvailable": false,
     "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5788,80 +2778,30 @@ export const PLACES: Place[] = [
     "slug": "hrumernia-alden-vet-tsentr-c30",
     "name": "Грумерня Алден-Вет (Центр)",
     "category": "grooming",
-    "description": "Грумерня Алден-Вет (Центр) — салон грумінгу: стрижка, купання та гігієнічний догляд за собаками й котами. Запис за телефоном.",
+    "description": "Грумерня Алден-Вет (Центр) — запис у розділі грумінгу Києва. Уточніть послугу й умови запису.",
     "address": "вул. Антоновича, 32",
     "district": "holosiivskyi",
     "latitude": 50.433,
     "longitude": 30.515,
     "phone": "+380800351088",
     "website": "https://aldenvet.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "20:00",
-        "closed": true
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "20:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд",
-      "Чищення вух",
-      "Підстригання кігтів"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat"
-    ],
-    "tags": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
-    "appointmentRequired": true,
+    "appointmentRequired": false,
     "deliveryAvailable": false,
     "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.5,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5882,78 +2822,28 @@ export const PLACES: Place[] = [
     "slug": "kaviarnia-hrumernia-pups-cups-obolon-c31",
     "name": "Кав'ярня & грумерня PUPS&CUPS (Оболонь)",
     "category": "grooming",
-    "description": "Кав'ярня & грумерня PUPS&CUPS (Оболонь) — салон грумінгу: стрижка, купання та гігієнічний догляд за собаками й котами. Запис за телефоном.",
+    "description": "Кав'ярня & грумерня PUPS&CUPS (Оболонь) — запис у розділі грумінгу Києва. Уточніть послугу й умови запису.",
     "address": "Оболонська набережна, 7, корп. 1",
     "district": "obolonskyi",
     "latitude": 50.49,
     "longitude": 30.525,
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "20:00",
-        "closed": true
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "20:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд",
-      "Чищення вух",
-      "Підстригання кігтів"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat"
-    ],
-    "tags": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
-    "appointmentRequired": true,
+    "appointmentRequired": false,
     "deliveryAvailable": false,
     "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.3,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -5975,80 +2865,30 @@ export const PLACES: Place[] = [
     "slug": "hruminh-a-vet-obolon-c32",
     "name": "Грумінг А-Вет (Оболонь)",
     "category": "grooming",
-    "description": "Грумінг А-Вет (Оболонь) — салон грумінгу: стрижка, купання та гігієнічний догляд за собаками й котами. Запис за телефоном.",
+    "description": "Грумінг А-Вет (Оболонь) — запис у розділі грумінгу Києва. Уточніть послугу й умови запису.",
     "address": "просп. Володимира Івасюка, 8, корп. 8",
     "district": "obolonskyi",
     "latitude": 50.5045,
     "longitude": 30.4975,
     "phone": "+380505371000",
     "website": "https://avet.kiev.ua/gruming/",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "10:00",
-        "close": "20:00",
-        "closed": true
-      },
-      {
-        "day": 1,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 2,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 3,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 4,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 5,
-        "open": "10:00",
-        "close": "20:00"
-      },
-      {
-        "day": 6,
-        "open": "10:00",
-        "close": "20:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд",
-      "Чищення вух",
-      "Підстригання кігтів"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat"
-    ],
-    "tags": [
-      "Стрижка",
-      "Купання",
-      "Гігієнічний догляд"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
     "hasPharmacy": false,
     "emergencyAvailable": false,
-    "appointmentRequired": true,
+    "appointmentRequired": false,
     "deliveryAvailable": false,
     "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.6,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -6057,7 +2897,7 @@ export const PLACES: Place[] = [
     "verifiedBy": null,
     "sourceLabel": "Відкрите джерело (звірено 01.12.2026, без дзвінка)",
     "sourceUrl": "https://avet.kiev.ua/gruming/",
-    "dataWarning": "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+    "dataWarning": "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
     "openSourceCheck": {
       "checkedAt": "2026-12-01",
       "outcome": "confirmed",
@@ -6070,79 +2910,30 @@ export const PLACES: Place[] = [
     "slug": "vetapteka-zooliuks-dmytrivska-c33",
     "name": "Ветаптека Зоолюкс (Дмитрівська)",
     "category": "vet_pharmacy",
-    "description": "Ветаптека Зоолюкс (Дмитрівська) — ветеринарна аптека: препарати, вакцини та засоби догляду.",
+    "description": "Ветаптека Зоолюкс (Дмитрівська) — запис у розділі ветаптек Києва. Наявність потрібного препарату уточнюйте перед візитом.",
     "address": "вул. Дмитрівська, 39",
     "district": "shevchenkivskyi",
     "latitude": 50.4536,
     "longitude": 30.4891,
     "phone": "+380443448888",
     "website": "https://zoolux.clinic",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": false,
-    "services": [
-      "Ветпрепарати",
-      "Вакцини",
-      "Засоби догляду"
-    ],
-    "animalTypes": [
-      "dog",
-      "cat",
-      "rodent",
-      "bird"
-    ],
-    "tags": [
-      "Ветпрепарати",
-      "Вакцини",
-      "Засоби догляду"
-    ],
+    "services": [],
+    "animalTypes": [],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
-    "hasPharmacy": true,
+    "hasPharmacy": false,
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
-    "pickupAvailable": true,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.4,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-07-02T09:00:00.000Z",
     "dataSource": "manual_unverified",
@@ -6164,65 +2955,21 @@ export const PLACES: Place[] = [
     "slug": "vetapteka-a-vet-obolon-c34",
     "name": "Ветаптека А-Вет (Оболонь)",
     "category": "vet_pharmacy",
-    "description": "Ветаптека при цілодобовому стаціонарному відділенні А-Вет: препарати та засоби догляду для собак і котів. Наявність конкретного препарату уточнюйте телефоном.",
+    "description": "Ветаптека при стаціонарному відділенні А-Вет. Наявність препарату та можливість придбання вночі уточнюйте телефоном.",
     "address": "просп. Володимира Івасюка, 8, корп. 8",
     "district": "obolonskyi",
     "latitude": 50.5046,
     "longitude": 30.4976,
     "phone": "+380505371000",
     "website": "https://avet.kiev.ua",
-    "workingHours": [
-      {
-        "day": 0,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 1,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 2,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 3,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 4,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 5,
-        "open": "09:00",
-        "close": "21:00"
-      },
-      {
-        "day": 6,
-        "open": "09:00",
-        "close": "21:00"
-      }
-    ],
+    "workingHours": [],
     "isOpen24_7": true,
-    "services": [
-      "Ветпрепарати",
-      "Вакцини",
-      "Засоби догляду"
-    ],
+    "services": [],
     "animalTypes": [
       "dog",
       "cat"
     ],
-    "tags": [
-      "Ветпрепарати",
-      "Вакцини",
-      "Засоби догляду"
-    ],
+    "tags": [],
     "hasSurgery": false,
     "hasUltrasound": false,
     "hasXray": false,
@@ -6230,11 +2977,11 @@ export const PLACES: Place[] = [
     "emergencyAvailable": false,
     "appointmentRequired": false,
     "deliveryAvailable": false,
-    "pickupAvailable": true,
+    "pickupAvailable": false,
     "verified": false,
     "claimed": false,
     "status": "approved",
-    "rating": 4.7,
+    "rating": 0,
     "createdAt": "2026-07-02T09:00:00.000Z",
     "updatedAt": "2026-11-06T09:00:00.000Z",
     "dataSource": "manual_unverified",

@@ -145,7 +145,7 @@ export interface Dict {
 
 const uk: Dict = {
   brand: "VetNear",
-  tagline: "Ветеринарна допомога поруч",
+  tagline: "Міський ветеринарний атлас Києва",
   nav: { home: "Головна", nearby: "Поруч", questionnaire: "Опитник", admin: "Адмін" },
   disclaimer:
     "Цей сервіс не замінює консультацію ветеринара. VetNear лише допомагає знайти найближчі заклади та прокласти маршрут і не надає медичних діагнозів чи призначень.",
@@ -155,7 +155,7 @@ const uk: Dict = {
   hero: {
     title: "Знайдіть ветеринарну допомогу поруч",
     subtitle:
-      "Найближчі ветклініки, зоомагазини, аптеки та грумінг — у радіусі 0.5, 1, 3 та 5 км від вас. Перед візитом зателефонуйте.",
+      "Знайдіть клініку поруч, перевірте джерело й дату даних та зателефонуйте перед виїздом. Якщо тварина загубилася — підготуйте листівку для свого району.",
     useLocation: "Визначити моє місцезнаходження",
     locating: "Визначаємо…",
     orChoose: "Або оберіть, що вам потрібно",
@@ -324,7 +324,7 @@ const uk: Dict = {
 
 const en: Dict = {
   brand: "VetNear",
-  tagline: "Veterinary help near you",
+  tagline: "Kyiv’s urban veterinary atlas",
   nav: { home: "Home", nearby: "Nearby", questionnaire: "Questionnaire", admin: "Admin" },
   disclaimer:
     "This service does not replace a veterinarian consultation. VetNear only helps you find nearby places and route to them; it does not provide medical diagnoses or treatment instructions.",
@@ -334,7 +334,7 @@ const en: Dict = {
   hero: {
     title: "Find veterinary help near you",
     subtitle:
-      "Nearest vet clinics, pet stores, pharmacies and grooming — within 0.5, 1, 3 and 5 km of you. Call before visiting.",
+      "Find a nearby clinic, check how and when its details were verified, and call before travelling. If your pet is lost, make a poster for your neighbourhood.",
     useLocation: "Use my location",
     locating: "Locating…",
     orChoose: "Or choose what you need",

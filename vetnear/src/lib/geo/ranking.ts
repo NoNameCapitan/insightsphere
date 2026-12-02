@@ -1,6 +1,7 @@
 // Pet-aware discovery & ranking (Module 2).
 import { getOpenNowStatus, withDistances, filterPlacesByRadius } from "@/lib/distance";
 import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
+import { recordEvidence } from "@/lib/data/recordEvidence";
 import { isPhoneConfirmedEmergency, isPublicEmergencyVisible } from "@/lib/data/verification";
 import { promotionBoost } from "@/lib/places/tier";
 import type {
@@ -22,6 +23,8 @@ export interface RankContext {
   filters: FilterState;
   /** Includes ordinary clinics shown as a fallback during an urgent search. */
   urgentIntent?: boolean;
+  /** In interactive search, broadening the radius is a user's decision. */
+  exactRadius?: boolean;
   now?: Date;
 }
 
@@ -54,10 +57,11 @@ export function rankPlacesForPet(
     if (!getOpenNowStatus(p, now)) score += 4;
 
     // 5. emergency availability (only weighted when emergency requested)
-    if (filters.emergency && !isPhoneConfirmedEmergency(p)) score += 20;
+    if (filters.emergency && !isPhoneConfirmedEmergency(p, now)) score += 20;
 
     // 6. verified / claimed
-    if (!p.verified) score += 1.5;
+    const verified = recordEvidence(p, now).state === "verified";
+    if (!verified) score += 1.5;
     if (!p.claimed) score += 0.5;
 
     // 7. recently updated
@@ -69,7 +73,7 @@ export function rankPlacesForPet(
     //    Disabled entirely in emergency mode: money must not reorder urgent care.
     score -= promotionBoost(p, { emergency: urgent, now });
 
-    return { p, score };
+    return { p, score, verified };
   });
 
   // Optional explicit sort overrides
@@ -78,8 +82,8 @@ export function rankPlacesForPet(
     open_now: (a, b) =>
       Number(getOpenNowStatus(b.p, now)) - Number(getOpenNowStatus(a.p, now)),
     emergency: (a, b) =>
-      Number(isPhoneConfirmedEmergency(b.p)) - Number(isPhoneConfirmedEmergency(a.p)),
-    verified: (a, b) => Number(b.p.verified) - Number(a.p.verified),
+      Number(isPhoneConfirmedEmergency(b.p, now)) - Number(isPhoneConfirmedEmergency(a.p, now)),
+    verified: (a, b) => Number(b.verified) - Number(a.verified),
     recent: (a, b) =>
       new Date(b.p.updatedAt).getTime() - new Date(a.p.updatedAt).getTime(),
   };
@@ -129,14 +133,14 @@ export function getRecommendedPlaces(
 
   // Non-spatial filters
   const filtered = base.filter((p) => {
-    if (ctx.urgentIntent && isDemoPlace(p)) return false;
+    if (ctx.urgentIntent && (isDemoPlace(p) || p.openSourceCheck?.outcome === "not_found")) return false;
     if (filters.category !== "all" && filters.category !== "emergency_vet" && p.category !== filters.category) return false;
     if (filters.district !== "all" && p.district !== filters.district) return false;
     if (filters.animal !== "all" && !p.animalTypes.includes(filters.animal))
       return false;
     if (filters.openNow && !getOpenNowStatus(p, now)) return false;
-    if ((filters.emergency || filters.category === "emergency_vet") && !isPublicEmergencyVisible(p)) return false;
-    if (filters.verified && !p.verified) return false;
+    if ((filters.emergency || filters.category === "emergency_vet") && !isPublicEmergencyVisible(p, now)) return false;
+    if (filters.verified && recordEvidence(p, now).state !== "verified") return false;
     return true;
   });
 
@@ -147,7 +151,7 @@ export function getRecommendedPlaces(
   let expandedFrom: RadiusMeters | null = null;
   let inRadius = filterPlacesByRadius(withDist, appliedRadius, origin);
 
-  if (origin && inRadius.length === 0) {
+  if (origin && !ctx.exactRadius && inRadius.length === 0) {
     const startIdx = EXPAND_LADDER.indexOf(filters.radius);
     for (let i = startIdx + 1; i < EXPAND_LADDER.length; i++) {
       const r = EXPAND_LADDER[i];

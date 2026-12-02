@@ -130,6 +130,12 @@ describe("nearest shelter routing", () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json({ ...status(), checkedAt: "2020-01-01T00:00:00Z" }));
     await expect(resolveNearestShelterRoute({ signal: controller().signal, fetcher })).rejects.toThrow("не підтверджено");
   });
+  it("does not describe a stale inactive result as a confirmed all-clear", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json({ ...status("inactive"), checkedAt: "2020-01-01T00:00:00Z" }));
+    const locate = vi.fn();
+    await expect(resolveNearestShelterRoute({ signal: controller().signal, fetcher, locate })).rejects.toThrow("не підтверджено");
+    expect(locate).not.toHaveBeenCalled();
+  });
   it("fails closed when the alert API fails", async () => {
     const onAlertStatus = vi.fn();
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(status(), 503));

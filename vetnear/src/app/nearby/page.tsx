@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NearbyClient } from "@/components/NearbyClient";
+import { UrgentGuestContacts, type NearbyQuery } from "@/components/UrgentGuestContacts";
 import { t } from "@/lib/i18n";
 
 // Live geolocation + query params + Leaflet map — render on demand, not at build.
@@ -45,10 +46,11 @@ function NearbyFallback() {
   );
 }
 
-export default function NearbyPage() {
+export default async function NearbyPage({ searchParams }: { searchParams: Promise<NearbyQuery> }) {
+  const query = await searchParams;
   // useSearchParams inside NearbyClient requires a Suspense boundary.
   return (
-    <Suspense fallback={<NearbyFallback />}>
+    <Suspense fallback={query.intent === "urgent" ? <UrgentGuestContacts query={query} /> : <NearbyFallback />}>
       <NearbyClient />
     </Suspense>
   );

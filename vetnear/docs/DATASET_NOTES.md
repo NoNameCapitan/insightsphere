@@ -47,7 +47,7 @@ The planned store is not published because the site still labels it “coming so
   (masterzoo.ua/ua/zoomarketi): Ocean Plaza, Retroville, New Way, Аркадія,
   Регіна, Smart Plaza, Академ Сіті, Прорізна 22, Piramida, Бальзака 85,
   Novus Бажана, Good Life, ТЦ Дарниця.
-- **grooming (4):** Dambo (Мишуги 12, dogs only), Грумерня Алден-Вет (Антоновича 32),
+- **grooming (4):** Dambo (Мишуги 12, current branch service unconfirmed), Грумерня Алден-Вет (Антоновича 32),
   PUPS&CUPS (Оболонська наб. 7), Грумінг А-Вет (avet.kiev.ua/gruming).
 - **vet_pharmacy (2):** desks at Зоолюкс (Дмитрівська 39) and А-Вет.
 
@@ -55,10 +55,13 @@ Honesty labeling for the whole batch (enforced by `dataset.test.ts`):
 - `dataSource: "manual_unverified"`, `verificationStatus: "needs_review"`,
   `verified: false`, `lastVerifiedAt/verifiedBy: null`, per-place `sourceUrl`,
   and a visible `dataWarning`. They appear in discovery with the **«На перевірці»** badge.
-- `emergencyAvailable`/`isOpen24_7` remain **false** even where sites advertise 24/7
-  (Alden-Vet, Zoolux, А-Вет, АртВет) — flip only after a phone call.
-- Working hours are **category defaults**, not confirmed per-branch. Coordinates are
-  street/district approximations.
+- No current seed has phone-confirmed emergency admission. The A-Vet records retain
+  the provider's 24/7 statement as a claim, not as a seven-day admission timetable.
+- Since v1.47 no category populates a branch schedule, rating, species list,
+  delivery or facility capability. Unknown hours and lists remain empty, and
+  unknown ratings use the schema's zero sentinel. Only explicit branch-specific
+  seed evidence can add a service or schedule; an address check is not evidence
+  of treatment availability. Coordinates are street/district approximations.
 - Lower-confidence entries (source = aggregator, not official site): «Пальма»,
   Алден-Вет (Бальзака 6), Ветсервіс — verify these first.
 

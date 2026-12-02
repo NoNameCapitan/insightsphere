@@ -14,7 +14,8 @@ function formatDistance(meters: number): string {
 }
 
 export function useSafetyOverlay(origin: Coordinates | null) {
-  const [enabled, setEnabledState] = useState(true);
+  const [preferenceEnabled, setEnabledState] = useState(true);
+  const [dismissed, setDismissed] = useState(false);
   const { alert, acceptAlert, refresh } = useKyivAlert();
   const [shelters, setShelters] = useState<KyivShelter[]>([]);
   const [shelterWarning, setShelterWarning] = useState<string | null>(null);
@@ -29,6 +30,13 @@ export function useSafetyOverlay(origin: Coordinates | null) {
   }, []);
 
   const active = hasFreshActiveAlert(alert);
+  const enabled = preferenceEnabled && !dismissed;
+
+  // A temporary dismissal is not a permanent opt-out. An outage is not an
+  // all-clear; don't reset the decision because one poll failed.
+  useEffect(() => {
+    if (alert?.state === "inactive") setDismissed(false);
+  }, [alert?.state]);
 
   useEffect(() => {
     if (!active || !enabled || !origin) {
@@ -80,6 +88,9 @@ export function useSafetyOverlay(origin: Coordinates | null) {
     active,
     enabled,
     setEnabled,
+    preferenceEnabled,
+    dismissed,
+    setDismissed,
     shelters,
     shelterWarning,
     loadingShelters,
@@ -88,12 +99,14 @@ export function useSafetyOverlay(origin: Coordinates | null) {
   };
 }
 
-export function SafetyControls({
+export function SafetyPanel({
   safety,
   onOpenMap,
+  onResume,
 }: {
   safety: ReturnType<typeof useSafetyOverlay>;
   onOpenMap: () => void;
+  onResume: () => void;
 }) {
   const {
     alert, active, enabled, setEnabled, shelters, shelterWarning,
@@ -105,36 +118,40 @@ export function SafetyControls({
       ? "Жовта дронова загроза у Києві"
       : "Повітряна тривога у Києві";
 
+  if (!active) return <NearestShelterButton alert={alert} onAlertStatus={safety.acceptAlert} onRefresh={safety.refreshAlert} />;
+
   return (
-    <>
-      {active && (
-        <section className="mt-3 rounded-3xl border-2 border-emergency/40 bg-emergency-50 p-4" role="alert">
+        <section className="rounded-3xl border border-emergency/30 bg-emergency-50 p-3 sm:p-4" aria-label="Укриття під час тривоги">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="font-display text-lg font-extrabold text-emergency-700">{levelLabel}</p>
-              <p className="mt-1 max-w-2xl text-sm text-ink/75">
-                {enabled
-                  ? "Обрати укриття можна за міським переліком. Наявність місця та доступ до входу наживо не підтверджуються. Ваш маршрут до клініки не змінюється."
-                  : "Підказки укриттів вимкнені. Статус тривоги залишається видимим."}
-              </p>
+              <p role="status" className="font-display text-lg font-extrabold text-emergency-700">{levelLabel}</p>
+              <p className="mt-1 text-xs text-ink/75">{safety.dismissed ? "Підказку згорнуто. Пошук і вибір закладу не змінено." : "Маршрут до закладу не змінюється автоматично."}</p>
             </div>
             <button
               type="button"
-              onClick={() => setEnabled(!enabled)}
-              className={enabled ? "btn btn-ghost py-2 text-sm" : "btn btn-brand py-2 text-sm"}
+              onClick={() => {
+                if (safety.dismissed) safety.setDismissed(false);
+                else { safety.setDismissed(true); setSelectedShelterId(null); onResume(); }
+              }}
+              className="btn btn-ghost min-h-11 py-2 text-sm"
             >
-              {enabled ? "Продовжити без підказок" : "Показати укриття"}
+              {safety.dismissed ? "Показати укриття" : "Продовжити до клініки"}
             </button>
           </div>
 
-          <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-emergency/15 bg-white/70 px-3 py-1.5 text-xs font-medium text-ink/70">
+          {!safety.dismissed && <>
+          <div className="mt-2">
+            <NearestShelterButton alert={alert} onAlertStatus={safety.acceptAlert} onRefresh={safety.refreshAlert} />
+          </div>
+          <details className="mt-2"><summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-brand">Точки на карті й налаштування</summary>
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-emergency/15 bg-white/70 px-3 py-1.5 text-xs font-medium text-ink/70">
             <input
               type="checkbox"
-              checked={enabled}
+              checked={safety.preferenceEnabled}
               onChange={(event) => setEnabled(event.target.checked)}
               className="h-4 w-4 accent-brand"
             />
-            Автоматичні підказки укриттів
+            Показувати точки укриттів під час тривоги
           </label>
 
           {enabled && (
@@ -187,16 +204,8 @@ export function SafetyControls({
               </div>
             </div>
           )}
+          {!enabled && <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="block min-h-11 content-center text-xs text-brand underline">Офіційна карта укриттів ↗</a>}
+          </details></>}
         </section>
-      )}
-
-      {alert?.state === "unavailable" && (
-        <p className="mt-2 text-xs text-ink/75">
-          Онлайн-статус тривоги недоступний. {alert.message}{" "}
-          <a href={alert.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand underline">Карта тривог</a>{" · "}
-          <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="text-brand underline">Міська карта укриттів</a>
-        </p>
-      )}
-    </>
   );
 }

@@ -270,6 +270,34 @@
   .directory[data-urgent="true"] .recordEngraving { display: none; }
 }
 
+.filterTrigger, .mapCaption { display: flex; align-items: center; gap: .7rem; color: var(--ink); }
+.filterTrigger { justify-content: space-between; width: 100%; min-height: 44px; border-block: 1px solid var(--rule); font-size: .9rem; }
+.filterTrigger strong { text-decoration: underline; text-underline-offset: .2em; }
+.controlSheet { display: none; }
+.controlSheet[data-open="true"] { display: block; padding-block: .65rem; }
+.applyFilters { width: 100%; min-height: 44px; margin-top: .7rem; border: 1px solid var(--ink); font-weight: 700; }
+.mapRegion, .recordAnchor { scroll-margin-top: 6rem; }
+.mapCaption { flex-wrap: wrap; padding: .7rem .8rem; margin-top: .7rem; border-inline-start: 3px solid var(--mark); background: var(--paper); }
+.mapCaption div { flex: 1 1 11rem; min-width: 0; }
+.mapCaption strong, .mapCaption small { display: block; overflow-wrap: anywhere; }
+.mapCaption strong { font: 600 1.18rem/1.2 var(--font-atlas-display, Georgia, serif); }
+.mapCaption small { font-size: .75rem; color: var(--muted); }
+.mapCaption a, .mapCaption button, .locateRecord { display: inline-flex; gap: .4rem; align-items: center; min-height: 44px; font-size: .85rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+.recordAnchor[data-selected="true"] { padding-inline-start: .75rem; box-shadow: inset 3px 0 var(--mark); }
+.recordAnchor .record { border-bottom: 0; }
+.recordAnchor { border-bottom: 1px solid var(--ink); }
+.recordAnchor:focus-visible, .filterTrigger:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.locateRecord { color: var(--ink); }
+.resultsMap :global(.vn-pin--selected .vn-pin__body) { outline: 3px solid var(--mark); outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .directory:not([data-urgent]) .resultsMap :global(.vn-pin--selected .vn-pin__pulse) { animation: atlasLocate .38s ease-out 1; }
+  @keyframes atlasLocate { from { opacity: .65; transform: scale(.72); } to { opacity: 0; transform: scale(2.1); } }
+}
+@media (min-width: 880px) {
+  .directory:not([data-urgent]) .controlSheet { display: block; }
+  .directory:not([data-urgent]) :is(.filterTrigger,.applyFilters) { display: none; }
+}
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .directory, :global(:where(html[data-theme="dark"])) .profile { --rule: #4a625a; --muted: #c6ccc8; }
 :global(:where(html[data-theme="dark"])) .record { --rule: #4a625a; --muted: #c6ccc8; }

@@ -15,8 +15,9 @@ describe("motion system", () => {
     expect(Number(cut.match(/(\d+)ms/)![1])).toBeLessThanOrEqual(100);
   });
 
-  it("every link to urgent help is tagged as urgent", () => {
-    for (const file of ["src/components/HomeHero.tsx", "src/components/HeaderNav.tsx", "src/components/TabBar.tsx", "src/components/NeedRouter.tsx", "src/components/WelcomeGuide.tsx", "src/app/error.tsx", "src/app/not-found.tsx"]) {
+  it("the primary emergency entrance requests a document; client-side alternatives use a near-instant cut", () => {
+    expect(read("src/components/HomeHero.tsx")).toContain('<a href={URGENT_RESULTS_HREF}');
+    for (const file of ["src/components/HeaderNav.tsx", "src/components/TabBar.tsx", "src/components/NeedRouter.tsx", "src/components/WelcomeGuide.tsx", "src/app/error.tsx", "src/app/not-found.tsx"]) {
       expect(read(file), file).toContain("URGENT_TRANSITION");
     }
     expect(URGENT_TRANSITION).toEqual(["urgent"]);

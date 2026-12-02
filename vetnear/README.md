@@ -1,5 +1,9 @@
 # VetNear
 
+**VetNear — міський ветеринарний атлас Києва.** Коли тварині погано, вона загубилася чи потрібна клініка поруч, першими мають бути контакт і чесна відповідь: що саме перевірено? [Продуктові правила](docs/PRODUCT_CHARTER_UK.md) · [Реліз 1.47](docs/RELEASE_NOTES_V1_47_UK.md).
+
+**v1.46 · Київський атлас.** [Що змінилося, як перевірити й підготувати до запуску](docs/RELEASE_NOTES_V1_46_UK.md).
+
 > **VetNear is a fast, animal-first way to find the right pet-care place nearby in
 > 1–2 minutes** — and the simplest way for a pet business to get listed and reach
 > future clients.

@@ -1,4 +1,5 @@
 "use client";
+import { supportsPublicRoute } from "@/lib/data/recordEvidence";
 
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -11,33 +12,41 @@ import {
   TileLayer,
   useMap,
 } from "react-leaflet";
-import { CATEGORY_COLOR, CATEGORY_EMOJI, CATEGORY_LABELS } from "@/lib/labels";
+import { CATEGORY_COLOR, CATEGORY_LABELS } from "@/lib/labels";
+import { serviceArtPath } from "@/components/AtlasRecordArt";
 import { isDemoPlace } from "@/lib/data/provenance";
 import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
-import { getOpenNowStatus } from "@/lib/distance";
 import type { KyivAlertStatus, KyivShelter } from "@/lib/safety/types";
 import { NearestShelterButton } from "@/components/NearestShelterButton";
 import type { Coordinates, PlaceWithDistance } from "@/lib/types";
 
 const KYIV: Coordinates = { latitude: 50.4501, longitude: 30.5234 };
+const placeIcons = new Map<string, L.DivIcon>();
 
 function placeIcon(place: PlaceWithDistance, active: boolean): L.DivIcon {
   const emergency = isPhoneConfirmedEmergency(place);
   const ring = emergency ? "#E11D48" : CATEGORY_COLOR[place.category];
   const size = active ? 46 : (emergency ? 40 : 36);
-  // Presentation only: places open right now get a soft pulse under the pin.
-  const openNow = getOpenNowStatus(place) === true;
-  return L.divIcon({
+  const key = [place.category, emergency, active].join(":");
+  const cached = placeIcons.get(key);
+  if (cached) return cached;
+  // Artwork URLs are closed over the local atlas, never provider-controlled.
+  const art = serviceArtPath(place.category);
+  const imageSize = active ? 30 : 23;
+  const glyph = art ? `<img src="${art}" alt="" width="${imageSize}" height="${imageSize}" style="object-fit:contain;max-width:none">` : "◆";
+  const icon = L.divIcon({
     className: "vetnear-pin",
-    html: `<div class="vn-pin${openNow ? " vn-pin--open" : ""}" style="--ring:${ring};width:${size}px;height:${size}px;">
+    html: `<div class="vn-pin${active ? " vn-pin--selected" : ""}" style="--ring:${ring};width:${size}px;height:${size}px;">
         <span class="vn-pin__pulse"></span>
         <div class="vn-pin__body">
-          <span style="font-size:${active ? 20 : 16}px;">${CATEGORY_EMOJI[place.category]}</span>
+          <span>${glyph}</span>
         </div></div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size],
     popupAnchor: [0, -size],
   });
+  placeIcons.set(key, icon);
+  return icon;
 }
 
 let _userIcon: L.DivIcon | null = null;
@@ -189,7 +198,7 @@ function Routing({
 }
 
 export default function MapView({
-  places,
+  places: records,
   origin,
   center,
   zoom = 13,
@@ -214,11 +223,13 @@ export default function MapView({
   onAlertStatus?: (value: KyivAlertStatus) => void;
   onSelect?: (id: string) => void;
 }) {
-  const c = center || origin || KYIV;
+  const places = records.filter(supportsPublicRoute);
   const selectedShelter = shelters.find((shelter) => shelter.id === selectedShelterId);
+  const selectedPlace = places.find((p) => p.id === activeId);
+  const c = (!selectedShelter && selectedPlace) || center || origin || KYIV;
   return (
     <MapCanvas>
-      <Recenter center={c} zoom={zoom} />
+      <Recenter center={c} zoom={selectedPlace && !selectedShelter ? Math.max(14, zoom) : zoom} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -229,6 +240,9 @@ export default function MapView({
       {places.map((p) => (
         <Marker
           key={p.id}
+          title={p.name}
+          alt={p.name}
+          zIndexOffset={p.id === activeId ? 400 : 0}
           position={[p.latitude, p.longitude]}
           icon={placeIcon(p, p.id === activeId)}
           eventHandlers={{ click: () => onSelect?.(p.id) }}
@@ -281,7 +295,7 @@ export default function MapView({
         </>
       )}
 
-      {origin && routeTo && (
+      {origin && routeTo && supportsPublicRoute(routeTo) && (
         <Routing
           origin={origin}
           dest={{ latitude: routeTo.latitude, longitude: routeTo.longitude }}

@@ -11,21 +11,21 @@ const pet: PetProfile = {
 };
 
 const filled = (patch: Partial<PosterData> = {}): PosterData => ({
-  ...posterFromPet(pet, "2026-11-30"), looks: "рудий, синій нашийник", place: "Контрактова площа", contact: "+380 67 123 45 67", ...patch,
+  ...posterFromPet(pet), district: "podilskyi", date: "2026-11-30", looks: "рудий, синій нашийник", place: "Контрактова площа", contact: "+380 67 123 45 67", ...patch,
 });
 
 describe("lost / found poster", () => {
   it("prefills from a medical card but never carries the chip number", () => {
-    const data = posterFromPet(pet, "2026-11-30");
-    expect(data).toMatchObject({ petName: "Бублик", animalType: "dog", breed: "лабрадор", district: "podilskyi", chipped: true });
+    const data = posterFromPet(pet);
+    expect(data).toMatchObject({ petName: "Бублик", animalType: "dog", breed: "лабрадор", district: "", date: "", chipped: true });
     expect(JSON.stringify(data)).not.toContain("804098100123456");
     expect(posterPostText(filled())).not.toContain("804098100123456");
     expect(posterPostText(filled())).toContain("Тварина чипована.");
   });
 
   it("prefills a found card: the description becomes the looks, not a name", () => {
-    const data = posterFromCard({ id: "lf-1", mode: "found", petName: "Сіра кішка", animalType: "cat", district: "obolonskyi", contact: "+380671234567", createdAt: "2026-11-29T10:00:00Z" }, "2026-11-30");
-    expect(data).toMatchObject({ mode: "found", petName: "", looks: "Сіра кішка", date: "2026-11-29" });
+    const data = posterFromCard({ id: "lf-1", mode: "found", petName: "Сіра кішка", animalType: "cat", district: "obolonskyi", contact: "+380671234567", createdAt: "2026-11-29T10:00:00Z" });
+    expect(data).toMatchObject({ mode: "found", petName: "", looks: "Сіра кішка", date: "" });
     expect(posterHeadline("found")).toBe("Знайдено тварину");
     expect(tearTabLabel(data)).toBe("Знайдено · +380671234567");
     expect(tearTab(data)).toEqual({ name: "Знайдено", phone: "+380671234567" });
@@ -40,7 +40,7 @@ describe("lost / found poster", () => {
   });
 
   it("asks only for what the poster cannot work without", () => {
-    expect(posterIsReady(emptyPoster("2026-11-30"))).toEqual({ ready: false, missing: ["імʼя тварини", "прикмети", "телефон"] });
+    expect(posterIsReady(emptyPoster())).toEqual({ ready: false, missing: ["імʼя тварини", "прикмети", "район або орієнтир", "телефон"] });
     expect(posterIsReady(filled()).ready).toBe(true);
     expect(posterIsReady(filled({ contact: "123" })).missing).toEqual(["телефон"]);
     expect(posterIsReady({ ...filled(), mode: "found", petName: "" }).ready).toBe(true);

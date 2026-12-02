@@ -76,10 +76,12 @@ describe("getOpenNowStatus", () => {
     const p = makePlace({
       workingHours: [{ day: wed, open: "20:00", close: "02:00" }],
     });
-    expect(getOpenNowStatus(p, LATE_NIGHT)).toBe(true); // 23:00 is inside
+    expect(getOpenNowStatus(p, LATE_NIGHT)).toBeNull(); // a clinical overnight shift is not public admission
+    expect(getOpenNowStatus({ ...p, category: "pet_store" }, LATE_NIGHT)).toBe(true);
     expect(getOpenNowStatus(p, NOON)).toBe(false);
-    expect(getOpenNowStatus(p, new Date("2026-07-01T22:59:00Z"))).toBe(true); // Thu 01:59 Kyiv
-    expect(getOpenNowStatus(p, new Date("2026-07-01T23:00:00Z"))).toBe(false); // Thu 02:00
+    expect(getOpenNowStatus(p, new Date("2026-07-01T22:59:00Z"))).toBeNull(); // Thu 01:59 Kyiv
+    expect(getOpenNowStatus({ ...p, category: "pet_store" }, new Date("2026-07-01T22:59:00Z"))).toBe(true);
+    expect(getOpenNowStatus(p, new Date("2026-07-01T23:00:00Z"))).toBeNull(); // Thu 02:00: no hours later today
   });
 
   it("uses Kyiv winter time even when the device or server uses another timezone", () => {

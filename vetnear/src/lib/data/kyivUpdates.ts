@@ -8,6 +8,9 @@ export interface KyivOperationalUpdate {
 export interface KyivInfoItem {
   id: string; kind: KyivInfoKind; dateLabel: string; title: string; summary: string;
   sources: KyivUpdateSource[]; activeFrom?: string; activeUntil?: string;
+  area: string; actionLabel: string; actionHref?: string;
+  /** Without a new verified date a postponement must never expire into a scheduled event. */
+  scheduleStatus?: "scheduled" | "postponed" | "cancelled";
 }
 
 export const KYIV_UPDATES_AS_OF = "2026-11-23";
@@ -61,25 +64,25 @@ const showConditions = "У календарі Кінологічного клу�
 /** Discovery window (local dates), not necessarily the dates of the event. */
 export const KYIV_INFO_ITEMS: KyivInfoItem[] = [
   {
-    id: "kyiv-miniature-pinscher-show", kind: "event", dateLabel: "28 листопада 2026 · Київ",
-    title: "Виставка цвергпінчерів", summary: showConditions,
+    id: "kyiv-miniature-pinscher-show", kind: "event", dateLabel: "28 листопада 2026",
+    title: "Виставка цвергпінчерів", summary: showConditions, area: "Київ · район не вказано", actionLabel: "Уточнити місце й час",
     sources: showSources, activeFrom: "2026-11-23", activeUntil: "2026-11-28",
   },
   {
-    id: "kyiv-labrador-show", kind: "event", dateLabel: "29 листопада 2026 · Київ",
-    title: "Виставка лабрадорів-ретриверів", summary: showConditions,
+    id: "kyiv-labrador-show", kind: "event", dateLabel: "29 листопада 2026",
+    title: "Виставка лабрадорів-ретриверів", summary: showConditions, area: "Київ · район не вказано", actionLabel: "Уточнити місце й час",
     sources: showSources, activeFrom: "2026-11-23", activeUntil: "2026-11-29",
   },
   {
-    id: "winter-outside-shops", kind: "safety", dateLabel: "17 листопада 2026 · Київ",
-    title: "Чи можна зайти до магазину з твариною?",
+    id: "winter-outside-shops", kind: "safety", dateLabel: "17 листопада 2026",
+    title: "Чи можна зайти до магазину з твариною?", area: "Київ", actionLabel: "Знайти зоомагазин і зателефонувати", actionHref: "/nearby?category=pet_store",
     summary: "Київські ветеринари радять не залишати тварину прив’язаною біля входу в мороз. Уточніть правила конкретного магазину до візиту.",
     sources: [{label: "Порада київських ветеринарів", url: "https://www.ovm.gov.ua/index.php/1490-bezpeka-tvaryn-u-moroznyi-period-shcho-varto-znaty-vlasnykam-tvaryn-i-zakladam-torhivli"}],
     activeFrom: "2026-11-17", activeUntil: "2027-02-28",
   },
   {
-    id: "happy-paw-warmth", kind: "campaign", dateLabel: "12 листопада 2026 — 6 січня 2027 · вся Україна",
-    title: "«Поділись теплом»: зимовий збір для притулків",
+    id: "happy-paw-warmth", kind: "campaign", dateLabel: "12 листопада 2026 — 6 січня 2027",
+    title: "«Поділись теплом»: зимовий збір для притулків", area: "Вся Україна · можна долучитися з Києва", actionLabel: "Відкрити умови збору",
     summary: "Happy Paw та EVA за підтримки Purina збирають кошти на утеплення притулків по Україні. Долучитися з Києва можна через офіційну сторінку кампанії.",
     sources: [
       {label: "Умови від Happy Paw", url: "https://happypaw.ua/ua/news/one/38955"},
@@ -89,13 +92,13 @@ export const KYIV_INFO_ITEMS: KyivInfoItem[] = [
   },
   {
     id: "power-coins-2026", kind: "campaign", dateLabel: "до 30 листопада 2026",
-    title: "#PowerCoins на допомогу тваринам", summary: "Кошти спрямовують на корм, лікування та облаштування притулків для евакуйованих тварин.",
+    title: "#PowerCoins на допомогу тваринам", area: "Вся Україна", actionLabel: "Перевірити умови кампанії", summary: "Кошти спрямовують на корм, лікування та облаштування притулків для евакуйованих тварин.",
     sources: [{label: "Умови від UAnimals", url: "https://uanimals.org/novyny/partnerstva/uanimals-ta-nbu-vdruhe-zapuskaiut-powercoins-monety-dopomozhut-tvarynam-iaki-postrazhdaly-vid-viyny/"}],
     activeFrom: "2026-09-07", activeUntil: "2026-11-30",
   },
   {
-    id: "lost-or-found-resource", kind: "service", dateLabel: "Довідка · Київ",
-    title: "Шукаєте власника тварини?",
+    id: "lost-or-found-resource", kind: "service", dateLabel: "Довідка",
+    title: "Шукаєте власника тварини?", area: "Київ", actionLabel: "Відкрити пошук власника", actionHref: "/lost-found",
     summary: "Перевірте оголошення міського реєстру. У розділі знайдених тварин можна також подати повідомлення про знахідку.",
     sources: [{label: "Міський реєстр тварин", url: "https://pets.kyivcity.gov.ua/lost-animals/found"}],
   },
@@ -106,11 +109,30 @@ export function kyivDay(now: Date = new Date()): string {
   return formatter.format(now); // ISO calendar, yyyy-mm-dd, irrespective of device timezone
 }
 
+export function itemPhase(item: KyivInfoItem, day: string | null) {
+  if (item.scheduleStatus === "postponed" || item.scheduleStatus === "cancelled") return item.scheduleStatus;
+  if (!day && (item.activeFrom || item.activeUntil)) return "unknown";
+  if (day && item.activeFrom && day < item.activeFrom) return "hidden";
+  if (day && item.activeUntil && day > item.activeUntil) return "archived";
+  return "visible";
+}
+
+export function itemAction(item: KyivInfoItem) {
+  return item.scheduleStatus === "postponed" || item.scheduleStatus === "cancelled"
+    ? { href: item.sources[0].url, label: "Перевірити статус в організатора" }
+    : { href: item.actionHref || item.sources[0].url, label: item.actionLabel };
+}
+
+/** Editorial dispatches remain in the dated archive; home shows the last seven Kyiv dates only. */
+export function recentDispatches(day: string | null) {
+  if (!day) return [];
+  const cutoff = new Date(Date.parse(day + "T12:00:00Z") - 6 * 86400000).toISOString().slice(0, 10);
+  return KYIV_OPERATIONAL_UPDATES.filter(item => item.date >= cutoff && item.date <= day);
+}
+
 /** Null is the static/offline shell's safe fallback: show only undated resources. */
 export function activeKyivInfo(day: string | null, featured = false): KyivInfoItem[] {
-  const items = KYIV_INFO_ITEMS.filter((item) => day
-    ? (!item.activeFrom || item.activeFrom <= day) && (!item.activeUntil || day <= item.activeUntil)
-    : !item.activeFrom && !item.activeUntil);
+  const items = KYIV_INFO_ITEMS.filter((item) => itemPhase(item, day) === "visible");
   if (!featured) return items;
   const seen = new Set<KyivInfoKind>();
   return items.filter(({kind}) => {

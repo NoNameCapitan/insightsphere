@@ -12,6 +12,7 @@ import { isWithinCityBounds } from "@/config/vertical";
 import { VERTICAL } from "@/config/verticals/pet-care-kyiv";
 import { normalizeDistrict } from "@/lib/labels";
 import { hasAttributedConfirmation } from "@/lib/data/provenance";
+import { freshPhoneEvidence } from "@/lib/data/phoneEvidence";
 import type {
   KyivDistrict,
   PartnerSubmission,
@@ -108,7 +109,8 @@ export function submissionToPlace(
     workingHours: (submission.workingHours ?? []) as WorkingHours[],
     // Invariant 1: urgent claims require a recorded phone call.
     isOpen24_7: false,
-    emergencyAvailable: phoneConfirmed && (submission.category === "veterinary_clinic" || submission.category === "emergency_vet") && submission.emergencyAvailable === true,
+    emergencyAvailable: phoneConfirmed && freshPhoneEvidence(submission.phoneConfirmedAt, submission.phoneConfirmedBy, now) &&
+      (submission.category === "veterinary_clinic" || submission.category === "emergency_vet") && submission.emergencyAvailable === true,
     services: submission.services ?? [],
     animalTypes: submission.animalTypes ?? [],
     tags: submission.tags ?? [],

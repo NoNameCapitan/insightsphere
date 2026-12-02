@@ -35,6 +35,11 @@ export function PassportView({ snapshot, as: Heading = "h1", openFound = false }
         </div>
       </div>
 
+      {openFound && hasContact && <div className={`${p.contacts} mt-4`} aria-label="Контакти власника">
+        {snapshot.phone && <a className={p.foundButton} href={`tel:${snapshot.phone}`}>Подзвонити власнику · {formatPhone(snapshot.phone)}</a>}
+        {snapshot.telegram && <a className={p.contact} href={`https://t.me/${snapshot.telegram}`} target="_blank" rel="noopener noreferrer">Написати власнику в Telegram</a>}
+      </div>}
+
       {snapshot.message && <p className={p.message}>«{snapshot.message}»</p>}
 
       {(snapshot.chipped !== undefined || snapshot.marks) && (
@@ -42,7 +47,7 @@ export function PassportView({ snapshot, as: Heading = "h1", openFound = false }
           {snapshot.chipped !== undefined && (
             <>
               <dt>Мікрочип</dt>
-              <dd>{snapshot.chipped ? "Так. Будь-яка ветклініка може зчитати його сканером і знайти власника." : "Ні"}</dd>
+              <dd>{snapshot.chipped ? "Так, за даними власника. Перед візитом уточніть у клініці, чи є сканер." : "Ні, за даними власника"}</dd>
             </>
           )}
           {snapshot.marks && (
@@ -55,16 +60,15 @@ export function PassportView({ snapshot, as: Heading = "h1", openFound = false }
       )}
 
       <details className={p.found} open={openFound || undefined}>
-        <summary className={p.foundButton}>Я знайшов цю тварину</summary>
+        <summary className={p.contact}>{openFound && hasContact ? "Якщо власник не відповідає" : "Я знайшов цю тварину"}</summary>
         <div className={p.foundBody}>
           {hasContact ? (
             <>
-              <p>Дякуємо! Звʼяжіться з власником напряму:</p>
-              <div className={p.contacts}>
+              {!openFound && <div className={p.contacts}>
                 {snapshot.phone && <a className={p.contact} href={`tel:${snapshot.phone}`}>Зателефонувати <span className={p.nowrap}>{formatPhone(snapshot.phone)}</span></a>}
                 {snapshot.telegram && <a className={p.contact} href={`https://t.me/${snapshot.telegram}`} target="_blank" rel="noopener noreferrer">Написати в Telegram <span className={p.nowrap}>@{snapshot.telegram}</span></a>}
-              </div>
-              <p>Якщо не відповідають — покажіть тварину в найближчій ветклініці: там допоможуть знайти власника.</p>
+              </div>}
+              <p>Зателефонуйте у <Link href="/nearby?category=veterinary_clinic">ветклініку поруч</Link>, щоб уточнити, чи зможуть перевірити мікрочип. Для розшуку достатньо назвати район і помітні прикмети.</p>
             </>
           ) : (
             <>

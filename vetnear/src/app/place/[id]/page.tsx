@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { PlaceActions } from "@/components/PlaceActions";
 import { PlaceDetailMap } from "@/components/PlaceDetailMap";
+import { PublicPlaceShare } from "@/components/PublicPlaceShare";
 import { Disclaimer, JsonLd } from "@/components/JsonLd";
-import { TrustBadges } from "@/components/TrustBadges";
-import { DataBadgeChip, DataWarningNote, VerifiedMeta } from "@/components/DataBadge";
+import { DataWarningNote } from "@/components/DataBadge";
+import { PlaceEvidence } from "@/components/PlaceEvidence";
+import { RecordEvidenceLine } from "@/components/RecordEvidenceLine";
 import { ReportIncorrectButton } from "@/components/ReportIncorrectButton";
 import { ServiceEngraving } from "@/components/AtlasRecordArt";
 import styles from "@/components/AtlasDirectory.module.css";
@@ -15,13 +17,12 @@ import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
 import { AllDayHoursNote } from "@/components/AllDayHoursNote";
 import { cache } from "react";
 import { getPublicPlaces } from "@/lib/server/placesFeed";
-import { isSearchablePublicPlace, isVerifiedPlace } from "@/lib/data/provenance";
+import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { CATEGORY_LABELS, ANIMAL_LABELS, ALL_DISTRICTS, districtLabel, normalizeDistrict } from "@/lib/labels";
 import { placeJsonLd, SITE } from "@/lib/seo";
-import { computeBadges } from "@/lib/trust";
-import { isAlertRelevantClinic } from "@/lib/safety/placeAvailability";
 import type { PlaceWithDistance } from "@/lib/types";
 import { RecentPlaceRecorder } from "@/components/RecentPlaces";
+import { DirectoryReturnLink } from "@/components/DirectoryReturnLink";
 
 const DAY_LABELS = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 function HoursTable({ place }: { place: PlaceWithDistance }) {
-  if (place.isOpen24_7) return <AllDayHoursNote place={place} />;
+  if (place.isOpen24_7 || place.reportedHours24) return <AllDayHoursNote place={place} />;
   if (!place.workingHours.length) return <p className="text-ink/70">Графік не підтверджено.</p>;
   const order = [1, 2, 3, 4, 5, 6, 0];
   return (
@@ -82,30 +83,21 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
   const place: PlaceWithDistance = { ...base, distanceMeters: null };
   const isEmergency = isPhoneConfirmedEmergency(place);
   const district = normalizeDistrict(place.district);
-  // A weekly schedule alone cannot establish that a clinic is admitting
-  // patients now. The client action panel applies the current alert policy.
-  const badges = computeBadges(place).filter((badge) =>
-    !["free", "verified", "updated_recently"].includes(badge) && (badge !== "open_now" || !isAlertRelevantClinic(place)));
 
   return (
     <article className={styles.profile}>
       <JsonLd data={placeJsonLd(place)} />
       <RecentPlaceRecorder place={{ id: place.id, slug: place.slug, name: place.name, category: place.category, address: place.address ?? "" }} />
 
-      <Link href="/nearby" className={styles.backLink}>
-        ← Пошук поруч
-      </Link>
+      <DirectoryReturnLink placeId={place.id} className={styles.backLink} />
 
       <header className={styles.profileHeader}>
         <div className={styles.profileTitleBlock}>
           <p className={styles.profileCategory}>{CATEGORY_LABELS[place.category]}</p>
           <h1 className={styles.profileTitle}>{place.name}</h1>
           {place.address && <p className={styles.profileStreet}>{place.address}</p>}
-          <div className={styles.statusRow}>
-            {!isVerifiedPlace(place) && <DataBadgeChip place={place} />}
-            <TrustBadges badges={badges} />
-          </div>
-          <VerifiedMeta place={place} className={styles.verifiedMeta} />
+          <RecordEvidenceLine place={place} />
+          <PlaceEvidence place={place} />
         </div>
         {district ? (
           <figure className={styles.locator}>
@@ -134,6 +126,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
       <div className={styles.profileColumns}>
         <div className={styles.contactPanel}>
           <PlaceActions place={place} />
+          <PublicPlaceShare slug={place.slug || place.id} name={place.name} />
           <PlaceDetailUtilityActions placeId={place.id} />
         </div>
         <div className={styles.profileSections}>
@@ -187,6 +180,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
       </div>
       <div className="mt-6">
         <ReportIncorrectButton placeId={place.id} placeName={place.name} />
+        {!isDemoPlace(place) && <Link href={`/add-place?branch=${encodeURIComponent(place.id)}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">Представляєте цей заклад?</Link>}
         <Disclaimer text="VetNear — інформаційний сервіс. Ми не ставимо діагнози та не призначаємо лікування. У невідкладних випадках звертайтесь до ветеринара." />
       </div>
     </article>

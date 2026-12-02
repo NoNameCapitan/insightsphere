@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { buildCallScript, CALL_QUESTIONS, callScriptText, ON_THE_WAY } from "@/lib/triage/callScript";
 import type { PetProfile } from "@/lib/types";
 import styles from "./CallScript.module.css";
@@ -9,21 +10,25 @@ import styles from "./CallScript.module.css";
 export function CallScript({ pet, defaultOpen = false, compact = false }: { pet: PetProfile | null; defaultOpen?: boolean; compact?: boolean }) {
   const lines = buildCallScript(pet);
   const [copied, setCopied] = useState(false);
+  const [canCopy, setCanCopy] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  useEffect(() => setCanCopy(typeof navigator.clipboard?.writeText === "function"), []);
 
   const copy = async () => {
     try {
+      setCopyError(false);
       await navigator.clipboard.writeText(callScriptText(lines));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      /* clipboard blocked — the sheet stays on screen */
+      setCopyError(true);
     }
   };
 
   return (
     <details className={styles.sheet} open={defaultOpen} data-compact={compact || undefined}>
       <summary className={styles.summary}>
-        <span><strong>Що сказати по телефону</strong><small>{pet ? `Дані з медкартки «${pet.name}» уже підставлені` : "Шпаргалка, щоб нічого не забути"}</small></span>
+        <span><strong>Що сказати клініці</strong><small>{pet ? `З вашої медкартки «${pet.name}»` : "Шпаргалка, щоб нічого не забути"}</small></span>
       </summary>
       <dl className={styles.lines}>
         {lines.map((line) => (
@@ -33,11 +38,13 @@ export function CallScript({ pet, defaultOpen = false, compact = false }: { pet:
           </div>
         ))}
       </dl>
+      {pet && <p className={styles.fine}>Записи не надсилаються клініці. <Link href={`/my-pets/${encodeURIComponent(pet.id)}`} prefetch={false} className="font-semibold underline">Повна медкартка</Link></p>}
       <p className={styles.subhead}>Запитайте клініку</p>
       <ul className={styles.list}>{CALL_QUESTIONS.map((q) => <li key={q}>{q}</li>)}</ul>
       <p className={styles.subhead}>Дорогою</p>
       <ul className={styles.list}>{ON_THE_WAY.map((q) => <li key={q}>{q}</li>)}</ul>
-      <button type="button" className={styles.copy} onClick={() => { void copy(); }}>{copied ? "Скопійовано ✓" : "Скопіювати шпаргалку"}</button>
+      {canCopy && <button type="button" className={styles.copy} onClick={() => { void copy(); }}>{copied ? "Скопійовано ✓" : "Скопіювати шпаргалку"}</button>}
+      {copyError && <p role="status" className={styles.fine}>Не вдалося скопіювати. Шпаргалка доступна вище.</p>}
       <p className={styles.fine}>VetNear не ставить діагнозів. Рішення ухвалює лікар.</p>
     </details>
   );

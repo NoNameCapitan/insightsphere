@@ -4,6 +4,7 @@
 // already knows and leave clear blanks for the rest. No diagnosis, no dosing.
 
 import { ANIMAL_LABELS, districtLabel } from "@/lib/labels";
+import { formatCheckDate } from "@/lib/data/quality";
 import type { PetProfile } from "@/lib/types";
 
 export interface CallScriptLine {
@@ -42,18 +43,32 @@ function lastVaccination(pet: PetProfile): string {
   return `${last.name}, ${d}.${m}.${y}`;
 }
 
+const kyivDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit" });
+const kg = (weight: number) => `${new Intl.NumberFormat("uk-UA").format(weight)} кг`;
+
+/** A backfilled weight may be the last edit but not the latest measurement. */
+export function recordedWeight(pet: PetProfile, today = new Date()): string {
+  const day = kyivDay.format(today);
+  const measured = [...(pet.weightHistory ?? [])].filter((row) => Number.isFinite(row.weightKg) && row.weightKg > 0
+    && /^\d{4}-\d{2}-\d{2}$/.test(row.date) && formatCheckDate(row.date) && row.date <= day)
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || "").localeCompare(a.createdAt || ""))[0];
+  if (measured) return `${kg(measured.weightKg)} · ${formatCheckDate(measured.date)}`;
+  return !pet.weightHistory?.length && pet.weightKg && Number.isFinite(pet.weightKg) && pet.weightKg > 0 ? `${kg(pet.weightKg)} · дату не вказано` : "";
+}
+
 export function buildCallScript(pet: PetProfile | null, today = new Date()): CallScriptLine[] {
   const who = pet
     ? [ANIMAL_LABELS[pet.animalType], pet.name, pet.breed, petAgeLabel(pet, today)].filter(Boolean).join(", ")
     : "";
   const health = pet ? [pet.emergencyNote, pet.importantNotes].map((s) => s?.trim()).filter(Boolean).join("; ") : "";
   const vaccine = pet ? lastVaccination(pet) : "";
+  const weight = pet ? recordedWeight(pet, today) : "";
   const lines: CallScriptLine[] = [
     { label: "Хто", value: who || "Вид, вік і порода тварини", known: Boolean(who) },
-    { label: "Вага", value: pet?.weightKg ? `${new Intl.NumberFormat("uk-UA").format(pet.weightKg)} кг` : "Приблизна вага — від неї залежать ліки", known: Boolean(pet?.weightKg) },
+    { label: "Вага", value: weight || "Остання відома вага", known: Boolean(weight) },
     { label: "Що сталося", value: "Що саме бачите і коли це почалося", known: false },
     { label: "Що зʼїла чи ковтнула", value: "Назва і скільки — візьміть упаковку з собою", known: false },
-    { label: "Хвороби та ліки", value: health || "Хронічні хвороби, що приймає зараз", known: Boolean(health) },
+    { label: "Нотатка власника", value: health || "Що лікарю варто знати", known: Boolean(health) },
     { label: "Алергії", value: pet?.allergies?.trim() || "Чи є алергії на ліки", known: Boolean(pet?.allergies?.trim()) },
   ];
   if (vaccine) lines.push({ label: "Останнє щеплення", value: vaccine, known: true });

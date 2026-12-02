@@ -8,7 +8,6 @@ import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import type { PlaceCategory } from "@/lib/types";
 import styles from "./Home.module.css";
-import { URGENT_TRANSITION } from "@/lib/motion";
 
 const CATEGORIES: { category: PlaceCategory; label: string; icon: string }[] = [
   { category: "veterinary_clinic", label: "Ветклініки", icon: "clinic" },
@@ -21,7 +20,6 @@ const CATEGORIES: { category: PlaceCategory; label: string; icon: string }[] = [
 const QUICK: [string, string][] = [
   ["/nearby?openNow=1", "Відкрито зараз"],
   ["/nearby?category=vet_pharmacy", "Ветаптеки"],
-  ["/lost-found", "Загубилась тварина"],
   ["/my-pets", "Медкартка"],
 ];
 
@@ -51,32 +49,39 @@ export function HomeHero() {
     <div className={styles.wrap}>
       <section className={styles.cover} aria-labelledby="home-title">
         <div className={styles.heading}>
-          <p className={styles.kicker}>Ветеринарний атлас Києва</p>
+          <p className={styles.kicker}>Міський ветеринарний атлас Києва</p>
           <h1 id="home-title">Київ на <em>чотирьох лапах.</em></h1>
         </div>
 
         <div className={styles.tools}>
+          <p className={styles.lead}>Знайдіть клініку у своєму районі. Побачте, що перевірено, перш ніж їхати.</p>
           <div className={styles.helpActions}>
-          <Link href={URGENT_RESULTS_HREF} className={styles.urgent} transitionTypes={URGENT_TRANSITION}>
-            <span className={styles.cross} aria-hidden="true">+</span>
-            <strong>Терміново до ветклініки</strong>
-            <Arrow />
-          </Link>
-            <Link href="/help" className={styles.guided}>Підібрати допомогу <Arrow /></Link>
+            <Link href="/nearby" className={styles.nearby} data-press>
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <circle cx="12" cy="12" r="9" /><path d="m16.1 7.9-2.4 5.8-5.8 2.4 2.4-5.8z" />
+              </svg>
+              Знайти допомогу поруч
+            </Link>
+            <a href={URGENT_RESULTS_HREF} className={styles.urgent}>
+              <span className={styles.cross} aria-hidden="true">+</span>
+              <strong>Терміново до ветклініки</strong>
+            </a>
           </div>
-          <p className={styles.lead}>Знайдіть клініку, аптеку або догляд у своєму районі. Перед візитом зателефонуйте.</p>
-          <form role="search" aria-label="Пошук закладів у Києві" method="get" action="/nearby" className={styles.search}>
-            <label className="sr-only" htmlFor="home-query">Пошук закладу</label>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-              <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" />
-            </svg>
-            <input id="home-query" type="search" name="q" autoComplete="off" enterKeyHint="search" placeholder="Назва, вулиця або район…" />
-            <button type="submit">Знайти <Arrow /></button>
-          </form>
-          <nav className={styles.quick} aria-label="Швидкі сценарії">
-            {QUICK.map(([href, label]) => <Link key={href} href={href} data-press>{label}</Link>)}
-          </nav>
-
+          <div className="flex flex-wrap items-center gap-x-5">
+            <Link href="/help" className={styles.guided}>Не знаю, що обрати <Arrow /></Link>
+            <Link href="/lost-found" className={styles.guided}>Загубилася тварина <Arrow /></Link>
+          </div>
+          <details className={styles.lookup}>
+            <summary>Пошук за назвою чи районом <span aria-hidden="true">+</span></summary>
+            <form role="search" aria-label="Пошук закладів у Києві" method="get" action="/nearby" className={styles.search}>
+              <label className="sr-only" htmlFor="home-query">Пошук закладу</label>
+              <input id="home-query" type="search" name="q" autoComplete="off" enterKeyHint="search" placeholder="Назва, вулиця або район…" />
+              <button type="submit">Знайти <Arrow /></button>
+            </form>
+            <nav className={styles.quick} aria-label="Швидкі сценарії">
+              {QUICK.map(([href, label]) => <Link key={href} href={href} data-press>{label}</Link>)}
+            </nav>
+          </details>
         </div>
         <a href="#districts" className={styles.illustration} aria-label="Обрати район Києва">
           <HeroScene />

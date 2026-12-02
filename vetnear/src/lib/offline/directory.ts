@@ -5,6 +5,8 @@
 
 import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
+import { isValidUaPhone } from "@/lib/data/quality";
+import { recordEvidence } from "@/lib/data/recordEvidence";
 import { districtLabel } from "@/lib/labels";
 import type { Place, PlaceCategory } from "@/lib/types";
 
@@ -26,7 +28,7 @@ const CLINIC_CATEGORIES: PlaceCategory[] = ["emergency_vet", "veterinary_clinic"
 
 export function toOfflinePlace(place: Place): OfflinePlace | null {
   const phone = place.phone?.trim();
-  if (!phone || !isSearchablePublicPlace(place) || isDemoPlace(place)) return null;
+  if (!phone || !isValidUaPhone(phone) || !isSearchablePublicPlace(place) || isDemoPlace(place) || place.openSourceCheck?.outcome === "not_found") return null;
   return {
     id: place.id,
     name: place.name,
@@ -36,7 +38,7 @@ export function toOfflinePlace(place: Place): OfflinePlace | null {
     phone,
     confirmedUrgent: isPhoneConfirmedEmergency(place),
     underReview: place.verificationStatus === "needs_review",
-    lastVerifiedAt: place.lastVerifiedAt ?? null,
+    lastVerifiedAt: recordEvidence(place).isoDay,
   };
 }
 

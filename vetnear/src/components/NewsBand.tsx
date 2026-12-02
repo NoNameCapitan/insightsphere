@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { KYIV_INFO_LABELS, useKyivDay } from "@/components/KyivInfoCards";
-import { KYIV_OPERATIONAL_UPDATES, KYIV_UPDATES_AS_OF, activeKyivInfo, type KyivInfoKind } from "@/lib/data/kyivUpdates";
+import { BulletinAction, KYIV_INFO_LABELS, useKyivDay } from "@/components/KyivInfoCards";
+import { recentDispatches, KYIV_UPDATES_AS_OF, activeKyivInfo, type KyivInfoKind } from "@/lib/data/kyivUpdates";
 import { EXTERNAL_LINK_PROPS } from "@/lib/security/url";
 import home from "./Home.module.css";
 import s from "./NewsBand.module.css";
@@ -31,8 +31,8 @@ export function NewsBand() {
   const info = activeKyivInfo(day);
   const events = info.filter((item) => EVENT_KINDS.includes(item.kind));
   const tips = info.filter((item) => TIP_KINDS.includes(item.kind));
-  const news = KYIV_OPERATIONAL_UPDATES;
-  const headlines = [...news.map((item) => item.title), ...events.map((item) => item.title)].slice(0, 4);
+  const news = recentDispatches(day);
+  const headline = news[0]?.title || events[0]?.title || tips[0]?.title;
 
   return (
     <section className={`${home.wrap} ${s.band}`} aria-labelledby="news-band-title" data-open={open ? "true" : "false"} data-reveal="plate">
@@ -41,11 +41,11 @@ export function NewsBand() {
           <span className={s.kicker}>Актуальне · Київ</span>
           <span id="news-band-title" className={s.title}>Новини та події</span>
           <span className={s.counts}>
-            <span>{count(news.length + tips.length, ["новина", "новини", "новин"])}</span>
-            <span>{count(events.length, ["подія", "події", "подій"])}</span>
+            {day ? <><span>{count(news.length, ["новина", "новини", "новин"])}</span>
+              <span>{count(events.length, ["оголошення", "оголошення", "оголошень"])}</span></> : <span>Календар і довідки</span>}
           </span>
           <span className={s.ticker} aria-hidden="true">
-            {headlines.map((title, index) => <span key={title} style={{ animationDelay: `${index * 4}s`, animationDuration: `${headlines.length * 4}s` }}>{title}</span>)}
+            {headline}
           </span>
           <span className={s.seal}>Звірено з джерелами · {asOf}</span>
           <span className={s.plus} aria-hidden="true" />
@@ -56,7 +56,7 @@ export function NewsBand() {
       <div id={panelId} className={s.panel}>
         <div className={s.inner}>
           <div className={s.group}>
-            <h3 className={s.groupTitle}>Новини</h3>
+            <h3 className={s.groupTitle}>{news.length ? "За тиждень і на щодень" : "Корисні довідки"}</h3>
             <ul className={s.list}>
               {news.map((item) => (
                 <li key={item.id} className={s.item}>
@@ -64,34 +64,37 @@ export function NewsBand() {
                   <h4>{item.title}</h4>
                   <p className={s.summary}>{item.summary}</p>
                   <p className={s.check}>{item.status === "confirmed" ? "Підтверджено офіційно" : "Перевірено за першоджерелом"}</p>
-                  <Link href={`/kyiv-updates#${item.id}`} className={s.more} data-press>Що це означає і що зробити <span aria-hidden="true">→</span></Link>
+                  <Link href={item.related?.href || `/kyiv-updates#${item.id}`} className={s.more} data-press>{item.related?.label || "Дати та джерела"} <span aria-hidden="true">→</span></Link>
+                  <p className={s.meta}>Джерело: <a className="underline" href={item.sources[0].url} {...EXTERNAL_LINK_PROPS}>{item.sources[0].label}</a></p>
                 </li>
               ))}
               {tips.map((item) => (
                 <li key={item.id} className={s.item}>
-                  <p className={s.meta}>{KYIV_INFO_LABELS[item.kind]} · {item.dateLabel}</p>
+                  <p className={s.meta}>{KYIV_INFO_LABELS[item.kind]} · {item.dateLabel} · {item.area}</p>
                   <h4>{item.title}</h4>
                   <p className={s.summary}>{item.summary}</p>
-                  {item.sources[0] && <a href={item.sources[0].url} className={s.more} {...EXTERNAL_LINK_PROPS}>{item.sources[0].label} <span aria-hidden="true">↗</span></a>}
+                  <BulletinAction item={item} className={s.more} />
+                  <p className={s.meta}>Джерело: <a className="underline" href={item.sources[0].url} {...EXTERNAL_LINK_PROPS}>{item.sources[0].label}</a></p>
                 </li>
               ))}
             </ul>
           </div>
           <div className={s.group}>
-            <h3 className={s.groupTitle}>Події</h3>
+            <h3 className={s.groupTitle}>Події та кампанії</h3>
             {events.length ? (
               <ul className={s.list}>
                 {events.map((item) => (
                   <li key={item.id} className={`${s.item} ${s.event}`}>
-                    <p className={s.meta}>{KYIV_INFO_LABELS[item.kind]} · {item.dateLabel}</p>
+                    <p className={s.meta}>{KYIV_INFO_LABELS[item.kind]} · {item.dateLabel} · {item.area}</p>
                     <h4>{item.title}</h4>
                     <p className={s.summary}>{item.summary}</p>
-                    {item.sources[0] && <a href={item.sources[0].url} className={s.more} {...EXTERNAL_LINK_PROPS}>{item.sources[0].label} <span aria-hidden="true">↗</span></a>}
+                    <BulletinAction item={item} className={s.more} />
+                    <p className={s.meta}>Джерело: {item.sources[0].label}</p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className={s.empty}>Найближчими днями подій у календарі немає.</p>
+              <p className={s.empty}>{day ? "У нашій добірці поки немає актуальних оголошень." : "Датовані оголошення з’являться після перевірки дати."}</p>
             )}
             <p className={s.note}>Дати й умови подій уточнюйте в організатора: ми лише переказуємо офіційні оголошення.</p>
           </div>

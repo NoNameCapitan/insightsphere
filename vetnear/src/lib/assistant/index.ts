@@ -258,7 +258,7 @@ export function guidedAnswer(question: string, pet: PetProfile | null): GuidedRe
         urgent: false,
         text:
           "Схоже, вам потрібна ветеринарна клініка: огляд, консультація, вакцинація " +
-          "чи планова процедура. Покажу перевірені клініки поруч." + petLine(pet),
+          "чи планова процедура. Покажу клініки поруч та статус перевірки їхніх даних." + petLine(pet),
         note: DISCLAIMER_NOTE,
         actions: [
           { label: "Показати ветклініки поруч", href: "/nearby?category=veterinary_clinic", tone: "brand" },

@@ -7,8 +7,7 @@ import { Disclaimer } from "@/components/JsonLd";
 import { ShareRow } from "@/components/ShareRow";
 import { ALL_ANIMALS, ALL_DISTRICTS, ANIMAL_LABELS, DISTRICT_LABELS, districtLabel } from "@/lib/labels";
 import { createCard, getCards, type LostFoundCard } from "@/lib/lostfound/store";
-import { SITE } from "@/lib/seo";
-import { lostFoundShareText } from "@/lib/share";
+import { posterFromCard, posterPostText } from "@/lib/lostfound/poster";
 import { isValidPhone } from "@/lib/security/url";
 import type { AnimalType, KyivDistrict } from "@/lib/types";
 import styles from "./lostFound.module.css";
@@ -18,7 +17,7 @@ export default function LostFoundPage() {
   const [mode, setMode] = useState<"lost" | "found">("lost");
   const [petName, setPetName] = useState("");
   const [animalType, setAnimalType] = useState<AnimalType>("dog");
-  const [district, setDistrict] = useState<KyivDistrict>("shevchenkivskyi");
+  const [district, setDistrict] = useState<KyivDistrict | "">("");
   const [contact, setContact] = useState("");
   const [note, setNote] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -27,6 +26,7 @@ export default function LostFoundPage() {
 
   const submit = () => {
     if (!petName.trim()) return setErr("Вкажіть імʼя / опис тварини.");
+    if (!district) return setErr("Оберіть район, де бачили тварину.");
     if (!isValidPhone(contact)) return setErr("Вкажіть коректний контактний телефон.");
     setErr(null);
     createCard({ mode, petName: petName.trim(), animalType, district, contact: contact.trim(), note: note.trim() || undefined });
@@ -43,6 +43,11 @@ export default function LostFoundPage() {
         <h1>Загублені <em>та знайдені</em></h1>
         <p>Перевірте міський реєстр, а за потреби створіть локальну картку для поширення.</p>
       </header>
+
+      <Link href="/lost-found/poster" className={styles.posterLink}>
+        <span><strong>Створити листівку для пошуку</strong><small>Без реєстрації: A4 з вісьмома відривними телефонами та текст для районної групи.</small></span>
+        <span aria-hidden="true">→</span>
+      </Link>
 
       <section className={styles.registry}>
         <div>
@@ -89,11 +94,6 @@ export default function LostFoundPage() {
         </details>
       </div>
 
-      <Link href="/lost-found/poster" className={styles.posterLink}>
-        <span><strong>Листівка A4 з відривними смужками</strong><small>Фото, прикмети й телефон на одному аркуші — плюс готовий текст для груп району</small></span>
-        <span aria-hidden="true">→</span>
-      </Link>
-
       <section className={styles.form} aria-label="Створити картку для поширення">
         <div className={styles.modes} role="group" aria-label="Тип картки">
           {(["lost", "found"] as const).map((m) => (
@@ -115,10 +115,11 @@ export default function LostFoundPage() {
               {ALL_ANIMALS.map((a) => <option key={a} value={a}>{ANIMAL_LABELS[a]}</option>)}
             </select>
             <select className={field} value={district} onChange={(e) => setDistrict(e.target.value as KyivDistrict)}>
+              <option value="">Оберіть район</option>
               {ALL_DISTRICTS.map((d) => <option key={d} value={d}>{DISTRICT_LABELS[d]}</option>)}
             </select>
           </div>
-          <DistrictMap3D allowAll={false} value={district} onChange={(value) => { if (value !== "all") setDistrict(value); }} />
+          <DistrictMap3D allowAll={false} value={district || "all"} onChange={(value) => { if (value !== "all") setDistrict(value); }} />
           <input className={field} placeholder="Контактний телефон +380…" value={contact} onChange={(e) => setContact(e.target.value)} />
           <textarea className={field} rows={2} placeholder="Деталі (необовʼязково)" value={note} onChange={(e) => setNote(e.target.value)} />
           {err && <p className={styles.error} role="alert">{err}</p>}
@@ -127,7 +128,7 @@ export default function LostFoundPage() {
       </section>
 
       <div className={styles.note}>
-        <Disclaimer text="Не публікуйте зайвих персональних даних. Картки зберігаються лише у вашому браузері (демо)." />
+        <Disclaimer text="Картка зберігається лише в цьому браузері. VetNear не публікує її й не сповіщає сусідів автоматично. Якщо поширите текст самі, отримувачі побачать вказаний вами телефон." />
       </div>
 
       <ul className={styles.cards}>
@@ -141,10 +142,7 @@ export default function LostFoundPage() {
             <p className={styles.cardText}>Телефон: {c.contact}</p>
             <Link href={`/lost-found/poster?card=${encodeURIComponent(c.id)}`} className={styles.cardPoster}>Зробити листівку для друку →</Link>
             <div className={styles.share}>
-              <ShareRow
-                text={lostFoundShareText(c.mode, c.petName, districtLabel(c.district))}
-                url={`${SITE.url}/lost-found`}
-              />
+              <ShareRow text={posterPostText(posterFromCard(c))} />
             </div>
           </li>
         ))}

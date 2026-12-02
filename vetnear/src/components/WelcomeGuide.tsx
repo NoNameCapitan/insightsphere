@@ -11,7 +11,7 @@ export const WELCOME_KEY = "vetnear:welcome-dismissed";
 const STEPS = [
   {
     title: "Терміново — телефонуйте",
-    text: "Червона кнопка показує ветклініки поруч і шпаргалку: що сказати лікарю.",
+    text: "«Терміново до ветклініки» відкриває клініки та підказку для дзвінка.",
     href: URGENT_RESULTS_HREF,
     action: "Відкрити термінове",
   },
@@ -46,11 +46,8 @@ export function WelcomeGuide() {
   if (!visible) return null;
 
   return (
-    <section className={styles.guide} aria-labelledby="welcome-title">
-      <div className={styles.head}>
-        <p className={styles.kicker}>Вперше тут?</p>
-        <h2 id="welcome-title">VetNear за <em>три кроки</em></h2>
-      </div>
+    <details className={styles.guide}>
+      <summary className={styles.head}>Вперше тут? Як користуватися VetNear <span aria-hidden="true">+</span></summary>
       <ol className={styles.steps}>
         {STEPS.map((step, index) => (
           <li key={step.href} data-urgent={index === 0 || undefined}>
@@ -62,6 +59,6 @@ export function WelcomeGuide() {
         ))}
       </ol>
       <button type="button" className={styles.dismiss} onClick={dismiss}>Зрозуміло, сховати</button>
-    </section>
+    </details>
   );
 }

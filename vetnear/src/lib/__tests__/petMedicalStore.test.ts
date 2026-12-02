@@ -17,6 +17,14 @@ import {
 describe("pet medical record store", () => {
   beforeEach(() => localStorage.clear());
 
+  it("keeps the latest measurement on the profile when an earlier visit is entered later", () => {
+    const pet = createPet({ name: "Луна", animalType: "cat" });
+    addWeight(pet.id, { date: "2026-02-04", weightKg: 4.8 });
+    addWeight(pet.id, { date: "2025-11-04", weightKg: 2.1 });
+    expect(getPet(pet.id)?.weightKg).toBe(4.8);
+    expect(getPet(pet.id)?.weightHistory).toHaveLength(2);
+  });
+
   it("keeps new medical modules compatible with a basic pet profile", () => {
     const pet = createPet({ name: "Луна", animalType: "cat", sex: "female" });
     addVaccination(pet.id, { date: "2026-11-01", name: "Rabies", nextDate: "2027-11-01" });

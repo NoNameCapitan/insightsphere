@@ -26,7 +26,7 @@ export default async function PublicPassportPage({ params }: Props) {
   const result = await loadPublicPassport(slug, clientKey);
 
   if (result.kind === "ok") {
-    return <div className={p.page}><PassportView snapshot={result.snapshot} /></div>;
+    return <div className={p.page}><PassportView snapshot={result.snapshot} openFound /></div>;
   }
 
   const copy = {

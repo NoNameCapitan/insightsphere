@@ -10,6 +10,7 @@ import { useTravelMode } from "@/lib/route/travelMode";
 import { TravelModeSwitch } from "@/components/TravelModeSwitch";
 import { getActivePet, getActivePetId } from "@/lib/pets/store";
 import { CallScript } from "@/components/CallScript";
+import { PlaceVerdict } from "./PlaceVerdict";
 import { createRequest } from "@/lib/requests/store";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
 import type { PetProfile, Place } from "@/lib/types";
@@ -18,6 +19,7 @@ import styles from "./AtlasDirectory.module.css";
 import { useKyivAlert } from "@/hooks/useKyivAlert";
 import { availabilityDuringAlert, isAlertRelevantClinic } from "@/lib/safety/placeAvailability";
 import { OFFICIAL_ALERT_MAP } from "@/lib/safety/client";
+import { supportsPublicRoute } from "@/lib/data/recordEvidence";
 import type { KyivAlertStatus } from "@/lib/safety/types";
 
 export function PlaceActions({ place }: { place: Place }) {
@@ -56,9 +58,11 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
     return () => observer.disconnect();
   }, []);
   const availability = availabilityDuringAlert(place, alert);
-  const blocked = availability === "closed";
+  const addressDisputed = !supportsPublicRoute(place);
+  const blocked = availability === "closed" || addressDisputed;
   const unavailable = alert?.state === "unavailable";
-  const note = blocked ? "Комунальна клініка не приймає під час підтвердженої червоної загрози."
+  const note = addressDisputed ? "Адресу філії не підтверджено. Маршрут не показуємо; уточніть адресу через офіційний контакт мережі."
+    : blocked ? "Комунальна клініка не приймає під час підтвердженої червоної загрози."
     : availability === "call_first" ? "Під час тривоги спочатку зателефонуйте: уточніть, чи приймає лікар і який вхід працює."
     : unavailable ? "Статус тривоги недоступний. Маршрут показує адресу закладу, а не підтверджує прийом." : null;
   const website = safeUrl(place.website);
@@ -81,6 +85,7 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
   return (
     <div className={`${styles.profileActions} space-y-4`}>
       {/* Quick actions */}
+      {!note && <PlaceVerdict place={place} availability={availability} />}
       {note && <p id={noteId} role="status" className="rounded-2xl border border-brand-100 bg-brand-50 p-3 text-sm text-ink">
         {note} {unavailable && <a href={OFFICIAL_ALERT_MAP} {...EXTERNAL_LINK_PROPS} className="font-semibold text-brand underline">Офіційна карта тривог</a>}
       </p>}

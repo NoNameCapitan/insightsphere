@@ -5,6 +5,7 @@
 //  - all URLs pass the safe-URL gate, strings are length-capped.
 import { isSafeUrl, isValidEmail, isValidPhone } from "@/lib/security/url";
 import type { PartnerSubmission, ReportIssue } from "@/lib/types";
+import { isConsultPlan } from "@/lib/partners/branches";
 
 // Must cover every category the /add-place form offers (see CATEGORY_LABELS),
 // so client options and server validation stay aligned. emergency_vet is
@@ -94,6 +95,7 @@ export function sanitizeSubmissionInput(
     Array.isArray(v) ? v.slice(0, capItems).map((x) => str(x, 80)).filter(Boolean) : [];
 
   const value: Omit<PartnerSubmission, "id" | "createdAt" | "updatedAt"> = {
+    ...(isConsultPlan(b.requestedPlan) ? { requestedPlan: b.requestedPlan } : {}),
     name,
     category: category as PartnerSubmission["category"],
     description: str(b.description, MAX.description),
@@ -104,6 +106,9 @@ export function sanitizeSubmissionInput(
     ...(email ? { email } : {}),
     ...(website ? { website } : {}),
     ...(mapLink ? { mapLink } : {}),
+    ...(b.socialLinks && typeof b.socialLinks === "object" ? { socialLinks: Object.fromEntries(
+      Object.entries(b.socialLinks).filter(([key, url]) => ["instagram", "telegram"].includes(key) && typeof url === "string" && url.length <= MAX.generic && isHttpUrl(url)),
+    ) } : {}),
     services: asStrArr(b.services),
     animalTypes: asStrArr(b.animalTypes).filter((a) => ANIMALS.includes(a)) as PartnerSubmission["animalTypes"],
     tags: asStrArr(b.tags, 10),

@@ -10,6 +10,7 @@ import {
 } from "@/lib/data/verification";
 
 const PATH = "/emergency-vet-near-me";
+export const dynamic = "force-dynamic"; // Evaluate expiring evidence at request time.
 
 export const metadata: Metadata = {
   title: "Термінова ветдопомога поруч — найближчі ветклініки",
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 export default function Page() {
   // Public emergency-first list: demo/unverified emergency hidden unless
   // NEXT_PUBLIC_SHOW_DEMO_EMERGENCY=true.
-  const places = PLACES.filter(isPublicEmergencyVisible).slice(0, 30);
+  const places = PLACES.filter(place => isPublicEmergencyVisible(place)).slice(0, 30);
 
   // Until at least one place is phone-confirmed for emergency, don't promise
   // 24/7 care — send people to the nearest vet clinics instead.

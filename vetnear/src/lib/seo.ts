@@ -32,26 +32,19 @@ export function placeJsonLd(place: Place) {
     description: place.description,
     telephone: place.phone,
     url: place.website,
-    address: {
+    address: place.openSourceCheck?.outcome === "not_found" ? undefined : {
       "@type": "PostalAddress",
       streetAddress: place.address,
       addressLocality: VERTICAL.city.name,
       addressCountry: "UA",
     },
-    geo: {
+    geo: place.openSourceCheck?.outcome === "not_found" ? undefined : {
       "@type": "GeoCoordinates",
       latitude: place.latitude,
       longitude: place.longitude,
     },
-    aggregateRating:
-      place.rating > 0
-        ? {
-            "@type": "AggregateRating",
-            ratingValue: place.rating,
-            bestRating: 5,
-            ratingCount: Math.round(place.rating * 23),
-          }
-        : undefined,
+    // A rating without a sourced review count is not an aggregate for SEO.
+    aggregateRating: undefined,
     openingHours: confirmedAllDayHours(place) ? "Mo-Su 00:00-23:59" : undefined,
   };
 }
@@ -65,7 +58,8 @@ export function itemListJsonLd(places: Place[], pageUrl: string) {
     itemListElement: places.map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: placeJsonLd(p),
+      // Landing/district pages can outlive a 30-day phone check.
+      item: { ...placeJsonLd(p), openingHours: undefined },
     })),
   };
 }

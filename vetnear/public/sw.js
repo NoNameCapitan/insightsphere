@@ -2,7 +2,7 @@
    Cache-first for same-origin static assets; network-first for navigations.
    Offline, the emergency path ends on /offline: a phone book of clinics that
    is plain HTML (works without JS), stored together with its styles. */
-const CACHE = "vetnear-v1.45";
+const CACHE = "vetnear-v1.47";
 const OFFLINE = "/offline";
 const OFFLINE_STAMP = "/__vetnear-offline-stamp";
 const OFFLINE_REFRESH_MS = 6 * 60 * 60 * 1000;
@@ -46,6 +46,22 @@ async function refreshOfflineIfStale() {
 /** Search and urgent views are client-rendered: their cached HTML is an empty skeleton without JS. */
 function needsLiveData(url) {
   return url.pathname === "/nearby";
+}
+
+// Only a warmed device can use this shortcut. Never replace a first load
+// with an empty offline page. This directory never supplies live status.
+async function urgentResponse(network, url) {
+  if (url.pathname !== "/nearby" || url.searchParams.get("intent") !== "urgent") return network;
+  let cached;
+  try { cached = await caches.match(OFFLINE); } catch { return network; }
+  if (!cached) return network;
+  let timer;
+  try {
+    return await Promise.race([
+      network.then((res) => res.status >= 500 ? redirectTo(OFFLINE) : res),
+      new Promise((resolve) => { timer = setTimeout(() => resolve(redirectTo(OFFLINE)), 3000); })
+    ]);
+  } finally { clearTimeout(timer); }
 }
 
 /** Redirect (not substitute) so the address bar, the router and the page agree. */
@@ -99,19 +115,24 @@ self.addEventListener("fetch", (event) => {
   if (/^\/(admin|partner|share|p)(\/|$)/.test(url.pathname)) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
+    if (url.pathname === OFFLINE) {
+      event.respondWith(caches.match(OFFLINE).then(cached => cached || fetch(request).catch(() => offlineNavigation(request, url))));
+      if (event.waitUntil) event.waitUntil(refreshOfflineIfStale());
+      return;
+    }
+    if (event.waitUntil) event.waitUntil(refreshOfflineIfStale());
+    event.respondWith(urgentResponse(
       fetch(request)
         .then((res) => {
           // Only successful same-origin responses: never persist error pages.
           if (res.ok && res.type === "basic") {
             const copy = res.clone();
             caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {});
-            if (url.pathname !== OFFLINE && event.waitUntil) event.waitUntil(refreshOfflineIfStale());
           }
           return res;
         })
-        .catch(() => offlineNavigation(request, url))
-    );
+        .catch(() => offlineNavigation(request, url)), url
+    ));
     return;
   }
 

@@ -17,5 +17,11 @@ A row may be marked `verification_status=verified` only when all boxes are ticke
 ## Re-verification cadence
 
 - Emergency / 24h listings: re-verify at least every 30 days.
+- Record the call separately for each assertion: the public opening hours
+  (`hours24ConfirmedAt/By`) and actual urgent intake (`phoneConfirmedAt/By`
+  plus `emergencyAvailable`). An overnight ward or a listing edit proves neither.
+  Both confirmations expire on the 30th Kyiv calendar day. Date-only records
+  follow Kyiv civil time; timestamps must include an offset. Never renew an
+  evidence timestamp from a web page, a partner plan, or an unanswered call.
 - Standard listings: re-verify at least every 90 days; surface the
   "data may be outdated" badge once `last_verified_at` ages past the threshold.

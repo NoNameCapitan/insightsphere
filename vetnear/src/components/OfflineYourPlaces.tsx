@@ -18,12 +18,12 @@ export function OfflineYourPlaces({ book }: { book: OfflinePlace[] }) {
     setState({ ...mine, pet: getActivePet() });
   }, [book]);
 
-  if (!state) return null;
+  if (!state) return <CallScript pet={null} compact />;
   const rows = [...state.saved.map((p) => ({ ...p, tag: "Збережено" })), ...state.recent.map((p) => ({ ...p, tag: "Нещодавно" }))];
 
   return (
     <section className={styles.mine} aria-labelledby="offline-mine">
-      <h2 id="offline-mine">Ваші місця</h2>
+      <h2 id="offline-mine" className={rows.length ? undefined : "sr-only"}>Ваші місця</h2>
       {rows.length ? (
         <ul>
           {rows.map((place) => (
@@ -32,6 +32,7 @@ export function OfflineYourPlaces({ book }: { book: OfflinePlace[] }) {
                 <p className={styles.tag}>{place.tag}</p>
                 <p className={styles.name}>{place.name}</p>
                 {place.address && <p className={styles.address}>{place.address}</p>}
+                <p className={styles.address}>{place.lastVerifiedAt ? "Остання перевірка: " + place.lastVerifiedAt : "Дата перевірки невідома"}</p>
                 {place.underReview && <p className={styles.reviewMark}>Дані ще на перевірці</p>}
               </div>
               <a href={`tel:${place.phone}`} className={styles.call} aria-label={`Зателефонувати у ${place.name}: ${place.phone}`}>
@@ -41,10 +42,8 @@ export function OfflineYourPlaces({ book }: { book: OfflinePlace[] }) {
             </li>
           ))}
         </ul>
-      ) : (
-        <p className={styles.empty}>Збережіть свою клініку сердечком у пошуку — і її номер буде тут першим, навіть без мережі.</p>
-      )}
-      <CallScript pet={state.pet} />
+      ) : null}
+      <CallScript pet={state.pet} compact />
     </section>
   );
 }

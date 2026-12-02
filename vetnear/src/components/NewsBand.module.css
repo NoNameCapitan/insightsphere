@@ -65,24 +65,13 @@
 }
 .ticker {
   grid-area: ticker;
-  position: relative;
-  height: 1.5rem;
-  overflow: hidden;
   margin-top: 0.35rem;
+  max-width: 56ch;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
   font-family: var(--font-atlas-display);
   font-size: 1rem;
   font-style: italic;
-}
-.ticker span {
-  position: absolute;
-  inset: 0 0 auto;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0;
-}
-.ticker span:first-child {
-  opacity: 1;
 }
 .seal {
   grid-area: seal;
@@ -243,13 +232,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Headlines run through the strip like a printed ticker. */
-  .ticker span {
-    animation: headline linear infinite both;
-  }
-  .ticker span:first-child {
-    opacity: 0;
-  }
   .plus {
     transition: background-color 160ms ease, scale 160ms var(--ease-press);
   }
@@ -272,11 +254,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .panel { transition: none; }
-}
-@keyframes headline {
-  0% { opacity: 0; transform: translateY(100%); }
-  4%, 22% { opacity: 1; transform: none; }
-  26%, 100% { opacity: 0; transform: translateY(-100%); }
 }
 @keyframes unfold-in {
   from { opacity: 0; translate: 0 18px; }

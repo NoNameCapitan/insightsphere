@@ -16,8 +16,9 @@ describe("news & events band", () => {
     const css = (await import("node:fs")).readFileSync("src/components/NewsBand.module.css", "utf8");
     expect(css).toMatch(/\.inner \{[^}]*visibility: hidden/);
     expect(css).toMatch(/data-open="true"\] \.inner \{[^}]*visibility: visible/);
-    // News come with their verification and a way to the source.
-    for (const item of KYIV_OPERATIONAL_UPDATES) expect(html).toContain(`/kyiv-updates#${item.id}`);
+    // The offline/server shell must not announce historical dispatches as current.
+    for (const item of KYIV_OPERATIONAL_UPDATES) expect(html).not.toContain(item.title);
+    expect(html).toContain('href="/kyiv-updates"');
     expect(html).toContain("Звірено з джерелами");
   });
 });

@@ -17,7 +17,7 @@ export async function GET(req: Request): Promise<Response> {
 
   const { data, error } = await db
     .from("partner_interest")
-    .select("id,place_name,phone,email,plan,note,status,created_at")
+    .select("id,place_id,place_name,phone,email,plan,note,status,created_at")
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) {

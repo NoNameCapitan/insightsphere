@@ -4,8 +4,8 @@
 // official salon sites). See docs/DATASET_NOTES.md for provenance + caveats.
 //
 // Honesty rules baked in:
-//  - emergencyAvailable: false and isOpen24_7: false for EVERY place (none are
-//    phone-confirmed for emergency — task requirement #5/#6).
+//  - emergencyAvailable: false throughout. An attributed all-day claim is
+//    not confirmation of walk-in admission or of emergency availability.
 //  - No "emergency_vet" category -> public emergency results stay honestly empty.
 //  - verifiedBy is an honest method label, NOT a person claiming phone calls.
 //  - Coordinates are approximate (street/district level) — flagged in NOTES.
@@ -31,39 +31,12 @@ function slugify(s) {
     .replace(/-+/g, "-").replace(/^-|-$/g, "");
 }
 
-// Working-hours presets (day 0 = Sunday .. 6 = Saturday).
-const hours = (open, close, { sun = true } = {}) =>
-  Array.from({ length: 7 }, (_, day) => ({ day, open, close, ...(day === 0 && !sun ? { closed: true } : {}) }));
-const HOURS = {
-  clinic: hours("09:00", "21:00"),
-  store: hours("10:00", "22:00"),
-  pharmacy: hours("09:00", "21:00"),
-  grooming: hours("10:00", "20:00", { sun: false }),
-  boarding: hours("08:00", "20:00"),
-};
-
-// Per-category capability + service defaults.
-const CAT = {
-  veterinary_clinic: {
-    hours: HOURS.clinic, services: ["Терапія", "Хірургія", "Вакцинація", "УЗД", "Аналізи", "Стаціонар"],
-    animals: ["dog", "cat", "rodent", "bird"], flags: { hasSurgery: true, hasUltrasound: true, hasXray: true, hasPharmacy: true },
-  },
-  pet_store: {
-    hours: HOURS.store, services: ["Корми", "Аксесуари", "Іграшки", "Наповнювачі", "Доставка"],
-    animals: ["dog", "cat", "bird", "rodent", "reptile"], flags: { deliveryAvailable: true, pickupAvailable: true },
-  },
-  vet_pharmacy: {
-    hours: HOURS.pharmacy, services: ["Ветпрепарати", "Вакцини", "Засоби догляду"],
-    animals: ["dog", "cat", "rodent", "bird"], flags: { hasPharmacy: true, pickupAvailable: true },
-  },
-  grooming: {
-    hours: HOURS.grooming, services: ["Стрижка", "Купання", "Гігієнічний догляд", "Чищення вух", "Підстригання кігтів"],
-    animals: ["dog", "cat"], flags: { appointmentRequired: true },
-  },
-  pet_boarding: {
-    hours: HOURS.boarding, services: ["Готель для тварин", "Денний догляд", "Грумінг", "Догляд"],
-    animals: ["dog", "cat"], flags: { appointmentRequired: true },
-  },
+// Only call with a schedule specific to the source/branch, never a category default.
+const daily = (open, close) => Array.from({ length: 7 }, (_, day) => ({ day, open, close }));
+// false flags are non-eligibility for a positive filter, not proof of absence.
+const unknownFlags = {
+  hasSurgery: false, hasUltrasound: false, hasXray: false, hasPharmacy: false,
+  emergencyAvailable: false, appointmentRequired: false, deliveryAvailable: false, pickupAvailable: false,
 };
 
 // ── Curated REAL businesses ────────────────────────────────────────────────
@@ -173,10 +146,10 @@ const RAW_CANDIDATES = [
 
 const DESC = {
   veterinary_clinic: (n) => `${n} — ветеринарна клініка в Києві. Дані зібрано з офіційних і публічних джерел; графік та невідкладний прийом уточнюйте за телефоном.`,
-  pet_store: (n) => `${n} — зоомагазин: корми, аксесуари та товари для тварин. Наявність і графік уточнюйте за телефоном.`,
-  vet_pharmacy: (n) => `${n} — ветеринарна аптека: препарати, вакцини та засоби догляду.`,
-  grooming: (n) => `${n} — салон грумінгу: стрижка, купання та гігієнічний догляд за собаками й котами. Запис за телефоном.`,
-  pet_boarding: (n) => `${n} — готель і денний догляд для тварин, догляд та грумінг. Деталі за телефоном.`,
+  pet_store: (n) => `${n} — запис у розділі зоомагазинів Києва. Наявність товарів уточнюйте перед візитом.`,
+  vet_pharmacy: (n) => `${n} — запис у розділі ветаптек Києва. Наявність потрібного препарату уточнюйте перед візитом.`,
+  grooming: (n) => `${n} — запис у розділі грумінгу Києва. Уточніть послугу й умови запису.`,
+  pet_boarding: (n) => `${n} — перетримка у Києві. Уточніть умови та наявність місць.`,
 };
 
 // A-Vet (Оболонь) was re-checked on 2026-11-06 against the provider's current
@@ -184,19 +157,19 @@ const DESC = {
 // stated by those sources; it is still NOT phone-confirmed, so
 // emergencyAvailable stays false and the card carries a warning.
 const AVET_REVIEWED_AT = "2026-11-06";
-const HOURS_24_7 = [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open: "00:00", close: "23:59" }));
 
 const places = RAW.map(([name, category, district, address, phone, website, lat, lng], i) => {
-  const c = CAT[category];
   const isMavet = name === "MAVET Clinic & Groom";
   const isAvet = name === "А-Вет (Оболонь)";
   const isMunicipal = name.startsWith("Комунальна ветклініка");
   const recordDate = isMunicipal ? MUNICIPAL_RULES_VERIFIED_AT : isAvet ? AVET_SOURCE_CHECKED_AT : isMavet ? MAVET_VERIFIED_AT : VERIFIED_AT;
   const slug = `${slugify(name)}-${i + 1}`;
   const flags = {
-    hasSurgery: false, hasUltrasound: false, hasXray: false, hasPharmacy: false,
-    emergencyAvailable: false, appointmentRequired: false, deliveryAvailable: false, pickupAvailable: false,
-    ...c.flags,
+    ...unknownFlags,
+    hasSurgery: isMavet || isMunicipal || isAvet,
+    hasUltrasound: isMavet || isMunicipal || isAvet,
+    hasXray: isAvet,
+    hasPharmacy: category === "vet_pharmacy",
   };
   return {
     id: slug,
@@ -206,7 +179,7 @@ const places = RAW.map(([name, category, district, address, phone, website, lat,
     description: isMunicipal
       ? `${name} — офіційна клініка КП «Київська міська лікарня ветеринарної медицини». За жовтої загрози прийом триває, за червоної клініка зачиняється.`
       : isAvet
-        ? "Цілодобове стаціонарне відділення для собак і котів на Оболоні. Офіційний сайт заявляє нічного лікаря, невідкладний прийом, автономне живлення, операційну та стаціонар; перед виїздом зателефонуйте."
+        ? "Сайт А-Вет описує стаціонар для собак і котів, операційну та автономне живлення. Нічний прийом пацієнтів дзвінком не підтверджено."
         : DESC[category](name),
     address,
     district,
@@ -215,22 +188,22 @@ const places = RAW.map(([name, category, district, address, phone, website, lat,
     phone,
     ...(website ? { website } : {}),
     ...(SOCIALS[name] ? { socialLinks: SOCIALS[name] } : {}),
-    workingHours: isMunicipal ? HOURS.clinic.map((hours) => ({ ...hours, close: "19:00" })) : isAvet ? HOURS_24_7 : c.hours,
+    workingHours: isMunicipal ? daily("09:00", "19:00") : isMavet ? daily("09:00", "21:00") : [],
     isOpen24_7: isAvet,
     services: isMavet
       ? ["Терапія", "Вакцинація", "Хірургія", "УЗД", "Лабораторія", "Стоматологія", "Стаціонар", "Чіпування", "Документи", "Грумінг"]
       : isMunicipal
         ? ["Терапія", "Хірургія", "Вакцинація", "Стоматологія", "УЗД", "Лабораторія"]
       : isAvet
-        ? [...c.services, "Невідкладний прийом", "Кисневі бокси"]
-      : c.services,
-    animalTypes: isMavet || isAvet ? ["dog", "cat"] : c.animals,
-    tags: isMavet ? ["Ветклініка", "Грумінг", "Стаціонар"] : isMunicipal ? ["Комунальна клініка", "Вакцинація", "Call-first під час тривоги"] : c.services.slice(0, 3),
+        ? ["Стаціонар", "Кисневі бокси", "Операційна"]
+      : [],
+    animalTypes: isMavet || isAvet ? ["dog", "cat"] : [],
+    tags: isMavet ? ["Ветклініка", "Грумінг", "Стаціонар"] : isMunicipal ? ["Комунальна клініка", "Вакцинація"] : [],
     ...flags,
     verified: !isAvet,
     claimed: false,
     status: "approved",
-    rating: isMunicipal ? 0 : Number((4.5 + ((i * 7) % 5) / 10).toFixed(1)), // municipal cards do not invent ratings
+    rating: 0, // existing schema uses zero for "no sourced rating"
     createdAt: `${recordDate}T09:00:00.000Z`,
     updatedAt: `${isAvet ? AVET_REVIEWED_AT : recordDate}T09:00:00.000Z`,
     // Provenance
@@ -244,7 +217,7 @@ const places = RAW.map(([name, category, district, address, phone, website, lat,
       emergencyNotes: "Офіційний сайт просить телефонувати у термінових випадках, але не заявляє цілодобовий прийом. Зоомагазин позначено як «незабаром» і не опубліковано окремою точкою.",
     } : {}),
     ...(isAvet ? {
-      dataWarning: "Режим 24/7, нічний лікар і автономне живлення підтверджені актуальним сайтом закладу та незалежним каталогом, але правила прийому під час червоної загрози ще не підтверджено дзвінком.",
+      dataWarning: "Заклад заявляє режим 24/7 та нічного лікаря. Нічний прийом і умови роботи під час тривоги дзвінком не підтверджено.",
       emergencyNotes: "Зателефонуйте дорогою. Нічний прийом заявлений на Івасюка, 8, корп. 8; амбулаторія на Івасюка, 4 працює 09:00–21:00.",
       nightDoctorOnSite: true,
       emergencyIntakeMode: "call_first",
@@ -311,14 +284,13 @@ const OPEN_CHECK = {
   "Грумінг А-Вет (Оболонь)": confirmed("Адресу й телефон звірено з офіційною сторінкою грумінгу.", "https://avet.kiev.ua/gruming/"),
 };
 const WARN = {
-  confirmed: "Адресу й телефон звірено з відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
+  confirmed: "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
   corrected: "Дані уточнено за відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
   not_found: "Цієї адреси немає в офіційному списку мережі (перевірка 01.12.2026). Зателефонуйте, перш ніж їхати.",
   unconfirmed: "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
 };
 
 const candidates = RAW_CANDIDATES.map(([name, category, district, rawAddress, rawPhone, rawWebsite, lat, lng, rawSourceUrl], i) => {
-  const c = CAT[category];
   const check = OPEN_CHECK[name];
   const patch = check?.patch ?? {};
   const address = patch.address ?? rawAddress;
@@ -326,22 +298,18 @@ const candidates = RAW_CANDIDATES.map(([name, category, district, rawAddress, ra
   const website = "website" in patch ? patch.website : rawWebsite;
   const sourceUrl = "sourceUrl" in patch ? patch.sourceUrl : (check?.sourceUrl ?? rawSourceUrl);
   const slug = `${slugify(name)}-c${i + 1}`;
-  const flags = {
-    hasSurgery: false, hasUltrasound: false, hasXray: false, hasPharmacy: false,
-    emergencyAvailable: false, appointmentRequired: false, deliveryAvailable: false, pickupAvailable: false,
-    ...c.flags,
-  };
   // The A-Vet pharmacy shares the clinic's 2026-11-06 source check (see above).
   const isAvetPharmacy = name === "Ветаптека А-Вет (Оболонь)";
-  // Dambo grooms dogs only (stated on their site).
-  const animals = name.startsWith("Dambo") ? ["dog"] : isAvetPharmacy ? ["dog", "cat"] : c.animals;
+  // Dambo's current candidate record does not confirm this branch's service
+  // species. The pharmacy has its own explicit, branch-specific source.
+  const animals = isAvetPharmacy ? ["dog", "cat"] : [];
   return {
     id: slug,
     slug,
     name,
     category,
     description: isAvetPharmacy
-      ? "Ветаптека при цілодобовому стаціонарному відділенні А-Вет: препарати та засоби догляду для собак і котів. Наявність конкретного препарату уточнюйте телефоном."
+      ? "Ветаптека при стаціонарному відділенні А-Вет. Наявність препарату та можливість придбання вночі уточнюйте телефоном."
       : DESC[category](name),
     address,
     district,
@@ -349,17 +317,18 @@ const candidates = RAW_CANDIDATES.map(([name, category, district, rawAddress, ra
     longitude: lng,
     ...(phone ? { phone } : {}),
     ...(website ? { website } : {}),
-    workingHours: c.hours,
+    workingHours: [],
     isOpen24_7: isAvetPharmacy,
-    services: c.services,
+    services: [],
     animalTypes: animals,
-    tags: c.services.slice(0, 3),
-    ...flags,
+    tags: [],
+    ...unknownFlags,
+    hasPharmacy: isAvetPharmacy,
     // NOT verified: web-researched candidates awaiting human review.
     verified: false,
     claimed: false,
     status: "approved", // discoverable, but shown with the "На перевірці" badge
-    rating: Number((4.3 + ((i * 3) % 5) / 10).toFixed(1)),
+    rating: 0,
     createdAt: `${CANDIDATES_ADDED_AT}T09:00:00.000Z`,
     updatedAt: `${isAvetPharmacy ? AVET_REVIEWED_AT : CANDIDATES_ADDED_AT}T09:00:00.000Z`,
     // Provenance — honest: unverified, needs review, with the source it came from.

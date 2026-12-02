@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { readJsonBody } from "@/lib/server/requestBody";
 import { getSupabaseAdmin } from "@/lib/server/supabase";
 import { sanitizeSubmissionInput } from "@/lib/server/submissionValidation";
+import { branchDirectory, sameBranch } from "@/lib/partners/branches";
+import { getPublicPlaces } from "@/lib/server/placesFeed";
 import {
   clientKeyFromRequest,
   createServerRateLimiter,
@@ -41,6 +43,9 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json({ error: "Validation failed", details: parsed.errors }, { status: 422 });
   }
 
+  if (sameBranch(branchDirectory((await getPublicPlaces()).places), parsed.value.name, parsed.value.address)) {
+    return NextResponse.json({ error: "Branch already listed" }, { status: 409 });
+  }
   const now = new Date().toISOString();
   const id = `sub_${Date.now().toString(36)}_${randomBytes(6).toString("hex")}`;
   const submission = { ...parsed.value, id, createdAt: now, updatedAt: now };

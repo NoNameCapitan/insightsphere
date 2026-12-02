@@ -11,10 +11,15 @@ const SERVICE_ART: Partial<Record<PlaceCategory, string>> = {
   shelter: "boarding",
 };
 
-export function ServiceEngraving({ category }: { category: PlaceCategory }) {
+export function serviceArtPath(category: PlaceCategory): string | null {
   const art = SERVICE_ART[category];
+  return art ? `/atlas/service-${art}.webp` : null;
+}
+
+export function ServiceEngraving({ category }: { category: PlaceCategory }) {
+  const art = serviceArtPath(category);
   if (art) {
-    return <Image src={`/atlas/service-${art}.webp`} alt="" width={96} height={96} sizes="64px" unoptimized />;
+    return <Image src={art} alt="" width={96} height={96} sizes="64px" unoptimized />;
   }
   return (
     <svg viewBox="0 0 40 40" fill="none" aria-hidden>

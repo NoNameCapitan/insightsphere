@@ -17,11 +17,18 @@ describe("call crib sheet for urgent situations", () => {
   it("fills what the medical card knows", () => {
     const lines = Object.fromEntries(buildCallScript(pet, today).map((l) => [l.label, l]));
     expect(lines["Хто"].value).toBe("Кіт, Мурка, британська, 4 роки");
-    expect(lines["Вага"]).toMatchObject({ value: "4,2 кг", known: true });
+    expect(lines["Вага"]).toMatchObject({ value: "4,2 кг · дату не вказано", known: true });
     expect(lines["Алергії"].value).toBe("пеніцилін");
-    expect(lines["Хвороби та ліки"].value).toBe("погано переносить наркоз");
+    expect(lines["Нотатка власника"].value).toBe("погано переносить наркоз");
     expect(lines["Останнє щеплення"].value).toBe("Комплексна, 10.02.2026");
     expect(lines["Що сталося"].known).toBe(false);
+  });
+
+  it("uses the latest valid measured weight, not a backfilled profile value, invalid date or future entry", () => {
+    const history = [["2025-12-01", 3], ["2026-10-02", 4.7], ["2026-02-30", 8], ["2026-12-01", 9]] as const;
+    const weightHistory = history.map(([date, weightKg]) => ({ id: date, createdAt: date, date, weightKg }));
+    const line = buildCallScript({ ...pet, weightHistory }, today).find((r) => r.label === "Вага");
+    expect(line?.value).toBe("4,7 кг · 02.10.2026");
   });
 
   it("without a card leaves clear blanks and no invented facts", () => {

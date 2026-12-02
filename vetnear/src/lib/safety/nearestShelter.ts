@@ -1,5 +1,5 @@
 import { calculateDistance } from "@/lib/distance";
-import { fetchCurrentKyivAlert, hasFreshActiveAlert, unavailableAlert } from "@/lib/safety/client";
+import { fetchCurrentKyivAlert, hasFreshActiveAlert, hasFreshAlertStatus, unavailableAlert } from "@/lib/safety/client";
 import type { Coordinates } from "@/lib/types";
 import type { KyivAlertStatus, KyivShelter } from "@/lib/safety/types";
 
@@ -98,7 +98,7 @@ export async function resolveNearestShelterRoute({
     }
     requireOnline();
     onAlertStatus(alert);
-    if (!hasFreshActiveAlert(alert)) throw new ShelterRouteError(alert.state === "inactive"
+    if (!hasFreshActiveAlert(alert)) throw new ShelterRouteError(alert.state === "inactive" && hasFreshAlertStatus(alert)
       ? "Тривогу вже завершено. Кнопка знову стане активною під час наступної тривоги."
       : "Актуальну тривогу не підтверджено. Перевірте офіційні сповіщення.");
   };

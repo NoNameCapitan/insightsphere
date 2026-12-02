@@ -1,13 +1,8 @@
 "use client";
-// Places store (Module 4/14). Seed dataset + admin edits + approved partner
-// submissions, persisted in localStorage. Reads are SSR-safe.
+// Public catalogue. Legacy drafts/overrides on a phone are not evidence.
 import { PLACES } from "@/lib/data/places";
-import { getApprovedAsPlaces } from "@/lib/partners/store";
-import { mergePlaceLayers } from "@/lib/places/publish";
-import { readJSON, writeJSON } from "@/lib/storage";
+import { isPlaceLike, mergePlaceLayers } from "@/lib/places/publish";
 import type { Place } from "@/lib/types";
-
-const KEY = "vetnear:places";
 
 // ── Server-published layer (v1.9) ──────────────────────────────────────────
 // Filled once per page load from /api/places/published. Held in module memory:
@@ -27,7 +22,7 @@ export function hydratePublishedPlaces(): Promise<Place[]> {
   hydration = fetch("/api/places/published")
     .then((r) => (r.ok ? r.json() : { places: [] }))
     .then((body: { places?: unknown }) => {
-      publishedLayer = Array.isArray(body.places) ? (body.places as Place[]) : [];
+      publishedLayer = Array.isArray(body.places) ? body.places.filter(isPlaceLike) : [];
       return publishedLayer;
     })
     .catch(() => {
@@ -43,25 +38,12 @@ export function __setPublishedLayer(places: Place[]): void {
   publishedLayer = places;
 }
 
-/** All publicly visible places: seed + published + admin/local overrides. */
+/** Never let an old device snapshot bring synthetic hours or ratings back into public search. */
 export function getPlaces(): Place[] {
-  const stored = readJSON<Place[] | null>(KEY, null);
-  const base = mergePlaceLayers(stored ?? PLACES, publishedLayer);
-  const approved = getApprovedAsPlaces();
-  // De-dupe by id (approved submissions may already be in the seed in theory).
-  const byId = new Map<string, Place>();
-  for (const p of [...base, ...approved]) byId.set(p.id, p);
-  return [...byId.values()];
+  return mergePlaceLayers(PLACES, publishedLayer);
 }
 
 export function getPlaceBySlug(slug: string): Place | null {
   return getPlaces().find((p) => p.slug === slug || p.id === slug) ?? null;
 }
 
-export function savePlaces(places: Place[]): void {
-  writeJSON(KEY, places);
-}
-
-export function resetPlaces(): void {
-  if (typeof window !== "undefined") localStorage.removeItem(KEY);
-}

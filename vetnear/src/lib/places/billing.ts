@@ -3,6 +3,7 @@
 // webhook (LiqPay / Fondy / Stripe) will write later, so nothing here needs to
 // change when payments are switched on.
 import type { PlaceTier } from "@/lib/types";
+import type { ConsultPlan } from "@/lib/partners/branches";
 
 export const PLACE_TIERS: PlaceTier[] = ["free", "verified", "promoted"];
 export const SUBSCRIPTION_STATUSES = ["none", "active", "past_due", "canceled"] as const;
@@ -69,7 +70,8 @@ export interface PartnerInterest {
   placeName: string;
   phone: string;
   email: string;
-  plan: InterestPlan;
+  plan: ConsultPlan;
+  placeId?: string;
   note: string | null;
 }
 
@@ -84,11 +86,14 @@ export function sanitizePartnerInterest(raw: unknown): { ok: true; value: Partne
   const placeName = str(input.placeName, 120);
   const phone = str(input.phone, 20);
   const email = str(input.email, 160).toLowerCase();
-  const plan = input.plan as InterestPlan;
+  const linked = input.placeId !== undefined;
+  const placeId = typeof input.placeId === "string" ? input.placeId : "";
+  if (linked && (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(placeId) || input.representativeConfirmed !== true || input.consentModeration !== true)) errors.push("branchConfirmation");
+  const plan = input.plan as ConsultPlan;
   if (placeName.length < 2) errors.push("placeName");
   if (!PHONE.test(phone)) errors.push("phone");
   if (!EMAIL.test(email)) errors.push("email");
-  if (!INTEREST_PLANS.includes(plan)) errors.push("plan");
+  if (!INTEREST_PLANS.includes(plan as InterestPlan) && !(linked && plan === "free")) errors.push("plan");
   if (errors.length) return { ok: false, errors };
-  return { ok: true, value: { placeName, phone, email, plan, note: str(input.note, 1000) || null } };
+  return { ok: true, value: { placeName, phone, email, plan, ...(linked ? { placeId } : {}), note: str(input.note, 1000) || null } };
 }

@@ -1,5 +1,7 @@
 // Emergency & verification safety helpers (P0.3). Pure, server-safe.
-import { hasAttributedConfirmation, isDemoPlace, isSearchablePublicPlace, isVerifiedPlace } from "@/lib/data/provenance";
+import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
+import { freshPhoneEvidence } from "@/lib/data/phoneEvidence";
+import { isValidUaPhone } from "@/lib/data/quality";
 import type { FilterState, Place } from "@/lib/types";
 
 export function isEmergencyPlace(p: Pick<Place, "category" | "emergencyAvailable">): boolean {
@@ -35,9 +37,9 @@ export const SHOW_DEMO_EMERGENCY =
  * A retail listing or a clinic's published overnight schedule is never
  * sufficient evidence. Staging can preview explicitly demo clinical intake.
  */
-export function isPublicEmergencyVisible(p: Place): boolean {
-  return isPhoneConfirmedEmergency(p) ||
-    (SHOW_DEMO_EMERGENCY && isDemoPlace(p) && isEmergencyPlace(p) && p.emergencyAvailable === true && isSearchablePublicPlace(p));
+export function isPublicEmergencyVisible(p: Place, now = new Date()): boolean {
+  return isPhoneConfirmedEmergency(p, now) ||
+    (process.env.NODE_ENV !== "production" && SHOW_DEMO_EMERGENCY && isDemoPlace(p) && isEmergencyPlace(p) && p.emergencyAvailable === true && isSearchablePublicPlace(p));
 }
 
 export const EMERGENCY_EMPTY_STATE =
@@ -48,13 +50,14 @@ export const EMERGENCY_EMPTY_STATE =
  * `emergencyAvailable` is set (we only set it after a phone call) AND it is
  * publicly visible. Until then the emergency feature must not promise 24/7 care.
  */
-export function isPhoneConfirmedEmergency(p: Place): boolean {
-  return isEmergencyPlace(p) && p.emergencyAvailable === true && typeof p.phone === "string" && Boolean(p.phone.trim()) &&
-    isSearchablePublicPlace(p) && !isDemoPlace(p) && isVerifiedPlace(p) &&
-    hasAttributedConfirmation(p.phoneConfirmedAt, p.phoneConfirmedBy);
+export function isPhoneConfirmedEmergency(p: Place, now = new Date()): boolean {
+  return isEmergencyPlace(p) && p.emergencyAvailable === true && typeof p.phone === "string" && isValidUaPhone(p.phone) &&
+    isSearchablePublicPlace(p) && !isDemoPlace(p) && p.verificationStatus === "verified" &&
+    p.openSourceCheck?.outcome !== "not_found" && p.openSourceCheck?.outcome !== "unconfirmed" &&
+    freshPhoneEvidence(p.phoneConfirmedAt, p.phoneConfirmedBy, now);
 }
 export function hasPhoneConfirmedEmergency(places: Place[]): boolean {
-  return places.some(isPhoneConfirmedEmergency);
+  return places.some(place => isPhoneConfirmedEmergency(place));
 }
 
 // Keep urgent intent all the way to discovery: the published feed can change

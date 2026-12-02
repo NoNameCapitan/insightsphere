@@ -1,27 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { DataBadgeChip } from "@/components/DataBadge";
-import { AllDayHoursNote } from "@/components/AllDayHoursNote";
+import { PlaceEvidence } from "./PlaceEvidence";
+import { RecordEvidenceLine } from "./RecordEvidenceLine";
+import { supportsPublicRoute } from "@/lib/data/recordEvidence";
+import { PlaceVerdict } from "./PlaceVerdict";
+import { PetCallPocket } from "./PetCallPocket";
 import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
-import { TrustBadges } from "@/components/TrustBadges";
 import { AtlasActionIcon, ServiceEngraving } from "./AtlasRecordArt";
 import styles from "./AtlasDirectory.module.css";
 import { track } from "@/lib/analytics";
 import { reportLead } from "@/lib/leads/report";
 import { shouldLabelAsPromoted } from "@/lib/places/tier";
-import { formatDistance, getOpenNowStatus } from "@/lib/distance";
+import { formatDistance } from "@/lib/distance";
 import { ANIMAL_LABELS, CATEGORY_LABELS, districtLabel } from "@/lib/labels";
 import { googleMapsRoute } from "@/lib/maps";
 import { feedback } from "@/lib/feedback";
 import { useTravelMode } from "@/lib/route/travelMode";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
-import { computeBadges } from "@/lib/trust";
-import { formatCheckDate } from "@/lib/data/quality";
 import { availabilityDuringAlert } from "@/lib/safety/placeAvailability";
 import type { KyivAlertStatus } from "@/lib/safety/types";
-import type { AnimalType, Coordinates, PlaceWithDistance } from "@/lib/types";
+import type { AnimalType, Coordinates, PetProfile, PlaceWithDistance } from "@/lib/types";
 import { SocialRow } from "@/components/SocialRow";
 import { FavoritePlaceButton } from "@/components/FavoritePlaceButton";
 
@@ -38,6 +37,7 @@ export function PlaceCard({
   emergencyMode = false,
   petAnimal,
   activePetId,
+  activePet,
   alert,
 }: {
   place: PlaceWithDistance;
@@ -47,24 +47,17 @@ export function PlaceCard({
   emergencyMode?: boolean;
   petAnimal?: AnimalType;
   activePetId?: string;
+  activePet?: PetProfile | null;
   alert?: KyivAlertStatus | null;
 }) {
   const suitsPet = petAnimal ? place.animalTypes.includes(petAnimal) : false;
+  const showCallPocket = activePet && place.phone && ["veterinary_clinic", "emergency_vet"].includes(place.category);
   // Paid placement is always disclosed, and never shown in emergency mode
   // (where the boost is switched off anyway — see lib/places/tier.ts).
   const promoted = shouldLabelAsPromoted(place, { emergency: emergencyMode });
-  // Compute open-now after mount to avoid hydration mismatch.
-  const [open, setOpen] = useState<boolean | null>(null);
   const [travelMode] = useTravelMode();
-  useEffect(() => setOpen(getOpenNowStatus(place)), [place]);
-
   const website = safeUrl(place.website);
   const isEmergency = isPhoneConfirmedEmergency(place);
-  // Verification is communicated once, by the provenance badge (DataBadgeChip);
-  // "open now" has its own live chip — so only the remaining signals stay here.
-  const badges = computeBadges(place).filter((b) =>
-    b === "data_outdated" || (b === "emergency" && place.emergencyAvailable),
-  );
   const meta = [
     CATEGORY_LABELS[place.category],
     place.district ? districtLabel(place.district) : null,
@@ -72,9 +65,8 @@ export function PlaceCard({
     .filter(Boolean)
     .join(" · ");
   const alertAvailability = availabilityDuringAlert(place, alert ?? null);
-  // Trust is visible: when the record was last checked, right next to how.
-  const checkedOn = formatCheckDate(place.lastVerifiedAt);
-  const routeBlocked = alertAvailability === "closed";
+  const badAddress = !supportsPublicRoute(place);
+  const routeBlocked = alertAvailability === "closed" || badAddress;
 
   return (
     <article
@@ -87,7 +79,7 @@ export function PlaceCard({
           <ServiceEngraving category={place.category} />
         </div>
         <div className={styles.recordIdentity}>
-          <p className={styles.meta}>{meta}</p>
+          <p className={styles.meta}>{meta}{promoted && <span title="Просування оплачене й не впливає на перевірку прийому."> · Платне просування</span>}</p>
           <h2 className={styles.recordName}>
             {publicSlug ? (
               <Link href={`/place/${publicSlug}`}
@@ -103,46 +95,13 @@ export function PlaceCard({
 
       {/* One scannable row: distance first, then live status and data trust. */}
       <div className={styles.statusRow}>
-        {place.distanceMeters != null && (
+        {place.distanceMeters != null && !badAddress && (
           <span className="distance-pill">{formatDistance(place.distanceMeters)}</span>
         )}
-        {alertAvailability === "closed" && (
-          <span className="rounded-full bg-emergency px-2 py-0.5 text-[11px] font-semibold text-white">
-            Зачинено через червону загрозу
-          </span>
-        )}
-        {alertAvailability === "call_first" && (
-          <span className="rounded-full bg-amber/15 px-2 py-0.5 text-[11px] font-semibold text-amber">
-            Під час тривоги — спочатку зателефонуйте
-          </span>
-        )}
-        {open !== null && alertAvailability === "normal" && (
-          <span className={`status-pill ${open ? "status-pill--open" : "status-pill--closed"}`}>
-            <span aria-hidden className="status-pill__dot" />
-            {open ? "За графіком відкрито" : "За графіком зачинено"}
-          </span>
-        )}
-        {!place.isOpen24_7 && !place.workingHours.length && (
-          <span className="rounded-full bg-ink/5 px-2 py-0.5 text-[11px] text-ink/75">Графік не підтверджено</span>
-        )}
-        <DataBadgeChip place={place} />
-        {checkedOn && <span className="text-[11px] tabular-nums text-ink/70">перевірка {checkedOn}</span>}
-        {promoted && (
-          <span
-            title="Заклад оплатив просування. Це не впливає на перевірку даних і не діє в термінових запитах."
-            className="rounded-full border border-ink/10 bg-ink/[0.04] px-2 py-0.5 text-[11px] font-medium text-ink/75"
-          >
-            Промо
-          </span>
-        )}
-        <TrustBadges badges={badges} />
-        {suitsPet && (
-          <span className="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-            Підходить вашому улюбленцю
-          </span>
-        )}
+        <PlaceVerdict place={place} availability={alertAvailability} urgent={emergencyMode} />
       </div>
 
+      <RecordEvidenceLine place={place} />
       <div className={styles.recordActions}>
         {place.phone && <a
           href={`tel:${place.phone}`}
@@ -160,7 +119,7 @@ export function PlaceCard({
         {routeBlocked ? (
           <span
             aria-disabled="true"
-            title="Комунальна клініка не працює під час червоної повітряної загрози"
+            title={badAddress ? "Адресу не підтверджено у списку мережі" : "Комунальна клініка не працює під час червоної повітряної загрози"}
             className="btn cursor-not-allowed bg-ink/5 px-3 py-2.5 text-[13px] text-ink/40 sm:text-sm"
           >
             Маршрут недоступний
@@ -183,40 +142,21 @@ export function PlaceCard({
         )}
       </div>
 
-      {(place.openSourceCheck?.outcome === "not_found" || place.openSourceCheck?.outcome === "unconfirmed") && (
-        <p className="mt-2 text-sm leading-5 text-amber">
-          {place.openSourceCheck.outcome === "not_found"
-            ? "Цієї адреси немає в офіційному списку мережі. Зателефонуйте, перш ніж їхати."
-            : "Дані не підтверджено у відкритих джерелах. Зателефонуйте, перш ніж їхати."}
-        </p>
-      )}
-      <AllDayHoursNote place={place} />
+      <div className={styles.statusRow}>
+        {suitsPet && (
+          <span className="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
+            Для вашого виду тварини
+          </span>
+        )}
+      </div>
+      <PlaceEvidence place={place} />
       {!emergencyMode && place.services.length > 0 && (
         <p className="mt-2 text-sm leading-5 text-ink/70">
           {place.services.slice(0, VISIBLE_SERVICES).join(" · ")}
         </p>
       )}
 
-      {(place.nightDoctorOnSite || place.autonomousPower || place.oxygenBoxCount) && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="Заявлені можливості закладу">
-          <span className="text-xs text-ink/75">За даними закладу:</span>
-          {place.nightDoctorOnSite && (
-            <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-              Лікар вночі
-            </span>
-          )}
-          {place.autonomousPower && (
-            <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-              Автономне живлення
-            </span>
-          )}
-          {Boolean(place.oxygenBoxCount) && (
-            <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-              Кисневі бокси: {place.oxygenBoxCount}
-            </span>
-          )}
-        </div>
-      )}
+      {activePet && showCallPocket && <PetCallPocket key={activePet.id} pet={activePet} />}
 
       <div className={styles.recordLinks}>
         {publicSlug ? (
@@ -246,7 +186,7 @@ export function PlaceCard({
             </div>
           </details>
         )}
-        {activePetId && (
+        {activePetId && !showCallPocket && (
           <Link href={`/my-pets/${activePetId}`} className="font-medium text-ink/75 hover:text-brand hover:underline">
             До медкартки
           </Link>

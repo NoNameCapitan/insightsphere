@@ -279,6 +279,8 @@ export interface Place {
   socialLinks?: SocialLinks;
   workingHours: WorkingHours[];
   isOpen24_7: boolean;
+  /** Source-only hours in the public API; never eligible for an open-now/24h badge. */
+  reportedHours24?: boolean;
   services: string[];
   animalTypes: AnimalType[];
   tags: string[];
@@ -420,6 +422,7 @@ export interface FilterState {
 export type SubmissionStatus = PlaceStatus;
 
 export interface PartnerSubmission {
+  requestedPlan?: "free" | "verified" | "promoted" | "network";
   id: string;
   name: string;
   category: PlaceCategory;

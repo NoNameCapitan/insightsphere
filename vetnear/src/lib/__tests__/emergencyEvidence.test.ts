@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AllDayHoursNote } from "@/components/AllDayHoursNote";
 import { PlaceCardStatic } from "@/components/PlaceCardStatic";
 import { PLACES } from "@/lib/data/places";
@@ -11,11 +11,13 @@ import { placeJsonLd } from "@/lib/seo";
 import { computeBadges } from "@/lib/trust";
 import { KYIV_CENTER, makeFilters, makePlace, NOON } from "./fixtures";
 
-const verifiedIntake = makePlace({ emergencyAvailable: true, phoneConfirmedAt: "2026-06-01", phoneConfirmedBy: "moderator" });
+const verifiedIntake = makePlace({ emergencyAvailable: true, phoneConfirmedAt: "2026-06-18", phoneConfirmedBy: "moderator" });
 const sourceClinic = PLACES.find((p) => p.name === "А-Вет (Оболонь)")!;
 const pharmacy = PLACES.find((p) => p.name === "Ветаптека А-Вет (Оболонь)")!;
 
 describe("normal hours, inpatient care and confirmed urgent intake are separate", () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOON); });
+  afterEach(() => vi.useRealTimers());
   it("attributes the actual operator's 24/7 claims without promoting them to live or urgent availability", () => {
     for (const p of [sourceClinic, pharmacy]) {
       expect(p.isOpen24_7).toBe(true);
@@ -43,7 +45,7 @@ describe("normal hours, inpatient care and confirmed urgent intake are separate"
     expect(isPhoneConfirmedEmergency(verifiedIntake)).toBe(true);
     expect(computeBadges(verifiedIntake)).toContain("emergency");
     expect(placeJsonLd(verifiedIntake).openingHours).toBeUndefined();
-    expect(placeJsonLd({ ...shop, hours24ConfirmedAt: "2026-06-01", hours24ConfirmedBy: "moderator" }).openingHours).toBe("Mo-Su 00:00-23:59");
+    expect(placeJsonLd({ ...shop, hours24ConfirmedAt: "2026-06-18", hours24ConfirmedBy: "moderator" }).openingHours).toBe("Mo-Su 00:00-23:59");
     expect(isPhoneConfirmedEmergency(shop)).toBe(false);
   });
 

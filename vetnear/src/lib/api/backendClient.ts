@@ -126,6 +126,7 @@ export async function setPlaceTier(
 // ── Paid-tier requests (v1.31) ─────────────────────────────────────────────
 export interface PartnerInterestItem {
   id: string;
+  place_id?: string | null;
   place_name: string;
   phone: string;
   email: string;

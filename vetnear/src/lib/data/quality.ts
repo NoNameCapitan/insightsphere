@@ -12,12 +12,13 @@
 //  - notice   — the re-verification queue: due dates, missing hours,
 //    approximate coordinates, records still under review.
 
-import { hasAttributedConfirmation, isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
+import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
+import { freshPhoneEvidence, PHONE_EVIDENCE_DAYS } from "@/lib/data/phoneEvidence";
 import type { Place, PlaceCategory } from "@/lib/types";
 
 /** Re-verification cadence from docs/data-verification-checklist.md. */
 export const REVERIFY_DAYS_STANDARD = 90;
-export const REVERIFY_DAYS_URGENT = 30;
+export const REVERIFY_DAYS_URGENT = PHONE_EVIDENCE_DAYS;
 /** After this, the interface marks the record as possibly outdated. */
 export const OUTDATED_DAYS = 180;
 /** A candidate may wait this long for its first check; then verify it or remove it. */
@@ -104,7 +105,7 @@ export function verificationAgeDays(place: Pick<Place, "lastVerifiedAt">, now: D
 
 /** Urgent-relevant records (24/7, emergency flags) are re-checked monthly. */
 export function reverifyIntervalDays(place: Place): number {
-  return place.isOpen24_7 || place.emergencyAvailable || place.category === "emergency_vet"
+  return place.isOpen24_7 || place.reportedHours24 || place.nightDoctorOnSite || place.emergencyAvailable || place.category === "emergency_vet"
     ? REVERIFY_DAYS_URGENT : REVERIFY_DAYS_STANDARD;
 }
 
@@ -125,8 +126,8 @@ export function auditPlace(place: Place, now: Date = new Date()): DataIssue[] {
     issues.push({ placeId: place.id, placeName: place.name, code, severity: ISSUE_META[code].severity, detail });
 
   const claimsUrgent = place.category === "emergency_vet" || place.emergencyAvailable === true;
-  if (claimsUrgent && !hasAttributedConfirmation(place.phoneConfirmedAt, place.phoneConfirmedBy)) add("urgent_unconfirmed");
-  if (place.isOpen24_7 && !hasAttributedConfirmation(place.hours24ConfirmedAt, place.hours24ConfirmedBy)) add("hours24_unconfirmed");
+  if (claimsUrgent && !freshPhoneEvidence(place.phoneConfirmedAt, place.phoneConfirmedBy, now)) add("urgent_unconfirmed");
+  if (place.isOpen24_7 && !freshPhoneEvidence(place.hours24ConfirmedAt, place.hours24ConfirmedBy, now)) add("hours24_unconfirmed");
 
   const phone = place.phone?.trim();
   if (phone && !isValidUaPhone(phone)) add("invalid_phone", phone);
@@ -191,7 +192,7 @@ export function auditPlaces(places: Place[], now: Date = new Date()): DataAudit 
   const publicPlaces = places.filter((place) => isSearchablePublicPlace(place) && !isDemoPlace(place));
   const freshness: Record<Freshness, number> = { fresh: 0, due: 0, outdated: 0, unknown: 0 };
   for (const place of publicPlaces) freshness[freshnessOf(place, now)] += 1;
-  const unconfirmed24 = new Set(issues.filter((i) => i.code === "hours24_unconfirmed").map((i) => i.placeId));
+  const unconfirmed24 = new Set(issues.filter((i) => i.code === "hours24_unconfirmed" || i.code === "urgent_unconfirmed").map((i) => i.placeId));
   const queue = publicPlaces
     .map((place) => ({
       placeId: place.id, placeName: place.name, category: place.category,

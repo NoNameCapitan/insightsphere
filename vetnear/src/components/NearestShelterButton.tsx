@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { hasFreshActiveAlert, hasFreshAlertStatus, OFFICIAL_SHELTER_MAP } from "@/lib/safety/client";
+import { hasFreshActiveAlert, hasFreshAlertStatus, OFFICIAL_ALERT_MAP, OFFICIAL_SHELTER_MAP } from "@/lib/safety/client";
 import { resolveNearestShelterRoute, ShelterRouteError, type ShelterRoutePhase } from "@/lib/safety/nearestShelter";
 import type { KyivAlertStatus } from "@/lib/safety/types";
 import { BombShelterIcon } from "@/components/icons/ServiceIcons";
@@ -56,10 +56,12 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
     }
   };
 
-  const hint = active ? "Піший маршрут у Google Maps · потрібна геолокація"
+  const freshClear = alert?.state === "inactive" && hasFreshAlertStatus(alert);
+  const unknown = alert !== null && !active && !freshClear;
+  const hint = active ? "Піший маршрут у Google Maps. Геолокація потрібна після натискання."
     : !alert ? "Перевіряємо статус тривоги…"
-      : alert.state === "inactive" && hasFreshAlertStatus(alert) ? "Активна лише під час тривоги"
-        : "Статус тривоги недоступний — кнопка вимкнена";
+      : freshClear ? "За останньою перевіркою тривоги в Києві немає."
+        : "Не вдалося перевірити тривогу. Звіртеся з офіційними сповіщеннями.";
   if (shelterId !== undefined) {
     return <div className="mt-2 text-xs">
       <button type="button" disabled={!active || phase !== null} aria-busy={phase !== null}
@@ -76,7 +78,7 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
   }
   if (!active) {
     return (
-      <div className="flex min-h-11 items-center gap-2 rounded-2xl border border-brand-100/80 bg-white px-2.5 py-1.5">
+      <div className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-2xl border border-brand-100/80 bg-white px-2.5 py-1.5">
         <button
           type="button"
           aria-label="Укриття"
@@ -87,7 +89,9 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
           <BombShelterIcon className="h-7 w-7" /> Укриття
         </button>
         <p id={hintId} role="status" aria-live="polite" className="min-w-0 flex-1 text-xs text-ink/75">{hint}</p>
-        {onRefresh && alert?.state === "unavailable" && (
+        {unknown && <a href={OFFICIAL_ALERT_MAP} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs font-semibold text-brand underline underline-offset-2">Карта тривог ↗</a>}
+        {unknown && <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs font-semibold text-brand underline underline-offset-2">Офіційна карта укриттів ↗</a>}
+        {onRefresh && unknown && (
           <button type="button" onClick={onRefresh} className="min-h-11 shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-brand">Оновити</button>
         )}
       </div>
@@ -99,7 +103,7 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          aria-label="Укриття"
+          aria-label="Маршрут до укриття: найближчий запис міста"
           aria-describedby={hintId}
           aria-busy={phase !== null}
           disabled={!active || phase !== null}
@@ -107,7 +111,7 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emergency px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emergency-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emergency disabled:cursor-not-allowed disabled:bg-ink/10 disabled:text-ink/45 motion-reduce:transition-none"
         >
           <BombShelterIcon className="h-7 w-7" />
-          Укриття
+          Маршрут до укриття
         </button>
         <p id={hintId} role="status" aria-live="polite" className="min-w-0 flex-1 text-xs text-ink/75">
           {phase ? PHASE_TEXT[phase] : hint}
@@ -116,7 +120,7 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
           request.current?.abort(); request.current = null; setPhase(null);
         }}>Скасувати</button>}
       </div>
-      {active && <p className="mt-2 text-xs text-ink/75">Найближче за прямою відстанню серед актуальних цілодобових записів у радіусі 10 км. Фізичний доступ не гарантовано.</p>}
+      <p className="mt-2 text-xs text-ink/75">Найближче по прямій серед цілодобових записів міста в межах 10 км. Вхід і вільні місця наживо не перевіряються.</p>
       {error && <p role="alert" className="mt-2 text-sm text-emergency-700">{error}</p>}
       {error && (
         <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">

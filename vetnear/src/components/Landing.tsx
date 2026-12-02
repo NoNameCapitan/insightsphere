@@ -60,17 +60,16 @@ export function Landing({
         <div className="mt-5 rounded-3xl border border-emergency/20 bg-emergency-50/50 p-8 text-center">
           <p aria-hidden className="text-3xl">🩺</p>
           <p className="mt-3 text-sm font-medium text-emergency-700">
-            Підтверджені невідкладні заклади очікують ручної перевірки.
+            Немає закладів зі свіжим телефонним підтвердженням невідкладного прийому.
           </p>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink/65">
-            Поки що VetNear може показати найближчі перевірені ветклініки.
-            У критичній ситуації телефонуйте напряму до закладу.
+            Можна зателефонувати до клініки й уточнити, чи прийме лікар саме зараз.
           </p>
           <Link
             href="/nearby?category=veterinary_clinic&sort=distance"
             className="btn btn-emergency mt-4 text-sm"
           >
-            Показати найближчі перевірені ветклініки
+            Показати ветклініки для дзвінка
           </Link>
         </div>
       ) : (

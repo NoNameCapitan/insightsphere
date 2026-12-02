@@ -236,6 +236,7 @@ function PassportLink({ pet, slug, busy, onNewLink }: { pet: PetProfile; slug: s
       </div>
       <div className={`${s.pair} mt-3`}>
         <Link href={`/my-pets/${encodeURIComponent(pet.id)}/passport`} className={s.action}>Картка для друку</Link>
+        <Link href={`/lost-found/poster?pet=${encodeURIComponent(pet.id)}`} prefetch={false} className={s.ghost}>Листівка для пошуку A4</Link>
         <button type="button" className={s.ghost} disabled={!matrix} onClick={() => { if (matrix) downloadFile(qrPng(matrix), `${fileName}.png`); }}>Завантажити PNG</button>
       </div>
       <div className="mt-1 flex flex-wrap gap-x-4">

@@ -13,10 +13,10 @@ export default function HomePage() {
   return (
     <>
       <HomeHero />
-      <div className={styles.wrap}><WelcomeGuide /></div>
       <EmergencyReadinessRail />
       <HomeServices />
       <div className={styles.wrap}><RecentPlaces className={styles.recent} /></div>
+      <div className={styles.wrap}><WelcomeGuide /></div>
       <HomeCare />
       <HomeDistricts />
       <NewsBand />

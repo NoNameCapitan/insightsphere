@@ -11,6 +11,7 @@ function load(cached: Record<string, string>) {
     return key in cached ? new Response(cached[key]) : undefined;
   });
   const context: Record<string, unknown> = {
+    setTimeout, clearTimeout,
     URL, Response, caches: { match, open: vi.fn(async () => ({ put: vi.fn(), add: vi.fn(async () => {}), addAll: vi.fn(async () => {}) })), keys: vi.fn(async () => []) },
     fetch: vi.fn(async () => { throw new TypeError("offline"); }),
     self: { location: { origin: "https://vetnear.test" }, skipWaiting: vi.fn(), clients: { claim: vi.fn() },
@@ -34,6 +35,22 @@ async function navigate(handlers: Record<string, (event: unknown) => void>, path
 }
 
 describe("offline emergency path", () => {
+  it("a stalled urgent navigation offers the warmed directory after three seconds, whose page opens immediately", async () => {
+    vi.useFakeTimers();
+    try {
+      const { handlers, context } = load({ "/offline": "book" });
+      context.fetch = vi.fn(() => new Promise(() => {}));
+      const next = navigate(handlers, "/nearby?intent=urgent");
+      await vi.advanceTimersByTimeAsync(3050);
+      expect(await next).toBe("→ /offline");
+      expect(await navigate(handlers, "/offline")).toBe("book");
+    } finally { vi.useRealTimers(); }
+  });
+  it("does not promise a cached directory on a cold first visit", async () => {
+    const { handlers, context } = load({});
+    context.fetch = vi.fn(async () => new Response("server guest contacts"));
+    expect(await navigate(handlers, "/nearby?intent=urgent")).toBe("server guest contacts");
+  });
   it("sends the urgent screen to the phone book, never to an empty cached skeleton", async () => {
     const { handlers } = load({ "/nearby?intent=urgent": "skeleton", "/offline": "phone book", "/": "home" });
     expect(await navigate(handlers, "/nearby?intent=urgent")).toBe("→ /offline");

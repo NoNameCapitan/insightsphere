@@ -110,7 +110,8 @@ export function addWeight(petId: string, input: Omit<PetWeightEntry, "id" | "cre
   if (!pet) return null;
   const entry: PetWeightEntry = { ...input, id: makeId("weight"), createdAt: nowIso() };
   const weightHistory = [entry, ...(pet.weightHistory ?? [])].sort((a, b) => b.date.localeCompare(a.date));
-  return updatePet(petId, { weightKg: entry.weightKg, weightHistory });
+  // Backfilling a past visit must not replace a more recent measurement.
+  return updatePet(petId, { weightKg: weightHistory[0].weightKg, weightHistory });
 }
 
 export function addDocument(petId: string, input: Omit<PetDocument, "id" | "createdAt">) {

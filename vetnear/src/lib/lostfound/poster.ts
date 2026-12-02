@@ -18,7 +18,7 @@ export interface PosterData {
   breed: string;
   /** Colour, collar, size — what a passer-by can actually see. */
   looks: string;
-  district: KyivDistrict;
+  district: KyivDistrict | "";
   /** Street, park, metro station: the last place the pet was seen. */
   place: string;
   /** YYYY-MM-DD */
@@ -30,27 +30,26 @@ export interface PosterData {
 
 export const POSTER_TEAR_TABS = 8;
 
-export function emptyPoster(today: string): PosterData {
+export function emptyPoster(): PosterData {
   return {
     mode: "lost", petName: "", animalType: "dog", breed: "", looks: "",
-    district: "shevchenkivskyi", place: "", date: today, contact: "", note: "", chipped: false,
+    district: "", place: "", date: "", contact: "", note: "", chipped: false,
   };
 }
 
-export function posterFromPet(pet: PetProfile, today: string): PosterData {
+export function posterFromPet(pet: PetProfile): PosterData {
   return {
-    ...emptyPoster(today),
+    ...emptyPoster(),
     petName: pet.name,
     animalType: pet.animalType,
     breed: pet.breed ?? "",
-    district: pet.preferredDistrict ?? "shevchenkivskyi",
     chipped: Boolean(pet.microchipNumber?.trim()),
   };
 }
 
-export function posterFromCard(card: LostFoundCard, today: string): PosterData {
+export function posterFromCard(card: LostFoundCard): PosterData {
   return {
-    ...emptyPoster(today),
+    ...emptyPoster(),
     mode: card.mode,
     petName: card.mode === "lost" ? card.petName : "",
     looks: card.mode === "found" ? card.petName : "",
@@ -58,7 +57,6 @@ export function posterFromCard(card: LostFoundCard, today: string): PosterData {
     district: card.district,
     contact: card.contact,
     note: card.note ?? "",
-    date: card.createdAt.slice(0, 10) || today,
   };
 }
 
@@ -81,15 +79,16 @@ export function posterSummary(data: PosterData): string {
 
 /** "Поділ, вул. Ярославська — 3 грудня" */
 export function posterWhereWhen(data: PosterData): string {
-  const where = [districtLabel(data.district), data.place.trim()].filter(Boolean).join(", ");
+  const where = [data.district && districtLabel(data.district), data.place.trim()].filter(Boolean).join(", ");
   const when = formatPosterDate(data.date);
-  return when ? `${where} — ${when}` : where;
+  return [where, when].filter(Boolean).join(" — ");
 }
 
 export function posterIsReady(data: PosterData): { ready: boolean; missing: string[] } {
   const missing: string[] = [];
   if (data.mode === "lost" && !data.petName.trim()) missing.push("імʼя тварини");
   if (!data.looks.trim() && !data.breed.trim()) missing.push("прикмети");
+  if (!data.district && !data.place.trim()) missing.push("район або орієнтир");
   if (data.contact.replace(/\D/g, "").length < 9) missing.push("телефон");
   return { ready: missing.length === 0, missing };
 }

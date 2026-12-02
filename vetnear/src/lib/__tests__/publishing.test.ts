@@ -87,7 +87,7 @@ describe("submissionToPlace — safety invariants", () => {
         phoneConfirmedAt: "2026-02-01T10:00:00.000Z",
         phoneConfirmedBy: "mod_ira",
       }),
-      { actorId: "mod_1" },
+      { actorId: "mod_1", now: new Date("2026-02-02T12:00:00Z") },
     );
     expect(r.ok).toBe(true);
     if (!r.ok) return;

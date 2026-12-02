@@ -3,23 +3,14 @@
 // fast and cannot block. The interactive client PlaceCard is used only on the
 // dynamic /nearby surface.
 import Link from "next/link";
-import { DataBadgeChip, VerifiedMeta } from "@/components/DataBadge";
-import { TrustBadges } from "@/components/TrustBadges";
+import { RecordEvidenceLine } from "@/components/RecordEvidenceLine";
+import { supportsPublicRoute } from "@/lib/data/recordEvidence";
 import { AllDayHoursNote } from "@/components/AllDayHoursNote";
 import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
 import { CATEGORY_EMOJI, CATEGORY_LABELS } from "@/lib/labels";
 import { googleMapsRoute } from "@/lib/maps";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
-import type { Place, TrustBadge } from "@/lib/types";
-
-// Only stable (non-time-dependent) badges are safe to bake into static HTML.
-function stableBadges(place: Place): TrustBadge[] {
-  const b: TrustBadge[] = [];
-  if (place.verified) b.push("verified");
-  if (isPhoneConfirmedEmergency(place)) b.push("emergency");
-  if (!place.claimed) b.push("free");
-  return b;
-}
+import type { Place } from "@/lib/types";
 
 export function PlaceCardStatic({ place }: { place: Place }) {
   const website = safeUrl(place.website);
@@ -45,11 +36,7 @@ export function PlaceCardStatic({ place }: { place: Place }) {
             {place.name}
           </Link>
           <p className="text-sm text-ink/60">{CATEGORY_LABELS[place.category]}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <DataBadgeChip place={place} />
-            <VerifiedMeta place={place} compact />
-            <TrustBadges badges={stableBadges(place)} />
-          </div>
+          <RecordEvidenceLine place={place} />
           <AllDayHoursNote place={place} />
           {place.services.length > 0 && (
             <p className="mt-2 line-clamp-1 text-xs text-ink/50">
@@ -63,13 +50,13 @@ export function PlaceCardStatic({ place }: { place: Place }) {
         {place.phone && <a href={`tel:${place.phone}`} className="btn btn-brand py-2 text-sm">
           Зателефонувати
         </a>}
-        <a
+        {supportsPublicRoute(place) && <a
           href={googleMapsRoute(place)}
           {...EXTERNAL_LINK_PROPS}
           className={`btn py-2 text-sm ${place.phone ? "btn-ghost" : "btn-brand"}`}
         >
           Маршрут
-        </a>
+        </a>}
         {website ? (
           <a href={website} {...EXTERNAL_LINK_PROPS} className="btn btn-ghost py-2 text-sm">
             Сайт
