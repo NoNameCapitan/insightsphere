@@ -21,7 +21,9 @@ export function guestContacts(query: NearbyQuery, places: Place[] = PLACES, now 
     && !isDemoPlace(p) && isSearchablePublicPlace(p) && p.verificationStatus !== "needs_review"
     && p.openSourceCheck?.outcome !== "not_found" && p.openSourceCheck?.outcome !== "unconfirmed"
     && p.phone && isValidUaPhone(p.phone) && recordEvidence(p, now).isoDay)
-    .sort((a, b) => (recordEvidence(b, now).isoDay ?? "").localeCompare(recordEvidence(a, now).isoDay ?? "") || a.name.localeCompare(b.name, "uk"))
+    // A phone-confirmed record outranks a source lookup, however fresh the lookup.
+    .sort((a, b) => Number(b.verificationStatus === "verified") - Number(a.verificationStatus === "verified")
+      || (recordEvidence(b, now).isoDay ?? "").localeCompare(recordEvidence(a, now).isoDay ?? "") || a.name.localeCompare(b.name, "uk"))
     .filter(p => { const phone = p.phone!.replace(/[^\d]/g, "").replace(/^380/, "0"); if (phones.has(phone)) return false; phones.add(phone); return true; })
     .slice(0, 2);
 }

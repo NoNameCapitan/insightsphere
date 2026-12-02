@@ -26,13 +26,29 @@ describe("the live catalogue (release invariant)", () => {
   });
 });
 
-describe("open-source desk check of candidates (2026-12-01)", () => {
+describe("open-source desk checks of candidates (2026-12-01/02)", () => {
   const candidates = PLACES.filter((p) => p.verificationStatus === "needs_review");
+  const dotted = (iso: string) => iso.split("-").reverse().join(".");
   it("covers every candidate, keeps them under review and says so on the record", () => {
     for (const place of candidates) {
-      expect(place.openSourceCheck?.checkedAt, place.id).toBe("2026-12-01");
-      expect(place.dataWarning, place.id).toMatch(/01\.12\.2026/);
+      expect(["2026-12-01", "2026-12-02"], place.id).toContain(place.openSourceCheck?.checkedAt);
+      expect(place.dataWarning, place.id).toContain(dotted(place.openSourceCheck!.checkedAt));
       expect(place.verified).toBe(false);
+    }
+  });
+  it("promotes a candidate only to a dated source check, never to a phone check or intake", () => {
+    const promoted = PLACES.filter((p) => p.verificationStatus === "source_checked" && p.openSourceCheck);
+    expect(promoted.length).toBeGreaterThanOrEqual(20);
+    for (const place of promoted) {
+      expect(["confirmed", "corrected"], place.id).toContain(place.openSourceCheck!.outcome);
+      expect(place.lastVerifiedAt, place.id).toBe(place.openSourceCheck!.checkedAt);
+      expect(place.verifiedBy, place.id).toContain("без дзвінка");
+      expect(place.phone, place.id).toBeTruthy();
+      expect(place.openSourceCheck!.sourceUrl, place.id).toMatch(/^https:\/\//);
+      expect(place.verified, place.id).toBe(false);
+      expect(place.emergencyAvailable, place.id).toBe(false);
+      expect(place.phoneConfirmedAt ?? null, place.id).toBeNull();
+      expect(place.dataWarning, place.id).toMatch(/дзвінк|Зателефонуйте|зателефонуйте/);
     }
   });
   it("never keeps a phone or site that belonged to another business", () => {

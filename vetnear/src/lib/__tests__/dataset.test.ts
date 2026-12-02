@@ -86,7 +86,8 @@ describe("dataset invariants — data honesty rules", () => {
 
   it("web-researched candidates are honestly labeled needs_review with a source", () => {
     const candidates = PLACES.filter((p) => p.verificationStatus === "needs_review");
-    expect(candidates.length).toBeGreaterThanOrEqual(30);
+    // 20 candidates graduated to a dated source check on 2026-12-01/02 (dataQuality.test.ts).
+    expect(candidates.length).toBeGreaterThanOrEqual(10);
     for (const p of candidates) {
       expect(p.verified, p.id).toBe(false);
       expect(p.dataSource, p.id).toBe("manual_unverified");

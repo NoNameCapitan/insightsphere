@@ -283,15 +283,43 @@ const OPEN_CHECK = {
   "Кав'ярня & грумерня PUPS&CUPS (Оболонь)": corrected("За адресою публічний каталог показує грумінг із кав'ярнею під іншою назвою. Телефон і сайт належали іншій мережі — їх прибрано.", "https://top20.ua/kyiv/dim-i-pobut/zoomagazini/kievskaya-masterskaya-gruminga-pitomnik.html", { phone: null, website: null, dataWarning: "Телефон і сайт, які були в записі, належали іншій мережі — ми їх прибрали. Назву за цією адресою не підтверджено (01.12.2026); зверніться до закладу на місці або через його сторінки." }),
   "Грумінг А-Вет (Оболонь)": confirmed("Адресу й телефон звірено з офіційною сторінкою грумінгу.", "https://avet.kiev.ua/gruming/"),
 };
+// ── REPEAT DESK CHECK (2026-12-02) ───────────────────────────────────────────
+// Official pages re-read: aldenvet.ua/contacts, zoolux.clinic, lessy.kiev.ua,
+// avet.kiev.ua/gruming. Each address AND the branch's own phone had to appear
+// together on the official page. MasterZoo (403 to automated requests), ArtVet
+// (site down) and the top20.ua directory were unreachable: those records keep
+// their 2026-12-01 result. Still NOT a phone verification (no night intake).
+const RECHECK_AT = "2026-12-02";
+const RECHECK = {
+  "Алден-Вет (Центр, Антоновича)": confirmed("Адресу й прямий телефон філії повторно звірено з офіційним сайтом мережі.", ALDEN_CONTACTS),
+  "Алден-Вет (Солом'янка)": confirmed("Адресу й прямий телефон філії повторно звірено з офіційним сайтом мережі.", ALDEN_CONTACTS),
+  "Алден-Вет (Позняки, Гришка)": confirmed("Адресу (4А) і прямий телефон філії повторно звірено з офіційним сайтом мережі.", ALDEN_CONTACTS),
+  "ВетПро (Голосіїв)": confirmed("Офіційний сайт мережі «Алден-Вет» повторно підтверджує ВетПро на Васильківській, 16 і телефон філії.", ALDEN_CONTACTS),
+  "Алден-Вет (Нивки, Естонська)": notFound("Повторно (02.12.2026): цієї адреси немає в офіційному списку клінік мережі. Філія на Нивках зазначена на вул. Мрії, 30.", ALDEN_CONTACTS),
+  "ВетПро (Позняки, Драгоманова)": notFound("Повторно (02.12.2026): цієї адреси немає в офіційному списку. ВетПро зазначено на Васильківській, 16 та просп. Володимира Івасюка, 6, корп. 6.", ALDEN_CONTACTS),
+  "Алден-Вет (Троєщина, Бальзака)": notFound("Повторно (02.12.2026): цієї адреси немає в офіційному списку клінік мережі. Філія на Троєщині зазначена на вул. Миколи Закревського, 87.", ALDEN_CONTACTS),
+  "Грумерня Алден-Вет (Центр)": unconfirmed("Офіційна сторінка контактів мережі й далі не згадує грумінг за цією адресою (02.12.2026)."),
+  "Зоолюкс (Центр, Дмитрівська)": confirmed("Адресу й телефон контакт-центру повторно звірено з офіційним сайтом мережі.", "https://zoolux.clinic"),
+  "Зоолюкс (Харківський, Ревуцького)": confirmed("Адресу й телефон контакт-центру повторно звірено з офіційним сайтом мережі.", "https://zoolux.clinic"),
+  "Зоолюкс (Оболонь)": confirmed("Адресу й телефон контакт-центру повторно звірено з офіційним сайтом мережі.", "https://zoolux.clinic"),
+  "Лессі (Оболонь)": corrected("Адресу підтверджено на офіційному сайті клініки; сайт тепер вказує для Оболоні номер (099) 371-29-00 — телефон оновлено.", "https://lessy.kiev.ua", { phone: "+380993712900" }),
+  "Грумінг А-Вет (Оболонь)": confirmed("Адресу й телефон повторно звірено з офіційною сторінкою грумінгу.", "https://avet.kiev.ua/gruming/"),
+};
+const latestCheck = (name) => (RECHECK[name] ? { ...RECHECK[name], at: RECHECK_AT } : OPEN_CHECK[name] ? { ...OPEN_CHECK[name], at: OPEN_CHECK_AT } : undefined);
+const displayDay = (iso) => iso.split("-").reverse().join(".");
 const WARN = {
-  confirmed: "Є перевірка відкритого джерела від 01.12.2026; деталі — під «Як перевірено». Дзвінком не підтверджено.",
-  corrected: "Дані уточнено за відкритим джерелом 01.12.2026; дзвінком ще не підтверджено. Перевірте графік перед візитом.",
-  not_found: "Цієї адреси немає в офіційному списку мережі (перевірка 01.12.2026). Зателефонуйте, перш ніж їхати.",
-  unconfirmed: "Не вдалося підтвердити дані у відкритих джерелах (01.12.2026). Зателефонуйте, перш ніж їхати.",
+  confirmed: (at) => `Звірено з відкритим джерелом ${displayDay(at)}; деталі — під «Як перевірено». Дзвінком не підтверджено: перед візитом зателефонуйте.`,
+  corrected: (at) => `Дані уточнено за відкритим джерелом ${displayDay(at)}; дзвінком ще не підтверджено. Перевірте графік перед візитом.`,
+  not_found: (at) => `Цієї адреси немає в офіційному списку мережі (перевірка ${displayDay(at)}). Зателефонуйте, перш ніж їхати.`,
+  unconfirmed: (at) => `Не вдалося підтвердити дані у відкритих джерелах (${displayDay(at)}). Зателефонуйте, перш ніж їхати.`,
 };
 
 const candidates = RAW_CANDIDATES.map(([name, category, district, rawAddress, rawPhone, rawWebsite, lat, lng, rawSourceUrl], i) => {
-  const check = OPEN_CHECK[name];
+  const check = latestCheck(name);
+  // An official page that lists this branch's address and phone: the record is
+  // source-checked on that day. Never a phone check, never night intake.
+  // A correction that had to drop the phone (wrong business) does not qualify.
+  const sourceChecked = Boolean(check && (check.outcome === "confirmed" || check.outcome === "corrected") && check.patch?.phone !== null);
   const patch = check?.patch ?? {};
   const address = patch.address ?? rawAddress;
   const phone = "phone" in patch ? patch.phone : rawPhone;
@@ -333,17 +361,18 @@ const candidates = RAW_CANDIDATES.map(([name, category, district, rawAddress, ra
     updatedAt: `${isAvetPharmacy ? AVET_REVIEWED_AT : CANDIDATES_ADDED_AT}T09:00:00.000Z`,
     // Provenance — honest: unverified, needs review, with the source it came from.
     dataSource: "manual_unverified",
-    verificationStatus: isAvetPharmacy ? "source_checked" : "needs_review",
-    lastVerifiedAt: isAvetPharmacy ? AVET_REVIEWED_AT : null,
-    verifiedBy: isAvetPharmacy ? "VetNear team (official provider website checked; stock not phone-confirmed)" : null,
+    verificationStatus: isAvetPharmacy || sourceChecked ? "source_checked" : "needs_review",
+    lastVerifiedAt: isAvetPharmacy ? AVET_REVIEWED_AT : sourceChecked ? check.at : null,
+    verifiedBy: isAvetPharmacy ? "VetNear team (official provider website checked; stock not phone-confirmed)"
+      : sourceChecked ? "VetNear (офіційне відкрите джерело, без дзвінка)" : null,
     sourceLabel: isAvetPharmacy ? "Офіційна сторінка ветаптеки А-Вет"
-      : check && (check.outcome === "confirmed" || check.outcome === "corrected") ? "Відкрите джерело (звірено 01.12.2026, без дзвінка)"
+      : sourceChecked ? `Відкрите джерело (звірено ${displayDay(check.at)}, без дзвінка)`
       : "Публічні джерела (потребує перевірки)",
     ...(isAvetPharmacy ? { sourceUrl: "https://avet.kiev.ua/vet-apteka-obolon/" } : sourceUrl ? { sourceUrl } : {}),
     dataWarning: isAvetPharmacy
       ? "Офіційний сайт заявляє роботу ветаптеки разом із клінікою 24/7. Перед поїздкою уточніть наявність препарату телефоном."
-      : check ? (check.patch?.dataWarning ?? WARN[check.outcome]) : CANDIDATE_VERIFY_HINT,
-    ...(check && !isAvetPharmacy ? { openSourceCheck: { checkedAt: OPEN_CHECK_AT, outcome: check.outcome, note: check.note, ...(check.sourceUrl ? { sourceUrl: check.sourceUrl } : {}) } } : {}),
+      : check ? (check.patch?.dataWarning ?? WARN[check.outcome](check.at)) : CANDIDATE_VERIFY_HINT,
+    ...(check && !isAvetPharmacy ? { openSourceCheck: { checkedAt: check.at, outcome: check.outcome, note: check.note, ...(check.sourceUrl ? { sourceUrl: check.sourceUrl } : {}) } } : {}),
     ...(isAvetPharmacy ? { autonomousPower: true } : {}),
   };
 });

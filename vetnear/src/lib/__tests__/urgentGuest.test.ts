@@ -25,6 +25,13 @@ describe("перший екран без сценаріїв браузера", (
     const phones=guestContacts({intent:"urgent"}, PLACES, now).map(p=>p.phone);
     expect(new Set(phones).size).toBe(phones.length);
   });
+  it("puts a phone-confirmed clinic before a fresher source-only lookup", () => {
+    const base = PLACES.find(p => p.verificationStatus === "verified" && p.category === "veterinary_clinic" && p.phone)!;
+    const lookup = { ...base, id: "lookup", name: "Аааа", phone: "+380441112233", verificationStatus: "source_checked" as const, lastVerifiedAt: "2026-12-01" };
+    const picked = guestContacts({ intent: "urgent" }, [lookup, base], now);
+    expect(picked[0].id).toBe(base.id);
+    expect(picked.map(p => p.id)).toContain("lookup");
+  });
   it("keeps the offline guest crib sheet useful without hydration, and excludes broken contacts", () => {
     const text=renderToStaticMarkup(createElement(OfflineYourPlaces,{book:[]}));
     expect(text).toContain("Що сказати клініці"); expect(text).not.toContain("Скопіювати шпаргалку");
