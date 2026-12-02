@@ -1,139 +1,204 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- decorative layers, preloaded after the first paint; the LCP image is next/image below. */
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { LivingImg } from "./living/LivingImg";
-import type { FlowParams } from "./living/livingPlate";
+import { GUSTS, HeroPlate, type HeroImages, type HeroState } from "./living/heroPlate";
 import s from "./HeroScene.module.css";
 
-// The home engraving, alive: the wind runs through the dog's coat and the
-// leaves on both banks, the Dnipro drifts and glints, the brass astrolabe swings
-// on its axis, the dog sniffs the wind, the cat gives a slow blink (a cat's
-// sign of trust), both breathe and turn towards the reader's pointer.
-// Fur, water and leaves move inside the lines themselves (LivingImg + the
-// flow masks from scripts/atlas-flow-masks.py), so nothing is redrawn.
-// Built from three layers cut from the original (scripts/atlas-hero-layers.py).
-// The original picture stays underneath: it is the first paint, the fallback
-// without JavaScript, and all that is shown with reduced motion.
+// The home engraving, alive, as one plate in depth (living/heroPlate.ts).
+// The engraving itself is the first paint, the picture without JavaScript or
+// WebGL, and all that is shown with reduced motion. The living plate replaces
+// it only once its first frame is drawn, and that frame is the engraving
+// itself; the life then fades in over a second and a half.
 
-const LAYERS = ["bg", "dial", "animals"] as const;
+const TAU = Math.PI * 2;
+const DEG = Math.PI / 180;
+// Places on the plate (fractions of 1100 × 880).
+const NOSE = { x: 192 / 1100, y: 283 / 880 };
+const CAT = { x: 865 / 1100, y: 545 / 880, rx: 0.13, ry: 0.15 };
 
-// Wind from the west, into the dog's face: the coat streams back and a little up.
-const BG_FLOW: FlowParams = { width: 1100, height: 880, water: { amp: 2.2, flow: 0.16 }, leaves: { amp: 2.3 } };
-const ANIMALS_FLOW: FlowParams = { width: 1100, height: 880, fur: { amp: 4.8, dir: [1, -0.35] }, leaves: { amp: 2.3 } };
+function load(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new window.Image();
+    img.decoding = "async";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
 
-function layerSrc(name: (typeof LAYERS)[number], small: boolean) {
-  return `/atlas/hero/${name}${small ? "-sm" : ""}.webp`;
+async function loadPlates(small: boolean): Promise<HeroImages> {
+  const v = (name: string) => `/atlas/hero/${name}${small ? "-sm" : ""}.webp`;
+  const [bg, dial, animals, fur, scene] = await Promise.all([
+    load(v("bg")), load(v("dial")), load(v("animals")), load(v("flow-fur")), load(v("flow-scene")),
+  ]);
+  return { bg, dial, animals, fur, scene };
+}
+
+/** A soft pulse 0 → 1 → 0 over [start, start + length]. */
+function pulse(t: number, start: number, length: number) {
+  const x = (t - start) / length;
+  return x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x) ** 2;
+}
+
+const smooth = (x: number) => x * x * (3 - 2 * x);
+
+/** Eyelid closure over a blink of the given timing (close, hold, open), in seconds. */
+function blinkCurve(t: number, close: number, hold: number, open: number) {
+  if (t < 0) return 0;
+  if (t < close) return smooth(t / close);
+  if (t < close + hold) return 1;
+  const x = (t - close - hold) / open;
+  return x >= 1 ? 0 : 1 - smooth(x);
 }
 
 export function HeroScene() {
   const stage = useRef<HTMLDivElement>(null);
-  const [small, setSmall] = useState(false);
-  const [ready, setReady] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [live, setLive] = useState(false);
 
-  // Load the layers only when motion is welcome, after the first paint.
   useEffect(() => {
+    const el = stage.current, cv = canvas.current;
+    if (!el || !cv) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const isSmall = window.matchMedia("(max-width: 699px)").matches;
-    let cancelled = false;
-    const load = () => Promise.all(LAYERS.map((name) => new Promise<void>((resolve, reject) => {
-      const img = new window.Image();
-      img.onload = () => resolve();
-      img.onerror = reject;
-      img.src = layerSrc(name, isSmall);
-    })));
-    const start = () => load().then(() => { if (!cancelled) { setSmall(isSmall); setReady(true); } }).catch(() => {});
-    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
-    if (idle) idle(start); else window.setTimeout(start, 200);
-    return () => { cancelled = true; };
+    const host = (el.closest("a") ?? el) as HTMLElement;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    let plate: HeroPlate | null = null;
+    let disposed = false, frame = 0, visible = false, started = 0, last = 0;
+
+    // Motion state, integrated per frame.
+    const tilt = { x: 0, y: 0, vx: 0, vy: 0 };
+    // fx, fy: the pointer in the visible frame (for the tilt); x, y: on the plate.
+    const pointer = { inside: false, fx: 0.5, fy: 0.5, x: 0.5, y: 0.5, pt: 0, vx: 0, vy: 0, lastGust: 0, overCatSince: 0 };
+    const gusts = new Float32Array(GUSTS * 4);
+    const gustLife = new Float32Array(GUSTS);
+    const gustBorn = new Float64Array(GUSTS).fill(-1e9);
+    let gustNext = 0;
+    let sniffAt = 3.2, blinkAt = 4.5, blinkSlow = false, slowCooldown = 0;
+    const state: HeroState = { time: 0, live: 0, tilt: [0, 0], breath: 0, sniff: 0, blink: 0, dial: 0, gusts, gustLife };
+
+    const step = (now: number) => {
+      if (!plate) return;
+      const t = now / 1000;
+      const dt = last ? Math.min(0.05, t - last) : 1 / 60;
+      last = t;
+      if (!started) started = t;
+      const age = t - started;
+      state.time = t;
+      state.live = smooth(Math.min(1, age / 1.6));
+
+      // Tilt: a spring towards the pointer; without one, a slow drift of its own.
+      // Scrolling past lifts the animals off the city a little more.
+      const rect = host.getBoundingClientRect();
+      const scroll = Math.max(0, Math.min(1, -rect.top / Math.max(rect.height, 1)));
+      const tx = pointer.inside ? (pointer.fx - 0.5) * 2 : Math.sin(t * 0.37) * 0.32;
+      const ty = (pointer.inside ? (pointer.fy - 0.5) * 2 : Math.sin(t * 0.23 + 1) * 0.22) + scroll * 0.9;
+      tilt.vx += (42 * (tx - tilt.x) - 12 * tilt.vx) * dt; tilt.x += tilt.vx * dt;
+      tilt.vy += (42 * (ty - tilt.y) - 12 * tilt.vy) * dt; tilt.y += tilt.vy * dt;
+      state.tilt[0] = tilt.x; state.tilt[1] = tilt.y;
+
+      state.breath = 0.5 - 0.5 * Math.cos((TAU * t) / 5.6);
+      state.dial = 1.8 * DEG * Math.sin((TAU * t) / 22) + tilt.x * 1.2 * DEG;
+
+      // The dog sniffs now and then, and more often when the pointer is near its nose.
+      const nearNose = pointer.inside && Math.hypot((pointer.x - NOSE.x) * 1.25, pointer.y - NOSE.y) < 0.16;
+      if (age > sniffAt + 1.1) sniffAt = age + (nearNose ? 0.9 + Math.random() * 0.8 : 5.5 + Math.random() * 4);
+      state.sniff = pulse(age, sniffAt, 0.34) + 0.8 * pulse(age, sniffAt + 0.42, 0.3);
+
+      // The cat blinks; rest the pointer on it and it gives a slow blink (trust).
+      const overCat = pointer.inside && ((pointer.x - CAT.x) / CAT.rx) ** 2 + ((pointer.y - CAT.y) / CAT.ry) ** 2 < 1;
+      if (!overCat) pointer.overCatSince = 0; else if (!pointer.overCatSince) pointer.overCatSince = age;
+      const blinkLength = blinkSlow ? 1.5 : 0.42;
+      if (age > blinkAt + blinkLength) {
+        blinkSlow = false;
+        blinkAt = age + 3.5 + Math.random() * 4.5;
+      }
+      if (overCat && age - pointer.overCatSince > 1.1 && age > slowCooldown && (age < blinkAt || age > blinkAt + blinkLength)) {
+        blinkSlow = true; blinkAt = age; slowCooldown = age + 6;
+      }
+      state.blink = blinkSlow ? blinkCurve(age - blinkAt, 0.5, 0.38, 0.62) : blinkCurve(age - blinkAt, 0.12, 0.06, 0.24);
+
+      // Breezes left by the pointer fade over a second.
+      for (let i = 0; i < GUSTS; i++) gustLife[i] = Math.exp(-(t - gustBorn[i]) / 0.9);
+
+      plate.render(state);
+      frame = requestAnimationFrame(step);
+    };
+
+    const run = () => { if (plate && !frame && visible && !document.hidden) { last = 0; frame = requestAnimationFrame(step); } };
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+
+    const onMove = (event: PointerEvent) => {
+      if (!finePointer || event.pointerType === "touch") return;
+      const r = el.getBoundingClientRect(), hr = host.getBoundingClientRect();
+      const now = performance.now() / 1000;
+      const x = (event.clientX - r.left) / r.width, y = (event.clientY - r.top) / r.height;
+      if (pointer.pt) {
+        const dt = Math.max(now - pointer.pt, 1 / 240);
+        pointer.vx = pointer.vx * 0.6 + ((x - pointer.x) / dt) * 0.4;
+        pointer.vy = pointer.vy * 0.6 + ((y - pointer.y) / dt) * 0.4;
+      }
+      pointer.x = x; pointer.y = y; pointer.pt = now; pointer.inside = true;
+      pointer.fx = Math.min(1, Math.max(0, (event.clientX - hr.left) / hr.width));
+      pointer.fy = Math.min(1, Math.max(0, (event.clientY - hr.top) / hr.height));
+      // A moving pointer leaves a breeze in the fur, in the direction it moved.
+      const speed = Math.hypot(pointer.vx, pointer.vy);
+      if (speed > 0.08 && now - pointer.lastGust > 0.07) {
+        pointer.lastGust = now;
+        const k = Math.min(1.6, speed * 0.7) / speed;
+        const i = gustNext; gustNext = (gustNext + 1) % GUSTS;
+        gusts.set([x, y, pointer.vx * k, pointer.vy * k], i * 4);
+        gustBorn[i] = now;
+      }
+    };
+    const onLeave = () => { pointer.inside = false; pointer.pt = 0; pointer.vx = 0; pointer.vy = 0; };
+    const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) run(); else stop(); });
+    const onVisibility = () => (document.hidden ? stop() : run());
+    const resize = new ResizeObserver(() => plate?.resize(el.clientWidth));
+    const lost = (event: Event) => { event.preventDefault(); stop(); plate = null; setLive(false); };
+
+    const start = () => {
+      if (disposed) return;
+      const small = window.matchMedia("(max-width: 699px)").matches;
+      loadPlates(small).then((images) => {
+        if (disposed) return;
+        try { plate = new HeroPlate(cv, images); } catch { return; }
+        plate.resize(el.clientWidth);
+        plate.render(state); // live = 0: the engraving, exactly
+        setLive(true);
+        seen.observe(el);
+        resize.observe(el);
+        host.addEventListener("pointermove", onMove);
+        host.addEventListener("pointerleave", onLeave);
+        document.addEventListener("visibilitychange", onVisibility);
+        cv.addEventListener("webglcontextlost", lost);
+      }).catch(() => {});
+    };
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (idle) idle(start, { timeout: 1200 }); else window.setTimeout(start, 200);
+
+    return () => {
+      disposed = true;
+      stop();
+      seen.disconnect(); resize.disconnect();
+      host.removeEventListener("pointermove", onMove);
+      host.removeEventListener("pointerleave", onLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
+      cv.removeEventListener("webglcontextlost", lost);
+      plate?.dispose();
+      plate = null;
+    };
   }, []);
 
-  // Pointer parallax (fine pointers) and pausing while off screen.
-  useEffect(() => {
-    const el = stage.current;
-    if (!ready || !el) return;
-    const host = el.closest("a") ?? el;
-    let frame = 0;
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      const rect = host.getBoundingClientRect();
-      const mx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      const my = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        el.style.setProperty("--mx", mx.toFixed(3));
-        el.style.setProperty("--my", my.toFixed(3));
-      });
-    };
-    const onLeave = () => { el.style.setProperty("--mx", "0"); el.style.setProperty("--my", "0"); };
-    host.addEventListener("pointermove", onMove as EventListener);
-    host.addEventListener("pointerleave", onLeave);
-    const observer = new IntersectionObserver(([entry]) => { el.dataset.active = entry.isIntersecting ? "true" : "false"; });
-    observer.observe(el);
-    return () => {
-      cancelAnimationFrame(frame);
-      host.removeEventListener("pointermove", onMove as EventListener);
-      host.removeEventListener("pointerleave", onLeave);
-      observer.disconnect();
-    };
-  }, [ready]);
-
   return (
-    <div ref={stage} className={s.stage} data-ready={ready ? "true" : "false"} data-active="true">
+    <div ref={stage} className={s.stage} data-live={live ? "true" : "false"}>
       <picture className={s.base}>
         <source media="(max-width: 699px)" srcSet="/atlas/kyiv-companions-sm.webp" />
         <Image src="/atlas/kyiv-companions.webp" width={1040} height={832} alt="" loading="eager" fetchPriority="high" unoptimized />
       </picture>
-      {ready && (
-        <div className={s.scene} aria-hidden="true">
-          <div className={`${s.layer} ${s.bgLayer}`}>
-            <div className={s.drift}>
-              <LivingImg src={layerSrc("bg", small)} flow="/atlas/hero/flow-bg.webp" params={BG_FLOW} />
-              <div className={s.river}><span /><span /><span /><span /></div>
-            </div>
-          </div>
-          <div className={s.glow} />
-          <div className={`${s.layer} ${s.dialLayer}`}><img src={layerSrc("dial", small)} alt="" /></div>
-          <div className={s.motes}>{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div>
-          <div className={`${s.layer} ${s.animalsLayer}`}>
-            <div className={s.depth}>
-              <div className={s.breath}>
-                <LivingImg src={layerSrc("animals", small)} flow="/atlas/hero/flow-animals.webp" params={ANIMALS_FLOW} />
-                <div className={s.nose} style={{ backgroundImage: `url(${layerSrc("animals", small)})` }} />
-                <svg className={s.lids} viewBox="0 0 1100 880" preserveAspectRatio="none">
-                  <defs>
-                    <clipPath id="hero-eye-left"><ellipse cx="799" cy="510" rx="31" ry="18" /></clipPath>
-                    <clipPath id="hero-eye-right"><ellipse cx="931" cy="482" rx="27" ry="20" transform="rotate(-12 931 482)" /></clipPath>
-                    <linearGradient id="hero-lid-fur" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#d9bd7f" />
-                      <stop offset="0.55" stopColor="#efd9a3" />
-                      <stop offset="1" stopColor="#f5e4b3" />
-                    </linearGradient>
-                    <pattern id="hero-lid-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
-                      <path d="M0 2.5h5" stroke="#3c5a3c" strokeWidth="0.8" strokeOpacity="0.45" />
-                    </pattern>
-                  </defs>
-                  <g clipPath="url(#hero-eye-left)">
-                    <g className={s.lid}>
-                      <rect x="766" y="490" width="66" height="40" fill="url(#hero-lid-fur)" />
-                      <rect x="766" y="490" width="66" height="26" fill="url(#hero-lid-hatch)" />
-                      <path d="M768 523 Q799 533 830 521" />
-                    </g>
-                  </g>
-                  <g clipPath="url(#hero-eye-right)">
-                    <g className={s.lid}>
-                      <rect x="902" y="460" width="58" height="46" fill="url(#hero-lid-fur)" />
-                      <rect x="902" y="460" width="58" height="28" fill="url(#hero-lid-hatch)" />
-                      <path d="M904 496 Q931 507 958 491" />
-                    </g>
-                  </g>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <canvas ref={canvas} className={s.plate} aria-hidden="true" />
+      <div className={s.glow} aria-hidden="true" />
+      <div className={s.motes} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div>
     </div>
   );
 }

@@ -4,11 +4,8 @@
 .icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .icon > span, .icon i { position: absolute; display: block; pointer-events: none; }
 
-/* Pharmacy: the capsule is its own piece; the bottle keeps a hole where it lay. */
-.icon[data-icon="pharmacy"] .base {
-  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 52% 82%, 74% 72.5%, 85% 75.5%, 84.5% 87%, 61% 93.5%, 52.5% 90.5%, 52% 82%);
-}
-.capsule { clip-path: polygon(52% 82%, 74% 72.5%, 85% 75.5%, 84.5% 87%, 61% 93.5%, 52.5% 90.5%); transform-origin: 68% 82.5%; }
+/* Pharmacy: the capsule is its own piece; the bottle is whole behind it. */
+.capsule { transform-origin: 68% 82.5%; }
 .glint {
   left: 17%; top: 22%; width: 34%; height: 64%; overflow: hidden; border-radius: 22% 22% 12% 12%;
   mix-blend-mode: screen; opacity: 0;
@@ -18,12 +15,10 @@
 
 /* Store: two handfuls of kibble from the top of the bowl. */
 .kibble { transform-origin: 66% 70%; }
-.kibbleA { clip-path: inset(58% 34% 29% 45%); }
-.kibbleB { clip-path: inset(58% 12% 29% 64%); }
+
 
 /* Grooming: the upper-left blade swings on the screw; the rest stays put. */
-.icon[data-icon="grooming"] .base { clip-path: polygon(47% 0, 100% 0, 100% 100%, 0 100%, 0 45%, 47% 45%); }
-.blade { clip-path: polygon(0 0, 47% 0, 47% 45%, 0 45%); transform-origin: 47% 45%; }
+.blade { transform-origin: 47% 45%; }
 .snips { inset: 0; }
 .snips i { width: 1.6%; height: 7%; border-radius: 1px; background: #5b3c12; opacity: 0; left: 50%; top: 24%; }
 .snips i:nth-child(2) { left: 55%; top: 20%; height: 5.5%; }
@@ -45,13 +40,13 @@
 .zz { inset: 0; }
 .zz i {
   left: 40%; top: 30%; font-style: italic; font-weight: 700; line-height: 1; opacity: 0;
-  font-family: var(--font-atlas-display); font-size: 24cqi; color: var(--atlas-ink, #142f28);
+  font-family: var(--font-atlas-display); font-size: 21cqi; color: var(--atlas-ink, #142f28);
   text-shadow: 0 0 2px rgb(255 248 228 / .9);
 }
-.zz i:nth-child(2) { font-size: 19cqi; }
-.zz i:nth-child(3) { font-size: 15cqi; }
+.zz i:nth-child(2) { left: 52%; top: 20%; font-size: 18cqi; }
+.zz i:nth-child(3) { left: 62%; top: 11%; font-size: 13cqi; }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .icon[data-play] .cross { animation: cross-beat 1.4s ease-out both; }
   .icon[data-play] .capsule { animation: capsule-roll 1.6s cubic-bezier(.45, 0, .2, 1) both; }
   .icon[data-play] .glint { animation: glass-glint 1.2s ease-in-out .15s both; }
@@ -110,5 +105,5 @@
   0% { opacity: 0; transform: translate(0, 0) scale(.7); }
   25% { opacity: 1; }
   70% { opacity: .85; }
-  100% { opacity: 0; transform: translate(110%, -150%) scale(1.1) rotate(-8deg); }
+  100% { opacity: 0; transform: translate(45%, -70%) scale(1.08) rotate(-8deg); }
 }

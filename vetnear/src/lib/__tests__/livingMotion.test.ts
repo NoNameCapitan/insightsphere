@@ -1,11 +1,13 @@
-// 1.49 motion: living engravings, the hand meeting the paw, service icons that
-// act out their trade, and a relief map that leans towards the district in focus.
+// Motion since 1.49: the home engraving as one living plate in depth (1.50),
+// the hand meeting the paw, service icons that act out their trade, and a
+// relief map that leans towards the district in focus.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HandAndPaw } from "@/components/HandAndPaw";
+import { HeroScene } from "@/components/HeroScene";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { cameraMatrix, worldOf } from "@/components/relief/reliefScene";
 import { DISTRICT_SHAPES, KYIV_MAP_VIEWBOX } from "@/lib/geo/kyivDistrictShapes";
@@ -26,26 +28,49 @@ function webpSize(file: string): [number, number] {
 }
 
 describe("living engravings", () => {
-  it("ship a flow mask registered with each moving engraving", () => {
-    expect(webpSize("public/atlas/hero/flow-bg.webp")).toEqual([550, 440]);
-    expect(webpSize("public/atlas/hero/flow-animals.webp")).toEqual([550, 440]);
+  it("ship clean plates and flow maps registered with the engraving", () => {
+    for (const plate of ["bg", "dial", "animals"]) {
+      expect(webpSize(`public/atlas/hero/${plate}.webp`), plate).toEqual([1100, 880]);
+      expect(webpSize(`public/atlas/hero/${plate}-sm.webp`), plate).toEqual([620, 496]);
+    }
+    for (const flow of ["flow-fur", "flow-scene"]) {
+      expect(webpSize(`public/atlas/hero/${flow}.webp`), flow).toEqual([550, 440]);
+      expect(webpSize(`public/atlas/hero/${flow}-sm.webp`), flow).toEqual([275, 220]);
+    }
     expect(webpSize("public/atlas/care-hands-flow.webp")).toEqual([385, 152]);
-    for (const layer of ["hand", "paw", "fingers"]) expect(webpSize(`public/atlas/care-hands-${layer}.webp`), layer).toEqual([770, 305]);
+    for (const layer of ["hand", "shadow", "paw", "fingers"]) expect(webpSize(`public/atlas/care-hands-${layer}.webp`), layer).toEqual([770, 305]);
+    for (const part of ["pharmacy-base", "pharmacy-capsule", "grooming-base", "grooming-blade", "store-kibble-a", "store-kibble-b"]) {
+      expect(webpSize(`public/atlas/service-${part}.webp`), part).toEqual([240, 240]);
+    }
+  });
+
+  it("paint the engraving itself first, and move nothing at rest", () => {
+    const html = renderToStaticMarkup(createElement(HeroScene));
+    expect(html).toContain("kyiv-companions.webp");
+    expect(html).toContain('data-live="false"');
+    const shader = read("src/components/living/heroPlate.ts");
+    // Every displacement is scaled by uLive, so the first frame is the picture.
+    for (const term of ["* uLive / SIZE", "uDialAngle * uLive", "uBreath * uLive", "FUR_PX * uLive", "uSniff * uLive"]) expect(shader, term).toContain(term);
+    expect(shader).toMatch(/depthShift\(float depth\) \{ return uTilt \* \(depth - 0\.6\) \* DEPTH_PX \/ SIZE \* uLive; \}/);
   });
 
   it("stay still for reduced motion and keep the plain picture until a frame is drawn", () => {
     const living = read("src/components/living/LivingImg.tsx");
     expect(living).toContain('matchMedia("(prefers-reduced-motion: reduce)")');
+    const hero = read("src/components/HeroScene.tsx");
+    expect(hero).toContain('matchMedia("(prefers-reduced-motion: reduce)")');
+    expect(hero).toContain("IntersectionObserver");
+    expect(read("src/components/HeroScene.module.css")).toMatch(/\.plate \{ visibility: hidden; \}/);
     expect(living).toContain("IntersectionObserver");
     expect(read("src/app/motion.css")).toMatch(/canvas\[data-living="idle"\] \{ visibility: hidden; \}/);
   });
 });
 
 describe("the hand meets the paw", () => {
-  it("is drawn from three registered layers and waits on the server", () => {
+  it("is drawn from four registered layers and waits on the server", () => {
     const html = renderToStaticMarkup(createElement(HandAndPaw));
     expect(html).toContain('data-meet="waiting"');
-    for (const layer of ["hand", "paw", "fingers"]) expect(html).toContain(`care-hands-${layer}.webp`);
+    for (const layer of ["hand", "shadow", "paw", "fingers"]) expect(html).toContain(`care-hands-${layer}.webp`);
   });
 
   it("shows them together without scripts or with reduced motion", () => {
