@@ -117,7 +117,7 @@
   height: 100%; padding: .9rem .85rem 1rem;
 }
 .serviceIcon { grid-area: spot; width: 3.85rem; height: 3.85rem; object-fit: contain; }
-.service > span { grid-area: copy; }
+.service > span:not(.serviceIcon) { grid-area: copy; }
 .service strong { display: block; font-weight: 750; font-size: clamp(.9rem, 1.42vw, 1.16rem); line-height: 1.35; }
 .service small { display: block; margin-top: .32rem; color: var(--secondary); font-size: .78rem; font-variant-numeric: tabular-nums; }
 .service > svg { grid-area: arrow; width: .9rem; height: .9rem; margin-top: .22rem; }

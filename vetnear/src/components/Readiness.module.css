@@ -23,24 +23,51 @@
 }
 .print { position: relative; display: block; width: 37%; aspect-ratio: 770 / 305; } /* transparent engraving (care-hands-cut): no plate edge on the panel */
 .half { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Cut along the palm: the hand on the left, the paw with the fingers under it on the right. */
-.hand { clip-path: inset(0 61% 0 0); }
-.paw { clip-path: inset(0 0 0 39%); }
-.warmth { position: absolute; inset: -20% 10% -20% 20%; border-radius: 50%; background: radial-gradient(closest-side, rgb(237 196 105 / .5), transparent); opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .hand, .paw, .warmth { animation-timeline: view(); animation-range: entry 10% cover 45%; animation-fill-mode: both; animation-timing-function: cubic-bezier(.22,1,.36,1); }
-    .hand { animation-name: hand-reach; transform-origin: 0 70%; }
-    .paw { animation-name: paw-reach; transform-origin: 100% 20%; }
-    .warmth { animation-name: warmth-in; }
+.pawImg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Three registered layers: hand (palm filled in under the paw), paw, and the
+   fingers that close over it. The fingers travel with the hand. */
+.hand { transform-origin: 0 72%; }
+.paw { transform-origin: 100% 18%; }
+.fingers { transform-origin: 61% 66%; } /* the knuckles, where the fingers bend */
+.warmth { position: absolute; inset: -20% 10% -20% 20%; border-radius: 50%; background: radial-gradient(closest-side, rgb(237 196 105 / .5), transparent); }
+
+/* The meeting. Server HTML waits apart; without scripts, or with reduced
+   motion, the two are simply together (the final pose is the default). */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .print[data-meet="waiting"] .hand { transform: translate(-20%, 9%) rotate(-7deg); opacity: 0; }
+  .print[data-meet="waiting"] .paw { transform: translate(17%, -17%) rotate(9deg); opacity: 0; }
+  .print[data-meet="waiting"] .warmth { opacity: 0; }
+  .print[data-meet="met"] .hand {
+    /* A slow reach: the arm lifts first, then the open palm glides in and slows to a stop. */
+    animation: hand-reach 3.2s cubic-bezier(.32, 0, .16, 1) both;
   }
-  /* Held: a slow heartbeat, lub-dub, then rest. */
-  .print { animation: hold 4.8s ease-in-out 1.2s infinite; }
+  .print[data-meet="met"] .paw {
+    /* The paw answers a beat later, comes down into the palm, presses lightly, rests;
+       then, every few breaths, it leans into the palm and the fingers close round it. */
+    animation: paw-reach 2.9s cubic-bezier(.3, 0, .18, 1) .9s both, paw-nuzzle 8s ease-in-out 4s infinite;
+  }
+  .print[data-meet="met"] .fingers { animation: fingers-close 8s ease-in-out 4s infinite; }
+  /* Held: the pair sways together, slowly; the paw's fur keeps stirring on its own. */
+  .print[data-meet="met"] { transform-origin: 30% 75%; animation: held 8s ease-in-out 4s infinite; }
+  .print[data-meet="met"] .warmth { animation: warmth-in 1.8s ease-out 3s both, warmth-breathe 7s ease-in-out 4.8s infinite; }
 }
-@keyframes hand-reach { from { transform: translateX(-16%) rotate(-5deg); opacity: .2; } to { transform: none; opacity: 1; } }
-@keyframes paw-reach { from { transform: translateX(18%) translateY(-6%) rotate(6deg); opacity: .2; } to { transform: none; opacity: 1; } }
-@keyframes hold { 0%, 30%, 100% { scale: 1; } 8% { scale: 1.028; } 14% { scale: 1.004; } 20% { scale: 1.018; } }
-@keyframes warmth-in { 0%, 60% { opacity: 0; scale: .6; } 100% { opacity: 1; scale: 1; } }
+@keyframes hand-reach {
+  0% { transform: translate(-20%, 9%) rotate(-7deg); opacity: 0; }
+  22% { opacity: 1; }
+  55% { transform: translate(-5%, 2.5%) rotate(-2deg); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes paw-reach {
+  0% { transform: translate(17%, -17%) rotate(9deg); opacity: 0; }
+  20% { opacity: 1; }
+  72% { transform: translate(-.9%, 1.3%) rotate(-.8deg); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes paw-nuzzle { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: -.7% .6%; rotate: -.6deg; } }
+@keyframes fingers-close { 0%, 100% { rotate: 0deg; } 50% { rotate: -1.6deg; } }
+@keyframes held { 0%, 100% { rotate: 0deg; translate: 0 0; } 50% { rotate: -1.5deg; translate: 0 -3%; } }
+@keyframes warmth-in { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@keyframes warmth-breathe { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: .72; scale: 1.06; } }
 .list { align-self: center; }
 .list li { border-top: 1px solid #758576; }
 .list li:last-child { border-bottom: 1px solid #758576; }

@@ -1,0 +1,114 @@
+/* Service engravings that act out their trade. Coordinates are percentages of
+   the 240×240 engraving, so every clipped part stays in register. */
+.icon { position: relative; display: block; container-type: inline-size; }
+.icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.icon > span, .icon i { position: absolute; display: block; pointer-events: none; }
+
+/* Pharmacy: the capsule is its own piece; the bottle keeps a hole where it lay. */
+.icon[data-icon="pharmacy"] .base {
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 52% 82%, 74% 72.5%, 85% 75.5%, 84.5% 87%, 61% 93.5%, 52.5% 90.5%, 52% 82%);
+}
+.capsule { clip-path: polygon(52% 82%, 74% 72.5%, 85% 75.5%, 84.5% 87%, 61% 93.5%, 52.5% 90.5%); transform-origin: 68% 82.5%; }
+.glint {
+  left: 17%; top: 22%; width: 34%; height: 64%; overflow: hidden; border-radius: 22% 22% 12% 12%;
+  mix-blend-mode: screen; opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 246 210 / .85) 48%, transparent 60%) no-repeat;
+  background-size: 260% 100%; background-position: 130% 0;
+}
+
+/* Store: two handfuls of kibble from the top of the bowl. */
+.kibble { transform-origin: 66% 70%; }
+.kibbleA { clip-path: inset(58% 34% 29% 45%); }
+.kibbleB { clip-path: inset(58% 12% 29% 64%); }
+
+/* Grooming: the upper-left blade swings on the screw; the rest stays put. */
+.icon[data-icon="grooming"] .base { clip-path: polygon(47% 0, 100% 0, 100% 100%, 0 100%, 0 45%, 47% 45%); }
+.blade { clip-path: polygon(0 0, 47% 0, 47% 45%, 0 45%); transform-origin: 47% 45%; }
+.snips { inset: 0; }
+.snips i { width: 1.6%; height: 7%; border-radius: 1px; background: #5b3c12; opacity: 0; left: 50%; top: 24%; }
+.snips i:nth-child(2) { left: 55%; top: 20%; height: 5.5%; }
+.snips i:nth-child(3) { left: 46%; top: 27%; height: 6%; }
+
+/* Clinic: a glow behind the white cross. */
+.cross {
+  left: 47.5%; top: 33.5%; width: 24%; height: 24%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgb(255 255 240 / .95), rgb(255 236 170 / .55) 45%, transparent);
+  mix-blend-mode: screen;
+}
+
+/* Kennel: lamplight in the doorway and a sleeper's z's. */
+.lamp {
+  left: 21%; top: 40%; width: 31%; height: 36%; border-radius: 45% 45% 20% 20%; opacity: 0;
+  background: radial-gradient(closest-side, rgb(255 214 120 / .95), rgb(255 190 90 / .45) 55%, transparent);
+  mix-blend-mode: screen;
+}
+.zz { inset: 0; }
+.zz i {
+  left: 40%; top: 30%; font-style: italic; font-weight: 700; line-height: 1; opacity: 0;
+  font-family: var(--font-atlas-display); font-size: 24cqi; color: var(--atlas-ink, #142f28);
+  text-shadow: 0 0 2px rgb(255 248 228 / .9);
+}
+.zz i:nth-child(2) { font-size: 19cqi; }
+.zz i:nth-child(3) { font-size: 15cqi; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon[data-play] .cross { animation: cross-beat 1.4s ease-out both; }
+  .icon[data-play] .capsule { animation: capsule-roll 1.6s cubic-bezier(.45, 0, .2, 1) both; }
+  .icon[data-play] .glint { animation: glass-glint 1.2s ease-in-out .15s both; }
+  .icon[data-play] .kibbleA { animation: kibble-hop .62s cubic-bezier(.3, 0, .3, 1) .08s 2 both; }
+  .icon[data-play] .kibbleB { animation: kibble-hop .62s cubic-bezier(.3, 0, .3, 1) .3s 2 both; }
+  .icon[data-play] .blade { animation: blade-snip 1.25s ease-in-out both; }
+  .icon[data-play] .snips i { animation: snip-fall 1s ease-in .32s both; }
+  .icon[data-play] .snips i:nth-child(2) { animation-delay: .7s; }
+  .icon[data-play] .snips i:nth-child(3) { animation-delay: .5s; animation-duration: .9s; }
+  .icon[data-play] .lamp { animation: lamp-warm 2.3s ease-in-out both; }
+  .icon[data-play] .zz i { animation: doze 1.8s ease-out .35s both; }
+  .icon[data-play] .zz i:nth-child(2) { animation-delay: .7s; }
+  .icon[data-play] .zz i:nth-child(3) { animation-delay: 1.05s; }
+}
+
+@keyframes cross-beat {
+  0% { opacity: 0; transform: scale(.6); }
+  14% { opacity: 1; transform: scale(1.12); }
+  28% { opacity: .35; transform: scale(.92); }
+  42% { opacity: .9; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes capsule-roll {
+  0%, 100% { transform: none; }
+  45% { transform: translate(8%, 1.2%) rotate(22deg); }
+  62% { transform: translate(7%, 1%) rotate(18deg); }
+}
+@keyframes glass-glint {
+  from { opacity: 0; background-position: 130% 0; }
+  30% { opacity: 1; }
+  to { opacity: 0; background-position: -30% 0; }
+}
+@keyframes kibble-hop {
+  0%, 100% { transform: none; }
+  45% { transform: translateY(-11%) rotate(-4deg); }
+  70% { transform: translateY(-2%); }
+}
+@keyframes blade-snip {
+  0%, 100% { transform: none; }
+  18% { transform: rotate(10deg); }
+  34% { transform: rotate(-2deg); }
+  56% { transform: rotate(10deg); }
+  74% { transform: rotate(-1deg); }
+}
+@keyframes snip-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  15% { opacity: .9; }
+  100% { opacity: 0; transform: translate(6%, 520%) rotate(70deg); }
+}
+@keyframes lamp-warm {
+  0%, 100% { opacity: 0; }
+  30%, 70% { opacity: 1; }
+  50% { opacity: .82; }
+}
+@keyframes doze {
+  0% { opacity: 0; transform: translate(0, 0) scale(.7); }
+  25% { opacity: 1; }
+  70% { opacity: .85; }
+  100% { opacity: 0; transform: translate(110%, -150%) scale(1.1) rotate(-8deg); }
+}

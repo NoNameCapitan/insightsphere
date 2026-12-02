@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { HandAndPaw } from "./HandAndPaw";
 import styles from "./Readiness.module.css";
 
 const scenarios = [
@@ -14,15 +14,7 @@ export function EmergencyReadinessRail() {
       <div className={styles.panel} data-reveal="plate">
         <div className={styles.spread}>
           <h2 id="readiness-title">Безпека у місті</h2>
-          {/* A hand and a paw meeting: the hand comes from the left, the paw from the right,
-              and once together they hold on with a slow, steady pulse. */}
-          <div className={styles.print} aria-hidden="true">
-            <span className={styles.warmth} />
-            <Image src="/atlas/care-hands-cut.webp" width={770} height={305} sizes="(min-width: 780px) 340px, 165px"
-              alt="" className={`${styles.half} ${styles.hand}`} unoptimized />
-            <Image src="/atlas/care-hands-cut.webp" width={770} height={305} sizes="(min-width: 780px) 340px, 165px"
-              alt="" className={`${styles.half} ${styles.paw}`} unoptimized />
-          </div>
+          <HandAndPaw />
         </div>
         <ul className={styles.list} data-reveal-stagger>
           {scenarios.map(({ title, detail, href }) => (

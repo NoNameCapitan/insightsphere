@@ -8,7 +8,7 @@ import { DISTRICT_SHAPES, KYIV_MAP_VIEWBOX } from "@/lib/geo/kyivDistrictShapes"
 import { buildKyivRelief, RELIEF_DISTRICTS } from "@/lib/geo/kyivRelief";
 import { ALL_DISTRICTS, DISTRICT_LABELS } from "@/lib/labels";
 import type { KyivDistrict } from "@/lib/types";
-import { ReliefScene, type Palette, type View } from "./relief/reliefScene";
+import { ReliefScene, worldOf, type Palette, type View } from "./relief/reliefScene";
 import styles from "./KyivRelief.module.css";
 
 const REST = { yaw: -0.2, pitch: 0.93 };
@@ -18,6 +18,14 @@ const PITCH_RANGE: [number, number] = [0.62, 1.22];
 const shortName = (d: KyivDistrict) => DISTRICT_LABELS[d].replace(" район", "");
 // Quartic ease-out: confident start, long settle — the plate lands, it does not snap.
 const ease = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(1 - t, 4));
+// Pointing at a district brings the camera a little closer to it, after a
+// short dwell so a pointer crossing the map does not drag the camera along.
+const FOCUS_ZOOM = 1.22;
+const FOCUS_PULL = 0.42;
+const FOCUS_DWELL = 140;
+const RELEASE_DWELL = 320;
+/** Exponential approach: frame-rate independent, never overshoots. */
+const approach = (from: number, to: number, dt: number, tau: number) => from + (to - from) * (1 - Math.exp(-dt / tau));
 
 function placesWord(n: number): string {
   const d = n % 10, h = n % 100;
@@ -63,8 +71,23 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
   const [mode, setMode] = useState<"print" | "relief" | "fallback">("print");
   const [hovered, setHovered] = useState<KyivDistrict | null>(null);
   const [turned, setTurned] = useState(false);
+  const startLoopRef = useRef<() => void>(() => {});
   const hoveredRef = useRef<KyivDistrict | null>(null);
   const countsRef = useRef<Record<KyivDistrict, number>>({} as Record<KyivDistrict, number>);
+  // Living plate: the camera's focus and zoom glide towards their targets,
+  // and an idle sway that fades out while the reader is turning the plate.
+  const focusRef = useRef({ fx: 0, fz: 0, zoom: 1 });
+  const focusTargetRef = useRef({ fx: 0, fz: 0, zoom: 1 });
+  const swayRef = useRef(0);
+  const timeRef = useRef(0);
+  const loopingRef = useRef(false);
+  const renderedRef = useRef<View>({ ...FLAT, lift: 0, width: 1, height: 1 });
+  const sizeRef = useRef({ width: 1, height: 1 });
+  const platesRef = useRef(new Map<KyivDistrict, { w: number; h: number }>());
+  // Where the mouse rests. When the camera settles with nothing under it, look
+  // once more (the plate moved, not the mouse); never twice without a move,
+  // so the camera can never chase the pointer back and forth.
+  const pointerRef = useRef({ x: 0, y: 0, inside: false, looked: false });
 
   const counts = useMemo(() => {
     const map = {} as Record<KyivDistrict, number>;
@@ -77,8 +100,16 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
   const draw = useCallback(() => {
     const scene = sceneRef.current, stage = stageRef.current;
     if (!scene || !stage) return;
-    const view = viewRef.current;
-    view.width = stage.clientWidth; view.height = stage.clientHeight;
+    const camera = viewRef.current;
+    camera.width = sizeRef.current.width; camera.height = sizeRef.current.height;
+    const t = timeRef.current, sway = swayRef.current, focus = focusRef.current;
+    const view: View = {
+      ...camera,
+      yaw: camera.yaw + Math.sin(t * 0.42) * 0.028 * sway,
+      pitch: camera.pitch + Math.sin(t * 0.29 + 1.3) * 0.012 * sway,
+      fx: focus.fx, fz: focus.fz, zoom: focus.zoom,
+    };
+    renderedRef.current = view;
     const mvp = scene.render(view);
     const anchors = scene.anchors(mvp, view);
     // Declutter: the busiest districts (and the one in focus) get the first
@@ -91,8 +122,13 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     for (const d of order) {
       const label = labelRefs.current[d];
       if (!label) continue;
-      const plate = label.firstElementChild as HTMLElement | null;
-      const w = plate?.offsetWidth ?? 80, h = plate?.offsetHeight ?? 18;
+      let size = platesRef.current.get(d);
+      if (!size) {
+        const plate = label.firstElementChild as HTMLElement | null;
+        size = { w: plate?.offsetWidth || 80, h: plate?.offsetHeight || 18 };
+        platesRef.current.set(d, size);
+      }
+      const { w, h } = size;
       const { x, y } = anchors[d];
       let rise = -1;
       for (const candidate of [base, base + h + 4, base + 2 * (h + 4)]) {
@@ -127,7 +163,7 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
         const to = target[key];
         if (to !== undefined) view[key] = from[key] + (to - from[key]) * t;
       }
-      draw();
+      if (!loopingRef.current) draw();
       if (t < 1) animRef.current = requestAnimationFrame(step);
     };
     animRef.current = requestAnimationFrame(step);
@@ -165,6 +201,7 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
         sceneRef.current = scene;
         setMode("relief");
         draw();
+        startLoopRef.current();
         if (visibleEnough) lift();
       } catch {
         setMode("fallback");
@@ -183,8 +220,52 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     }, { threshold: [0, 0.35] });
     near.observe(stage); seen.observe(stage);
 
-    const resize = new ResizeObserver(() => requestDraw());
+    const measure = () => {
+      sizeRef.current = { width: stage.clientWidth || 1, height: stage.clientHeight || 1 };
+      platesRef.current.clear();
+    };
+    measure();
+    const resize = new ResizeObserver(() => { measure(); requestDraw(); });
     resize.observe(stage);
+    document.fonts?.ready.then(() => { platesRef.current.clear(); requestDraw(); }).catch(() => {});
+
+    // The frame loop runs only while the plate is on screen and motion is welcome.
+    let loopFrame = 0, last = 0, onScreen = false;
+    const loop = (now: number) => {
+      const scene = sceneRef.current;
+      if (!scene) { loopingRef.current = false; return; }
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      timeRef.current = now / 1000;
+      const focus = focusRef.current, target = focusTargetRef.current;
+      focus.fx = approach(focus.fx, target.fx, dt, 0.42);
+      focus.fz = approach(focus.fz, target.fz, dt, 0.42);
+      focus.zoom = approach(focus.zoom, target.zoom, dt, 0.42);
+      swayRef.current = approach(swayRef.current, dragRef.current ? 0 : hoveredRef.current ? 0.35 : 1, dt, 0.9);
+      scene.tick(dt, timeRef.current);
+      draw();
+      const pointer = pointerRef.current;
+      if (pointer.inside && !pointer.looked && !dragRef.current && !hoveredRef.current && Math.abs(focus.zoom - target.zoom) < 0.01) {
+        pointer.looked = true;
+        const district = scene.pick(renderedRef.current, pointer.x, pointer.y);
+        if (district) setHovered(district);
+      }
+      loopFrame = requestAnimationFrame(loop);
+    };
+    const startLoop = () => {
+      if (loopingRef.current || reducedRef.current || !onScreen || document.hidden || !sceneRef.current) return;
+      loopingRef.current = true; last = 0;
+      loopFrame = requestAnimationFrame(loop);
+    };
+    const stopLoop = () => { cancelAnimationFrame(loopFrame); loopingRef.current = false; };
+    const screen = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen) startLoop(); else stopLoop();
+    });
+    screen.observe(stage);
+    const onVisibility = () => (document.hidden ? stopLoop() : startLoop());
+    document.addEventListener("visibilitychange", onVisibility);
+    startLoopRef.current = startLoop;
     const theme = new MutationObserver(() => {
       const scene = sceneRef.current;
       if (!scene) return;
@@ -197,7 +278,9 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
 
     return () => {
       disposed = true;
-      near.disconnect(); seen.disconnect(); resize.disconnect(); theme.disconnect();
+      near.disconnect(); seen.disconnect(); resize.disconnect(); theme.disconnect(); screen.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      stopLoop();
       canvas.removeEventListener("webglcontextlost", lost);
       cancelAnimationFrame(animRef.current); cancelAnimationFrame(frameRef.current);
       sceneRef.current?.dispose();
@@ -205,13 +288,23 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     };
   }, [animateTo, draw, requestDraw]);
 
-  // Hover state → printed wash on the plate.
+  // Hover state → printed wash on the plate; the district rises at once, and
+  // after a short dwell the camera leans in towards it.
   useEffect(() => {
     hoveredRef.current = hovered;
     const scene = sceneRef.current;
     if (!scene) return;
     scene.paint(scene.currentPalette ?? readPalette(), hovered, null);
     requestDraw();
+    if (reducedRef.current) return;
+    scene.setFocus(hovered);
+    const timer = window.setTimeout(() => {
+      if (!hovered) { focusTargetRef.current = { fx: 0, fz: 0, zoom: 1 }; return; }
+      const { cx, cy } = DISTRICT_SHAPES[hovered];
+      const [x, , z] = worldOf(cx / KYIV_MAP_VIEWBOX.width, cy / KYIV_MAP_VIEWBOX.height, 0, 1);
+      focusTargetRef.current = { fx: x * FOCUS_PULL, fz: z * FOCUS_PULL, zoom: FOCUS_ZOOM };
+    }, hovered ? FOCUS_DWELL : RELEASE_DWELL);
+    return () => window.clearTimeout(timer);
   }, [hovered, requestDraw]);
 
   const pointAt = (event: ReactPointerEvent) => {
@@ -249,7 +342,8 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     }
     if (event.pointerType !== "mouse") return;
     const { x, y } = pointAt(event);
-    const district = scene.pick(viewRef.current, x, y);
+    pointerRef.current = { x, y, inside: true, looked: false };
+    const district = scene.pick(renderedRef.current, x, y);
     if (district !== hoveredRef.current) setHovered(district);
   };
 
@@ -261,7 +355,7 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     const glide = () => {
       velocity *= 0.9;
       view.yaw = rubber(view.yaw + velocity);
-      draw();
+      if (!loopingRef.current) draw();
       if (Math.abs(velocity) > 0.0008) animRef.current = requestAnimationFrame(glide);
       else if (Math.abs(view.yaw) > YAW_LIMIT) animateTo({ yaw: Math.sign(view.yaw) * YAW_LIMIT }, 420);
     };
@@ -274,13 +368,13 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     if (drag.moved) settle();
     else if (sceneRef.current) {
       const { x, y } = pointAt(event);
-      const district = sceneRef.current.pick(viewRef.current, x, y);
+      const district = sceneRef.current.pick(renderedRef.current, x, y);
       if (district) onChange(district);
     }
     dragRef.current = null;
   };
 
-  const resetView = () => { setTurned(false); animateTo({ ...REST }, 700); };
+  const resetView = () => { setTurned(false); focusTargetRef.current = { fx: 0, fz: 0, zoom: 1 }; animateTo({ ...REST }, 700); };
 
   if (mode === "fallback") {
     return <DistrictMap3D value={null} allowAll={false} showBearing onChange={(d) => { if (d !== "all") onChange(d); }} />;
@@ -298,7 +392,7 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={() => { dragRef.current = null; }}
-        onPointerLeave={(event) => { if (!dragRef.current && event.pointerType === "mouse") setHovered(null); }}
+        onPointerLeave={(event) => { pointerRef.current.inside = false; if (!dragRef.current && event.pointerType === "mouse") setHovered(null); }}
       >
         {/* The flat print: first paint, no-JS view, and what lifts into relief. */}
         <svg className={styles.print} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">

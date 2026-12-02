@@ -1,7 +1,7 @@
 import { HeroScene } from "@/components/HeroScene";
 import { TrustSeal } from "@/components/TrustSeal";
 import { SavedPlacesLink } from "@/components/SavedPlacesLink";
-import Image from "next/image";
+import { ServiceIcon, type ServiceIconName } from "@/components/ServiceIcon";
 import Link from "next/link";
 import { PLACES } from "@/lib/data/places";
 import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
@@ -9,7 +9,7 @@ import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import type { PlaceCategory } from "@/lib/types";
 import styles from "./Home.module.css";
 
-const CATEGORIES: { category: PlaceCategory; label: string; icon: string }[] = [
+const CATEGORIES: { category: PlaceCategory; label: string; icon: ServiceIconName }[] = [
   { category: "veterinary_clinic", label: "Ветклініки", icon: "clinic" },
   { category: "vet_pharmacy", label: "Ветаптеки", icon: "pharmacy" },
   { category: "pet_store", label: "Зоомагазини", icon: "store" },
@@ -108,7 +108,7 @@ export function HomeServices() {
             return (
               <li key={category}>
                 <Link href={`/nearby?category=${category}`} className={styles.service} data-press>
-                  <Image src={`/atlas/service-${icon}.webp`} width={64} height={64} alt="" className={styles.serviceIcon} data-icon-motion={icon} unoptimized />
+                  <ServiceIcon icon={icon} className={styles.serviceIcon} />
                   <span><strong>{label}</strong><small>{countLabel(count)}</small></span>
                   <Arrow diagonal />
                 </Link>

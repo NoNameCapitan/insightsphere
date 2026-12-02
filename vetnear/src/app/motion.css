@@ -257,6 +257,11 @@
   to { opacity: 1; scale: 1; translate: 0 0; clip-path: inset(0 0 0 0); }
 }
 
+/* ── Living engravings (LivingImg): the canvas takes the picture's place
+   only once its first frame is drawn; until then the picture shows. */
+canvas[data-living="idle"] { visibility: hidden; }
+img[data-living="under"] { visibility: hidden; }
+
 /* ── Service engravings act out what they depict ───────────────────────
    As each scrolls into view it plays its gesture once (scrubbed by scroll);
    hovering or focusing its link plays it again. */
@@ -278,7 +283,11 @@
       animation-range: entry 30% cover 40%;
     }
   }
-  :is(a, button):is(:hover, :focus-visible) [data-icon-motion] {
+  /* Managed icons (ServiceIcon) play a whole cycle from a script instead, so
+     leaving the link never cuts the gesture short; their snipping scissors
+     need no extra spin. */
+  :is(a, button):is(:hover, :focus-visible) [data-icon-motion]:not([data-icon-managed]),
+  [data-icon-motion][data-play]:not([data-icon="grooming"]) {
     animation-timeline: auto;
     animation-range: normal;
     animation-duration: 900ms;

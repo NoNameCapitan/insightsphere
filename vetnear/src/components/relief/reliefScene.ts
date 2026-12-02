@@ -1,7 +1,9 @@
 // WebGL2 scene for the Kyiv relief, drawn as an engraving: hatching whose
 // weight follows the hillshade (light from the north-west, as on printed
 // maps), contour lines, a river with ripple strokes, and a printed plate with
-// visible edges. No dependency; everything is drawn on demand, never in a loop.
+// visible edges. No dependency. The component runs a frame loop only while the
+// plate is on screen: the river's strokes drift downstream, cloud shadows cross
+// the hills, and the district under the pointer rises a little off the plate.
 
 import { RELIEF_DISTRICTS, type KyivRelief, sampleRelief, districtAt } from "@/lib/geo/kyivRelief";
 import { DISTRICT_SHAPES, KYIV_MAP_VIEWBOX } from "@/lib/geo/kyivDistrictShapes";
@@ -9,29 +11,41 @@ import { invert, lookAt, multiply, perspective, project, type Mat4, type Vec3 } 
 import type { KyivDistrict } from "@/lib/types";
 
 export const HEIGHT_SCALE = 0.21;
+/** How far a district rises off the plate while it is in focus (world units). */
+export const HOVER_RISE = 0.045;
 const DEPTH = (KYIV_MAP_VIEWBOX.height / KYIV_MAP_VIEWBOX.width);
 
 
 export interface Palette { paper: string; ink: string; ochre: string; dark: boolean }
-export interface View { yaw: number; pitch: number; lift: number; width: number; height: number }
+export interface View {
+  yaw: number; pitch: number; lift: number; width: number; height: number;
+  /** Camera focus offset on the plate (world x, z) and zoom factor (1 = whole city). */
+  fx?: number; fz?: number; zoom?: number;
+}
 
 const VERT = `#version 300 es
-in vec3 aPos; in vec2 aUv; in vec2 aGrad; in float aWater; in float aSide;
-uniform mat4 uMvp; uniform float uLift; uniform float uScale;
-out vec2 vUv; out vec2 vGrad; out float vWater; out float vH; out float vSide;
+in vec3 aPos; in vec2 aUv; in vec2 aGrad; in float aWater; in float aSide; in float aHoverA; in float aHoverB;
+uniform mat4 uMvp; uniform float uLift; uniform float uScale; uniform float uLiftA; uniform float uLiftB; uniform float uRise;
+out vec2 vUv; out vec2 vGrad; out float vWater; out float vH; out float vSide; out float vRaised;
 void main() {
   vec3 p = aPos;
-  p.y = aPos.y < -0.5 ? -0.075 : aPos.y * uScale * uLift;
-  vUv = aUv; vGrad = aGrad * uScale * uLift; vWater = aWater; vH = aPos.y; vSide = aSide;
+  float raised = (aHoverA * uLiftA + aHoverB * uLiftB) * uLift;
+  p.y = aPos.y < -0.5 ? -0.075 : aPos.y * uScale * uLift + raised * uRise;
+  vUv = aUv; vGrad = aGrad * uScale * uLift; vWater = aWater; vH = aPos.y; vSide = aSide; vRaised = raised;
   gl_Position = uMvp * vec4(p, 1.0);
 }`;
 
 const FRAG = `#version 300 es
 precision highp float;
-in vec2 vUv; in vec2 vGrad; in float vWater; in float vH; in float vSide;
+in vec2 vUv; in vec2 vGrad; in float vWater; in float vH; in float vSide; in float vRaised;
 uniform sampler2D uMap; uniform vec3 uPaper; uniform vec3 uPaperOut; uniform vec3 uInk; uniform vec3 uWater;
-uniform vec3 uLight; uniform float uLift;
+uniform vec3 uLight; uniform float uLift; uniform float uTime;
 out vec4 outColor;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
 // Anti-aliased line mask: 1 on a line of half-width w (in periods), 0 between lines.
 float lines(float c, float w) {
   if (w < 0.004) return 0.0;
@@ -64,10 +78,17 @@ void main() {
   ink = max(ink, dot1 * outside * 0.26);
   float contour = lines(vH * 15.0, 0.055) * land * 0.42 * smoothstep(0.2, 0.9, uLift);
   ink = max(ink, contour);
+  // Cloud shadows: soft patches of extra hatching that drift slowly over the city.
+  float cloud = smoothstep(0.56, 0.86, noise(vUv * 2.6 + vec2(uTime * 0.011, uTime * 0.005)) * 0.7 + noise(vUv * 6.0 - vec2(uTime * 0.017, 0.0)) * 0.3);
+  ink = max(ink, lines(dot(vUv, vec2(0.8, 0.6)) * density, cloud * 0.2 * uLift) * 0.5 * land);
+  base *= 1.0 - cloud * 0.045 * land;
+  // A district in focus stands on its own block of fresh paper.
+  base = mix(base, uPaper, clamp(vRaised, 0.0, 1.0) * 0.35);
   float w = smoothstep(0.15, 0.6, vWater);
   if (w > 0.0) {
     base = mix(base, uWater, w * 0.92);
-    float ripple = lines(vUv.y * 230.0 + sin(vUv.x * 40.0) * 0.35, 0.09);
+    // The Dnipro's strokes drift downstream (north to south), with a slow meander.
+    float ripple = lines(vUv.y * 230.0 - uTime * 0.32 + sin(vUv.x * 40.0 + uTime * 0.35) * 0.35, 0.09);
     ink = mix(ink, ripple * 0.42, w);
   }
   float grain = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
@@ -92,6 +113,8 @@ function rgb(color: string): [number, number, number] {
   const m = c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
   return [m[0] / 255, m[1] / 255, m[2] / 255];
 }
+/** Smoothstep: the block lifts gently off the plate and lands gently back. */
+const ease3 = (t: number) => t * t * (3 - 2 * t);
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t) as [number, number, number];
 const css = (c: number[], alpha = 1) => `rgba(${c.map((v) => Math.round(v * 255)).join(",")},${alpha})`;
 
@@ -102,13 +125,14 @@ export function worldOf(u: number, v: number, h: number, lift: number): Vec3 {
 
 export function cameraMatrix(view: View): Mat4 {
   const aspect = view.width / Math.max(view.height, 1);
-  const distance = 4.75 / Math.min(aspect, 1);
+  const distance = 4.75 / Math.min(aspect, 1) / (view.zoom ?? 1);
+  const fx = view.fx ?? 0, fz = view.fz ?? 0;
   const eye: Vec3 = [
-    distance * Math.cos(view.pitch) * Math.sin(view.yaw),
+    fx + distance * Math.cos(view.pitch) * Math.sin(view.yaw),
     distance * Math.sin(view.pitch),
-    distance * Math.cos(view.pitch) * Math.cos(view.yaw),
+    fz + distance * Math.cos(view.pitch) * Math.cos(view.yaw),
   ];
-  return multiply(perspective((27 * Math.PI) / 180, aspect, 0.1, 20), lookAt(eye, [0.04, -0.04, 0.1], [0, 1, 0]));
+  return multiply(perspective((27 * Math.PI) / 180, aspect, 0.1, 20), lookAt(eye, [0.04 + fx, -0.04, 0.1 + fz], [0, 1, 0]));
 }
 
 export class ReliefScene {
@@ -123,6 +147,13 @@ export class ReliefScene {
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
   private palette: Palette | null = null;
   private colors = { paper: [1, 1, 1], paperOut: [1, 1, 1], ink: [0, 0, 0], water: [0, 0, 1] } as Record<string, number[]>;
+  private vertexCount = 0;
+  private hoverBuffers: [WebGLBuffer, WebGLBuffer] | null = null;
+  private hoverMasks: [Float32Array, Float32Array] = [new Float32Array(0), new Float32Array(0)];
+  private hoverOf: [KyivDistrict | null, KyivDistrict | null] = [null, null];
+  /** Rise of each slot, 0..1: slot 0 is the district coming up, slot 1 the one going down. */
+  private rise: [number, number] = [0, 0];
+  private time = 0;
 
   constructor(private canvas: HTMLCanvasElement, private relief: KyivRelief) {
     const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false });
@@ -134,7 +165,7 @@ export class ReliefScene {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "link");
     this.program = program;
-    for (const name of ["uMvp", "uLift", "uScale", "uMap", "uPaper", "uPaperOut", "uInk", "uWater", "uLight"]) {
+    for (const name of ["uMvp", "uLift", "uScale", "uMap", "uPaper", "uPaperOut", "uInk", "uWater", "uLight", "uTime", "uLiftA", "uLiftB", "uRise"]) {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
     this.buildMesh();
@@ -209,6 +240,18 @@ export class ReliefScene {
       gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, offset * 4);
     };
     attr("aPos", 3, 0); attr("aUv", 2, 3); attr("aGrad", 2, 5); attr("aWater", 1, 7); attr("aSide", 1, 8);
+    this.vertexCount = data.length / 9;
+    this.hoverMasks = [new Float32Array(this.vertexCount), new Float32Array(this.vertexCount)];
+    const hoverBuffers = [gl.createBuffer()!, gl.createBuffer()!] as [WebGLBuffer, WebGLBuffer];
+    ["aHoverA", "aHoverB"].forEach((name, i) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, hoverBuffers[i]);
+      gl.bufferData(gl.ARRAY_BUFFER, this.hoverMasks[i], gl.DYNAMIC_DRAW);
+      const loc = gl.getAttribLocation(this.program, name);
+      if (loc < 0) return;
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 1, gl.FLOAT, false, 0, 0);
+    });
+    this.hoverBuffers = hoverBuffers;
     const ibo = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(indices), gl.STATIC_DRAW);
@@ -254,6 +297,69 @@ export class ReliefScene {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
 
+  /** The district in focus: it rises while the previous one settles back. */
+  setFocus(district: KyivDistrict | null) {
+    if (district === this.hoverOf[0]) return;
+    const gl = this.gl;
+    // Slot 0 (rising) becomes slot 1 (settling) and keeps its current height.
+    this.hoverMasks.reverse(); this.hoverOf.reverse(); this.rise.reverse();
+    if (this.hoverBuffers) this.hoverBuffers.reverse();
+    this.bindHoverAttributes();
+    if (district === this.hoverOf[0]) return; // back to the one that was settling
+    this.hoverOf[0] = district;
+    this.rise[0] = 0;
+    const mask = this.hoverMasks[0];
+    mask.fill(0);
+    if (district) {
+      const { size, district: cells, water } = this.relief;
+      const index = RELIEF_DISTRICTS.indexOf(district) + 1;
+      const s = size - 1;
+      // Soft edge: the block's walls lean over one grid cell instead of tearing the mesh.
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+        let sum = 0, n = 0;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          const rr = r + dr, cc = c + dc;
+          if (rr < 0 || cc < 0 || rr > s || cc > s) continue;
+          const i = rr * size + cc;
+          sum += cells[i] === index && !water[i] ? 1 : 0; n++;
+        }
+        mask[r * size + c] = sum / n;
+      }
+    }
+    if (this.hoverBuffers) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.hoverBuffers[0]);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, mask);
+    }
+  }
+
+  private bindHoverAttributes() {
+    const gl = this.gl;
+    if (!this.hoverBuffers) return;
+    ["aHoverA", "aHoverB"].forEach((name, i) => {
+      const loc = gl.getAttribLocation(this.program, name);
+      if (loc < 0) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.hoverBuffers![i]);
+      gl.vertexAttribPointer(loc, 1, gl.FLOAT, false, 0, 0);
+    });
+  }
+
+  /** Advance the scene's own motion. Returns true while a district is still rising or settling. */
+  tick(dt: number, time: number): boolean {
+    this.time = time;
+    const k = 1 - Math.exp(-dt / 0.2);
+    const target0 = this.hoverOf[0] ? 1 : 0;
+    this.rise[0] += (target0 - this.rise[0]) * k;
+    this.rise[1] += (0 - this.rise[1]) * k;
+    return Math.abs(target0 - this.rise[0]) > 0.002 || this.rise[1] > 0.002;
+  }
+
+  /** Current extra height (world units) of a plate point, for picking and labels. */
+  raisedAt(u: number, v: number, lift: number): number {
+    const s = this.relief.size - 1;
+    const i = Math.round(Math.min(Math.max(v, 0), 1) * s) * this.relief.size + Math.round(Math.min(Math.max(u, 0), 1) * s);
+    return (this.hoverMasks[0][i] * ease3(this.rise[0]) + this.hoverMasks[1][i] * ease3(this.rise[1])) * HOVER_RISE * lift;
+  }
+
   render(view: View): Mat4 {
     const { gl, canvas } = this;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -274,6 +380,10 @@ export class ReliefScene {
     gl.uniform3fv(u.uInk, this.colors.ink);
     gl.uniform3fv(u.uWater, this.colors.water);
     gl.uniform3fv(u.uLight, [-0.55, 0.75, -0.45]);
+    gl.uniform1f(u.uTime, this.time);
+    gl.uniform1f(u.uLiftA, ease3(this.rise[0]));
+    gl.uniform1f(u.uLiftB, ease3(this.rise[1]));
+    gl.uniform1f(u.uRise, HOVER_RISE);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
     gl.uniform1i(u.uMap, 0);
@@ -293,7 +403,7 @@ export class ReliefScene {
       const px = near.x + (far.x - near.x) * t, py = near.y + (far.y - near.y) * t, pz = near.z + (far.z - near.z) * t;
       const u = px / 2 + 0.5, v = pz / (2 * DEPTH) + 0.5;
       if (u < 0 || u > 1 || v < 0 || v > 1) continue;
-      if (py <= sampleRelief(this.relief, u, v) * HEIGHT_SCALE * view.lift + 0.002) return districtAt(this.relief, u, v);
+      if (py <= sampleRelief(this.relief, u, v) * HEIGHT_SCALE * view.lift + this.raisedAt(u, v, view.lift) + 0.002) return districtAt(this.relief, u, v);
     }
     return null;
   }
@@ -304,7 +414,9 @@ export class ReliefScene {
     for (const d of RELIEF_DISTRICTS) {
       const { cx, cy } = DISTRICT_SHAPES[d];
       const u = cx / KYIV_MAP_VIEWBOX.width, v = cy / KYIV_MAP_VIEWBOX.height;
-      const p = project(mvp, worldOf(u, v, sampleRelief(this.relief, u, v) + 0.02, view.lift));
+      const w = worldOf(u, v, sampleRelief(this.relief, u, v) + 0.02, view.lift);
+      w[1] += this.raisedAt(u, v, view.lift);
+      const p = project(mvp, w);
       out[d] = { x: (p.x * 0.5 + 0.5) * view.width, y: (0.5 - p.y * 0.5) * view.height };
     }
     return out;
