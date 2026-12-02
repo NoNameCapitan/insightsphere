@@ -1,5 +1,5 @@
-/* Engraving plates of 1.48. Coordinates are percentages of the 2272×1824
-   source, so overlays stay registered at every size. */
+/* Engraving plates of 1.48; the scenes of /help, /care and the 404 page are
+   alive since 1.51 (living/LivingSceneView.tsx). */
 .plate { margin: clamp(1.5rem, 4vw, 2.5rem) 0 0; }
 .frame {
   position: relative;
@@ -24,169 +24,19 @@
 }
 .stage { isolation: isolate; }
 
-/* ── Care plate: each animal moves inside its own oval window ─────────── */
-.medallion {
+/* ── Living scenes (1.51): the canvas lies exactly over the picture and takes
+   its place only once it has drawn the picture itself. */
+.living {
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  display: block;
+  visibility: hidden;
 }
-.medallion i {
-  position: absolute;
-  inset: 0;
-  background: url("/atlas/scenes/care-plate.webp") center / 100% 100% no-repeat;
-}
-@media (max-width: 699px) {
-  .medallion i { background-image: url("/atlas/scenes/care-plate-sm.webp"); }
-}
-.rabbit { clip-path: ellipse(11.5% 17.5% at 29.3% 27.2%); }
-.budgie { clip-path: ellipse(11.5% 17.5% at 72% 27.2%); }
-.turtle { clip-path: ellipse(11.5% 17.5% at 28.8% 73.2%); }
-.cavy { clip-path: ellipse(11.5% 17.5% at 71.4% 73.2%); }
-.rabbit i { transform-origin: 36.5% 23%; }
-.budgie i { transform-origin: 74% 34%; }
-.turtle i { transform-origin: 30% 70%; }
-.cavy i { transform-origin: 71.4% 86%; }
-
-/* ── Night call: moon glow, twinkling stars, the Dnipro's reflections ─── */
-.moon,
-.star,
-.river i {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.moon {
-  left: 33%;
-  top: 4%;
-  width: 11%;
-  aspect-ratio: 1;
-  background: radial-gradient(closest-side, rgb(255 244 205 / 0.85), rgb(255 230 160 / 0.25) 55%, transparent);
-  mix-blend-mode: screen;
-  opacity: 0.6;
-}
-.star {
-  width: 2.2%;
-  aspect-ratio: 1;
-  background: radial-gradient(closest-side, #fff7da, rgb(255 240 190 / 0.4) 45%, transparent);
-  mix-blend-mode: screen;
-  opacity: 0;
-}
-.star1 { left: 42.9%; top: 7.6%; }
-.star2 { left: 59.6%; top: 8.6%; }
-.star3 { left: 45.6%; top: 12.8%; }
-.river {
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(26% 44%, 77% 44%, 77% 49%, 26% 49%);
-  mix-blend-mode: screen;
-}
-.river i {
-  height: 0.6%;
-  width: 9%;
-  background: radial-gradient(closest-side, rgb(255 248 220 / 0.9), transparent);
-  opacity: 0;
-}
-.river i:nth-child(1) { left: 32%; top: 45.5%; }
-.river i:nth-child(2) { left: 48%; top: 46.8%; animation-delay: 1.8s; }
-.river i:nth-child(3) { left: 61%; top: 45.2%; animation-delay: 3.3s; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .rabbit i { animation: nose-twitch 6.5s ease-in-out 1s infinite; }
-  .budgie i { animation: fluff 7s ease-in-out 2.2s infinite; }
-  .turtle i { animation: creep 14s ease-in-out infinite alternate; }
-  .cavy i { animation: cavy-breath 3.6s ease-in-out infinite; }
-  .moon { animation: moon-glow 7s ease-in-out infinite alternate; }
-  .star { animation: twinkle 4.2s ease-in-out infinite; }
-  .star2 { animation-delay: 1.4s; }
-  .star3 { animation-delay: 2.7s; animation-duration: 5.1s; }
-  .river i { animation: glint 5.4s ease-in-out infinite; }
-}
+.stage[data-live="true"] .living { visibility: visible; }
 @media print {
-  .medallion, .moon, .star, .river { display: none; }
-}
-@keyframes nose-twitch {
-  0%, 84%, 100% { transform: none; }
-  87% { transform: scale(1.022); }
-  90% { transform: none; }
-  93% { transform: scale(1.018); }
-  96% { transform: none; }
-}
-@keyframes fluff {
-  0%, 70%, 100% { transform: none; }
-  78% { transform: scale(1.016, 1.024); }
-  86% { transform: scale(0.998); }
-}
-@keyframes creep {
-  from { transform: translateX(-0.35%); }
-  to { transform: translateX(0.45%) translateY(-0.15%); }
-}
-@keyframes cavy-breath {
-  0%, 100% { transform: none; }
-  45% { transform: scale(1.014, 1.022); }
-}
-@keyframes moon-glow {
-  from { opacity: 0.35; transform: scale(0.92); }
-  to { opacity: 0.85; transform: scale(1.06); }
-}
-@keyframes twinkle {
-  0%, 100% { opacity: 0; transform: scale(0.6); }
-  45% { opacity: 0.95; transform: scale(1.1); }
-  60% { opacity: 0.4; }
-}
-@keyframes glint {
-  0%, 100% { opacity: 0; transform: translateX(-30%) scaleX(0.5); }
-  40% { opacity: 0.85; }
-  70% { opacity: 0.25; transform: translateX(40%) scaleX(1.2); }
-}
-
-/* ── 404: compass needle, puppy's nose, drifting clouds ───────────────── */
-.window {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.window i {
-  position: absolute;
-  inset: 0;
-  background: url("/atlas/scenes/lost-way.webp") center / 100% 100% no-repeat;
-}
-@media (max-width: 699px) {
-  .window i { background-image: url("/atlas/scenes/lost-way-sm.webp"); }
-}
-.dial { clip-path: ellipse(9% 6.2% at 52.4% 76.2%); }
-.dial i { transform-origin: 52.36% 76.1%; }
-.sniff {
-  -webkit-mask-image: radial-gradient(ellipse 3% 3.8% at 48.2% 63.4%, #000 60%, transparent 100%);
-  mask-image: radial-gradient(ellipse 3% 3.8% at 48.2% 63.4%, #000 60%, transparent 100%);
-}
-.sniff i { transform-origin: 48.2% 63.4%; }
-.clouds { clip-path: inset(0 38% 92% 34%); }
-@media (prefers-reduced-motion: no-preference) {
-  .dial i { animation: needle-seek 5.5s ease-in-out infinite; }
-  .sniff i { animation: nose-sniff 6s ease-in-out 1.5s infinite; }
-  .clouds i { animation: cloud-drift 18s ease-in-out infinite alternate; }
-}
-@media print {
-  .window { display: none; }
-}
-@keyframes needle-seek {
-  0%, 100% { transform: rotate(0); }
-  18% { transform: rotate(-7deg); }
-  32% { transform: rotate(4deg); }
-  44% { transform: rotate(-2deg); }
-  54% { transform: rotate(0.8deg); }
-  62% { transform: rotate(0); }
-}
-@keyframes nose-sniff {
-  0%, 80%, 100% { transform: none; }
-  84% { transform: scale(1.05) translateY(-0.3%); }
-  88% { transform: none; }
-  92% { transform: scale(1.04) translateY(-0.2%); }
-  96% { transform: none; }
-}
-@keyframes cloud-drift {
-  from { transform: translateX(-1.2%); }
-  to { transform: translateX(1.4%); }
+  .living { display: none; }
 }
 
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */

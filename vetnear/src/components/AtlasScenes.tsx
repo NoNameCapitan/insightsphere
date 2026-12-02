@@ -1,8 +1,10 @@
+import { LivingSceneView } from "./living/LivingSceneView";
 import s from "./AtlasScenes.module.css";
 
 // The 1.48 engravings (scripts/atlas-scenes.py). Decorative: alt="" and
 // aria-hidden where they move. Calm pages (offline, lost & found) show them
-// still and after the content that matters; motion lives only on care & help.
+// still and after the content that matters; the scenes of care, help and the
+// 404 page are living engravings (1.51).
 
 type SceneName = "night-call" | "lost-pet" | "offline" | "care-plate" | "lost-way";
 
@@ -25,49 +27,17 @@ export function AtlasPlate({ name, caption, className = "", small = false }: { n
   );
 }
 
-/**
- * «Догляд і вибір»: four animals in their medallions, each alive in its own
- * way — the rabbit twitches its nose, the budgie fluffs up on its branch, the
- * turtle creeps, the guinea pig breathes. Each moves inside its oval window,
- * so no line of the engraving ever breaks.
- */
+/** «Догляд і вибір»: the rabbit twitches its nose, the budgie fluffs up, the turtle creeps out, the guinea pig breathes. */
 export function CarePlate() {
-  return (
-    <div className={`${s.frame} ${s.stage} ${s.care}`} aria-hidden="true">
-      <Picture name="care-plate" eager />
-      <span className={`${s.medallion} ${s.rabbit}`}><i /></span>
-      <span className={`${s.medallion} ${s.budgie}`}><i /></span>
-      <span className={`${s.medallion} ${s.turtle}`}><i /></span>
-      <span className={`${s.medallion} ${s.cavy}`}><i /></span>
-    </div>
-  );
+  return <LivingSceneView name="care-plate" eager />;
 }
 
-/** Night call: a dog under a blanket, a telephone, the Lavra under a thin moon. Stars and moon glow. */
+/** Night call: a dog breathing under its blanket, starlight over the Lavra, the Dnipro drifting. */
 export function NightCallScene() {
-  return (
-    <div className={`${s.frame} ${s.stage}`} aria-hidden="true">
-      <Picture name="night-call" eager />
-      <span className={s.moon} />
-      <span className={`${s.star} ${s.star1}`} />
-      <span className={`${s.star} ${s.star2}`} />
-      <span className={`${s.star} ${s.star3}`} />
-      <span className={s.river}><i /><i /><i /></span>
-    </div>
-  );
+  return <LivingSceneView name="night-call" />; // lazy: hidden on phones, where nothing of it downloads
 }
 
-/**
- * 404: a mongrel puppy sniffs a brass compass on Kyiv cobbles. The needle
- * trembles looking for north, the puppy sniffs, clouds drift past the signpost.
- */
+/** 404: a mongrel puppy sniffs a brass compass whose needle hunts for north; leaves stir, clouds sail. */
 export function LostWayScene() {
-  return (
-    <div className={`${s.frame} ${s.stage}`} aria-hidden="true">
-      <Picture name="lost-way" />
-      <span className={`${s.window} ${s.clouds}`}><i /></span>
-      <span className={`${s.window} ${s.dial}`}><i /></span>
-      <span className={`${s.window} ${s.sniff}`}><i /></span>
-    </div>
-  );
+  return <LivingSceneView name="lost-way" />;
 }

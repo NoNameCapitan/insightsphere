@@ -2,7 +2,7 @@
    Cache-first for same-origin static assets; network-first for navigations.
    Offline, the emergency path ends on /offline: a phone book of clinics that
    is plain HTML (works without JS), stored together with its styles. */
-const CACHE = "vetnear-v1.50";
+const CACHE = "vetnear-v1.51";
 const OFFLINE = "/offline";
 const OFFLINE_STAMP = "/__vetnear-offline-stamp";
 const OFFLINE_REFRESH_MS = 6 * 60 * 60 * 1000;

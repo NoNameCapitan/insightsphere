@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { HandAndPaw } from "@/components/HandAndPaw";
 import { HeroScene } from "@/components/HeroScene";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { LivingSceneView } from "@/components/living/LivingSceneView";
 import { cameraMatrix, worldOf } from "@/components/relief/reliefScene";
 import { DISTRICT_SHAPES, KYIV_MAP_VIEWBOX } from "@/lib/geo/kyivDistrictShapes";
 import { project } from "@/lib/geo/mat4";
@@ -63,6 +64,35 @@ describe("living engravings", () => {
     expect(read("src/components/HeroScene.module.css")).toMatch(/\.plate \{ visibility: hidden; \}/);
     expect(living).toContain("IntersectionObserver");
     expect(read("src/app/motion.css")).toMatch(/canvas\[data-living="idle"\] \{ visibility: hidden; \}/);
+  });
+});
+
+describe("living scenes of /help, /care and the 404 page", () => {
+  const scenes = ["night-call", "lost-way", "care-plate"] as const;
+  it("ship flow and depth maps registered with each engraving", () => {
+    for (const name of scenes) {
+      expect(webpSize(`public/atlas/scenes/${name}.webp`), name).toEqual([1100, 883]);
+      for (const map of ["flow", "map"]) expect(webpSize(`public/atlas/scenes/${name}-${map}.webp`), `${name}-${map}`).toEqual([550, 441]);
+    }
+  });
+
+  it("paint the engraving first, wait for the screen, and stay still for reduced motion", () => {
+    for (const name of scenes) {
+      const html = renderToStaticMarkup(createElement(LivingSceneView, { name }));
+      expect(html, name).toContain(`/atlas/scenes/${name}.webp`);
+      expect(html, name).toContain('data-live="false"');
+      expect(html, name).toContain("<canvas");
+    }
+    const view = read("src/components/living/LivingSceneView.tsx");
+    expect(view).toContain('matchMedia("(prefers-reduced-motion: reduce)")');
+    expect(view).toContain('rootMargin: "300px 0px"');
+    const shader = read("src/components/living/livingScene.ts");
+    // Every move is scaled by uLive, so the first frame is the engraving itself.
+    for (const term of ["(1.0 + 0.022 * uLive)", "uDepthPx / SIZE * uLive", "length(n))) * uLive", "off * uLive / SIZE"]) expect(shader, term).toContain(term);
+  });
+
+  it("keep calm pages still", () => {
+    for (const file of ["src/app/lost-found/page.tsx", "src/app/offline/page.tsx"]) expect(read(file), file).not.toContain("LivingSceneView");
   });
 });
 

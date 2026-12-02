@@ -209,7 +209,9 @@ def main():
     whisk = (lum > 175) & (alpha > 0.2) & ((xx > 600) & (yy > 520) & (yy < 700)) & ~nd.binary_opening(cream, structure=disk)
     freedom = np.maximum(freedom, nd.gaussian_filter(whisk.astype(np.float32), 1.2) * 0.9 * (1 - ell(865, 545, 120, 90, 8)))
     fur = np.dstack([0.5 + 0.5 * np.cos(2 * across), 0.5 + 0.5 * np.sin(2 * across),
-                     np.clip(freedom, 0, 1), np.clip(depth_in / 60, 0, 1)])
+                     np.clip(freedom, 0, 1), 0.5 + 0.5 * np.clip(depth_in / 60, 0, 1)])
+    # Alpha carries data, so it never reaches 0: browsers keep decoded images
+    # premultiplied and would lose the colour under a fully transparent pixel.
 
     # ── The scene: the Dnipro, the leaves of both banks, the animals' depth.
     water = poly([(0, 652), (440, 646), (428, 880), (0, 880)], 6)
@@ -231,8 +233,8 @@ def main():
     # Lossless: these are numbers, not pictures. Phones get a quarter size.
     for name, arr, mode in (("flow-fur", fur, "RGBA"), ("flow-scene", scene, "RGB")):
         img = Image.fromarray(np.clip(arr * 255 + 0.5, 0, 255).astype(np.uint8), mode)
-        img.resize((w // 2, h // 2), Image.LANCZOS).save(OUT / f"{name}.webp", "WEBP", lossless=True, method=6)
-        img.resize((w // 4, h // 4), Image.LANCZOS).save(OUT / f"{name}-sm.webp", "WEBP", lossless=True, method=6)
+        img.resize((w // 2, h // 2), Image.LANCZOS).save(OUT / f"{name}.webp", "WEBP", lossless=True, exact=True, method=6)  # exact: alpha here is data, keep RGB under it
+        img.resize((w // 4, h // 4), Image.LANCZOS).save(OUT / f"{name}-sm.webp", "WEBP", lossless=True, exact=True, method=6)  # exact: alpha here is data, keep RGB under it
 
     animals = np.dstack([im, alpha * 255])
     plates = {

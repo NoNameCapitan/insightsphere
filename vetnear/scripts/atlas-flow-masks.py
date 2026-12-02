@@ -57,7 +57,7 @@ def save(name, r, g, b):
     rgb = gaussian_filter(rgb, (1.6, 1.6, 0))
     img = Image.fromarray(np.clip(rgb * 255 + 0.5, 0, 255).astype(np.uint8), "RGB")
     img = img.resize((w // 2, h // 2), Image.LANCZOS)
-    img.save(ROOT / name, "WEBP", lossless=True, method=6)
+    img.save(ROOT / name, "WEBP", lossless=True, exact=True, method=6)  # exact: alpha here is data, keep RGB under it
     print(name, img.size)
 
 

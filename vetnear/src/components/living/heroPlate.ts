@@ -134,7 +134,8 @@ void main() {
   if (fur.b > 0.004) {
     vec2 fp = ua * vec2(1.25, 1.0);
     float gust = 0.3 + 0.7 * smoothstep(0.15, 0.85, noise(vec2(fp.x * 1.3 - t * 0.28, fp.y * 0.9 + t * 0.05)));
-    float wave = sin(t * 2.4 - (1.0 - fur.a) * 5.5 + noise(fp * 5.0) * 6.2831);
+    float root = fur.a * 2.0 - 1.0;  // stored as 0.5 + 0.5·d so alpha never reaches 0
+    float wave = sin(t * 2.4 - (1.0 - root) * 5.5 + noise(fp * 5.0) * 6.2831);
     vec2 wind = normalize(vec2(1.0, -0.32));
     vec2 side = vec2(-wind.y, wind.x);
     float flick = noise(fp * 11.0 + vec2(-t * 1.0, t * 0.3)) - 0.5;
