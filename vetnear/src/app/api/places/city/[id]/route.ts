@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cityById, KYIV_ID } from "@/lib/cities";
 import { normalizeOsm, OSM_ATTRIBUTION, overpassQuery } from "@/lib/cities/osm";
-import { fromOverpass } from "@/lib/cities/overpass";
+import { fromOverpass, OverpassUnavailable } from "@/lib/cities/overpass";
 import type { Place } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -26,6 +26,9 @@ export interface CityPlacesBody {
  * Kyiv is answered from the checked dataset that ships with the page, so it
  * is not served here. Responses are cached at the edge for a day; if every
  * Overpass server fails, the page says so and keeps its other paths open.
+ * The 503 names each server's answer ("host: status") so a failure can be
+ * read from the outside; the hosting log gets the same line. Neither holds
+ * anything about the reader.
  */
 export async function GET(_request: Request, ctx: { params: Promise<{ id: string }> }): Promise<Response> {
   const { id } = await ctx.params;
@@ -42,8 +45,10 @@ export async function GET(_request: Request, ctx: { params: Promise<{ id: string
     const body: CityPlacesBody = { city: city.id, source: "openstreetmap", attribution: OSM_ATTRIBUTION, fetchedAt, places };
     memory.set(city.id, { at: Date.now(), body });
     return NextResponse.json(body, { headers: { "Cache-Control": `public, s-maxage=${DAY}, stale-while-revalidate=${DAY * 7}` } });
-  } catch {
+  } catch (error) {
+    const reasons = error instanceof OverpassUnavailable ? error.reasons : ["unexpected"];
+    console.warn(`[open-map] ${city.id}: ${reasons.join(", ")}`);
     if (cached) return NextResponse.json(cached.body, { headers: { "Cache-Control": "public, s-maxage=600" } });
-    return NextResponse.json({ error: "open_map_unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "open_map_unavailable", reasons }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

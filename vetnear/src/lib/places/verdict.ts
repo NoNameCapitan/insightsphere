@@ -1,3 +1,4 @@
+import { isOpenMapRecord } from "@/lib/cities/osm";
 import { confirmedAllDayHours, scheduledSession } from "@/lib/distance";
 import { formatCheckDate } from "@/lib/data/quality";
 import { isDemoPlace } from "@/lib/data/provenance";
@@ -18,6 +19,8 @@ export function placeVerdict(place: Place, alert: AlertAvailability, urgent: boo
   if (urgent && clinic) return "Невідкладний прийом не підтверджено дзвінком";
   if (place.isOpen24_7 || place.reportedHours24 || (clinic && place.nightDoctorOnSite)) {
     if (clinic) return "Нічний прийом уточніть перед виїздом";
+    // A volunteer's tag on the open map is not the place's own word (1.60.1).
+    if (isOpenMapRecord(place)) return "Графік 24/7 — так позначено на відкритій мапі";
     return confirmedAllDayHours(place, now ?? new Date()) ? "Графік 24/7 підтверджено" : "Графік 24/7 зі слів закладу";
   }
   if (!place.workingHours.length) return "Графік не підтверджено";

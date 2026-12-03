@@ -6,6 +6,7 @@ import { isSearchablePublicPlace } from "@/lib/data/provenance";
 import { recordEvidence } from "@/lib/data/recordEvidence";
 import { getOpenNowStatus } from "@/lib/distance";
 import { getRecommendedPlaces } from "@/lib/geo/ranking";
+import { placeVerdict } from "@/lib/places/verdict";
 import { makeFilters, NOON } from "./fixtures";
 
 const BT = cityById("bila-tserkva")!;
@@ -95,6 +96,13 @@ describe("open-map records (OpenStreetMap)", () => {
     expect(urgent.places).toEqual([]);
     const openNow = getRecommendedPlaces(places, null, { filters: makeFilters({ openNow: true }), now: NOON });
     expect(openNow.places).toEqual([]);
+  });
+
+  it("quotes a 24/7 tag as the open map's, never as the place's own word", () => {
+    const shop = normalizeOsm([{ type: "node", id: 9, lat: 50.52, lon: 30.25, tags: { shop: "pet", name: "Зоомагазин Лапа", opening_hours: "24/7" } }], BT, AT)[0];
+    expect(placeVerdict(shop, "normal", false, NOON)).toBe("Графік 24/7 — так позначено на відкритій мапі");
+    const clinic = places.find((p) => p.name === "Ветклініка Айболить")!;
+    expect(placeVerdict(clinic, "normal", false, NOON)).toBe("Нічний прийом уточніть перед виїздом");
   });
 
   it("keeps open-map records when an animal is chosen: unknown is not \"no\"", () => {

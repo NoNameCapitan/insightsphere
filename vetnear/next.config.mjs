@@ -17,7 +17,9 @@ const csp = [
   // v1.26: explicit allowlists instead of blanket `https:` so an injected
   // script cannot exfiltrate data to an arbitrary host.
   "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org",
-  "connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org https://*.tile.openstreetmap.org",
+  // 1.60.1: the three Overpass servers (OSM_ENDPOINTS in src/lib/cities/osm.ts), asked by the
+  // reader's browser only after they press «Завантажити напряму з OpenStreetMap».
+  "connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org https://*.tile.openstreetmap.org https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems",
   "frame-src 'none'",
   "font-src 'self' data:",
   "worker-src 'self' blob:",

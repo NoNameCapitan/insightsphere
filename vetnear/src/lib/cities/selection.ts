@@ -1,9 +1,11 @@
 "use client";
-// The city a reader chose (1.60). Kept on this device only; nothing is sent.
+// The city a reader chose (1.60). The choice itself stays on this device.
 // GPS is asked for only when the reader presses "Визначити моє місто".
 import { useCallback, useEffect, useState } from "react";
 import type { Place } from "@/lib/types";
 import { cityById, KYIV_ID, type City } from "./index";
+import { normalizeOsm, OSM_ATTRIBUTION, overpassQuery } from "./osm";
+import { fromOverpass } from "./overpass";
 
 const KEY = "poruch-city";
 const EVENT = "poruch:city";
@@ -32,23 +34,50 @@ export function useSelectedCity(): [City | null, (id: string) => void] {
 }
 
 export type CityFeed =
-  | { state: "idle" | "loading"; places: Place[] }
-  | { state: "ready"; places: Place[]; fetchedAt: string; attribution: string }
-  | { state: "error"; places: Place[] };
+  | { state: "idle"; places: Place[] }
+  | { state: "loading"; places: Place[]; direct?: true }
+  | { state: "ready"; places: Place[]; fetchedAt: string; attribution: string; direct?: true }
+  | {
+      state: "error";
+      places: Place[];
+      /** The reader's own request failed too. */
+      direct?: true;
+      /** Ask the open map from this browser instead. Call only after the reader pressed the button for it. */
+      loadDirect?: () => void;
+    };
 
-/** Open-map records of a city outside Kyiv (Kyiv ships its checked set with the page). */
+/**
+ * Open-map records of a city outside Kyiv (Kyiv ships its checked set with the page).
+ *
+ * Our server asks first. If it gets no answer, the feed offers `loadDirect`:
+ * only after the reader agrees does this browser ask Overpass itself, which
+ * shows that server the reader's IP address and the city on screen (privacy
+ * page, «Сторонні сервіси»). The agreement is for this city and this visit.
+ */
 export function useCityPlaces(cityId: string | null): CityFeed {
   const [feed, setFeed] = useState<CityFeed>({ state: "idle", places: [] });
+  const [direct, setDirect] = useState<string | null>(null);
   useEffect(() => {
-    if (!cityId || cityId === KYIV_ID) { setFeed({ state: "idle", places: [] }); return; }
+    const city = cityId && cityId !== KYIV_ID ? cityById(cityId) : undefined;
+    if (!city) { setFeed({ state: "idle", places: [] }); return; }
     const controller = new AbortController();
+    if (direct === city.id) {
+      setFeed({ state: "loading", places: [], direct: true });
+      const fetchedAt = new Date().toISOString();
+      fromOverpass(overpassQuery(city), { fromBrowser: true, signal: controller.signal })
+        .then((elements) => setFeed({ state: "ready", places: normalizeOsm(elements, city, fetchedAt), fetchedAt, attribution: OSM_ATTRIBUTION, direct: true }))
+        .catch(() => { if (!controller.signal.aborted) setFeed({ state: "error", places: [], direct: true }); });
+      return () => controller.abort();
+    }
     setFeed({ state: "loading", places: [] });
-    fetch(`/api/places/city/${encodeURIComponent(cityId)}`, { signal: controller.signal })
+    fetch(`/api/places/city/${encodeURIComponent(city.id)}`, { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((body: { places: Place[]; fetchedAt: string; attribution: string }) =>
         setFeed({ state: "ready", places: body.places, fetchedAt: body.fetchedAt, attribution: body.attribution }))
-      .catch((error: unknown) => { if (!controller.signal.aborted) setFeed({ state: "error", places: [] }); void error; });
+      .catch(() => {
+        if (!controller.signal.aborted) setFeed({ state: "error", places: [], loadDirect: () => setDirect(city.id) });
+      });
     return () => controller.abort();
-  }, [cityId]);
+  }, [cityId, direct]);
   return feed;
 }

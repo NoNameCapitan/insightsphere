@@ -48,6 +48,70 @@ describe("Overpass fetch", () => {
       vi.useRealTimers();
     }
   });
+
+  it("posts the query as a form; only the server adds its User-Agent (a browser request stays CORS-simple)", async () => {
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => ok());
+    vi.stubGlobal("fetch", fetchMock);
+    await fromOverpass("[out:json];node(1);out;");
+    await fromOverpass("[out:json];node(1);out;", { fromBrowser: true });
+    const [server, browser] = fetchMock.mock.calls.map(([url, init]) => ({ url, init: init!, headers: new Headers(init!.headers) }));
+    for (const call of [server, browser]) {
+      expect(call.url).toBe(OSM_ENDPOINTS[0]);
+      expect(call.init.method).toBe("POST");
+      expect(call.init.body).toBe(`data=${encodeURIComponent("[out:json];node(1);out;")}`);
+      expect(call.headers.get("Content-Type")).toBe("application/x-www-form-urlencoded");
+    }
+    expect(server.headers.get("User-Agent")).toMatch(/^Poruch\//);
+    expect([...browser.headers.keys()].sort()).toEqual(["accept", "content-type"]);
+  });
+
+  it("treats a query Overpass had to stop as a failure, not as a city with no places", async () => {
+    const stopped = () => new Response(JSON.stringify({ elements: [], remark: 'runtime error: Query timed out in "query" at line 1 after 26 seconds.' }), { status: 200 });
+    const fetchMock = vi.fn(async (url: string) => (url === OSM_ENDPOINTS[0] ? stopped() : ok()));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(fromOverpass("q")).resolves.toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    vi.stubGlobal("fetch", vi.fn(async () => stopped()));
+    await expect(fromOverpass("q")).rejects.toMatchObject({ reasons: OSM_ENDPOINTS.map((e) => `${new URL(e).host}: runtime_error`) });
+  });
+
+  it("names each server's failure: an HTTP status, a lost connection or a bad answer", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url === OSM_ENDPOINTS[0]) return new Response("Too Many Requests", { status: 429 });
+      if (url === OSM_ENDPOINTS[1]) throw new TypeError("fetch failed");
+      return new Response("<html>gateway</html>", { status: 200 });
+    }));
+    await expect(fromOverpass("q")).rejects.toMatchObject({
+      name: "OverpassUnavailable",
+      reasons: ["overpass-api.de: 429", "overpass.private.coffee: network", "overpass.kumi.systems: bad_answer"],
+    });
+  });
+
+  it("stops asking when the reader cancels (another city chosen)", async () => {
+    const controller = new AbortController();
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
+      new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted")))));
+    vi.stubGlobal("fetch", fetchMock);
+    const pending = fromOverpass("q", { signal: controller.signal });
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: "OverpassUnavailable" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives every server's reason as a timeout when the deadline passes", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal("fetch", vi.fn((_url: string, init?: RequestInit) =>
+        new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted"))))));
+      const pending = fromOverpass("q");
+      const settled = expect(pending).rejects.toMatchObject({ reasons: OSM_ENDPOINTS.map((e) => `${new URL(e).host}: timeout`) });
+      await vi.advanceTimersByTimeAsync(20_100);
+      await settled;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("GET /api/places/city/:id", () => {
@@ -68,11 +132,15 @@ describe("GET /api/places/city/:id", () => {
     expect(body.places[0]).toMatchObject({ city: "irpin", verificationStatus: "unverified", dataSource: "osm_external", isOpen24_7: false, emergencyAvailable: false });
   });
 
-  it("says plainly when the open map is unavailable", async () => {
+  it("says plainly when the open map is unavailable, and why, without anything about the reader", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => down()));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const response = await call("bucha");
     expect(response.status).toBe(503);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
-    expect(await response.json()).toEqual({ error: "open_map_unavailable" });
+    const reasons = ["overpass-api.de: 503", "overpass.private.coffee: 503", "overpass.kumi.systems: 503"];
+    expect(await response.json()).toEqual({ error: "open_map_unavailable", reasons });
+    expect(warn).toHaveBeenCalledWith(`[open-map] bucha: ${reasons.join(", ")}`);
+    warn.mockRestore();
   });
 });

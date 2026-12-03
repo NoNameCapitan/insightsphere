@@ -1,10 +1,59 @@
-// Server side: fetch one city's open-map records from the Overpass API (1.60).
+// Fetch one city's open-map records from the Overpass API (1.60).
+//
+// Two callers share this: the server route, and (1.60.1) the reader's own
+// browser after they press «Завантажити напряму з OpenStreetMap». The browser
+// path exists because public Overpass servers may refuse or throttle shared
+// cloud addresses; a reader's own connection is usually let through.
 import { OSM_ENDPOINTS, type OsmElement } from "./osm";
 
 /** Longest a reader waits for the open map before the page says it is unavailable. */
 const DEADLINE_MS = 20_000;
 /** Head start each Overpass server gets before the next one is asked as well. */
 const HEDGE_MS = 4_000;
+/** Sent by the server only; a browser sets its own, and a custom one would need a CORS preflight. */
+const USER_AGENT = "Poruch/1.60 (pet help directory for Ukraine)";
+
+/**
+ * Every server failed. `reasons` says why, one entry per server, as
+ * "host: status" — an HTTP status, `timeout`, `network`, `bad_answer` or
+ * `runtime_error`. Nothing about the reader is in it.
+ */
+export class OverpassUnavailable extends Error {
+  readonly reasons: string[];
+  constructor(reasons: string[]) {
+    super(`open map unavailable (${reasons.join(", ")})`);
+    this.name = "OverpassUnavailable";
+    this.reasons = reasons;
+  }
+}
+
+export interface OverpassOptions {
+  /** The reader's browser asks, not our server: no User-Agent header. */
+  fromBrowser?: boolean;
+  /** Cancels everything, e.g. when the reader picks another city. */
+  signal?: AbortSignal;
+  deadlineMs?: number;
+}
+
+// AbortSignal.any / .timeout are missing in some phones' browsers still in use (Safari before 17.4).
+function anySignal(signals: AbortSignal[]): AbortSignal {
+  if (typeof AbortSignal.any === "function") return AbortSignal.any(signals);
+  const controller = new AbortController();
+  for (const s of signals) {
+    if (s.aborted) { controller.abort(s.reason); break; }
+    s.addEventListener("abort", () => controller.abort(s.reason), { once: true });
+  }
+  return controller.signal;
+}
+
+function timeoutSignal(ms: number): { signal: AbortSignal; clear: () => void } {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new DOMException("deadline", "TimeoutError")), ms);
+  return { signal: controller.signal, clear: () => clearTimeout(timer) };
+}
+
+/** Overpass reports a query it had to stop as a 200 with a remark: that is not "no places here". */
+const STOPPED = /runtime error|timed out|out of memory|rate_limited/i;
 
 /**
  * Ask the Overpass servers in turn without waiting long on a slow one: after a
@@ -12,38 +61,72 @@ const HEDGE_MS = 4_000;
  * at once, and the first good answer wins (the others are cancelled). On a
  * good day that is a second or two; at worst the reader learns in ~20 s.
  */
-export async function fromOverpass(query: string): Promise<OsmElement[]> {
-  const deadline = AbortSignal.timeout(DEADLINE_MS);
+export async function fromOverpass(query: string, options: OverpassOptions = {}): Promise<OsmElement[]> {
+  const deadline = timeoutSignal(options.deadlineMs ?? DEADLINE_MS);
   const controllers = OSM_ENDPOINTS.map(() => new AbortController());
+  const reasons = OSM_ENDPOINTS.map((endpoint) => `${new URL(endpoint).host}: not_asked`);
+  const outer = [deadline.signal, ...(options.signal ? [options.signal] : [])];
+
   const ask = async (i: number): Promise<OsmElement[]> => {
     const endpoint = OSM_ENDPOINTS[i];
-    const response = await fetch(`${endpoint}?data=${encodeURIComponent(query)}`, {
-      headers: { "User-Agent": "Poruch/1.60 (pet help directory for Ukraine)", Accept: "application/json" },
-      signal: AbortSignal.any([controllers[i].signal, deadline]),
-      cache: "no-store",
-    });
-    if (!response.ok) throw new Error(`${endpoint}: ${response.status}`);
-    const json = (await response.json()) as { elements?: OsmElement[] };
-    if (!Array.isArray(json.elements)) throw new Error(`${endpoint}: no elements`);
-    return json.elements;
+    const host = new URL(endpoint).host;
+    const late = () => (deadline.signal.aborted ? "timeout" : null);
+    let response: Response;
+    try {
+      // POST with a form body, as Overpass recommends; both headers are CORS-safelisted.
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Accept: "application/json",
+          ...(options.fromBrowser ? {} : { "User-Agent": USER_AGENT }),
+        },
+        body: `data=${encodeURIComponent(query)}`,
+        signal: anySignal([controllers[i].signal, ...outer]),
+        cache: "no-store",
+      });
+    } catch {
+      throw new Error(`${host}: ${late() ?? "network"}`);
+    }
+    if (!response.ok) throw new Error(`${host}: ${response.status}`);
+    let json: { elements?: unknown; remark?: unknown };
+    try {
+      json = (await response.json()) as typeof json;
+    } catch {
+      throw new Error(`${host}: ${late() ?? "bad_answer"}`);
+    }
+    if (typeof json.remark === "string" && STOPPED.test(json.remark)) throw new Error(`${host}: runtime_error`);
+    if (!Array.isArray(json.elements)) throw new Error(`${host}: bad_answer`);
+    return json.elements as OsmElement[];
   };
+
   return new Promise((resolve, reject) => {
     let started = 0, failed = 0, done = false;
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const finish = () => { done = true; timers.forEach(clearTimeout); controllers.forEach((c) => c.abort()); };
+    const finish = () => {
+      done = true;
+      deadline.clear();
+      timers.forEach(clearTimeout);
+      controllers.forEach((c) => c.abort());
+    };
     const next = () => {
       if (done || started >= OSM_ENDPOINTS.length) return;
       const i = started++;
+      const hedge = setTimeout(next, HEDGE_MS);
+      timers.push(hedge);
       ask(i).then(
         (elements) => { if (done) return; finish(); resolve(elements); },
         (error: unknown) => {
           if (done) return;
+          reasons[i] = error instanceof Error ? error.message : `${new URL(OSM_ENDPOINTS[i]).host}: network`;
           failed += 1;
-          if (failed === OSM_ENDPOINTS.length) { finish(); reject(error); } else next();
+          clearTimeout(hedge); // its head start is over: the next server is asked right now instead
+          if (failed === OSM_ENDPOINTS.length || options.signal?.aborted) { finish(); reject(new OverpassUnavailable(reasons)); }
+          else next();
         },
       );
-      timers.push(setTimeout(next, HEDGE_MS));
     };
+    if (options.signal?.aborted) { finish(); reject(new OverpassUnavailable(reasons)); return; }
     next();
   });
 }

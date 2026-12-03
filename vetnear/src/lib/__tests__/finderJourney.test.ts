@@ -20,7 +20,8 @@ it("reads only an already-public passport after consent; removes its code on cha
   await act(async () => button("Додати QR активного паспорта").click());
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(fetcher).toHaveBeenCalledWith("/api/pets/owner-pet/passport",{cache:"no-store",credentials:"same-origin"});
-  expect(host.querySelector("pre")?.textContent).toContain("/p/abcd1234abcd1234");
+  // Reading the response body can take more than one tick on a busy machine: wait for the render, not a fixed count.
+  await vi.waitFor(() => expect(host.querySelector("pre")?.textContent).toContain("/p/abcd1234abcd1234"));
   expect(host.querySelector('svg[aria-label="QR публічного паспорта"]')).not.toBeNull();
   await act(async () => button("Знайшли").click());
   expect(host.querySelector("pre")?.textContent).not.toContain("/p/");
@@ -30,7 +31,7 @@ it("never prints an inactive or malformed passport and keeps the eight printed c
   vi.stubGlobal("fetch",vi.fn(async()=>new Response(JSON.stringify({enabled:false,slug:"abcd1234abcd1234"}))));
   await act(async () => root.render(createElement(LostPosterClient)));
   await act(async () => button("Додати QR активного паспорта").click());
-  expect(host.textContent).toContain("Активний паспорт не підтверджено");
+  await vi.waitFor(() => expect(host.textContent).toContain("Активний паспорт не підтверджено"));
   expect(host.querySelector("pre")?.textContent).not.toContain("/p/"); expect(host.querySelectorAll("[data-print-sheet] li")).toHaveLength(8);
 });
 it("puts the published phone before private-disclosure actions; no duplicate or invented contacts", async () => {
