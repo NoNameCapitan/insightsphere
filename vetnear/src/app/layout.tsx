@@ -15,6 +15,7 @@ import { SITE, websiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { AccountLink } from "@/components/account/AccountLink";
 import { HeaderNav } from "@/components/HeaderNav";
+import { SiteDrawer } from "@/components/SiteDrawer";
 import { TabBar } from "@/components/TabBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { AtlasFeedback } from "@/components/AtlasFeedback";
@@ -77,15 +78,17 @@ function Header() {
   return (
     <header className="site-header">
       <nav className="site-header__bar" aria-label="Головна навігація">
-        <Link href="/" aria-label="Поруч — головна" className="site-header__brand" translate="no">
-          <Image src="/icon-192.png" width={36} height={36} alt="" unoptimized />
-          <span>Поруч</span>
-        </Link>
+        {/* 1.61: everything beyond the main few lives in the menu on the left. */}
+        <div className="site-header__start">
+          <SiteDrawer />
+          <Link href="/" aria-label="Поруч — головна" className="site-header__brand" translate="no">
+            <Image src="/icon-192.png" width={36} height={36} alt="" unoptimized />
+            <span>Поруч</span>
+          </Link>
+        </div>
         <HeaderNav />
-        {/* Mobile: the tab bar carries navigation; the header keeps one calm link. */}
         <div className="flex items-center gap-0.5">
-          <Link className="site-nav__link sm:hidden" href="/help">Підбір допомоги</Link>
-          <AccountLink />
+          <AccountLink className="hidden sm:inline" />
           <ThemeToggle />
         </div>
       </nav>

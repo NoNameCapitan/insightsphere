@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cityById } from "@/lib/cities";
-import { isOpenMapRecord, normalizeOsm, normalizePhone, osmCategory, overpassQuery, type OsmElement } from "@/lib/cities/osm";
+import { isOpenMapRecord, isPetPharmacyName, normalizeOsm, normalizePhone, osmCategory, type OsmElement } from "@/lib/cities/osm";
 import { isPublicEmergencyVisible } from "@/lib/data/verification";
 import { isSearchablePublicPlace } from "@/lib/data/provenance";
 import { recordEvidence } from "@/lib/data/recordEvidence";
@@ -12,7 +12,7 @@ import { makeFilters, NOON } from "./fixtures";
 const BT = cityById("bila-tserkva")!;
 const AT = "2026-12-02T10:00:00.000Z";
 
-// A small, hand-written Overpass answer in the shape the API returns.
+// A small, hand-written set of open-map elements, in the shape a snapshot keeps.
 const FIXTURE: OsmElement[] = [
   { type: "node", id: 101, lat: 49.79, lon: 30.12, tags: { amenity: "veterinary", name: "Ветклініка Айболить", phone: "+380 4563 5-12-34", "addr:street": "вулиця Ярослава Мудрого", "addr:housenumber": "12", opening_hours: "24/7", website: "https://example.org/vet" } },
   // The same clinic mapped again as a building, with less detail: one record must stay.
@@ -30,11 +30,13 @@ const FIXTURE: OsmElement[] = [
 describe("open-map records (OpenStreetMap)", () => {
   const places = normalizeOsm(FIXTURE, BT, AT);
 
-  it("asks Overpass for the city's circle and everything a pet owner looks for", () => {
-    const q = overpassQuery(BT);
-    expect(q).toContain(`around:${BT.radiusKm * 1000},${BT.center.latitude},${BT.center.longitude}`);
-    for (const tag of ['"amenity"="veterinary"', '"shop"="pet"', '"shop"="pet_grooming"', '"amenity"="animal_shelter"', '"amenity"="animal_boarding"']) expect(q).toContain(tag);
-    expect(q.startsWith("[out:json]")).toBe(true);
+  it("counts a pharmacy only when its name says it is for animals", () => {
+    for (const name of ["Ветаптека", "Ветеринарна аптека", "Вет. аптека \"Чотири лапи\"", "Зооаптека Рижий кіт", "Farmacie veterinara", "VetPharm", "КП «Ветфарм»"]) {
+      expect(isPetPharmacyName(name), name).toBe(true);
+    }
+    for (const name of ["Аптека ветеранів", "Медпрепарати светлова", "Аптека Доброго Дня", "Світанок", "Ветеран"]) {
+      expect(isPetPharmacyName(name), name).toBe(false);
+    }
   });
 
   it("maps tags to our categories", () => {

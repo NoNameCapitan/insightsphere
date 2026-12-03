@@ -221,6 +221,31 @@
   font-size: 1rem;
 }
 .go:hover { filter: brightness(1.15); }
+/* 1.61: the city can also be opened on the place map. */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.onMap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 1.15rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--ua-ink);
+  color: var(--ua-ink);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.onMap:hover { background: color-mix(in srgb, var(--ua-ink) 8%, transparent); }
+.mapLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  margin-top: .15rem;
+  font-weight: 700;
+  color: var(--ua-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 /* On a wide screen the choice floats over the map's lower corner, like a map
    app's place card, so the reader never scrolls between choosing and going. */
 @media (min-width: 760px) {

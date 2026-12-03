@@ -1,10 +1,11 @@
 "use client";
 // The home page's sense of place (1.60): which city the actions below search,
 // and service tiles that only count what is checked (Kyiv) and say plainly
-// where the rest comes from (the open map). The city is the reader's earlier
+// where the rest comes from (open data). The city is the reader's earlier
 // choice on this device; before it is read, Kyiv — the pilot — is assumed.
 import Link from "next/link";
 import { KYIV, KYIV_ID } from "@/lib/cities";
+import { OPEN_COVERAGE } from "@/lib/cities/openSnapshot";
 import { useSelectedCity } from "@/lib/cities/selection";
 import type { PlaceCategory } from "@/lib/types";
 import { ServiceIcon, type ServiceIconName } from "./ServiceIcon";
@@ -32,6 +33,11 @@ function countLabel(number: number) {
   return `${number} ${form === "one" ? "заклад" : form === "few" ? "заклади" : "закладів"}`;
 }
 
+/** Outside Kyiv a tile counts open-data records and says so: none of them is checked yet. */
+function openLabel(number: number) {
+  return number > 0 ? `${countLabel(number)} · відкриті дані` : "поки немає у відкритих даних";
+}
+
 export function ServiceTiles({ tiles }: { tiles: ServiceTile[] }) {
   const [stored] = useSelectedCity();
   const outside = stored && stored.id !== KYIV_ID ? stored : null;
@@ -41,7 +47,7 @@ export function ServiceTiles({ tiles }: { tiles: ServiceTile[] }) {
         <li key={category}>
           <Link href={`/nearby?category=${category}`} className={styles.service} data-press>
             <ServiceIcon icon={icon} className={styles.serviceIcon} />
-            <span><strong>{label}</strong><small>{outside ? `${outside.name} · відкрита мапа` : countLabel(count)}</small></span>
+            <span><strong>{label}</strong><small>{outside ? openLabel(OPEN_COVERAGE[outside.id]?.byCategory[category] ?? 0) : countLabel(count)}</small></span>
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 18 18 6M6 6h12v12" /></svg>
           </Link>
         </li>

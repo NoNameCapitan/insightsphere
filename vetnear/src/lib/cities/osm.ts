@@ -1,4 +1,4 @@
-// Open-map records for cities outside the checked Kyiv set (1.60).
+// Open-map records (1.60; from a snapshot shipped with the site since 1.61).
 //
 // OpenStreetMap is a public map edited by volunteers. A record from it says
 // that someone mapped a vet or a pet shop at this point; it does not say the
@@ -6,16 +6,11 @@
 // record built here is "unverified", carries its OpenStreetMap link, and is
 // never eligible for a 24/7, open-now or urgent-intake badge (charter).
 //
-// Pure functions: the API route, the cards and the tests share them.
+// Pure functions: the snapshot build, the browser and the tests share them.
 import type { City } from "@/lib/cities";
 import type { Place, PlaceCategory } from "@/lib/types";
 
 export const OSM_ATTRIBUTION = "© учасники OpenStreetMap (ODbL)";
-export const OSM_ENDPOINTS = [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.private.coffee/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
-];
 
 export interface OsmElement {
   type: "node" | "way" | "relation";
@@ -26,21 +21,19 @@ export interface OsmElement {
   tags?: Record<string, string>;
 }
 
-/** One Overpass query for everything a pet owner looks for, within the city's radius. */
-export function overpassQuery(city: City): string {
-  const around = `(around:${Math.round(city.radiusKm * 1000)},${city.center.latitude},${city.center.longitude})`;
-  return [
-    "[out:json][timeout:25];",
-    "(",
-    `nwr["amenity"="veterinary"]${around};`,
-    `nwr["shop"="pet"]${around};`,
-    `nwr["shop"="pet_grooming"]${around};`,
-    `nwr["amenity"="animal_shelter"]${around};`,
-    `nwr["amenity"="animal_boarding"]${around};`,
-    `nwr["amenity"="pharmacy"]["name"~"вет|зоо|vet",i]${around};`,
-    ");",
-    "out center tags;",
-  ].join("");
+/** The only tags a snapshot keeps: what the category, the card and the twin check read. */
+export const OSM_KEPT_TAGS = [
+  "amenity", "shop", "name", "name:uk", "opening_hours", "phone", "contact:phone", "website", "contact:website",
+  "addr:street", "addr:housenumber", "addr:full", "disused",
+] as const;
+
+/**
+ * A pharmacy for people is mapped as amenity=pharmacy too: it counts only when
+ * its name says it is for animals — «Ветаптека», «Зооаптека», «Farmacie
+ * veterinara» — and not «Аптека ветеранів» or «Светлана».
+ */
+export function isPetPharmacyName(name: string): boolean {
+  return /(^|[^\p{L}])(вет(?!еран)|зоо|vet(?!eran)|zoo)/iu.test(name);
 }
 
 const PHARMACY = /аптек|аптечк|pharm/i;
@@ -133,7 +126,10 @@ export function normalizeOsm(elements: OsmElement[], city: City, fetchedAt: stri
   return kept.sort((a, b) => a.name.localeCompare(b.name, "uk"));
 }
 
-/** True for a record that came from the open map and was not checked by us. */
+/**
+ * True for a record that came from open data — the open map (OpenStreetMap)
+ * or Overture Maps (1.61) — and was not checked by us.
+ */
 export function isOpenMapRecord(place: Pick<Place, "dataSource">): boolean {
-  return place.dataSource === "osm_external";
+  return place.dataSource === "osm_external" || place.dataSource === "overture_external";
 }

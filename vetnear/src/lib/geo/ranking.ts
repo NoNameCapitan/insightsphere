@@ -4,6 +4,7 @@ import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { recordEvidence } from "@/lib/data/recordEvidence";
 import { isPhoneConfirmedEmergency, isPublicEmergencyVisible } from "@/lib/data/verification";
 import { promotionBoost } from "@/lib/places/tier";
+import { isOpenMapRecord } from "@/lib/cities/osm";
 import type {
   Coordinates,
   FilterState,
@@ -137,7 +138,7 @@ export function getRecommendedPlaces(
     if (filters.category !== "all" && filters.category !== "emergency_vet" && p.category !== filters.category) return false;
     if (filters.district !== "all" && p.district !== filters.district) return false;
     // An open-map record does not list animals: unknown is not "no" (1.60).
-    if (filters.animal !== "all" && !p.animalTypes.includes(filters.animal) && !(p.dataSource === "osm_external" && p.animalTypes.length === 0))
+    if (filters.animal !== "all" && !p.animalTypes.includes(filters.animal) && !(isOpenMapRecord(p) && p.animalTypes.length === 0))
       return false;
     if (filters.openNow && !getOpenNowStatus(p, now)) return false;
     if ((filters.emergency || filters.category === "emergency_vet") && !isPublicEmergencyVisible(p, now)) return false;

@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/my-pets/new",
     "/nearby",
     "/cities",
+    "/map",
     "/assistant",
     "/lost-found",
     "/lost-found/poster",

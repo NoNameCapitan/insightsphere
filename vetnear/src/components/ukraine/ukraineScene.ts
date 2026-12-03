@@ -2,6 +2,8 @@
 // relief — hatching that follows the hillshade, contour lines, rivers whose
 // strokes drift downstream — on a plate that can be panned and zoomed. City
 // pins are HTML over the canvas (crisp, focusable); this file draws the land.
+// 1.61: close to a city, OpenStreetMap's street tiles are laid on the plate,
+// toned to the same paper and ink (renderTiles).
 import { invert, lookAt, multiply, perspective, project, type Mat4, type Vec3 } from "@/lib/geo/mat4";
 import { UA_ASPECT, UA_RING, UA_RIVERS, sampleUkraine, uvOf, type UkraineRelief } from "@/lib/geo/ukraine";
 
@@ -110,6 +112,18 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string): WebG
   return shader;
 }
 
+/** The atlas colours of the current theme, read from the page's CSS variables. */
+export function readPalette(): UaPalette {
+  const style = getComputedStyle(document.documentElement);
+  const get = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
+  return {
+    paper: get("--atlas-paper", "#f6f2e7"),
+    ink: get("--atlas-ink", "#142f28"),
+    ochre: get("--atlas-ochre", "#edc469"),
+    dark: document.documentElement.dataset.theme === "dark",
+  };
+}
+
 export function rgb(color: string): [number, number, number] {
   const c = color.trim();
   if (c.startsWith("#")) {
@@ -127,9 +141,9 @@ export function uaWorld(u: number, v: number, h: number, lift: number): Vec3 {
   return [(u - 0.5) * 2, h * UA_HEIGHT * lift, (v - 0.5) * 2 * UA_DEPTH];
 }
 
-const FOV = (26 * Math.PI) / 180;
+export const FOV = (26 * Math.PI) / 180;
 /** Distance at which the whole sheet fits the viewport, at zoom 1. */
-function fitDistance(aspect: number): number {
+export function fitDistance(aspect: number): number {
   const t = Math.tan(FOV / 2);
   return Math.max(1.13 / (t * aspect), (UA_DEPTH * 1.12) / t);
 }
@@ -144,8 +158,53 @@ export function uaCamera(view: UaView): Mat4 {
   ];
   const southward = 0.06 / view.zoom;
   eye[2] += southward;
-  return multiply(perspective(FOV, aspect, 0.02, 30), lookAt(eye, [view.fx, 0, view.fz + southward], [0, 1, 0]));
+  // Near and far follow the camera, so a street a few hundred metres across is not clipped.
+  return multiply(perspective(FOV, aspect, distance * 0.04, distance * 60 + 3), lookAt(eye, [view.fx, 0, view.fz + southward], [0, 1, 0]));
 }
+
+/** World units per CSS pixel at the focus of the view (across the screen). */
+export function worldPerPixel(view: Pick<UaView, "zoom" | "width" | "height">): number {
+  const aspect = view.width / Math.max(view.height, 1);
+  return (2 * Math.tan(FOV / 2) * fitDistance(aspect)) / view.zoom / Math.max(view.height, 1);
+}
+
+/** One tile to draw: its texture, its box on the plate and the part of the texture to show. */
+export interface TileDraw {
+  texture: WebGLTexture;
+  box: { x0: number; z0: number; x1: number; z1: number };
+  /** u offset, v offset, scale: the whole texture is [0, 0, 1]. */
+  rect: [number, number, number];
+  alpha: number;
+}
+
+const TILE_VERT = `#version 300 es
+in vec2 aCorner;
+uniform mat4 uMvp; uniform vec4 uBox;
+out vec2 vUv;
+void main() {
+  vUv = aCorner;
+  gl_Position = uMvp * vec4(mix(uBox.x, uBox.z, aCorner.x), 0.0, mix(uBox.y, uBox.w, aCorner.y), 1.0);
+}`;
+
+// The street map printed in the atlas's two inks: light ground to paper, dark
+// lines and lettering to ink, and a little of the map's own colour kept so
+// water and parks still read. In the night theme paper and ink swap, and the
+// same formula prints a negative.
+const TILE_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uTile; uniform vec3 uRect; uniform float uAlpha; uniform float uChroma;
+uniform vec3 uPaper; uniform vec3 uInk;
+out vec4 outColor;
+void main() {
+  vec3 c = texture(uTile, uRect.xy + vUv * uRect.z).rgb;
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float t = pow(clamp((l - 0.08) / 0.9, 0.0, 1.0), 1.5);
+  vec3 col = mix(uInk, uPaper, t) + (c - vec3(l)) * uChroma;
+  float grain = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+  col *= 0.988 + grain * 0.024;
+  outColor = vec4(clamp(col, 0.0, 1.0) * uAlpha, uAlpha);
+}`;
 
 /** Where a screen point (CSS px) meets the sheet's ground plane (y = 0), in world x/z. */
 export function groundAt(view: UaView, x: number, y: number): { x: number; z: number } | null {
@@ -177,6 +236,11 @@ export class UkraineScene {
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
   private colors = { paper: [1, 1, 1], paperOut: [1, 1, 1], ink: [0, 0, 0], water: [0, 0, 1] } as Record<string, number[]>;
   private time = 0;
+  private landVao: WebGLVertexArrayObject | null = null;
+  private tileProgram: WebGLProgram | null = null;
+  private tileVao: WebGLVertexArrayObject | null = null;
+  private tileUniforms: Record<string, WebGLUniformLocation | null> = {};
+  private dark = false;
 
   constructor(private canvas: HTMLCanvasElement, private relief: UkraineRelief) {
     const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true });
@@ -278,6 +342,7 @@ export class UkraineScene {
     }
     this.skirtCount = indices.length - this.skirtOffset;
     const vao = gl.createVertexArray();
+    this.landVao = vao;
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
@@ -296,6 +361,7 @@ export class UkraineScene {
   /** The printed layer: paper, the pilot region's wash, the border, rivers, seas and the plate frame. */
   paint(palette: UaPalette, pilot: { latitude: number; longitude: number; radiusKm: number }) {
     const paper = rgb(palette.paper), ink = rgb(palette.ink), ochre = rgb(palette.ochre);
+    this.dark = palette.dark;
     const paperOut = mixc(paper, ink, palette.dark ? 0.07 : 0.05);
     const water = palette.dark ? mixc(paper, [0.42, 0.62, 0.66], 0.4) : mixc(paper, [0.27, 0.48, 0.53], 0.34);
     this.colors = { paper, paperOut, ink, water };
@@ -373,6 +439,8 @@ export class UkraineScene {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.useProgram(this.program);
+    gl.bindVertexArray(this.landVao);
+    gl.disable(gl.BLEND);
     const mvp = uaCamera(view);
     const u = this.uniforms;
     gl.uniformMatrix4fv(u.uMvp, false, mvp);
@@ -397,10 +465,63 @@ export class UkraineScene {
     return mvp;
   }
 
+  /** The GL context, for the tile cache to upload into. */
+  get context(): WebGL2RenderingContext {
+    return this.gl;
+  }
+
+  private setUpTiles() {
+    const gl = this.gl;
+    const program = gl.createProgram()!;
+    gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, TILE_VERT));
+    gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, TILE_FRAG));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "link");
+    this.tileProgram = program;
+    for (const name of ["uMvp", "uBox", "uTile", "uRect", "uAlpha", "uChroma", "uPaper", "uInk"]) this.tileUniforms[name] = gl.getUniformLocation(program, name);
+    this.tileVao = gl.createVertexArray();
+    gl.bindVertexArray(this.tileVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(program, "aCorner");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(this.landVao);
+  }
+
+  /** Street tiles over the land, after render() and with its matrix: stand-ins first, then the tiles themselves. */
+  renderTiles(mvp: Mat4, draws: TileDraw[]) {
+    if (!draws.length) return;
+    if (!this.tileProgram) this.setUpTiles();
+    const gl = this.gl, u = this.tileUniforms;
+    gl.useProgram(this.tileProgram);
+    gl.bindVertexArray(this.tileVao);
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniformMatrix4fv(u.uMvp, false, mvp);
+    gl.uniform3fv(u.uPaper, this.colors.paper);
+    gl.uniform3fv(u.uInk, this.colors.ink);
+    gl.uniform1f(u.uChroma, this.dark ? 0.3 : 0.5);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(u.uTile, 0);
+    for (const d of draws) {
+      gl.bindTexture(gl.TEXTURE_2D, d.texture);
+      gl.uniform4f(u.uBox, d.box.x0, d.box.z0, d.box.x1, d.box.z1);
+      gl.uniform3f(u.uRect, d.rect[0], d.rect[1], d.rect[2]);
+      gl.uniform1f(u.uAlpha, d.alpha);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST);
+    gl.bindVertexArray(this.landVao);
+  }
+
   /** Free GPU objects but keep the context: React may mount the same canvas again (strict mode, fast refresh). */
   dispose() {
     this.gl.deleteTexture(this.texture);
     this.gl.deleteTexture(this.waterTexture);
     this.gl.deleteProgram(this.program);
+    if (this.tileProgram) this.gl.deleteProgram(this.tileProgram);
   }
 }

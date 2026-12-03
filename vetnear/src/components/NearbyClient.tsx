@@ -33,7 +33,7 @@ import { mergePlaceLayers } from "@/lib/places/publish";
 import { getPlaces, hydratePublishedPlaces } from "@/lib/store";
 import { cityById, KYIV, KYIV_ID, nearestCity, STAGE_NOTES } from "@/lib/cities";
 import { useCityPlaces, useSelectedCity } from "@/lib/cities/selection";
-import { OSM_ATTRIBUTION } from "@/lib/cities/osm";
+import { OpenDataCredit } from "./OpenDataCredit";
 import type {
   AnimalType,
   FilterState,
@@ -104,7 +104,8 @@ export function NearbyClient() {
   const [storedCity, chooseCity] = useSelectedCity();
   const city = cityById(params.get("city")) ?? storedCity ?? KYIV;
   const isKyiv = city.id === KYIV_ID;
-  const cityFeed = useCityPlaces(isKyiv ? null : city.id);
+  // 1.61: every city's open-data records ship with the site; in Kyiv they stand beside the checked set.
+  const cityFeed = useCityPlaces(city.id);
   const urgentIntent = params.get("intent") === "urgent";
   const allUrgentClinics = urgentIntent && params.get("clinics") === "all";
   const query = params.get("q")?.trim() || "";
@@ -137,12 +138,15 @@ export function NearbyClient() {
   const [allPlaces, setAllPlaces] = useState<Place[]>(PLACES);
   const [publishedPlaces, setPublishedPlaces] = useState<Place[]>([]);
   const kyivPublic = useMemo(() => mergePlaceLayers(PLACES, publishedPlaces).filter(isSearchablePublicPlace), [publishedPlaces]);
+  // Kyiv: the checked set first; open-data records only where none of them is (built that way).
+  const kyivAll = useMemo(() => [...allPlaces, ...cityFeed.places], [allPlaces, cityFeed.places]);
   const publicPlaces = isKyiv ? kyivPublic : cityFeed.places;
   // Only checked Kyiv records have a public profile page; open-map records stay in the list.
   const profileSlugs = useMemo(() => new Map(kyivPublic.map((p) => [p.id, p.slug])), [kyivPublic]);
+  // An urgent search in Kyiv stays with the checked set; a calm one also lists open-data records.
   const eligiblePlaces = useMemo(() => !isKyiv ? cityFeed.places : urgentIntent
     ? publicPlaces.filter((place) => availabilityDuringAlert(place, alertNow) !== "closed")
-    : allPlaces, [allPlaces, publicPlaces, alertNow, urgentIntent, isKyiv, cityFeed.places]);
+    : kyivAll, [kyivAll, publicPlaces, alertNow, urgentIntent, isKyiv, cityFeed.places]);
   const here = liveOrigin ? nearestCity(liveOrigin) : null;
   const elsewhere = here && here.city.id !== city.id && !params.get("city") ? here.city : null;
   const filters = useMemo(() => {
@@ -391,11 +395,11 @@ export function NearbyClient() {
             <SavedPlacesLink />
           </div>
 
-          {!isKyiv && cityFeed.state === "loading" && <p role="status" className="mb-3 text-sm text-ink/75">Завантажуємо заклади {city.locative} з відкритої мапи OpenStreetMap…</p>}
+          {!isKyiv && cityFeed.state === "loading" && <p role="status" className="mb-3 text-sm text-ink/75">Завантажуємо заклади {city.locative}…</p>}
           {!isKyiv && cityFeed.state === "error" && (
             <div role="alert" className="mb-3 rounded-2xl border border-brand-100 bg-white px-4 py-3 text-sm leading-6">
               <p className="font-semibold text-ink">Не вдалося завантажити заклади {city.locative}.</p>
-              <p className="text-ink/75">Сервери відкритої мапи не відповіли ні вашому браузеру, ні нашому серверу. Якщо тварині погано, телефонуйте у найближчу ветклініку, яку знаєте, або спробуйте ще раз за хвилину.</p>
+              <p className="text-ink/75">Схоже, зв’язок перервався. Якщо тварині погано, телефонуйте у найближчу ветклініку, яку знаєте, або спробуйте ще раз.</p>
               <div className="mt-1 flex flex-wrap gap-x-5">
                 <button type="button" className="min-h-11 font-semibold text-brand underline underline-offset-4" onClick={() => window.location.reload()}>Спробувати ще раз</button>
                 {/* A plain search in the reader's own maps app: not our data, so not our claim — but a way forward when every minute counts. */}
@@ -530,13 +534,7 @@ export function NearbyClient() {
         </div>
       )}
 
-      {!isKyiv && cityFeed.state === "ready" && (
-        <p className="mt-4 text-xs leading-5 text-ink/70">
-          Дані закладів {city.locative}: <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-2" target="_blank" rel="noopener noreferrer">{OSM_ATTRIBUTION}</a>.{" "}
-          {cityFeed.via === "browser" && <>Ваш браузер отримав їх напряму із сервера OpenStreetMap (Overpass): він бачить вашу IP-адресу та місто, яке ви переглядаєте (<Link href="/privacy" className="underline underline-offset-2">конфіденційність</Link>).{" "}</>}
-          Знайшли помилку чи закритий заклад? <Link href="/add-place" className="underline underline-offset-2">Повідомте нам</Link>.
-        </p>
-      )}
+      {cityFeed.state === "ready" && <OpenDataCredit city={city} feed={cityFeed} kyiv={isKyiv} />}
       <Disclaimer text={t.disclaimer} className="mt-4" />
 
     </div>

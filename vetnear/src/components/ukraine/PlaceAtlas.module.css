@@ -1,0 +1,454 @@
+/* 1.61 · The place map: the relief plate down to the streets, with every record on it. */
+.atlas {
+  --ua-ink: var(--atlas-ink, #142f28);
+  --ua-paper: var(--atlas-paper, #f6f2e7);
+  --ua-ochre: var(--atlas-ochre, #edc469);
+  --pa-shadow: 0 10px 28px -16px color-mix(in srgb, var(--ua-ink) 85%, transparent);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: color-mix(in srgb, var(--ua-paper) 94%, var(--ua-ink));
+}
+
+/* The chooser's stage, made full-bleed: it fills the page between the header and the tab bar.
+   Its own stacking context keeps every marker under the controls and the card. */
+.atlas .stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  max-height: none;
+  height: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+.atlas .stage[data-mode="print"] { display: grid; align-content: center; }
+.stage:focus-visible { outline: 3px solid var(--ua-ochre); outline-offset: -3px; }
+.atlas .stage[data-mode="print"] .plate { margin: 0 auto; }
+
+/* City pins carry their count of records. */
+.pinCount {
+  margin-left: .38em;
+  font-family: system-ui, sans-serif;
+  font-size: .74em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: .68;
+}
+
+/* ── Markers ─────────────────────────────────────────────────────────── */
+.marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: var(--ua-paper);
+  color: var(--ua-ink);
+  border: 1.5px solid var(--ua-ink);
+  box-shadow: 0 4px 10px -4px rgb(8 18 15 / .55);
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+  transition: scale .16s cubic-bezier(.2, .8, .2, 1), background-color .16s ease;
+}
+.marker svg { width: 17px; height: 17px; }
+.marker[data-hidden="true"] { visibility: hidden; }
+/* A place stands on its point like a pin: the head above, a stem, a shadow on the ground. */
+.marker[data-kind="place"] { margin: -45px 0 0 -15px; }
+.marker[data-kind="place"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  background: var(--ua-ink);
+  border-radius: 0 0 2px 2px;
+}
+.marker[data-kind="place"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 11px);
+  width: 14px;
+  height: 6px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: rgb(8 18 15 / .32);
+  filter: blur(1px);
+}
+/* Checked by us: filled, with the atlas's ochre ring. Open data stays hollow. */
+.marker[data-checked] {
+  background: var(--ua-ink);
+  color: var(--ua-paper);
+  box-shadow: 0 0 0 2.5px var(--ua-ochre), 0 4px 10px -4px rgb(8 18 15 / .6);
+}
+.marker[data-kind="group"] {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  background: color-mix(in srgb, var(--ua-ink) 90%, transparent);
+  color: var(--ua-paper);
+  border: 2px solid var(--ua-paper);
+  font-size: .78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 1px var(--ua-ink), 0 6px 14px -6px rgb(8 18 15 / .6);
+}
+.marker[data-kind="group"][data-checked] { box-shadow: 0 0 0 2.5px var(--ua-ochre), 0 6px 14px -6px rgb(8 18 15 / .6); }
+.marker[data-size="m"] { width: 40px; height: 40px; margin: -20px 0 0 -20px; font-size: .84rem; }
+.marker[data-size="l"] { width: 48px; height: 48px; margin: -24px 0 0 -24px; font-size: .9rem; }
+@media (hover: hover) { .marker:hover { scale: 1.12; } }
+.marker:active { scale: .95; }
+.marker:focus-visible { outline: 3px solid var(--ua-ochre); outline-offset: 2px; }
+.marker[data-selected] { scale: 1.28; z-index: 5000; }
+.markerName {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  scale: .78;
+  transform-origin: 50% 100%;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: .2rem .55rem;
+  border-radius: 8px;
+  background: var(--ua-ink);
+  color: var(--ua-paper);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--pa-shadow);
+}
+
+/* ── Floating controls ───────────────────────────────────────────────── */
+.top {
+  position: absolute;
+  top: .75rem;
+  left: .75rem;
+  right: .75rem;
+  z-index: 4;
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+  pointer-events: none;
+}
+.top > * { pointer-events: auto; }
+.cityPick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  max-width: 100%;
+  min-height: 46px;
+  padding-left: .85rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ua-paper) 95%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ua-ink) 30%, transparent);
+  color: var(--ua-ink);
+  box-shadow: var(--pa-shadow);
+  backdrop-filter: blur(8px);
+}
+.cityPick svg { flex: none; width: 18px; height: 18px; }
+.cityPick select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  max-width: min(64vw, 320px);
+  padding: 0 2.1rem 0 .25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.cityPick::after {
+  content: "";
+  position: absolute;
+  right: .95rem;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -5px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+  pointer-events: none;
+}
+.cityPick select:focus-visible { outline: 3px solid var(--ua-ochre); outline-offset: 2px; }
+.cityPick option { color: #142f28; background: #fff; }
+
+.chips {
+  display: flex;
+  gap: .4rem;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;
+  margin: -2px;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chips button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 40px;
+  padding: 0 .85rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ua-paper) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ua-ink) 28%, transparent);
+  color: var(--ua-ink);
+  font-size: .86rem;
+  font-weight: 680;
+  box-shadow: var(--pa-shadow);
+  backdrop-filter: blur(8px);
+  transition: background-color .15s ease, color .15s ease, scale .15s ease;
+}
+.chips button:active { scale: .96; }
+.chips button small { font-size: .76rem; font-weight: 650; opacity: .68; font-variant-numeric: tabular-nums; }
+.chips button[aria-pressed="true"] { background: var(--ua-ink); color: var(--ua-paper); border-color: var(--ua-ink); }
+
+.controls {
+  position: absolute;
+  right: .75rem;
+  top: 7.1rem;
+  z-index: 4;
+  display: grid;
+  gap: .4rem;
+}
+.atlas[data-band="country"] .controls, .atlas[data-band="region"] .controls { top: 4.3rem; }
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ua-paper) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ua-ink) 40%, transparent);
+  color: var(--ua-ink);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: var(--pa-shadow);
+  backdrop-filter: blur(8px);
+  transition: background-color .15s ease, color .15s ease, scale .15s ease;
+}
+.controls button svg { width: 21px; height: 21px; }
+.controls button:active { scale: .94; }
+@media (hover: hover) { .controls button:hover { background: var(--ua-ink); color: var(--ua-paper); } }
+.controls button:disabled { opacity: .6; cursor: progress; }
+
+/* ── The bottom: a note, the credit, then the bar or a card ──────────── */
+.bottom {
+  position: absolute;
+  left: .75rem;
+  right: .75rem;
+  bottom: .75rem;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: .4rem;
+  max-height: calc(100% - 1.5rem);
+  pointer-events: none;
+}
+.bottom > * { pointer-events: auto; }
+.toast { order: 0; }
+.credit { order: 1; }
+.bar, .sheet { order: 2; }
+.toast {
+  align-self: center;
+  max-width: 100%;
+  padding: .45rem .85rem;
+  border-radius: 12px;
+  background: var(--ua-ink);
+  color: var(--ua-paper);
+  font-size: .86rem;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: var(--pa-shadow);
+}
+.credit {
+  align-self: flex-end;
+  padding: .1rem .45rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ua-paper) 80%, transparent);
+  color: color-mix(in srgb, var(--ua-ink) 78%, transparent);
+  font-size: .7rem;
+  font-style: italic;
+}
+.credit a { text-decoration: underline; text-underline-offset: 2px; }
+.creditNear { display: none; }
+.atlas[data-tiles="on"] .creditFar { display: none; }
+.atlas[data-tiles="on"] .creditNear { display: inline; font-style: normal; }
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  padding: .7rem .8rem .7rem 1rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ua-paper) 96%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ua-ink) 22%, transparent);
+  color: var(--ua-ink);
+  font-size: .92rem;
+  line-height: 1.4;
+  box-shadow: var(--pa-shadow);
+  backdrop-filter: blur(8px);
+  animation: pa-rise .3s cubic-bezier(.2, .8, .2, 1);
+}
+.barText { flex: 1; min-width: 0; display: grid; gap: .2rem; }
+/* The hint speaks of the wheel to a mouse and of fingers to a touch screen. */
+.forTouch { display: none; }
+@media (pointer: coarse) { .forMouse { display: none; } .forTouch { display: inline; } }
+.bar strong { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.12rem; letter-spacing: -.02em; }
+.legend { font-size: .78rem; color: color-mix(in srgb, var(--ua-ink) 74%, transparent); }
+.key {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin: 0 .25rem -1px .15rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--ua-ink);
+  background: var(--ua-paper);
+}
+.key[data-checked] { background: var(--ua-ink); box-shadow: 0 0 0 2px var(--ua-ochre); margin-left: 0; }
+.key + .key { margin-left: .6rem; }
+.list {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 12px;
+  background: var(--ua-ink);
+  color: var(--ua-paper);
+  font-weight: 750;
+  font-size: .92rem;
+  white-space: nowrap;
+}
+
+.sheet {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  max-height: min(62cqh, 560px);
+  padding: .5rem .5rem .75rem;
+  border-radius: 20px;
+  background: var(--ua-paper);
+  border: 1px solid color-mix(in srgb, var(--ua-ink) 28%, transparent);
+  box-shadow: 0 -10px 40px -18px rgb(8 18 15 / .55);
+  animation: pa-rise .32s cubic-bezier(.2, .8, .2, 1);
+}
+.sheetHead {
+  position: sticky;
+  top: -.5rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: -.5rem -.5rem 0;
+  padding: .45rem .5rem .35rem 1rem;
+  background: var(--ua-paper);
+  border-bottom: 1px solid color-mix(in srgb, var(--ua-ink) 14%, transparent);
+}
+.sheetHead > p:not(.sheetTitle) {
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ua-ink) 72%, transparent);
+}
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ua-paper) 88%, var(--ua-ink));
+  color: var(--ua-ink);
+}
+@media (hover: hover) { .close:hover { background: var(--ua-ink); color: var(--ua-paper); } }
+/* The search card inside: no rule under it, less air on top. */
+.sheet :global(article) { padding-top: .6rem; border-bottom: 0; }
+.close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sheetTitle { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.12rem; font-weight: 700; line-height: 1.2; color: var(--ua-ink); }
+.groupList { display: grid; gap: .3rem; padding: .4rem .1rem 0; }
+.groupList button {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  width: 100%;
+  min-height: 56px;
+  padding: .45rem .6rem;
+  border-radius: 12px;
+  text-align: left;
+  color: var(--ua-ink);
+}
+.groupList button:hover { background: color-mix(in srgb, var(--ua-ink) 6%, transparent); }
+.groupList strong { display: block; font-weight: 700; }
+.groupList small { display: block; font-size: .8rem; opacity: .75; }
+.groupGlyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ua-ink);
+}
+.groupGlyph svg { width: 19px; height: 19px; }
+.groupList button[data-checked] .groupGlyph { background: var(--ua-ink); color: var(--ua-paper); box-shadow: 0 0 0 2px var(--ua-ochre); }
+
+@keyframes pa-rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* A phone with a card open: the card has the bottom, the buttons step aside (pinch still zooms). */
+@media (max-width: 759px) {
+  .atlas[data-card] .controls { display: none; }
+}
+
+/* Wide screens: the card is a panel on the lower left; the buttons and the credit on the right. */
+@media (min-width: 760px) {
+  .top { top: 1rem; left: 1rem; right: 5rem; }
+  .bottom {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 420px) 1fr;
+    align-items: end;
+    gap: .5rem 1rem;
+  }
+  .toast { grid-column: 1; grid-row: 1; justify-self: start; }
+  .bar, .sheet { grid-column: 1; grid-row: 2; }
+  .credit { grid-column: 2; grid-row: 2; justify-self: end; }
+  .controls { top: 1rem; right: 1rem; }
+  .atlas[data-band="country"] .controls, .atlas[data-band="region"] .controls { top: 1rem; }
+  .sheet { max-height: calc(100cqh - 9.5rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker, .chips button, .controls button { transition: none; }
+  .bar, .sheet { animation: none; }
+}
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .cityPick option { color: #dfebe8; background: #141f1b; }
+/* @generated dark-theme:end */

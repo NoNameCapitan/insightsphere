@@ -13,13 +13,13 @@ const TABS = [
     icon: <path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.2H9v5.2H5.5A1.5 1.5 0 0 1 4 19v-7.8Z" />,
   },
   {
-    href: "/nearby",
-    label: "Знайти",
-    match: (p: string) => p === "/nearby" || p.startsWith("/place"),
+    href: "/map",
+    label: "Мапа",
+    match: (p: string) => p === "/map",
     icon: (
       <>
-        <path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.4 6.5 11 6.5 11Z" />
-        <circle cx="12" cy="10" r="2.3" />
+        <path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5Z" />
+        <path d="M9 4v13.5M15 6.5V20" />
       </>
     ),
   },
@@ -32,6 +32,17 @@ const TABS = [
       <>
         <circle cx="12" cy="12" r="8.5" />
         <path d="M12 8v8M8 12h8" />
+      </>
+    ),
+  },
+  {
+    href: "/nearby",
+    label: "Знайти",
+    match: (p: string) => p === "/nearby" || p.startsWith("/place"),
+    icon: (
+      <>
+        <path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.4 6.5 11 6.5 11Z" />
+        <circle cx="12" cy="10" r="2.3" />
       </>
     ),
   },

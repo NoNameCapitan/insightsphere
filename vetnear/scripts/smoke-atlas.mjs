@@ -2,9 +2,11 @@
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { setTimeout as pause } from "node:timers/promises";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 
+// 1.61: the open-data snapshot ships with the site, one folder named after its content.
+const [snapshot] = readdirSync(new URL("../public/data/open/", import.meta.url));
 const release = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version.split(".").slice(0, 2).join(".");
 // Inspect server markup, not strings from embedded Flight data. No browser
 // scripts, CSS, location, network requests to linked sites or phone calls.
@@ -40,7 +42,10 @@ try {
   for (const [path, status, expected] of [
     ["/",200,"Терміново до ветклініки"], ["/nearby",200,""], ["/nearby?intent=urgent",200,""],
     // 1.60: the city map prints its city list on the server; Kyiv's checked set ships with the page.
-    ["/cities",200,"Список міст"], ["/nearby?city=irpin",200,""], ["/api/places/city/kyiv",404,""],
+    ["/cities",200,"Список міст"], ["/nearby?city=irpin",200,""],
+    // 1.61: open-data records come from our own site; the live Overpass route is gone.
+    ["/data/open/"+snapshot+"/irpin.json",200,'"city":"irpin"'], ["/api/places/city/irpin",404,""],
+    ["/map",200,"Мапа закладів"],
     ["/place/pukhnasti-spravy-desna-sky",200,"Поділитися закладом"],
     ["/for-partners",200,"Verified"], ["/add-place",200,"Знайдіть свою філію"],
     ["/add-place?branch=pukhnasti-spravy-desna-sky",200,"Ваша філія:"],

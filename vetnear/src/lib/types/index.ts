@@ -168,7 +168,9 @@ export type DataSource =
   | "manual_unverified"
   | "partner_submitted"
   | "google_places_external"
-  | "osm_external";
+  | "osm_external"
+  /** Overture Maps open places (1.61): unchecked, like an open-map record. */
+  | "overture_external";
 
 export type VerificationStatus =
   | "demo"

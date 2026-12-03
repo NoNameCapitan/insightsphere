@@ -199,3 +199,22 @@ source links. Expired or postponed events must never be converted into active li
   stored in this repository. Sources and licences: `docs/GEO_SOURCES_UK.md`.
 - **Rename.** The 1.60 regeneration changed only the method labels: `VetNear` →
   `Poruch`/`Поруч` in `verifiedBy`. No fact, date or status changed.
+
+## 1.61 — the open-data snapshot
+
+- **Open-data records are now shipped, not fetched.** The 1.60 live path
+  (`/api/places/city/<id>`, browser → Overpass) is gone. `npm run data:snapshot`
+  builds `public/data/open/<snapshot>/<city>.json` for all 35 cities, Kyiv
+  included, from OpenStreetMap regional extracts and the Overture Maps `places`
+  theme (release 2026-11-18.0). Snapshot `20261203-3ae78b79`: 2389 records
+  (OSM 1411, Overture 978), 532 KB in all. Procedure and licences:
+  `docs/GEO_SOURCES_UK.md`; coverage per city: `docs/OPEN_DATA_COVERAGE_UK.md`.
+- **Still unchecked, whatever the source says.** Every record has
+  `verificationStatus: "unverified"`, `verified: false`, `isOpen24_7: false`,
+  `emergencyAvailable: false`, `lastVerifiedAt: null` and a call-first warning.
+  Overture's `emergency_pet_hospital` becomes an ordinary vet. Overture records
+  carry `dataSource: "overture_external"`; `isOpenMapRecord` treats both open
+  sources alike.
+- **The checked set is untouched.** `places.ts` still holds the 65 checked Kyiv
+  records. In Kyiv, open-data twins of checked records are dropped at build
+  time, and the urgent view still shows checked records only.

@@ -2151,8 +2151,8 @@ body { background: var(--atlas-paper); }
   inset: auto 0 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .25rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .125rem;
   padding: .25rem max(.5rem, env(safe-area-inset-right)) calc(.25rem + env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left));
   background-color: var(--atlas-paper);
   border-top: 1px solid var(--atlas-ink);
@@ -2169,6 +2169,9 @@ body { background: var(--atlas-paper); }
   color: #475e57;
   font-weight: 650;
   font-size: 11px;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: -.01em;
   transition: background-color 140ms ease-out, color 140ms ease-out;
 }
 .tabbar a[aria-current="page"] { color: var(--atlas-plate, #142f28); background-color: #ead9a9; border-radius: 3px; }
@@ -2437,6 +2440,32 @@ html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
   align-items: center;
   gap: .5rem;
 }
+.site-header__start {
+  display: flex;
+  align-items: center;
+  gap: .15rem;
+  min-width: 0;
+}
+/* 1.61: the page stays put while the menu is open. */
+/* 1.61 · The place map fills the screen between the header (57/65 px with its rule) and the tab bar. */
+.place-map-page {
+  position: relative;
+  height: calc(100vh - 57px - env(safe-area-inset-top) - var(--mobile-nav-height));
+  height: calc(100dvh - 57px - env(safe-area-inset-top) - var(--mobile-nav-height));
+  min-height: 360px;
+}
+@media (min-width: 640px) {
+  .place-map-page {
+    height: calc(100vh - 65px - env(safe-area-inset-top));
+    height: calc(100dvh - 65px - env(safe-area-inset-top));
+    min-height: 440px;
+  }
+}
+/* A map app has no footer under it; the menu on the left holds those links. */
+body:has(.place-map-page) .site-footer { display: none; }
+@media print { .place-map-page { height: auto; } }
+
+html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .site-header__brand {
   display: inline-flex;
   align-items: center;

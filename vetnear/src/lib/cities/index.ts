@@ -95,8 +95,8 @@ export const STAGE_LABELS: Record<CityStage, string> = {
 /** What we can honestly say about the records of a city, before anyone opens one. */
 export const STAGE_NOTES: Record<CityStage, string> = {
   pilot: "Заклади звірені з джерелами, частина — дзвінком у філію. Дата перевірки — у кожній картці.",
-  pilot_region: "Заклади з відкритої мапи OpenStreetMap. Ми саме обдзвонюємо їх; поки що телефонуйте перед виїздом.",
-  next: "Заклади з відкритої мапи OpenStreetMap. Ми їх ще не перевіряли: телефонуйте перед виїздом.",
+  pilot_region: "Заклади з відкритих даних (OpenStreetMap, Overture Maps). Ми саме обдзвонюємо їх; поки що телефонуйте перед виїздом.",
+  next: "Заклади з відкритих даних (OpenStreetMap, Overture Maps). Ми їх ще не перевіряли: телефонуйте перед виїздом.",
 };
 
 const R = 6371;
