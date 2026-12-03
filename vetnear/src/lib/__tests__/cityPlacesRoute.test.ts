@@ -76,16 +76,19 @@ describe("Overpass fetch", () => {
     await expect(fromOverpass("q")).rejects.toMatchObject({ reasons: OSM_ENDPOINTS.map((e) => `${new URL(e).host}: runtime_error`) });
   });
 
-  it("names each server's failure: an HTTP status, a lost connection or a bad answer", async () => {
+  it("names each server's failure: an HTTP status, a lost connection or a web page instead of data", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
       if (url === OSM_ENDPOINTS[0]) return new Response("Too Many Requests", { status: 429 });
-      if (url === OSM_ENDPOINTS[1]) throw new TypeError("fetch failed");
-      return new Response("<html>gateway</html>", { status: 200 });
+      if (url === OSM_ENDPOINTS[1]) throw new TypeError("fetch failed", { cause: { code: "UND_ERR_CONNECT_TIMEOUT" } });
+      return new Response("<html>checking your browser</html>", { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
     }));
     await expect(fromOverpass("q")).rejects.toMatchObject({
       name: "OverpassUnavailable",
-      reasons: ["overpass-api.de: 429", "overpass.private.coffee: network", "overpass.kumi.systems: bad_answer"],
+      reasons: ["overpass-api.de: 429", "overpass.private.coffee: network UND_ERR_CONNECT_TIMEOUT", "overpass.kumi.systems: bad_answer text/html"],
     });
+    // A cause that is not a plain system code is not echoed back.
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed", { cause: { code: "<b>x</b>" } }); }));
+    await expect(fromOverpass("q")).rejects.toMatchObject({ reasons: OSM_ENDPOINTS.map((e) => `${new URL(e).host}: network`) });
   });
 
   it("stops asking when the reader cancels (another city chosen)", async () => {

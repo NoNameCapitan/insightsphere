@@ -1,9 +1,10 @@
 // Fetch one city's open-map records from the Overpass API (1.60).
 //
-// Two callers share this: the server route, and (1.60.1) the reader's own
-// browser after they press «Завантажити напряму з OpenStreetMap». The browser
-// path exists because public Overpass servers may refuse or throttle shared
-// cloud addresses; a reader's own connection is usually let through.
+// Two callers share this: the reader's own browser, which asks first (1.60.2),
+// and the server route, its fallback. On 3 December 2026 the public Overpass
+// servers refused our hosting's cloud addresses (overpass-api.de dropped the
+// connection, two mirrors answered with a web page), while a reader's own
+// connection is the one overpass-turbo users rely on every day.
 import { OSM_ENDPOINTS, type OsmElement } from "./osm";
 
 /** Longest a reader waits for the open map before the page says it is unavailable. */
@@ -15,8 +16,9 @@ const USER_AGENT = "Poruch/1.60 (pet help directory for Ukraine)";
 
 /**
  * Every server failed. `reasons` says why, one entry per server, as
- * "host: status" — an HTTP status, `timeout`, `network`, `bad_answer` or
- * `runtime_error`. Nothing about the reader is in it.
+ * "host: status" — an HTTP status, `timeout`, `network` (with the system's
+ * error code when there is one), `bad_answer` (with the content type that came
+ * instead of JSON) or `runtime_error`. Nothing about the reader is in it.
  */
 export class OverpassUnavailable extends Error {
   readonly reasons: string[];
@@ -85,15 +87,17 @@ export async function fromOverpass(query: string, options: OverpassOptions = {})
         signal: anySignal([controllers[i].signal, ...outer]),
         cache: "no-store",
       });
-    } catch {
-      throw new Error(`${host}: ${late() ?? "network"}`);
+    } catch (error) {
+      const code = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
+      throw new Error(`${host}: ${late() ?? (typeof code === "string" && /^[A-Z0-9_]{2,40}$/.test(code) ? `network ${code}` : "network")}`);
     }
     if (!response.ok) throw new Error(`${host}: ${response.status}`);
     let json: { elements?: unknown; remark?: unknown };
     try {
       json = (await response.json()) as typeof json;
     } catch {
-      throw new Error(`${host}: ${late() ?? "bad_answer"}`);
+      const type = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+      throw new Error(`${host}: ${late() ?? (/^[a-z]+\/[a-z0-9.+-]{1,40}$/.test(type) ? `bad_answer ${type}` : "bad_answer")}`);
     }
     if (typeof json.remark === "string" && STOPPED.test(json.remark)) throw new Error(`${host}: runtime_error`);
     if (!Array.isArray(json.elements)) throw new Error(`${host}: bad_answer`);

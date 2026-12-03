@@ -34,50 +34,48 @@ export function useSelectedCity(): [City | null, (id: string) => void] {
 }
 
 export type CityFeed =
-  | { state: "idle"; places: Place[] }
-  | { state: "loading"; places: Place[]; direct?: true }
-  | { state: "ready"; places: Place[]; fetchedAt: string; attribution: string; direct?: true }
-  | {
-      state: "error";
-      places: Place[];
-      /** The reader's own request failed too. */
-      direct?: true;
-      /** Ask the open map from this browser instead. Call only after the reader pressed the button for it. */
-      loadDirect?: () => void;
-    };
+  | { state: "idle" | "loading" | "error"; places: Place[] }
+  | { state: "ready"; places: Place[]; fetchedAt: string; attribution: string; via: "browser" | "server" };
+
+/** How long the reader's browser waits for the open map before our server is asked instead. */
+const BROWSER_DEADLINE_MS = 12_000;
 
 /**
- * Open-map records of a city outside Kyiv (Kyiv ships its checked set with the page).
+ * Open-map records of one city (1.60.2, owner's decision of 3 December 2026).
  *
- * Our server asks first. If it gets no answer, the feed offers `loadDirect`:
- * only after the reader agrees does this browser ask Overpass itself, which
- * shows that server the reader's IP address and the city on screen (privacy
- * page, «Сторонні сервіси»). The agreement is for this city and this visit.
+ * The reader's browser asks Overpass itself, as it already loads the map's
+ * tiles: the public Overpass servers refuse our hosting's cloud addresses.
+ * Overpass sees the reader's IP address and the city on screen (said under
+ * the list and on the privacy page). Our server, which adds nothing about the
+ * reader, is the fallback.
  */
+export async function loadCityPlaces(city: City, signal: AbortSignal): Promise<Extract<CityFeed, { state: "ready" }>> {
+  const fetchedAt = new Date().toISOString();
+  try {
+    const elements = await fromOverpass(overpassQuery(city), { fromBrowser: true, signal, deadlineMs: BROWSER_DEADLINE_MS });
+    return { state: "ready", places: normalizeOsm(elements, city, fetchedAt), fetchedAt, attribution: OSM_ATTRIBUTION, via: "browser" };
+  } catch (error) {
+    if (signal.aborted) throw error;
+  }
+  const response = await fetch(`/api/places/city/${encodeURIComponent(city.id)}`, { signal });
+  if (!response.ok) throw new Error(`server: ${response.status}`);
+  const body = (await response.json()) as { places: Place[]; fetchedAt: string; attribution: string };
+  return { state: "ready", places: body.places, fetchedAt: body.fetchedAt, attribution: body.attribution, via: "server" };
+}
+
+/** Open-map records of a city outside Kyiv (Kyiv ships its checked set with the page). */
 export function useCityPlaces(cityId: string | null): CityFeed {
   const [feed, setFeed] = useState<CityFeed>({ state: "idle", places: [] });
-  const [direct, setDirect] = useState<string | null>(null);
   useEffect(() => {
     const city = cityId && cityId !== KYIV_ID ? cityById(cityId) : undefined;
     if (!city) { setFeed({ state: "idle", places: [] }); return; }
     const controller = new AbortController();
-    if (direct === city.id) {
-      setFeed({ state: "loading", places: [], direct: true });
-      const fetchedAt = new Date().toISOString();
-      fromOverpass(overpassQuery(city), { fromBrowser: true, signal: controller.signal })
-        .then((elements) => setFeed({ state: "ready", places: normalizeOsm(elements, city, fetchedAt), fetchedAt, attribution: OSM_ATTRIBUTION, direct: true }))
-        .catch(() => { if (!controller.signal.aborted) setFeed({ state: "error", places: [], direct: true }); });
-      return () => controller.abort();
-    }
     setFeed({ state: "loading", places: [] });
-    fetch(`/api/places/city/${encodeURIComponent(city.id)}`, { signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((body: { places: Place[]; fetchedAt: string; attribution: string }) =>
-        setFeed({ state: "ready", places: body.places, fetchedAt: body.fetchedAt, attribution: body.attribution }))
-      .catch(() => {
-        if (!controller.signal.aborted) setFeed({ state: "error", places: [], loadDirect: () => setDirect(city.id) });
-      });
+    loadCityPlaces(city, controller.signal).then(
+      (ready) => { if (!controller.signal.aborted) setFeed(ready); },
+      () => { if (!controller.signal.aborted) setFeed({ state: "error", places: [] }); },
+    );
     return () => controller.abort();
-  }, [cityId, direct]);
+  }, [cityId]);
   return feed;
 }

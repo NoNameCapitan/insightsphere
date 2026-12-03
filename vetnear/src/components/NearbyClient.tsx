@@ -391,28 +391,12 @@ export function NearbyClient() {
             <SavedPlacesLink />
           </div>
 
-          {!isKyiv && cityFeed.state === "loading" && (
-            <p role="status" className="mb-3 text-sm text-ink/75">
-              {cityFeed.direct ? `Ваш браузер завантажує заклади ${city.locative} з OpenStreetMap…` : `Завантажуємо заклади ${city.locative} з відкритої мапи…`}
-            </p>
-          )}
+          {!isKyiv && cityFeed.state === "loading" && <p role="status" className="mb-3 text-sm text-ink/75">Завантажуємо заклади {city.locative} з відкритої мапи OpenStreetMap…</p>}
           {!isKyiv && cityFeed.state === "error" && (
             <div role="alert" className="mb-3 rounded-2xl border border-brand-100 bg-white px-4 py-3 text-sm leading-6">
               <p className="font-semibold text-ink">Не вдалося завантажити заклади {city.locative}.</p>
-              <p className="text-ink/75">
-                {cityFeed.direct ? "Сервери OpenStreetMap не відповіли й на запит із вашого браузера." : "Відкрита мапа не відповіла нашому серверу."}{" "}
-                Якщо тварині погано, телефонуйте у найближчу ветклініку, яку знаєте, або спробуйте ще раз за хвилину.
-              </p>
-              {cityFeed.loadDirect && (
-                <p className="mt-2 text-ink/75">
-                  Можна завантажити заклади напряму з OpenStreetMap. Тоді ваш браузер сам звернеться до сервера Overpass,
-                  і той побачить вашу IP-адресу та місто, яке ви переглядаєте. Більше нічого не передається.
-                </p>
-              )}
+              <p className="text-ink/75">Сервери відкритої мапи не відповіли ні вашому браузеру, ні нашому серверу. Якщо тварині погано, телефонуйте у найближчу ветклініку, яку знаєте, або спробуйте ще раз за хвилину.</p>
               <div className="mt-1 flex flex-wrap gap-x-5">
-                {cityFeed.loadDirect && (
-                  <button type="button" className="min-h-11 font-semibold text-brand underline underline-offset-4" onClick={cityFeed.loadDirect}>Завантажити напряму з OpenStreetMap</button>
-                )}
                 <button type="button" className="min-h-11 font-semibold text-brand underline underline-offset-4" onClick={() => window.location.reload()}>Спробувати ще раз</button>
                 {/* A plain search in the reader's own maps app: not our data, so not our claim — but a way forward when every minute counts. */}
                 <a className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`ветклініка ${city.name}`)}`} target="_blank" rel="noopener noreferrer">Шукати ветклініки в Картах</a>
@@ -548,7 +532,8 @@ export function NearbyClient() {
 
       {!isKyiv && cityFeed.state === "ready" && (
         <p className="mt-4 text-xs leading-5 text-ink/70">
-          Дані закладів {city.locative}: <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-2" target="_blank" rel="noopener noreferrer">{OSM_ATTRIBUTION}</a>{cityFeed.direct ? ", завантажено вашим браузером напряму" : ""}.
+          Дані закладів {city.locative}: <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-2" target="_blank" rel="noopener noreferrer">{OSM_ATTRIBUTION}</a>.{" "}
+          {cityFeed.via === "browser" && <>Ваш браузер отримав їх напряму із сервера OpenStreetMap (Overpass): він бачить вашу IP-адресу та місто, яке ви переглядаєте (<Link href="/privacy" className="underline underline-offset-2">конфіденційність</Link>).{" "}</>}
           Знайшли помилку чи закритий заклад? <Link href="/add-place" className="underline underline-offset-2">Повідомте нам</Link>.
         </p>
       )}
