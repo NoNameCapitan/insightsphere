@@ -4,7 +4,7 @@ import { TileIcon, type TileIconName } from "@/components/icons/ServiceIcons";
 const ORBIT: TileIconName[] = ["clinic", "pharmacy", "store", "grooming", "boarding", "shelter"];
 
 /**
- * Hero centrepiece: the VetNear pin standing on a "search radius" that pulses
+ * Hero centrepiece: the Poruch pin standing on a "search radius" that pulses
  * outwards, with the care categories orbiting it in real 3D — tiles pass in
  * front of the pin and then behind it. A tile hops when hovered or tapped.
  * Decorative only (aria-hidden).

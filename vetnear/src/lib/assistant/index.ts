@@ -20,7 +20,7 @@ export interface AssistantReply {
 
 // Verbatim safety brief shared with the model (see route.ts).
 export const ASSISTANT_SYSTEM_PROMPT =
-  "You are VetNear Assistant. You help pet owners route their situation to the right " +
+  "You are the Poruch assistant. You help pet owners route their situation to the right " +
   "nearby pet-care service. You are not a veterinarian and you do not diagnose, prescribe, " +
   "or give dosage instructions. For urgent symptoms, advise contacting a veterinarian " +
   "immediately and show nearest vet clinics. Be calm, concise, practical, and safety-first.";
@@ -61,7 +61,7 @@ export const mockProvider = {
       return {
         text:
           `${SAFETY} Схоже, ситуація може бути терміновою. Будь ласка, негайно ` +
-          `зателефонуйте у ветклініку напряму. Цілодобові/термінові заклади у VetNear ` +
+          `зателефонуйте у ветклініку напряму. Цілодобові/термінові заклади у «Поруч» ` +
           `додаються лише після підтвердження дзвінком, тому показуємо найближчі ` +
           `ветклініки. ${petContext(pet)}`,
         urgent: true,
@@ -81,7 +81,7 @@ export const mockProvider = {
 /* ---------------------------------------------------------------------------
  * Guided local assistant (free MVP, no API / no key / no LLM).
  * Ukrainian keyword-based intent detection + safe response templates that
- * route into existing VetNear flows. Never diagnoses, never prescribes.
+ * route into existing Poruch flows. Never diagnoses, never prescribes.
  * ------------------------------------------------------------------------ */
 
 export type AssistantIntent =
@@ -161,7 +161,7 @@ const VISIT_CHECKLIST = [
   "попередні діагнози, якщо є",
 ];
 
-const DISCLAIMER_NOTE = "VetNear не замінює консультацію ветеринара.";
+const DISCLAIMER_NOTE = "«Поруч» не замінює консультацію ветеринара.";
 
 function petLine(pet: PetProfile | null): string {
   return pet ? ` Враховую профіль: ${pet.name}.` : "";
@@ -209,7 +209,7 @@ export function guidedAnswer(question: string, pet: PetProfile | null): GuidedRe
         intent,
         urgent: false,
         text:
-          "Чудово! Додайте свій зообізнес до VetNear безкоштовно — це займає кілька " +
+          "Чудово! Додайте свій зообізнес до «Поруч» безкоштовно — це займає кілька " +
           "хвилин, і власники тварин поруч зможуть вас знаходити.",
         actions: [{ label: "Додати зообізнес безкоштовно", href: "/add-place", tone: "brand" }],
       };

@@ -5,7 +5,7 @@ import { describeProviders } from "@/lib/auth/providers";
 vi.mock("server-only", () => ({}));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ auth: {} }) }));
 
-const SITE = "https://vetnear.example.com"; // SITE.url default in tests
+const SITE = "https://poruch.example.com"; // SITE.url default in tests
 let settings: { ok: boolean; google: boolean } = { ok: true, google: true };
 let token: { status: number; body: Record<string, unknown> } = { status: 200, body: {} };
 const fetchCalls: { url: string; init?: RequestInit }[] = [];

@@ -233,7 +233,7 @@ function OwnerInvites({ pet, invites, busy, onChanged, act }: {
   };
   const share = async () => {
     if (!ticket) return;
-    if (navigator.share) await navigator.share({ title: `Доступ до медкартки ${pet.name}`, text: `Запрошую до медкартки ${pet.name} у VetNear:`, url: ticket.link }).catch(() => {});
+    if (navigator.share) await navigator.share({ title: `Доступ до медкартки ${pet.name}`, text: `Запрошую до медкартки ${pet.name} у «Поруч»:`, url: ticket.link }).catch(() => {});
     else await copy();
   };
 
@@ -241,7 +241,7 @@ function OwnerInvites({ pet, invites, busy, onChanged, act }: {
     <>
       {ticket && (
         <div className={s.ticket} role="status">
-          <p><strong>Посилання готове.</strong> Надішліть його самі — VetNear нічого не розсилає. Ми показуємо його лише зараз.</p>
+          <p><strong>Посилання готове.</strong> Надішліть його самі — «Поруч» нічого не розсилає. Ми показуємо його лише зараз.</p>
           <label className="sr-only" htmlFor="invite-link">Посилання-запрошення</label>
           <input id="invite-link" className={s.field} readOnly value={ticket.link} onFocus={(event) => event.currentTarget.select()} />
           <div className={s.pair}>

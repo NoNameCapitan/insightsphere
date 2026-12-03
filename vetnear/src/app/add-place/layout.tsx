@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Додати або оновити заклад",
-  description: "Знайдіть свою філію в атласі VetNear і запропонуйте точні дані: адресу, телефон, графік. Ми перевіряємо джерело перед публікацією.",
+  description: "Знайдіть свою філію в атласі «Поруч» і запропонуйте точні дані: адресу, телефон, графік. Ми перевіряємо джерело перед публікацією.",
   alternates: { canonical: "/add-place" },
 };
 

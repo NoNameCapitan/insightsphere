@@ -87,7 +87,7 @@ export function applyPhoneChecks(places, checks) {
   const out = places.map((place) => {
     const c = latest.get(place.id);
     if (!c) return place;
-    const by = `VetNear phone call (${c.caller})`;
+    const by = `Poruch phone call (${c.caller})`;
     const when = dotted(c.called_at);
     const p = { ...place, updatedAt: `${c.called_at}T12:00:00.000Z` };
     const warnings = [];
@@ -146,7 +146,7 @@ export function writeCallSheet(places, { markdown = "docs/CALL_SHEET_UK.md", tem
   const queue = [...clinics].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "uk"));
   const why = (p) => (p.isOpen24_7 ? "24/7 лише за словами закладу" : p.verificationStatus === "needs_review" ? "на перевірці" : p.verificationStatus === "source_checked" ? "звірено лише з сайтом" : "перевірено за джерелами");
   const lines = [
-    "# Аркуш дзвінків VetNear",
+    "# Аркуш дзвінків «Поруч»",
     "",
     "Як працювати: дзвоніть у робочий час, записуйте відповідь у `data/imports/phone-checks.csv` (скопіюйте шаблон `phone-checks.template.csv`), один рядок на дзвінок. Потім `node scripts/build-verified-places.mjs` і `npm run verify`.",
     "",

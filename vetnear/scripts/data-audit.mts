@@ -16,7 +16,7 @@ const FRESH = { fresh: "свіжі", due: "час перевірити", outdate
 
 const order: IssueCode[] = (Object.keys(ISSUE_META) as IssueCode[]).filter((code) => audit.byCode[code]);
 
-console.log(`VetNear data audit · ${day}`);
+console.log(`Poruch data audit · ${day}`);
 console.log(`Записів: ${audit.total}, публічних: ${audit.publicCount}`);
 console.log(`Критичні: ${audit.counts.critical} · Попередження: ${audit.counts.warning} · Черга: ${audit.counts.notice}`);
 console.log(`Свіжість публічних: ${Object.entries(audit.freshness).map(([k, v]) => `${FRESH[k as keyof typeof FRESH]} ${v}`).join(" · ")}`);
@@ -34,7 +34,7 @@ if (args.has("--write")) {
     return [`## ${title} (${r.length})`, "", ...(r.length ? ["| Заклад | id | Проблема | Деталі |", "|---|---|---|---|", ...r] : ["Немає."]), ""];
   };
   const md = [
-    `# Аудит даних VetNear — ${day}`,
+    `# Аудит даних «Поруч» — ${day}`,
     "",
     "Згенеровано `npm run data:audit -- --write`. Правила — `src/lib/data/quality.ts`.",
     `Повторна перевірка: ветклініки й аптеки щонайменше кожні ${REVERIFY_DAYS_STANDARD} днів, записи з 24/7 чи невідкладною допомогою — кожні ${REVERIFY_DAYS_URGENT} днів. Після ${OUTDATED_DAYS} днів інтерфейс показує, що дані можуть бути застарілі.`,

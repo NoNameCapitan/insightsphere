@@ -1,8 +1,8 @@
-/* VetNear minimal service worker — offline app shell.
+/* Poruch minimal service worker — offline app shell.
    Cache-first for same-origin static assets; network-first for navigations.
    Offline, the emergency path ends on /offline: a phone book of clinics that
    is plain HTML (works without JS), stored together with its styles. */
-const CACHE = "vetnear-v1.52";
+const CACHE = "poruch-v1.60";
 const OFFLINE = "/offline";
 const OFFLINE_STAMP = "/__vetnear-offline-stamp";
 const OFFLINE_REFRESH_MS = 6 * 60 * 60 * 1000;
@@ -93,7 +93,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k.startsWith("vetnear-") && k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => (k.startsWith("poruch-") || k.startsWith("vetnear-")) && k !== CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();

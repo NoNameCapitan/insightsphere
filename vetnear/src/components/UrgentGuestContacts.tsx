@@ -39,7 +39,7 @@ export function UrgentGuestContacts({ query, heading = "h1" }: { query: NearbyQu
       const proof = recordEvidence(p, now);
       return <li key={p.id} className="py-2">
         <a className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" href={`tel:${p.phone}`} data-call-place={p.id} data-call-name={p.name}>{p.name} · {p.phone}</a>
-        <p className="text-sm text-ink/75">{districtLabel(p.district)} · {p.address}</p>
+        <p className="text-sm text-ink/75">{[districtLabel(p.district), p.address].filter(Boolean).join(" · ")}</p>
         <p className="text-xs text-ink/70">{proof.label} · {proof.checked}</p>
       </li>;
     })}</ul> : <p className="mt-2 text-sm">Без інтерактивного пошуку не можемо підтвердити збіги за цими умовами.</p>}

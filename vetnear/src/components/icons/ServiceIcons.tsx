@@ -2,7 +2,7 @@ import Image from "next/image";
 import { useId, type ReactNode } from "react";
 import type { PlaceCategory } from "@/lib/types";
 
-/** Original VetNear soft-3D icon family: one matte material, one light source. */
+/** Original Poruch soft-3D icon family: one matte material, one light source. */
 type IconProps = { className?: string };
 
 function SoftIcon({ className, children, coral = false }: IconProps & {

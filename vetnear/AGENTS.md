@@ -9,4 +9,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 For any product or data change, follow docs/PRODUCT_CHARTER_UK.md.
-Never promote a source lookup, an unanswered call, a moderation approval or a paid tier to proof of night intake.
+Never promote a source lookup, an open-map (OpenStreetMap) record, an unanswered call, a moderation approval or a paid tier to proof of night intake.

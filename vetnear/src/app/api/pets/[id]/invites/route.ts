@@ -13,7 +13,7 @@ type Context = { params: Promise<{ id: string }> };
 
 /**
  * POST { role, email? } — the owner creates a single-use, 7-day invite link.
- * The token is returned once and stored only as a hash; VetNear sends no mail:
+ * The token is returned once and stored only as a hash; Poruch sends no mail:
  * the owner shares the link themselves. RLS allows this for the owner only.
  */
 export async function POST(req: Request, ctx: Context): Promise<Response> {

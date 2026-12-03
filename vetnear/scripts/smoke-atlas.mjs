@@ -38,12 +38,14 @@ try {
   for (let i = 0; i < 100 && !ready && child.exitCode === null; i++) await pause(100);
   assert.ok(ready && child.exitCode === null, "Use an available SMOKE_PORT for the local server");
   for (const [path, status, expected] of [
-    ["/",200,"Знайти допомогу поруч"], ["/nearby",200,""], ["/nearby?intent=urgent",200,""],
+    ["/",200,"Терміново до ветклініки"], ["/nearby",200,""], ["/nearby?intent=urgent",200,""],
+    // 1.60: the city map prints its city list on the server; Kyiv's checked set ships with the page.
+    ["/cities",200,"Список міст"], ["/nearby?city=irpin",200,""], ["/api/places/city/kyiv",404,""],
     ["/place/pukhnasti-spravy-desna-sky",200,"Поділитися закладом"],
     ["/for-partners",200,"Verified"], ["/add-place",200,"Знайдіть свою філію"],
     ["/add-place?branch=pukhnasti-spravy-desna-sky",200,"Ваша філія:"],
     ["/add-place?branch=no-such-public-branch",200,"Знайдіть свою філію"],
-    ["/kyiv-updates",200,"Київ"], ["/offline",200,""], ["/sw.js",200,"vetnear-v"+release],
+    ["/kyiv-updates",200,"Київ"], ["/offline",200,""], ["/sw.js",200,"poruch-v"+release],
     ["/place/unknown-vetnear-smoke-id",404,""],
   ]) {
     const r = await fetch(base+path, {signal:AbortSignal.timeout(15000)});

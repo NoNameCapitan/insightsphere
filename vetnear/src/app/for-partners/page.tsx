@@ -6,10 +6,10 @@ import { SocialImpact } from "@/components/SocialImpact";
 import { SITE } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "VetNear для партнерів",
-  description: "Додайте ветклініку, ветаптеку, зоомагазин, грумінг або притулок у перевірений каталог VetNear.",
+  title: "«Поруч» для партнерів",
+  description: "Додайте ветклініку, ветаптеку, зоомагазин, грумінг або притулок у перевірений каталог «Поруч».",
   alternates: { canonical: "/for-partners" },
-  openGraph: { title: "VetNear для партнерів", url: `${SITE.url}/for-partners`, type: "website" },
+  openGraph: { title: "«Поруч» для партнерів", url: `${SITE.url}/for-partners`, type: "website" },
 };
 
 const VALUE = [
@@ -53,7 +53,7 @@ export default function ForPartnersPage() {
     <div className={styles.wrap}>
       <section className={styles.partnerHero}>
         <div>
-          <p className={styles.kicker}>VetNear для партнерів</p>
+          <p className={styles.kicker}>«Поруч» для партнерів</p>
           <h1>Станьте помітними саме тоді, коли власнику <em>потрібна допомога</em></h1>
           <p className={styles.lead}>Додайте заклад до перевіреного каталогу Києва. Базовий профіль безкоштовний, а публікація відбувається після модерації.</p>
           <div className={styles.heroActions}><Link href="/add-place" className={styles.action}>Додати або знайти свій заклад <span aria-hidden="true">→</span></Link><a href="#pricing" className={styles.secondaryAction}>Порівняти плани</a></div>
@@ -64,7 +64,7 @@ export default function ForPartnersPage() {
         </div>
       </section>
 
-      <section className={styles.values} aria-label="Переваги VetNear">
+      <section className={styles.values} aria-label="Переваги «Поруч»">
         {VALUE.map(([title, description]) => (
           <article key={title} className={styles.value}>
             <h2 className={styles.valueTitle}>{title}</h2>
@@ -129,7 +129,7 @@ export default function ForPartnersPage() {
         </div>
         <ol className={styles.stages}>
           <li><strong className="text-ink">1. Заявка.</strong> Ви надаєте основні контакти й опис послуг.</li>
-          <li><strong className="text-ink">2. Модерація.</strong> VetNear перевіряє назву, адресу, категорію та джерела.</li>
+          <li><strong className="text-ink">2. Модерація.</strong> «Поруч» перевіряє назву, адресу, категорію та джерела.</li>
           <li><strong className="text-ink">3. Публікація.</strong> Профіль зʼявляється з видимим статусом і датою перевірки.</li>
           <li><strong className="text-ink">4. Екстрені позначки.</strong> Статус 24/7 або невідкладної допомоги додається тільки після телефонного підтвердження.</li>
         </ol>
@@ -138,7 +138,7 @@ export default function ForPartnersPage() {
       <SocialImpact className={styles.impact} />
 
       <section className={styles.join}>
-        <div><h2 className={styles.sectionTitle}>Додайте заклад до VetNear</h2><p className={styles.joinNote}>Почніть із базового профілю. Рішення про платні інструменти можна прийняти пізніше.</p></div>
+        <div><h2 className={styles.sectionTitle}>Додайте заклад до «Поруч»</h2><p className={styles.joinNote}>Почніть із базового профілю. Рішення про платні інструменти можна прийняти пізніше.</p></div>
         <Link href="/add-place" className={styles.joinAction}>Заповнити коротку форму</Link>
       </section>
     </div>

@@ -112,7 +112,7 @@ export default function AssistantPage() {
         {/* Greeting — always the first assistant bubble. */}
         <div className="w-fit max-w-[90%] rounded-2xl border border-brand-100 bg-surface px-4 py-3 text-sm text-ink/80">
           <p>
-            Вітаю! Я помічник VetNear 🐾 Підкажу, куди звернутися: ветклініка,
+            Вітаю! Я помічник «Поруч» 🐾 Підкажу, куди звернутися: ветклініка,
             ветаптека, зоомагазин, грумінг чи перетримка — і покажу заклади поруч.
             Опишіть, що потрібно, або оберіть підказку нижче.
           </p>

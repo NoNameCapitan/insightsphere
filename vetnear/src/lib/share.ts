@@ -21,7 +21,7 @@ export function buildShareLinks(text: string, url: string): ShareTargets {
 }
 
 export function petShareText(name: string, animal: string): string {
-  return `Знайомтесь, це ${name} 🐾 (${animal}). Профіль у VetNear.`;
+  return `Знайомтесь, це ${name} 🐾 (${animal}). Профіль у «Поруч».`;
 }
 
 export function lostFoundShareText(
@@ -30,6 +30,6 @@ export function lostFoundShareText(
   district: string,
 ): string {
   return mode === "lost"
-    ? `❗ Загубився улюбленець: ${name}. Останнє місце: ${district} (Київ). Будь ласка, поширте! VetNear`
-    : `🟢 Знайдено тварину біля ${district} (Київ). Шукаємо власника. Поширте, будь ласка! VetNear`;
+    ? `❗ Загубився улюбленець: ${name}. Останнє місце: ${district} (Київ). Будь ласка, поширте! · Поруч`
+    : `🟢 Знайдено тварину біля ${district} (Київ). Шукаємо власника. Поширте, будь ласка! · Поруч`;
 }

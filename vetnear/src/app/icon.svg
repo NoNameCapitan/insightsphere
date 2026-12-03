@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#142f28"/>
-  <path d="M9 19.5 18 21l1-11 10 12 3 2 3-2 10-12 1 11 9-1.5V45L32 54 9 45Z" fill="#edc469"/>
-  <g fill="none" stroke="#142f28" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M32 26v22M14.5 31l11.5 4.5M14.5 38l11.5 4.5M38 35.5 49.5 31M38 42.5 49.5 38"/>
-  </g>
+  <!-- Поруч: a map pin with cat ears. Help, close by. -->
+  <rect width="64" height="64" rx="14" fill="#142f28"/>
+  <path fill="#edc469" stroke="#edc469" stroke-width="2.4" stroke-linejoin="round" d="M32 55C26.6 46.8 17.4 38.8 17.4 28.4A14.6 14.6 0 0 1 19.7 20.6L19.6 10.2 27.6 14.6A14.6 14.6 0 0 1 36.4 14.6L44.4 10.2 44.3 20.6A14.6 14.6 0 0 1 46.6 28.4C46.6 38.8 37.4 46.8 32 55Z"/>
+  <circle cx="32" cy="28.8" r="5.3" fill="#142f28"/>
 </svg>

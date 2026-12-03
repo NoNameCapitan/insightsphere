@@ -92,7 +92,7 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
   const counts = useMemo(() => {
     const map = {} as Record<KyivDistrict, number>;
     for (const d of ALL_DISTRICTS) map[d] = 0;
-    for (const p of PLACES) if (isSearchablePublicPlace(p) && p.district in map) map[p.district] += 1;
+    for (const p of PLACES) if (isSearchablePublicPlace(p) && p.district && p.district in map) map[p.district] += 1;
     return map;
   }, []);
   useEffect(() => { countsRef.current = counts; }, [counts]);

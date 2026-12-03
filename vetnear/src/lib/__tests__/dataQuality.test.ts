@@ -72,7 +72,7 @@ describe("audit rules", () => {
   it("flags urgent claims without confirmation as critical, 24/7 from the source as a call to make", () => {
     expect(auditPlace({ ...base, emergencyAvailable: true, phoneConfirmedAt: null }, NOW).find((i) => i.code === "urgent_unconfirmed")?.severity).toBe("critical");
     expect(auditPlace({ ...base, isOpen24_7: true, hours24ConfirmedAt: null }, NOW).find((i) => i.code === "hours24_unconfirmed")?.severity).toBe("warning");
-    expect(codes({ ...base, isOpen24_7: true, hours24ConfirmedAt: "2026-11-20", hours24ConfirmedBy: "VetNear, дзвінок" })).not.toContain("hours24_unconfirmed");
+    expect(codes({ ...base, isOpen24_7: true, hours24ConfirmedAt: "2026-11-20", hours24ConfirmedBy: "«Поруч», дзвінок" })).not.toContain("hours24_unconfirmed");
   });
 
   it("checks phones, coordinates, dates and sources", () => {

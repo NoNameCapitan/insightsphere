@@ -31,11 +31,14 @@ export function FiltersBar({
   onChange,
   onReset,
   showEmergency = false,
+  showDistricts = true,
 }: {
   filters: FilterState;
   onChange: (next: Partial<FilterState>) => void;
   onReset: () => void;
   showEmergency?: boolean;
+  /** Kyiv districts only make sense in Kyiv (1.60). */
+  showDistricts?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const sel =
@@ -67,7 +70,7 @@ export function FiltersBar({
           ))}
         </select>
 
-        <select
+        {showDistricts && <select
           aria-label="Район"
           className={sel}
           value={filters.district}
@@ -77,7 +80,7 @@ export function FiltersBar({
           {ALL_DISTRICTS.map((d) => (
             <option key={d} value={d}>{DISTRICT_LABELS[d]}</option>
           ))}
-        </select>
+        </select>}
 
         <select
           aria-label="Сортування"
@@ -92,10 +95,10 @@ export function FiltersBar({
         </select>
       </div>
 
-      <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+      {showDistricts && <details onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary className="min-h-11 content-center cursor-pointer text-sm font-semibold text-ink/75">Район на карті</summary>
         {open && <DistrictMap3D value={filters.district} onChange={(district) => onChange({ district })} />}
-      </details>
+      </details>}
 
       <div className="flex flex-wrap items-center gap-2">
         <Toggle on={filters.openNow} onClick={() => onChange({ openNow: !filters.openNow })}>

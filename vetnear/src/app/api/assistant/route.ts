@@ -61,11 +61,11 @@ function buildSystem(pet: PetProfile | null): string {
     ASSISTANT_SYSTEM_PROMPT,
     "",
     "Answer in Ukrainian by default. Keep it short and practical (max ~4 sentences).",
-    "Cover, briefly: (1) the likely VetNear service category to search; (2) what to prepare before calling or visiting; (3) if symptoms are urgent or worrying, tell them to contact a veterinarian immediately.",
+    "Cover, briefly: (1) the likely Poruch service category to search; (2) what to prepare before calling or visiting; (3) if symptoms are urgent or worrying, tell them to contact a veterinarian immediately.",
     "Do NOT give a diagnosis, medication names, dosages, or a treatment plan. Do NOT guarantee emergency availability.",
-    "End with a short reminder that VetNear does not replace a veterinarian.",
+    "End with a short reminder that Poruch does not replace a veterinarian.",
     "",
-    "VetNear context:",
+    "Poruch context:",
     `- Available service categories: ${CATEGORY_HINT}.`,
     pet
       ? `- Active pet: ${pet.name}, type: ${pet.animalType}${pet.breed ? `, breed: ${pet.breed}` : ""}${pet.preferredDistrict ? `, preferred district: ${pet.preferredDistrict}` : ""}.`

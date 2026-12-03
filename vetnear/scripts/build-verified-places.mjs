@@ -18,7 +18,7 @@ const MUNICIPAL_RULES_VERIFIED_AT = "2026-09-17";
 const AVET_SOURCE_CHECKED_AT = "2026-09-21";
 const MUNICIPAL_SOURCE = "https://kyivcity.gov.ua/news/komunalni_veterinarni_kliniki_kiyeva_zminili_rezhim_roboti_pid_chas_povitryanikh_trivog/";
 const CANDIDATES_ADDED_AT = "2026-07-02";
-const VERIFIED_BY = "VetNear team (public listings + official sites)";
+const VERIFIED_BY = "Poruch team (public listings + official sites)";
 const SOURCE_LABEL = "Офіційний сайт / публічні каталоги";
 
 // Ukrainian -> Latin slug transliteration.
@@ -97,7 +97,7 @@ const SOCIALS = {
 // until a human confirms phone/hours/address (flip via review workflow).
 // Coordinates are street/district-level approximations — re-geocode on review.
 const CANDIDATE_VERIFY_HINT =
-  "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою VetNear. Перевірте телефон та графік перед візитом.";
+  "Дані зібрано з публічних джерел 2026-07-02 і ще не підтверджені командою «Поруч». Перевірте телефон та графік перед візитом.";
 const ZL = "+380443448888"; // Zoolux contact center (zoolux.clinic)
 const AV = "+380505371000"; // A-Vet (avet.kiev.ua)
 const ARTV = "+380673863270"; // ArtVet (artvet.kiev.ua)
@@ -211,7 +211,7 @@ const places = RAW.map(([name, category, district, address, phone, website, lat,
     dataSource: isAvet ? "manual_unverified" : "manual_verified",
     verificationStatus: isAvet ? "source_checked" : "verified",
     lastVerifiedAt: isAvet ? AVET_REVIEWED_AT : recordDate,
-    verifiedBy: isAvet ? "VetNear team (official provider website and an independent directory checked; not phone-confirmed)" : isMunicipal ? "VetNear team (official Kyiv public source)" : isMavet ? "VetNear team (official public website checked; not phone-confirmed)" : VERIFIED_BY,
+    verifiedBy: isAvet ? "Poruch team (official provider website and an independent directory checked; not phone-confirmed)" : isMunicipal ? "Poruch team (official Kyiv public source)" : isMavet ? "Poruch team (official public website checked; not phone-confirmed)" : VERIFIED_BY,
     sourceLabel: isAvet ? "Офіційний сайт А-Вет" : isMunicipal ? "КМДА — режим роботи комунальних ветклінік" : isMavet ? "Офіційний сайт MAVET" : SOURCE_LABEL,
     ...(isMavet ? {
       dataWarning: "Графік 09:00–21:00 підтверджено офіційним сайтом. Фраза «24/7 на зв’язку» не означає цілодобовий прийом; перед терміновим візитом зателефонуйте.",
@@ -378,8 +378,8 @@ const candidates = RAW_CANDIDATES.map(([name, category, district, rawAddress, ra
     dataSource: "manual_unverified",
     verificationStatus: isAvetPharmacy || sourceChecked ? "source_checked" : "needs_review",
     lastVerifiedAt: isAvetPharmacy ? AVET_REVIEWED_AT : sourceChecked ? check.at : null,
-    verifiedBy: isAvetPharmacy ? "VetNear team (official provider website checked; stock not phone-confirmed)"
-      : sourceChecked ? "VetNear (офіційне відкрите джерело, без дзвінка)" : null,
+    verifiedBy: isAvetPharmacy ? "Poruch team (official provider website checked; stock not phone-confirmed)"
+      : sourceChecked ? "Поруч (офіційне відкрите джерело, без дзвінка)" : null,
     sourceLabel: isAvetPharmacy ? "Офіційна сторінка ветаптеки А-Вет"
       : sourceChecked ? `Відкрите джерело (звірено ${displayDay(check.at)}, без дзвінка)`
       : "Публічні джерела (потребує перевірки)",
@@ -410,7 +410,7 @@ const desnaSkyStore = {
   verified: false, claimed: false, status: "approved", rating: 0,
   createdAt: "2026-11-23", updatedAt: "2026-11-23",
   dataSource: "manual_unverified", verificationStatus: "source_checked",
-  lastVerifiedAt: "2026-11-23", verifiedBy: "VetNear (публічне повідомлення мережі)",
+  lastVerifiedAt: "2026-11-23", verifiedBy: "Поруч (публічне повідомлення мережі)",
   sourceLabel: "Велмарт · 16.11.2026", sourceUrl: desnaSkySource,
   dataWarning: "Графік, прямий телефон і постійні правила входу з твариною не підтверджено. На мапі позначено адресу ТРЦ, не вхід до магазину.",
 };

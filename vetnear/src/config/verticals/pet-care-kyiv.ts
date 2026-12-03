@@ -8,7 +8,7 @@ import type { KyivDistrict, PlaceCategory } from "@/lib/types";
 
 export const PET_CARE_KYIV: VerticalConfig<PlaceCategory, KyivDistrict> = {
   id: "pet-care-kyiv",
-  productName: "VetNear",
+  productName: "Поруч",
   tagline:
     "Швидкий спосіб знайти потрібний заклад для тварини поруч — за 1–2 хвилини.",
   subject: { singular: "заклад для тварин", plural: "заклади для тварин" },

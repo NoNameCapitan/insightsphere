@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "Інтерактивна карта ветклінік, зоомагазинів, аптек, грумінгу та притулків Києва. Маркери згруповано за категоріями.",
   alternates: { canonical: PATH },
-  openGraph: { title: "Карта VetNear — Київ", url: `${SITE.url}${PATH}`, type: "website" },
+  openGraph: { title: "Карта «Поруч» — Київ", url: `${SITE.url}${PATH}`, type: "website" },
 };
 
 export default function PetMapKyivPage() {

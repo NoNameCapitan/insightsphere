@@ -112,7 +112,8 @@ export function normalizeDistrict(value: string | null | undefined): KyivDistric
 export function categoryLabel(c: PlaceCategory): string {
   return CATEGORY_LABELS[c] ?? c;
 }
-export function districtLabel(d: KyivDistrict | string): string {
+export function districtLabel(d: KyivDistrict | string | undefined): string {
+  if (!d) return "";
   const key = normalizeDistrict(d);
   return key ? DISTRICT_LABELS[key] : d;
 }

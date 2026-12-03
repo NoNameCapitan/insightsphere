@@ -298,6 +298,41 @@
   .directory:not([data-urgent]) :is(.filterTrigger,.applyFilters) { display: none; }
 }
 
+/* 1.60: the city a search is about, and what we can honestly say about its records. */
+.cityBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem 1rem;
+  flex-wrap: wrap;
+  margin: -.35rem 0 clamp(.8rem, 2vw, 1.2rem);
+  padding: .55rem .85rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 88%, var(--atlas-ochre, #edc469));
+}
+.cityBar p { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .7rem; min-width: 0; }
+.cityName {
+  font-family: var(--font-atlas-display, Georgia, serif);
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.cityNote { font-size: .84rem; line-height: 1.35; color: color-mix(in srgb, var(--ink) 78%, transparent); }
+.cityChange {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 .95rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+}
+.cityChange:hover { background: var(--ink); color: var(--paper); }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .directory, :global(:where(html[data-theme="dark"])) .profile { --rule: #4a625a; --muted: #c6ccc8; }
 :global(:where(html[data-theme="dark"])) .record { --rule: #4a625a; --muted: #c6ccc8; }

@@ -154,11 +154,11 @@ export function importPetsBackup(raw: string): number {
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error("Файл пошкоджений або це не копія VetNear.");
+    throw new Error("Файл пошкоджений або це не копія «Поруч».");
   }
   const data = parsed as { format?: string; pets?: unknown };
   if (data?.format !== BACKUP_FORMAT || !Array.isArray(data.pets)) {
-    throw new Error("Це не файл резервної копії VetNear.");
+    throw new Error("Це не файл резервної копії «Поруч».");
   }
   const incoming = (data.pets as PetProfile[]).filter(
     (pet) => pet && typeof pet.id === "string" && typeof pet.name === "string" && typeof pet.animalType === "string",

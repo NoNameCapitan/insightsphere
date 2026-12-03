@@ -136,7 +136,8 @@ export function getRecommendedPlaces(
     if (ctx.urgentIntent && (isDemoPlace(p) || p.openSourceCheck?.outcome === "not_found")) return false;
     if (filters.category !== "all" && filters.category !== "emergency_vet" && p.category !== filters.category) return false;
     if (filters.district !== "all" && p.district !== filters.district) return false;
-    if (filters.animal !== "all" && !p.animalTypes.includes(filters.animal))
+    // An open-map record does not list animals: unknown is not "no" (1.60).
+    if (filters.animal !== "all" && !p.animalTypes.includes(filters.animal) && !(p.dataSource === "osm_external" && p.animalTypes.length === 0))
       return false;
     if (filters.openNow && !getOpenNowStatus(p, now)) return false;
     if ((filters.emergency || filters.category === "emergency_vet") && !isPublicEmergencyVisible(p, now)) return false;

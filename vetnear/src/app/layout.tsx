@@ -77,9 +77,9 @@ function Header() {
   return (
     <header className="site-header">
       <nav className="site-header__bar" aria-label="Головна навігація">
-        <Link href="/" aria-label="VetNear — головна" className="site-header__brand" translate="no">
+        <Link href="/" aria-label="Поруч — головна" className="site-header__brand" translate="no">
           <Image src="/icon-192.png" width={36} height={36} alt="" unoptimized />
-          <span>Vet<i>Near</i></span>
+          <span>Поруч</span>
         </Link>
         <HeaderNav />
         {/* Mobile: the tab bar carries navigation; the header keeps one calm link. */}
@@ -115,7 +115,7 @@ const FOOTER_GROUPS: { title: string; links: [string, string][] }[] = [
     ],
   },
   {
-    title: "VetNear",
+    title: "Поруч",
     links: [
       ["/my-pets", "Мої тварини"],
       ["/care", "Догляд і вибір тварини"],
@@ -148,7 +148,7 @@ function Footer() {
           ))}
         </nav>
         <div className="site-footer__imprint">
-          <p className="site-footer__wordmark" translate="no">Vet<i>Near</i></p>
+          <p className="site-footer__wordmark" translate="no">Поруч</p>
           <div><p className="font-semibold">{t.footer.madeWith}</p>
           <p className="mt-2">{t.disclaimerShort}</p>
           <p className="mt-4 text-xs">© {new Date().getFullYear()} {SITE.name}. {t.footer.rights}</p></div>

@@ -20,7 +20,7 @@ const click = () => act(async () => host.querySelector("button")!.click());
 it("shares only the public canonical path after an explicit click", async () => {
   const share = vi.fn(async () => {}); Object.defineProperty(navigator, "share", {value:share, configurable:true});
   expect(share).not.toHaveBeenCalled(); await click();
-  expect(share).toHaveBeenCalledWith({title:"Клініка · VetNear", url:location.origin+"/place/example"});
+  expect(share).toHaveBeenCalledWith({title:"Клініка · Поруч", url:location.origin+"/place/example"});
 });
 it("does not copy after a user cancellation", async () => {
   Object.defineProperty(navigator,"share",{configurable:true,value:async () => {throw new DOMException("Cancel","AbortError");}});

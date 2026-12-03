@@ -119,7 +119,7 @@ export default function NewBranchForm({ initialName, onBack }: { initialName: st
           <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-xl font-bold text-brand">✓</span>
           <h1 className="mt-5 font-display text-3xl font-bold text-ink">Заявку отримано</h1>
           <p className="mt-3 leading-7 text-ink/65">Модератор перевірить контакти, адресу та категорію. Профіль зʼявиться у пошуку після схвалення й перевірки координат. Базове розміщення безкоштовне.</p>
-          <div className="mt-6 rounded-2xl bg-brand-50/60 p-4 text-sm leading-6 text-ink/70">Позначку невідкладної або цілодобової допомоги VetNear додає тільки після окремого підтвердження телефоном.</div>
+          <div className="mt-6 rounded-2xl bg-brand-50/60 p-4 text-sm leading-6 text-ink/70">Позначку невідкладної або цілодобової допомоги «Поруч» додає тільки після окремого підтвердження телефоном.</div>
           <p className="mt-4 break-all text-sm text-ink/65">На модерації · Номер: {receipt}</p>
           <Link href="/nearby" className="btn btn-ghost mt-6 w-full">До каталогу</Link>
         </div>
@@ -130,7 +130,7 @@ export default function NewBranchForm({ initialName, onBack }: { initialName: st
   return (
     <div className="container-px mx-auto max-w-xl py-8 sm:py-12">
       <button type="button" onClick={onBack} className="text-sm font-medium text-brand hover:underline">← До пошуку філії</button>
-      <h1 className="mt-4 max-w-lg font-display text-3xl font-bold leading-tight text-ink">Додайте заклад до VetNear</h1>
+      <h1 className="mt-4 max-w-lg font-display text-3xl font-bold leading-tight text-ink">Додайте заклад до «Поруч»</h1>
       <p className="mt-3 max-w-lg leading-7 text-ink/60">Спершу — основні дані філії, потім — перевірка перед надсиланням.</p>
 
       <div className="mt-8" aria-label={`Крок ${step} із 2`}>

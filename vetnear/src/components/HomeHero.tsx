@@ -1,7 +1,8 @@
 import { HeroScene } from "@/components/HeroScene";
 import { TrustSeal } from "@/components/TrustSeal";
 import { SavedPlacesLink } from "@/components/SavedPlacesLink";
-import { ServiceIcon, type ServiceIconName } from "@/components/ServiceIcon";
+import type { ServiceIconName } from "@/components/ServiceIcon";
+import { HomeCityChip, ServiceTiles } from "@/components/HomeCity";
 import Link from "next/link";
 import { PLACES } from "@/lib/data/places";
 import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
@@ -30,12 +31,6 @@ const categoryCounts = PLACES.reduce<Partial<Record<PlaceCategory, number>>>((co
   return counts;
 }, {});
 
-const plurals = new Intl.PluralRules("uk");
-function countLabel(number: number) {
-  const form = plurals.select(number);
-  return `${number} ${form === "one" ? "заклад" : form === "few" ? "заклади" : "закладів"}`;
-}
-
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -49,31 +44,32 @@ export function HomeHero() {
     <div className={styles.wrap}>
       <section className={styles.cover} aria-labelledby="home-title">
         <div className={styles.heading}>
-          <p className={styles.kicker}>Міський ветеринарний атлас Києва</p>
-          <h1 id="home-title">Київ на <em>чотирьох лапах.</em></h1>
+          <p className={styles.kicker}>Пілот: Київ і Київщина · далі великі міста</p>
+          <h1 id="home-title">Допомога для тварини — <em>поруч.</em></h1>
         </div>
 
         <div className={styles.tools}>
-          <p className={styles.lead}>Знайдіть клініку у своєму районі. Побачте, що перевірено, перш ніж їхати.</p>
+          <p className={styles.lead}>Терміново — найближча ветклініка й дзвінок одним дотиком. Щодня — ветаптеки, зоомагазини й грумінг. Що перевірено, видно ще до виїзду.</p>
+          <HomeCityChip />
           <div className={styles.helpActions}>
+            <a href={URGENT_RESULTS_HREF} className={styles.urgentMain} data-press>
+              <span className={styles.cross} aria-hidden="true">+</span>
+              Терміново до ветклініки
+            </a>
             <Link href="/nearby" className={styles.nearby} data-press>
               <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                 <circle cx="12" cy="12" r="9" /><path d="m16.1 7.9-2.4 5.8-5.8 2.4 2.4-5.8z" />
               </svg>
-              Знайти допомогу поруч
+              Знайти поруч
             </Link>
-            <a href={URGENT_RESULTS_HREF} className={styles.urgent}>
-              <span className={styles.cross} aria-hidden="true">+</span>
-              <strong>Терміново до ветклініки</strong>
-            </a>
           </div>
           <div className="flex flex-wrap items-center gap-x-5">
             <Link href="/help" className={styles.guided}>Не знаю, що обрати <Arrow /></Link>
             <Link href="/lost-found" className={styles.guided}>Загубилася тварина <Arrow /></Link>
           </div>
           <details className={styles.lookup}>
-            <summary>Пошук за назвою чи районом <span aria-hidden="true">+</span></summary>
-            <form role="search" aria-label="Пошук закладів у Києві" method="get" action="/nearby" className={styles.search}>
+            <summary>Пошук за назвою чи адресою <span aria-hidden="true">+</span></summary>
+            <form role="search" aria-label="Пошук закладів" method="get" action="/nearby" className={styles.search}>
               <label className="sr-only" htmlFor="home-query">Пошук закладу</label>
               <input id="home-query" type="search" name="q" autoComplete="off" enterKeyHint="search" placeholder="Назва, вулиця або район…" />
               <button type="submit">Знайти <Arrow /></button>
@@ -83,9 +79,9 @@ export function HomeHero() {
             </nav>
           </details>
         </div>
-        <a href="#districts" className={styles.illustration} aria-label="Обрати район Києва">
+        <a href="#city" className={styles.illustration} aria-label="Обрати місто на мапі України">
           <HeroScene />
-          <span className={styles.mapLink}>Обрати район <Arrow diagonal /></span>
+          <span className={styles.mapLink}>Обрати місто <Arrow diagonal /></span>
         </a>
       </section>
       <TrustSeal />
@@ -98,24 +94,10 @@ export function HomeServices() {
     <div className={styles.wrap}>
       <section className={styles.categories} aria-labelledby="categories-title">
         <div className={styles.sectionHeader}>
-          <h2 id="categories-title">Повсякденний догляд</h2>
+          <h2 id="categories-title">Знайти поблизу</h2>
           <span className={styles.headerLinks}><SavedPlacesLink /><Link href="/nearby" className={styles.textLink}>Усі заклади <Arrow /></Link></span>
         </div>
-        <ul className={styles.services} data-reveal-stagger>
-          {CATEGORIES.map(({ category, label, icon }) => {
-            const count = categoryCounts[category] ?? 0;
-            if (!count) return null;
-            return (
-              <li key={category}>
-                <Link href={`/nearby?category=${category}`} className={styles.service} data-press>
-                  <ServiceIcon icon={icon} className={styles.serviceIcon} />
-                  <span><strong>{label}</strong><small>{countLabel(count)}</small></span>
-                  <Arrow diagonal />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <ServiceTiles tiles={CATEGORIES.map((c) => ({ ...c, count: categoryCounts[c.category] ?? 0 })).filter((c) => c.count > 0)} />
       </section>
     </div>
   );

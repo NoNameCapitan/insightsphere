@@ -24,6 +24,7 @@ import type { KyivAlertStatus } from "@/lib/safety/types";
 import type { AnimalType, Coordinates, PetProfile, PlaceWithDistance } from "@/lib/types";
 import { SocialRow } from "@/components/SocialRow";
 import { FavoritePlaceButton } from "@/components/FavoritePlaceButton";
+import { isOpenMapRecord } from "@/lib/cities/osm";
 
 // Re-export for older imports.
 export { googleMapsRoute };
@@ -68,6 +69,7 @@ export function PlaceCard({
   const alertAvailability = availabilityDuringAlert(place, alert ?? null);
   const badAddress = !supportsPublicRoute(place);
   const routeBlocked = alertAvailability === "closed" || badAddress;
+  const openMap = isOpenMapRecord(place);
 
   return (
     <article
@@ -91,7 +93,7 @@ export function PlaceCard({
           </h2>
           {place.address && <p className={styles.street}>{place.address}</p>}
         </div>
-        <FavoritePlaceButton placeId={place.id} />
+        {!openMap && <FavoritePlaceButton placeId={place.id} />}
       </div>
 
       {/* One scannable row: distance first, then live status and data trust. */}
@@ -161,7 +163,19 @@ export function PlaceCard({
       {activePet && showCallPocket && <PetCallPocket key={activePet.id} pet={activePet} />}
 
       <div className={styles.recordLinks}>
-        {publicSlug ? (
+        {openMap ? (
+          <details className="w-full">
+            <summary className="min-h-11 cursor-pointer content-center py-2 font-semibold text-brand hover:underline">
+              Звідки цей запис
+            </summary>
+            <div className="space-y-2 pb-3 leading-6 text-ink/80">
+              <p>{place.dataWarning}</p>
+              {place.openingHoursText && <p><strong>Години на мапі</strong> <span className="tabular-nums">{place.openingHoursText}</span> <span className="text-ink/65">(не перевірено, тому не показуємо «відчинено зараз»)</span></p>}
+              {!place.phone && <p>Телефону на мапі немає. Перевірте сайт закладу або зателефонуйте в іншу ветклініку поруч.</p>}
+              {place.sourceUrl && <p><a href={place.sourceUrl} {...EXTERNAL_LINK_PROPS} className="text-brand underline underline-offset-2">Запис на OpenStreetMap</a> · можна виправити самостійно</p>}
+            </div>
+          </details>
+        ) : publicSlug ? (
           <Link href={`/place/${publicSlug}`} className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline">
             Деталі закладу
           </Link>

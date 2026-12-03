@@ -34,7 +34,7 @@ export function DatasetSummary({ className = "" }: { className?: string }) {
   return (
     <section className={`container-px mx-auto max-w-3xl ${className}`}>
       <div className="rounded-2xl border border-brand-100 bg-brand-50/40 px-4 py-3 text-sm text-ink/70">
-        <span className="font-semibold text-ink">База VetNear у Києві:</span>{" "}
+        <span className="font-semibold text-ink">База «Поруч» у Києві:</span>{" "}
         {publicPlaces.length} місць — {verifiedCount} перевірено за публічними джерелами,{" "}
         {reviewCount} очікують ручної перевірки · {parts.join(" · ")}.{" "}
         <span className="text-ink/60">Перед візитом зателефонуйте. {emergencyNote}</span>

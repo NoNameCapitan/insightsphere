@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  VetNear Google Places importer — SAFE BY DEFAULT.
+  Poruch Google Places importer — SAFE BY DEFAULT.
 
   Pulls regular pet-care places from Google Places API (New) into a REVIEW QUEUE.
   Output is never published to the public dataset and never marked verified.
@@ -514,7 +514,7 @@ function buildSampleCandidates() {
 
 function printUsage() {
   console.log(`
-VetNear Google Places importer (safe by default)
+Poruch Google Places importer (safe by default)
 
 Usage:
   GOOGLE_PLACES_API_KEY=... npm run import:google-places -- [options]

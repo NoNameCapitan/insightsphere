@@ -15,11 +15,11 @@ export function SocialImpact({ className = "", compact = false }: { className?: 
           </p>
           <div className="min-w-0">
             <h2 className={`font-display font-bold text-ink ${compact ? "text-base" : "text-lg"}`}>
-              Соціальний внесок VetNear
+              Соціальний внесок «Поруч»
             </h2>
             <p className={`mt-1.5 text-ink/75 ${compact ? "text-xs" : "text-sm"}`}>
               10% від платних партнерських підписок, рекламних розміщень та
-              спонсорських доходів VetNear буде спрямовано на реабілітацію та
+              спонсорських доходів «Поруч» буде спрямовано на реабілітацію та
               протезування людей, які постраждали внаслідок російсько-української
               війни.
             </p>
@@ -44,7 +44,7 @@ export function SocialImpact({ className = "", compact = false }: { className?: 
             </li>
             <li>• Фонд/партнер буде обраний прозоро перед запуском платних планів.</li>
             <li>
-              • Щоквартально VetNear публікуватиме короткий звіт: отримано, передано,
+              • Щоквартально «Поруч» публікуватиме короткий звіт: отримано, передано,
               куди спрямовано.
             </li>
           </ul>

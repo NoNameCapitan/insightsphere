@@ -11,7 +11,7 @@ export function PublicPlaceShare({ slug, name }: { slug: string; name: string })
     setManual(""); setMessage("");
     try {
       if (typeof navigator.share === "function") {
-        await navigator.share({ title: name + " · VetNear", url });
+        await navigator.share({ title: name + " · Поруч", url });
         return;
       }
     } catch (error) {

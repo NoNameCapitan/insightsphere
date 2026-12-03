@@ -32,7 +32,7 @@ export default function MyPetsPage() {
     const url = URL.createObjectURL(new Blob([exportPetsBackup()], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `vetnear-medcards-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `poruch-medcards-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
     setNotice("Копію збережено у файл. Зберігайте його там, де не загубите.");
@@ -65,7 +65,7 @@ export default function MyPetsPage() {
             <div className={styles.book}>
               <span>Медкартка</span>
               <Image src="/atlas/service-clinic.webp" alt="" width={116} height={116} data-icon-motion="clinic" />
-              <i>VetNear</i>
+              <i>Поруч</i>
             </div>
           </div>
           <div className={styles.emptyText}>

@@ -80,8 +80,8 @@ export function AuthForm({ next, initialError }: { next: string; initialError?: 
 
   return (
     <div>
-      <p className={styles.kicker}>Акаунт VetNear</p>
-      <h1 className={styles.title}>Вхід до <em>VetNear</em></h1>
+      <p className={styles.kicker}>Акаунт «Поруч»</p>
+      <h1 className={styles.title}>Вхід до <em>Поруч</em></h1>
       <p className={styles.lead}>
         Щоб зберігати картки тварин і бачити їх на будь-якому пристрої. Пошук клінік працює без акаунта.
       </p>

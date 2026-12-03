@@ -47,7 +47,7 @@ export function WelcomeGuide() {
 
   return (
     <details className={styles.guide}>
-      <summary className={styles.head}>Вперше тут? Як користуватися VetNear <span aria-hidden="true">+</span></summary>
+      <summary className={styles.head}>Вперше тут? Як користуватися «Поруч» <span aria-hidden="true">+</span></summary>
       <ol className={styles.steps}>
         {STEPS.map((step, index) => (
           <li key={step.href} data-urgent={index === 0 || undefined}>

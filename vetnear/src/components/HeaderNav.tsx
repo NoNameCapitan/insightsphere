@@ -8,7 +8,7 @@ import { URGENT_TRANSITION } from "@/lib/motion";
 const LINKS: { href: string; label: string; urgent?: boolean; match: (p: string) => boolean }[] = [
   { href: URGENT_RESULTS_HREF, label: "Терміново", urgent: true, match: (p) => p === URGENT_RESULTS_HREF },
   { href: "/help", label: "Підбір допомоги", match: (p) => p === "/help" },
-  { href: "/nearby", label: "Поруч", match: (p) => p === "/nearby" || p.startsWith("/place") },
+  { href: "/nearby", label: "Знайти", match: (p) => p === "/nearby" || p.startsWith("/place") },
   { href: "/my-pets", label: "Мої тварини", match: (p) => p.startsWith("/my-pets") },
   { href: "/care", label: "Догляд", match: (p) => p.startsWith("/care") },
   { href: "/kyiv-updates", label: "Актуальне", match: (p) => p.startsWith("/kyiv-updates") },

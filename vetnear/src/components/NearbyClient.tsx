@@ -31,6 +31,9 @@ import { ALL_ANIMALS, ALL_CATEGORIES, CATEGORY_LABELS, districtLabel, normalizeD
 import { getActivePet } from "@/lib/pets/store";
 import { mergePlaceLayers } from "@/lib/places/publish";
 import { getPlaces, hydratePublishedPlaces } from "@/lib/store";
+import { cityById, KYIV, KYIV_ID, nearestCity, STAGE_NOTES } from "@/lib/cities";
+import { useCityPlaces, useSelectedCity } from "@/lib/cities/selection";
+import { OSM_ATTRIBUTION } from "@/lib/cities/osm";
 import type {
   AnimalType,
   FilterState,
@@ -97,6 +100,11 @@ function normalizeSearch(value: string) {
 export function NearbyClient() {
   const params = useSearchParams();
   const geo = useGeo();
+  // 1.60: the city comes from the link, else from the reader's earlier choice, else Kyiv.
+  const [storedCity, chooseCity] = useSelectedCity();
+  const city = cityById(params.get("city")) ?? storedCity ?? KYIV;
+  const isKyiv = city.id === KYIV_ID;
+  const cityFeed = useCityPlaces(isKyiv ? null : city.id);
   const urgentIntent = params.get("intent") === "urgent";
   const allUrgentClinics = urgentIntent && params.get("clinics") === "all";
   const query = params.get("q")?.trim() || "";
@@ -117,7 +125,10 @@ export function NearbyClient() {
   const [pet, setPet] = useState<PetProfile | null>(null);
   // A saved point or a district centre is useful for shops, not for a
   // "nearest shelter" recommendation. The manual button obtains fresh GPS.
-  const safety = useSafetyOverlay(liveOrigin);
+  // Shelters and air-alert rules are Kyiv's; elsewhere the layer stays off rather than guessing.
+  const safety = useSafetyOverlay(isKyiv ? liveOrigin : null);
+  const alertNow = isKyiv ? safety.alert : null;
+  const safetyOn = isKyiv && safety.active;
 
   // Start from the deterministic seed dataset so server and client render the
   // same HTML, then merge localStorage additions (approved submissions, admin
@@ -125,11 +136,15 @@ export function NearbyClient() {
   // mismatch on this page.
   const [allPlaces, setAllPlaces] = useState<Place[]>(PLACES);
   const [publishedPlaces, setPublishedPlaces] = useState<Place[]>([]);
-  const publicPlaces = useMemo(() => mergePlaceLayers(PLACES, publishedPlaces).filter(isSearchablePublicPlace), [publishedPlaces]);
-  const profileSlugs = useMemo(() => new Map(publicPlaces.map((p) => [p.id, p.slug])), [publicPlaces]);
-  const eligiblePlaces = useMemo(() => urgentIntent
-    ? publicPlaces.filter((place) => availabilityDuringAlert(place, safety.alert) !== "closed")
-    : allPlaces, [allPlaces, publicPlaces, safety.alert, urgentIntent]);
+  const kyivPublic = useMemo(() => mergePlaceLayers(PLACES, publishedPlaces).filter(isSearchablePublicPlace), [publishedPlaces]);
+  const publicPlaces = isKyiv ? kyivPublic : cityFeed.places;
+  // Only checked Kyiv records have a public profile page; open-map records stay in the list.
+  const profileSlugs = useMemo(() => new Map(kyivPublic.map((p) => [p.id, p.slug])), [kyivPublic]);
+  const eligiblePlaces = useMemo(() => !isKyiv ? cityFeed.places : urgentIntent
+    ? publicPlaces.filter((place) => availabilityDuringAlert(place, alertNow) !== "closed")
+    : allPlaces, [allPlaces, publicPlaces, alertNow, urgentIntent, isKyiv, cityFeed.places]);
+  const here = liveOrigin ? nearestCity(liveOrigin) : null;
+  const elsewhere = here && here.city.id !== city.id && !params.get("city") ? here.city : null;
   const filters = useMemo(() => {
     const seeded = seedFilters(params);
     if (allUrgentClinics) return { ...seeded, category: "veterinary_clinic" as const, emergency: false };
@@ -144,7 +159,7 @@ export function NearbyClient() {
       anchor?.focus({ preventScroll: true });
       anchor?.scrollIntoView({ block: "start" });
     }
-  }, [safety.active]);
+  }, [safetyOn]);
 
   useEffect(() => {
     setPet(getActivePet());
@@ -238,7 +253,7 @@ export function NearbyClient() {
 
   const searchControls = (
     <>
-      <form role="search" aria-label="Пошук закладів Києва" className={styles.searchForm}
+      <form role="search" aria-label={`Пошук закладів: ${city.name}`} className={styles.searchForm}
         onSubmit={(event) => {
           event.preventDefault();
           const value = new FormData(event.currentTarget).get("q");
@@ -255,7 +270,7 @@ export function NearbyClient() {
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <p role="status" className="text-sm font-medium text-ink/75">
             {geo.status === "prompting" ? "Визначаємо місце…" : liveOrigin ? "Від вашого місця"
-              : origin ? geo.status === "manual" ? "Від вибраної точки" : "Від збереженої точки" : "По всьому Києву"}
+              : origin ? geo.status === "manual" ? "Від вибраної точки" : "Від збереженої точки" : `Усі заклади ${city.locative}`}
           </p>
           <button type="button" aria-expanded={chooseOrigin} aria-controls="nearby-location-options"
             className="min-h-11 text-sm font-semibold text-brand hover:underline" onClick={() => setChooseOrigin(!chooseOrigin)}>
@@ -269,10 +284,10 @@ export function NearbyClient() {
               Визначити моє місце
             </button>
             {origin && <button type="button" className="min-h-11 px-2 text-sm font-semibold text-brand hover:underline"
-              onClick={() => { replaceParams({ area: "city" }); setChooseOrigin(false); }}>Шукати по всьому Києву</button>}
+              onClick={() => { replaceParams({ area: "city" }); setChooseOrigin(false); }}>Шукати по всьому місту</button>}
           </div>
           {(geo.status === "denied" || geo.status === "unavailable") &&
-            <p role="status" className="mb-2 text-sm text-ink/75">Геолокація недоступна. Оберіть місце вручну або переглядайте заклади по всьому Києву.</p>}
+            <p role="status" className="mb-2 text-sm text-ink/75">Геолокація недоступна. Оберіть місце вручну або переглядайте заклади {city.locative}.</p>}
           <fieldset disabled={geo.status === "prompting"}>
             <legend className="sr-only">Вибрати місце вручну</legend>
             <GeoFallback compact onResolved={(coords) => {
@@ -284,7 +299,7 @@ export function NearbyClient() {
 
       <div className={styles.advanced}>
         {origin && <RadiusSelector value={filters.radius} onChange={(r) => update({ radius: r })} />}
-        <FiltersBar filters={filters} onChange={update} onReset={reset} showEmergency={hasPhoneConfirmedEmergency(publicPlaces)} />
+        <FiltersBar filters={filters} onChange={update} onReset={reset} showEmergency={hasPhoneConfirmedEmergency(publicPlaces)} showDistricts={isKyiv} />
       </div>
 
       <div className={styles.categories} role="group" aria-label="Категорія">
@@ -326,11 +341,26 @@ export function NearbyClient() {
         <h1 className={styles.directoryTitle}>{urgentIntent ? "Термінова допомога" : "Місця поруч"}</h1>
         {viewToggle}
       </div>
-      {safety.active && urgencyNote}
+      <div className={styles.cityBar}>
+        <p>
+          <span className={styles.cityName}>{city.name}</span>
+          <span className={styles.cityNote}>{STAGE_NOTES[city.stage]}</span>
+        </p>
+        <Link href={`/cities?next=${encodeURIComponent(urgentIntent ? "/nearby?intent=urgent" : "/nearby")}`} className={styles.cityChange}>Інше місто</Link>
+      </div>
+      {elsewhere && (
+        <div className={styles.cityBar} role="status">
+          <p><span className={styles.cityNote}>Схоже, ви {elsewhere.locative}. Показати заклади там?</span></p>
+          <button type="button" className={styles.cityChange} onClick={() => { chooseCity(elsewhere.id); replaceParams({ city: elsewhere.id, place: null, district: null }); }}>
+            {elsewhere.name}
+          </button>
+        </div>
+      )}
+      {safetyOn && urgencyNote}
 
       {/* Safety layer: first on screen during an alert, a quiet row at the
           bottom otherwise (see below). The logic itself is unchanged. */}
-      {safety.active && (
+      {safetyOn && (
         <div id="shelter" tabIndex={-1} className="mb-4 scroll-mt-24">
           <SafetyPanel safety={safety} onOpenMap={openShelterMap} onResume={resumeClinicView} />
         </div>
@@ -338,11 +368,11 @@ export function NearbyClient() {
 
       <div className={styles.columns}>
         <aside className={styles.searchRail} aria-label="Пошук і фільтри">
-          {!safety.active && urgencyNote}
+          {!safetyOn && urgencyNote}
           {!emergencyMode && <h2 className={styles.railTitle}>Пошук і фільтри</h2>}
           <button ref={filterTrigger} type="button" aria-expanded={controlsOpen} aria-controls="atlas-filters"
             className={styles.filterTrigger} onClick={() => setControlsOpen(!controlsOpen)}>
-            <span>{filters.district !== "all" ? districtLabel(filters.district) : origin ? "Поруч" : "Київ"}{origin && ` · ${filters.radius / 1000} км`}</span>
+            <span>{filters.district !== "all" ? districtLabel(filters.district) : origin ? "Біля вас" : city.name}{origin && ` · ${filters.radius / 1000} км`}</span>
             <strong>{controlsOpen ? "Згорнути" : "Фільтри"}{filterCount > 0 && ` (${filterCount})`}</strong>
           </button>
           <div id="atlas-filters" className={styles.controlSheet} data-open={controlsOpen}
@@ -357,11 +387,23 @@ export function NearbyClient() {
               Знайдено: <span className="tabular-nums">{result.places.length}</span>
               {filters.category !== "all" && ` · ${CATEGORY_LABELS[filters.category]}`}
             </p>
-            {origin ? <span className="text-xs text-ink/70">Радіус {result.appliedRadius / 1000} км</span> : emergencyMode && <span className="text-xs text-ink/70">Київ</span>}
+            {origin ? <span className="text-xs text-ink/70">Радіус {result.appliedRadius / 1000} км</span> : emergencyMode && <span className="text-xs text-ink/70">{city.name}</span>}
             <SavedPlacesLink />
           </div>
 
-          {urgentIntent && <YourClinics places={eligiblePlaces} />}
+          {!isKyiv && cityFeed.state === "loading" && <p role="status" className="mb-3 text-sm text-ink/75">Завантажуємо заклади {city.locative} з відкритої мапи…</p>}
+          {!isKyiv && cityFeed.state === "error" && (
+            <div role="alert" className="mb-3 rounded-2xl border border-brand-100 bg-white px-4 py-3 text-sm leading-6">
+              <p className="font-semibold text-ink">Не вдалося завантажити заклади {city.locative}.</p>
+              <p className="text-ink/75">Відкрита мапа зараз не відповідає. Якщо тварині погано, телефонуйте у найближчу ветклініку, яку знаєте, або спробуйте ще раз за хвилину.</p>
+              <div className="mt-1 flex flex-wrap gap-x-5">
+                <button type="button" className="min-h-11 font-semibold text-brand underline underline-offset-4" onClick={() => window.location.reload()}>Спробувати ще раз</button>
+                {/* A plain search in the reader's own maps app: not our data, so not our claim — but a way forward when every minute counts. */}
+                <a className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`ветклініка ${city.name}`)}`} target="_blank" rel="noopener noreferrer">Шукати ветклініки в Картах</a>
+              </div>
+            </div>
+          )}
+          {isKyiv && urgentIntent && <YourClinics places={eligiblePlaces} />}
 
           {result.expandedFrom && (
             <p className="mb-3 rounded-2xl bg-amber/10 px-4 py-2 text-sm text-amber">
@@ -377,9 +419,9 @@ export function NearbyClient() {
             </div>
           )}
 
-          {view === "map" && (result.places.length > 0 || safety.active && safety.enabled) ? (
+          {view === "map" && (result.places.length > 0 || safetyOn && safety.enabled) ? (
             <section id="directory-map" tabIndex={-1} aria-label="Місця на карті" className={styles.mapRegion}>
-            {selected && supportsPublicRoute(selected) && availabilityDuringAlert(selected, safety.alert) !== "closed" && <div className={styles.mapCaption}
+            {selected && supportsPublicRoute(selected) && availabilityDuringAlert(selected, alertNow) !== "closed" && <div className={styles.mapCaption}
               onClickCapture={(e) => markBeforeDetail(selected.id, e.target)}>
               <div><small>Обране на карті</small><strong>{selected.name}</strong></div>
               <button type="button" onClick={showInList}>У списку</button>
@@ -387,16 +429,16 @@ export function NearbyClient() {
             </div>}
             <div className={styles.resultsMap}>
               <MapView
-                places={result.places.filter((place) => availabilityDuringAlert(place, safety.alert) !== "closed")}
-                center={origin ?? undefined}
+                places={result.places.filter((place) => availabilityDuringAlert(place, alertNow) !== "closed")}
+                center={origin ?? (isKyiv ? undefined : city.center)}
                 origin={liveOrigin}
                 activeId={selected?.id}
                 onSelect={(id) => { safety.setSelectedShelterId(null); replaceParams({ place: id }); }}
                 zoom={origin ? 13 : 11}
-                shelters={safety.active && safety.enabled ? safety.shelters : []}
+                shelters={safetyOn && safety.enabled ? safety.shelters : []}
                 selectedShelterId={safety.selectedShelterId}
                 onSelectShelter={safety.setSelectedShelterId}
-                alert={safety.alert}
+                alert={alertNow}
                 onAlertStatus={safety.acceptAlert}
               />
             </div>
@@ -411,8 +453,10 @@ export function NearbyClient() {
                 </>
               ) : emergencyMode ? (
                 <>
-                  <p className="text-ink/75">{urgentIntent ? "За цими умовами клінік не знайдено. Перегляньте всі ветклініки Києва та уточніть прийом телефоном." : EMERGENCY_EMPTY_STATE}</p>
-                  <Link href={urgentIntent ? "/nearby?intent=urgent&clinics=all&area=city" : "/nearby?category=veterinary_clinic&area=city"} className="btn btn-brand mt-3">Показати ветклініки Києва</Link>
+                  <p className="text-ink/75">{!urgentIntent ? EMERGENCY_EMPTY_STATE : isKyiv
+                    ? `За цими умовами клінік не знайдено. Перегляньте всі ветклініки ${city.locative} та уточніть прийом телефоном.`
+                    : `Терміновий прийом ${city.locative} ми ще не перевіряли. Перегляньте всі ветклініки з відкритої мапи й уточніть прийом телефоном.`}</p>
+                  <Link href={`${urgentIntent ? "/nearby?intent=urgent&clinics=all&area=city" : "/nearby?category=veterinary_clinic&area=city"}${isKyiv ? "" : `&city=${city.id}`}`} className="btn btn-brand mt-3">Показати всі ветклініки</Link>
                 </>
               ) : filters.category === "shelter" && !allPlaces.some((p) => p.category === "shelter" && isSearchablePublicPlace(p)) ? (
                 <>
@@ -443,7 +487,7 @@ export function NearbyClient() {
                       else if (query) replaceParams({ q: null, place: null });
                       else if (filters.district !== "all") update({ district: "all" });
                       else { setControlsOpen(true); requestAnimationFrame(() => document.getElementById("atlas-filters")?.scrollIntoView({ block: "start" })); }
-                    }}>{origin ? "Шукати по всьому Києву" : query ? "Прибрати текст запиту" : filters.district !== "all" ? "Переглянути всі райони" : "Змінити фільтри"}</button>
+                    }}>{origin ? "Шукати по всьому місту" : query ? "Прибрати текст запиту" : filters.district !== "all" ? "Переглянути всі райони" : "Змінити фільтри"}</button>
                   </div>
                 </>
               )}
@@ -463,9 +507,9 @@ export function NearbyClient() {
                     petAnimal={pet?.animalType}
                     activePetId={pet?.id}
                     activePet={pet}
-                    alert={safety.alert}
+                    alert={alertNow}
                   />
-                  {supportsPublicRoute(p) && availabilityDuringAlert(p, safety.alert) !== "closed" && <button type="button" className={styles.locateRecord}
+                  {supportsPublicRoute(p) && availabilityDuringAlert(p, alertNow) !== "closed" && <button type="button" className={styles.locateRecord}
                     aria-label={`На карті: ${p.name}`} onClick={() => selectOnMap(p.id)}>
                     <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2"/><path d="M10 1v4m0 10v4M1 10h4m10 0h4"/></svg>
                     На карті
@@ -480,12 +524,18 @@ export function NearbyClient() {
       </div>
 
       {/* Calm mode: the shelter action is one quiet row, out of the way. */}
-      {!safety.active && (
+      {isKyiv && !safetyOn && (
         <div id="shelter" tabIndex={-1} className="mt-5 scroll-mt-24">
           <SafetyPanel safety={safety} onOpenMap={openShelterMap} onResume={resumeClinicView} />
         </div>
       )}
 
+      {!isKyiv && cityFeed.state === "ready" && (
+        <p className="mt-4 text-xs leading-5 text-ink/70">
+          Дані закладів {city.locative}: <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-2" target="_blank" rel="noopener noreferrer">{OSM_ATTRIBUTION}</a>.
+          Знайшли помилку чи закритий заклад? <Link href="/add-place" className="underline underline-offset-2">Повідомте нам</Link>.
+        </p>
+      )}
       <Disclaimer text={t.disclaimer} className="mt-4" />
 
     </div>

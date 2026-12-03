@@ -83,7 +83,7 @@ export function PassportView({ snapshot, as: Heading = "h1", openFound = false }
         </div>
       </details>
 
-      <p className={p.foot}>Сторінку створив власник у VetNear. Тут немає медичних даних, адреси чи номера чипа. Власник може вимкнути її будь-коли.</p>
+      <p className={p.foot}>Сторінку створив власник у «Поруч». Тут немає медичних даних, адреси чи номера чипа. Власник може вимкнути її будь-коли.</p>
     </article>
   );
 }

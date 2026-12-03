@@ -144,11 +144,11 @@ export interface Dict {
 }
 
 const uk: Dict = {
-  brand: "VetNear",
-  tagline: "Міський ветеринарний атлас Києва",
-  nav: { home: "Головна", nearby: "Поруч", questionnaire: "Опитник", admin: "Адмін" },
+  brand: "Поруч",
+  tagline: "термінова ветдопомога і все для тварин поблизу",
+  nav: { home: "Головна", nearby: "Знайти", questionnaire: "Опитник", admin: "Адмін" },
   disclaimer:
-    "Цей сервіс не замінює консультацію ветеринара. VetNear лише допомагає знайти найближчі заклади та прокласти маршрут і не надає медичних діагнозів чи призначень.",
+    "Цей сервіс не замінює консультацію ветеринара. «Поруч» лише допомагає знайти найближчі заклади та прокласти маршрут і не надає медичних діагнозів чи призначень.",
   disclaimerShort: "Сервіс не замінює консультацію ветеринара.",
   units: { m: "м", km: "км" },
 
@@ -317,17 +317,17 @@ const uk: Dict = {
   footer: {
     rights: "Дані перевіряються за відкритими джерелами; перед візитом зателефонуйте.",
     disclaimerLink: "Дисклеймер",
-    madeWith: "VetNear — пошук ветеринарної допомоги поруч",
+    madeWith: "«Поруч» — допомога для тварин і все потрібне поблизу",
   },
   back: "Назад",
 };
 
 const en: Dict = {
-  brand: "VetNear",
-  tagline: "Kyiv’s urban veterinary atlas",
-  nav: { home: "Home", nearby: "Nearby", questionnaire: "Questionnaire", admin: "Admin" },
+  brand: "Poruch",
+  tagline: "urgent vet help and everything for pets nearby",
+  nav: { home: "Home", nearby: "Find", questionnaire: "Questionnaire", admin: "Admin" },
   disclaimer:
-    "This service does not replace a veterinarian consultation. VetNear only helps you find nearby places and route to them; it does not provide medical diagnoses or treatment instructions.",
+    "This service does not replace a veterinarian consultation. Poruch only helps you find nearby places and route to them; it does not provide medical diagnoses or treatment instructions.",
   disclaimerShort: "This service does not replace a veterinarian consultation.",
   units: { m: "m", km: "km" },
 
@@ -491,7 +491,7 @@ const en: Dict = {
   footer: {
     rights: "Data is checked against public sources; please call before visiting.",
     disclaimerLink: "Disclaimer",
-    madeWith: "VetNear — find veterinary help near you",
+    madeWith: "Poruch — help for pets and everything they need, nearby",
   },
   back: "Back",
 };

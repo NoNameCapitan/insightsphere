@@ -1131,7 +1131,7 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   VetNear visual adaptation — appended presentation overrides. They preserve
+   Poruch visual adaptation — appended presentation overrides. They preserve
    existing markup, data, routes and event handling while sharpening the visual
    route from an urgent moment to a safe next action.
 --------------------------------------------------------------------------- */
@@ -2447,7 +2447,7 @@ html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
   font-size: clamp(1.65rem, 3.2vw, 2rem);
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -.07em;
+  letter-spacing: -.035em;
 }
 .site-header__brand img { width: 32px; height: 32px; }
 .site-header__brand i, .site-footer__wordmark i { font-weight: 550; letter-spacing: -.08em; }
@@ -2723,7 +2723,7 @@ html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
 .site-footer :focus-visible { outline-color: var(--atlas-ochre); }
 .site-footer__imprint { border-top: 1px solid #68776a; margin-top: 2rem; padding-top: 1rem; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem; }
 .site-footer__imprint > div { max-width: 34rem; }
-.site-footer__wordmark { font-family: var(--font-atlas-display); font-size: clamp(3.5rem, 7vw, 5.5rem); font-weight: 660; letter-spacing: -.075em; line-height: 1; }
+.site-footer__wordmark { font-family: var(--font-atlas-display); font-size: clamp(3.5rem, 7vw, 5.5rem); font-weight: 660; letter-spacing: -.045em; line-height: 1; }
 @media (max-width: 639px), (pointer: coarse) {
   .site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .site-footer nav ul > li + li { margin-top: 0; }

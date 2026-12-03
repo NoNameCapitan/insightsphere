@@ -45,7 +45,7 @@ export function CallScript({ pet, defaultOpen = false, compact = false }: { pet:
       <ul className={styles.list}>{ON_THE_WAY.map((q) => <li key={q}>{q}</li>)}</ul>
       {canCopy && <button type="button" className={styles.copy} onClick={() => { void copy(); }}>{copied ? "Скопійовано ✓" : "Скопіювати шпаргалку"}</button>}
       {copyError && <p role="status" className={styles.fine}>Не вдалося скопіювати. Шпаргалка доступна вище.</p>}
-      <p className={styles.fine}>VetNear не ставить діагнозів. Рішення ухвалює лікар.</p>
+      <p className={styles.fine}>«Поруч» не ставить діагнозів. Рішення ухвалює лікар.</p>
     </details>
   );
 }

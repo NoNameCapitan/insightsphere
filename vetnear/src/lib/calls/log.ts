@@ -2,7 +2,7 @@
 // When a pet needs help at night, people dial one clinic after another and
 // lose track of who did not answer. This log keeps that chain: which place,
 // when, and what the person themselves noted. It never leaves the browser,
-// is never sent to VetNear or a clinic, and is never evidence about a place
+// is never sent to Poruch or a clinic, and is never evidence about a place
 // (PRODUCT_CHARTER_UK: an unanswered call is not a refusal, an "accepted"
 // note is not proof of night intake).
 

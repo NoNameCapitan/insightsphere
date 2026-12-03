@@ -14,7 +14,7 @@ const TABS = [
   },
   {
     href: "/nearby",
-    label: "Поруч",
+    label: "Знайти",
     match: (p: string) => p === "/nearby" || p.startsWith("/place"),
     icon: (
       <>

@@ -36,7 +36,7 @@ describe("active vertical", () => {
 
   it("covers every district used by the seed dataset", () => {
     for (const place of PLACES) {
-      expect(DISTRICT_LABELS[place.district]).toBeTruthy();
+      expect(place.district && DISTRICT_LABELS[place.district]).toBeTruthy();
     }
   });
 

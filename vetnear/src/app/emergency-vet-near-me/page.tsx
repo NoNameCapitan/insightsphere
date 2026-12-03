@@ -35,7 +35,7 @@ export default function Page() {
       <div className="container-px mx-auto max-w-5xl pt-6">
         <div className="rounded-2xl border border-emergency/25 bg-emergency-50 px-4 py-3 text-sm text-emergency-700">
           Під час повітряної тривоги спочатку телефонуйте: відкритий графік не гарантує,
-          що лікар приймає саме зараз. VetNear не дублює офіційні сповіщення. {" "}
+          що лікар приймає саме зараз. «Поруч» не дублює офіційні сповіщення. {" "}
           <Link href="/kyiv-updates" className="font-semibold underline">
             Актуальні правила та джерела
           </Link>

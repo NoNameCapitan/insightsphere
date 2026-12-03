@@ -2,7 +2,7 @@
 //
 // Design rule that must not be relaxed: paid promotion is a *tie-breaker*, not
 // a ranking override, it is always visible to the user, and it is switched off
-// entirely in emergency mode. VetNear's product claim is data honesty; a paid
+// entirely in emergency mode. Poruch's product claim is data honesty; a paid
 // slot that quietly outranks a closer clinic would destroy it.
 import { VERTICAL } from "@/config/verticals/pet-care-kyiv";
 import type { Place, PlaceTier } from "@/lib/types";

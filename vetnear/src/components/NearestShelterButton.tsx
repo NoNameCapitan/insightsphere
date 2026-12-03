@@ -41,7 +41,7 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
       const route = await resolveNearestShelterRoute({ signal: controller.signal, onPhase: setPhase, onAlertStatus, shelterId });
       if (!controller.signal.aborted && isOnline()) {
         // Same-tab navigation avoids asynchronous popup blocking on mobile browsers.
-        // The system Back action returns to VetNear without changing the overlay preference.
+        // The system Back action returns to Poruch without changing the overlay preference.
         window.location.assign(route.url);
       }
     } catch (cause) {

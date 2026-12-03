@@ -25,7 +25,7 @@ export function PartnerIntake({ branches, initial, unavailable }: { branches: Br
         {query.trim().length >= 2 && <>
           <p className="mt-3 text-sm text-ink/65" role="status">{matches.length ? `Знайдено філій: ${matches.length}. Оберіть свою адресу.` : "Такої філії не знайдено. Перевірте назву або додайте нову."}</p>
           <ul className="divide-y divide-brand-100">{matches.slice(0, size).map(b => <li key={b.id}><button className="block w-full rounded-lg py-3 text-left text-brand hover:bg-brand-50" onClick={() => setSelected(b)}>
-            <strong>{b.name}</strong><span className="mt-1 block text-sm text-ink/65">{b.address} · {DISTRICT_LABELS[b.district]}</span></button></li>)}</ul>
+            <strong>{b.name}</strong><span className="mt-1 block text-sm text-ink/65">{b.address}{b.district ? ` · ${DISTRICT_LABELS[b.district]}` : ""}</span></button></li>)}</ul>
           {matches.length > size && <button className="btn btn-ghost mt-2" onClick={() => setSize(v => v + 10)}>Ще результати</button>}
         </>}
         <button type="button" className="btn btn-ghost mt-5 w-full" onClick={() => setSelected("new")}>Моєї філії немає · Додати заклад</button>

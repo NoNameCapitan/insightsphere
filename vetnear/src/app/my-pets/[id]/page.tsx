@@ -81,7 +81,7 @@ export default function PetDetailPage() {
   ].sort((a, b) => a.date.localeCompare(b.date));
 
   const shareRecord = async () => {
-    const text = `${pet.name} · медична картка VetNear. ${ANIMAL_LABELS[pet.animalType]}${pet.microchipNumber ? ` · мікрочип ${pet.microchipNumber}` : ""}`;
+    const text = `${pet.name} · медична картка «Поруч». ${ANIMAL_LABELS[pet.animalType]}${pet.microchipNumber ? ` · мікрочип ${pet.microchipNumber}` : ""}`;
     if (navigator.share) await navigator.share({ title: `Медкартка ${pet.name}`, text });
     else await navigator.clipboard.writeText(text);
     setShared(true);
@@ -93,7 +93,7 @@ export default function PetDetailPage() {
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `vetnear-${pet.name}.ics`;
+    link.download = `poruch-${pet.name}.ics`;
     link.click();
     URL.revokeObjectURL(url);
   };

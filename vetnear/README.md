@@ -1,14 +1,16 @@
-# VetNear
+# Поруч
 
-**VetNear — міський ветеринарний атлас Києва.** Коли тварині погано, вона загубилася чи потрібна клініка поруч, першими мають бути контакт і чесна відповідь: що саме перевірено? [Продуктові правила](docs/PRODUCT_CHARTER_UK.md) · [Реліз 1.52](docs/RELEASE_NOTES_V1_52_UK.md) · [Аркуш дзвінків](docs/CALL_SHEET_UK.md).
+**«Поруч» — термінова ветдопомога і все для тварин поблизу.** Пілот — Київ і Київщина, далі великі міста України ([план пілоту](docs/PILOT_PLAN_UK.md), [реліз 1.60](docs/RELEASE_NOTES_V1_60_UK.md)). Коли тварині погано, вона загубилася чи потрібна клініка поруч, першими мають бути контакт і чесна відповідь: що саме перевірено? [Продуктові правила](docs/PRODUCT_CHARTER_UK.md) · [Реліз 1.52](docs/RELEASE_NOTES_V1_52_UK.md) · [Джерела геоданих](docs/GEO_SOURCES_UK.md) · [Аркуш дзвінків](docs/CALL_SHEET_UK.md).
+
+Колишня назва — VetNear. Внутрішні ключі сховища в браузері (`vetnear:*`, формат резервної копії `vetnear-pets-backup`) лишаються незмінними, щоб люди не втратили свої картки й налаштування.
 
 **v1.46 · Київський атлас.** [Що змінилося, як перевірити й підготувати до запуску](docs/RELEASE_NOTES_V1_46_UK.md).
 
-> **VetNear is a fast, animal-first way to find the right pet-care place nearby in
+> **Poruch is a fast, animal-first way to find the right pet-care place nearby in
 > 1–2 minutes** — and the simplest way for a pet business to get listed and reach
 > future clients.
 
-VetNear is a mobile-first, geo-based **pet infrastructure platform** for a city (initial launch: **Kyiv**). The interface stays simple; the architecture underneath is modular and scalable, ready to grow from a local-data MVP into a Supabase/Postgres/PostGIS product.
+Poruch is a mobile-first, geo-based **pet infrastructure platform** for Ukraine (pilot: **Kyiv and Kyiv oblast**, then the big cities). The interface stays simple; the architecture underneath is modular and scalable, ready to grow from a local-data MVP into a Supabase/Postgres/PostGIS product.
 
 It is **not** a medical/diagnosis app. The assistant and urgent flows route users to professionals — they never diagnose or prescribe.
 
@@ -40,7 +42,7 @@ A single place where a pet owner can, within ~2 minutes, find a relevant nearby:
 
 ## Production priorities
 
-VetNear is built around four launch-critical principles:
+Poruch is built around four launch-critical principles:
 
 1. **Emergency first** — urgent flows shorten the path to a phone call, route or shelter without claiming medical certainty.
 2. **Animal first** — species, current need and distance shape discovery before commercial placement.
@@ -76,9 +78,9 @@ VetNear is built around four launch-critical principles:
 
 ## What is real now vs. mock
 
-**Real now:** [Kyiv directory and source provenance](docs/DATASET_NOTES.md), a dated owner-facing feed at **`/kyiv-updates`**, and nearby discovery by distance, species and need. A public listing is not a phone-confirmed emergency service. Other features include deterministic urgency assessment (`/questionnaire` → rules decide the level, Claude only explains; see `docs/TRIAGE.md`), pet profiles, partner submission, moderation and a Google Places review queue. Partner submissions and reports sync to the optional Supabase backend when configured (`docs/SUPABASE_SETUP.md`).
+**Real now:** [Kyiv directory and source provenance](docs/DATASET_NOTES.md), a dated owner-facing feed at **`/kyiv-updates`**, and nearby discovery by distance, species and need. Since 1.60 a city is chosen on the relief map of Ukraine (**`/cities`**, geolocation only on request); outside Kyiv, places come live from OpenStreetMap and are always marked unchecked ([sources](docs/GEO_SOURCES_UK.md)). A public listing is not a phone-confirmed emergency service. Other features include deterministic urgency assessment (`/questionnaire` → rules decide the level, Claude only explains; see `docs/TRIAGE.md`), pet profiles, partner submission, moderation and a Google Places review queue. Partner submissions and reports sync to the optional Supabase backend when configured (`docs/SUPABASE_SETUP.md`).
 
-**Mock / localStorage:** pet profiles and personal history remain browser-local (a deliberate no-account MVP choice); partner submissions, moderation decisions, published listings and lead events are server-side once Supabase is configured; product inventory is demo; partner dashboard analytics are demo numbers; the assistant and triage explanations use **real Claude** when `ANTHROPIC_API_KEY` is set (server-side) and fall back to safe rule-based demo replies without it; **Pet Scan is a demo/pilot concept only** (not real AI vision); payments/leads are not implemented (pricing is pilot-only).
+**Mock / localStorage:** pet profiles and personal history remain browser-local (a deliberate no-account MVP choice); partner submissions, moderation decisions, published listings and lead events are server-side once Supabase is configured; partner dashboard analytics are demo numbers; the assistant and triage explanations use **real Claude** when `ANTHROPIC_API_KEY` is set (server-side) and fall back to safe rule-based demo replies without it; payments/leads are not implemented (pricing is pilot-only).
 
 ## Run & verify
 
@@ -143,9 +145,9 @@ src/
 
 **Place profile (`/place/[slug]`).** Header + trust badges, quick actions (call/route/website/email + social), about, services, animals served, products preview (stores/pharmacies), contacts, working hours, map, request-service (mock), report-issue, sticky mobile actions.
 
-**Air-alert safety overlay (`/nearby`).** The client polls VetNear's server endpoint
+**Air-alert safety overlay (`/nearby`).** The client polls Poruch's server endpoint
 every 30 seconds; the server reads the official Ukraine Alarm API without exposing its
-token. During a confirmed Kyiv air alert, a person can choose the map; VetNear
+token. During a confirmed Kyiv air alert, a person can choose the map; Poruch
 does not switch away from the current view or replace the veterinary route.
 The map can display up to five nearby active municipal records explicitly marked
 24/7. One persistent toggle hides these suggestions. Picking a pin is not a
@@ -156,7 +158,7 @@ Open data never guarantees access to the entrance or a free space.
 is enabled only for a fresh, confirmed active Kyiv alert, independently of the automatic
 overlay toggle. One tap rechecks the alert, requests fresh geolocation and opens walking
 directions in Google Maps to the nearest eligible official shelter within 10 km, ranked
-by straight-line distance. It rechecks for all-clear before leaving VetNear. Unknown,
+by straight-line distance. It rechecks for all-clear before leaving Poruch. Unknown,
 stale or offline alert states disable the button; failed location/dataset lookups never
 fall back to invented coordinates. Details and verification limits:
 [`docs/RELEASE_NOTES_V1_15.md`](docs/RELEASE_NOTES_V1_15.md).
@@ -310,7 +312,7 @@ Promote a place to phone-confirmed by setting `emergencyAvailable: true` and a
 
 ## Pet-owner & partner flows
 
-VetNear is animal-first: the goal is the fastest path from "I have an animal and need
+Poruch is animal-first: the goal is the fastest path from "I have an animal and need
 help" to the right nearby service. It is **not** a diagnosis app and never prescribes
 treatment.
 
@@ -318,7 +320,7 @@ treatment.
   classifies a need (vet / urgent / buy food-meds / grooming / boarding / shelter / "not
   sure") and shows the nearest relevant places. The urgent path tells the user to call a
   clinic directly and routes to nearest vet clinics (no fake 24/7). Disclaimer:
-  *"VetNear не ставить діагнози і не замінює ветеринара."*
+  *"«Поруч» не ставить діагнози і не замінює ветеринара."*
 - **Pet profile (`/my-pets`)** is the central object (localStorage, typed for easy
   Supabase migration): name, type, breed, age, weight, chronic/allergy notes, preferred
   district, favourite clinic, quick emergency note. The active pet biases discovery
@@ -326,7 +328,7 @@ treatment.
   warning).
 - **Partner onboarding (`/add-place`)** takes under ~2 minutes: contact details, map
   link / optional coordinates, services, animals, representative confirmation + moderation
-  consent. Partners **cannot** self-declare emergency/24-7 — that is set only by VetNear
+  consent. Partners **cannot** self-declare emergency/24-7 — that is set only by Poruch
   after a phone call. Submissions are moderated (`/admin/moderation`) and never
   auto-published; Google Places candidates remain external review-only leads.
 
@@ -347,7 +349,7 @@ forever; shelters and animal-help organisations are always free.
 
 ## Social impact
 
-10% of VetNear's revenue **from paid partner subscriptions, advertising placements and
+10% of Poruch's revenue **from paid partner subscriptions, advertising placements and
 sponsorships** will go to rehabilitation and prosthetics for people affected by the
 russo-Ukrainian war. Important boundaries:
 
@@ -356,7 +358,7 @@ russo-Ukrainian war. Important boundaries:
   under the relevant legal/financial terms.
 - No specific charity is named yet; the fund/partner will be chosen transparently before
   paid plans launch.
-- VetNear will publish a short quarterly report: received, transferred, where directed.
+- Poruch will publish a short quarterly report: received, transferred, where directed.
 
 
 
@@ -396,7 +398,7 @@ real one:
 
 ## Safety notes
 
-- VetNear never diagnoses or prescribes; the assistant (Claude-powered when configured, else rule-based) and need router only route to services. **Pet Scan is a demo/local placeholder, not real AI vision.**
+- Poruch never diagnoses or prescribes; the assistant (Claude-powered when configured, else rule-based) and need router only route to services. **Pet Scan is a demo/local placeholder, not real AI vision.**
 - Emergency/24-7 is disabled until a provider is phone-confirmed (`emergencyAvailable`/`isOpen24_7` are `false`, no `emergency_vet` category); urgent flows show nearest vet clinics with an honest notice.
 - Trust labels never overstate verification: curated places read "Перевірено за публічними джерелами" (not phone-confirmed). "Підтверджено дзвінком" appears only when a call is recorded.
 - Google Places candidates are external review-only leads and are never auto-published.

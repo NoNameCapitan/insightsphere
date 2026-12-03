@@ -1,10 +1,10 @@
 // Phone checks → data (1.52): one answered call upgrades only the facts it is
 // about, for that branch, dated and signed. See scripts/phone-checks.mjs.
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { applyPhoneChecks, parseCsv, readPhoneChecks } from "../../../scripts/phone-checks.mjs";
+import { applyPhoneChecks, parseCsv, readPhoneChecks, writeCallSheet } from "../../../scripts/phone-checks.mjs";
 import { PLACES } from "@/lib/data/places";
 import { auditPlace } from "@/lib/data/quality";
 import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
@@ -34,7 +34,7 @@ describe("phone checks", () => {
     const p = apply([`${clinic.id},2026-12-03,Іван,yes,yes,yes,unknown,unknown,,`]);
     expect(p.verificationStatus).toBe("verified");
     expect(p.lastVerifiedAt).toBe("2026-12-03");
-    expect(p.verifiedBy).toBe("VetNear phone call (Іван)");
+    expect(p.verifiedBy).toBe("Poruch phone call (Іван)");
     expect(p.emergencyAvailable).toBe(false);
     expect(p.isOpen24_7).toBe(clinic.isOpen24_7);
   });
@@ -71,5 +71,13 @@ describe("phone checks", () => {
     expect(phones["alden-vet-solomianka-c2"]).toBe("+380635698521");
     expect(phones["alden-vet-pozniaky-hryshka-c4"]).toBe("+380962251049");
     expect(phones["vetpro-holosiiv-c5"]).toBe("+380955825745");
+  });
+
+  // The 1.52 sheet was written before that fix and sent callers to the hotline.
+  it("keeps the committed call sheet in step with the data (run `node scripts/phone-checks.mjs --sheet`)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "poruch-sheet-"));
+    writeCallSheet(PLACES, { markdown: join(dir, "sheet.md"), template: join(dir, "template.csv") });
+    expect(readFileSync(join(dir, "sheet.md"), "utf8")).toBe(readFileSync("docs/CALL_SHEET_UK.md", "utf8"));
+    expect(readFileSync(join(dir, "template.csv"), "utf8")).toBe(readFileSync("data/imports/phone-checks.template.csv", "utf8"));
   });
 });

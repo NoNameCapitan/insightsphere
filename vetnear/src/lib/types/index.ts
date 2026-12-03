@@ -1,5 +1,5 @@
 // ───────────────────────────────────────────────────────────────────────────
-// VetNear canonical data model (Module 13).
+// Poruch canonical data model (Module 13).
 // One barrel file so every consumer can `import { ... } from "@/lib/types"`.
 // All types are DB-compatible (plain serializable shapes) so they can move to
 // Supabase/Postgres/PostGIS later without reshaping the app.
@@ -269,7 +269,10 @@ export interface Place {
   category: PlaceCategory;
   description: string;
   address: string;
-  district: KyivDistrict;
+  /** City id from src/lib/cities (1.60). Absent means Kyiv: every earlier record is from Kyiv. */
+  city?: string;
+  /** Kyiv district. Absent for places outside Kyiv. */
+  district?: KyivDistrict;
   latitude: number;
   longitude: number;
   /** Omitted when a source-checked listing has no published direct phone. */
@@ -278,6 +281,8 @@ export interface Place {
   website?: string;
   socialLinks?: SocialLinks;
   workingHours: WorkingHours[];
+  /** Hours as written on the open map (OpenStreetMap opening_hours). Shown as text, never parsed into "open now". */
+  openingHoursText?: string;
   isOpen24_7: boolean;
   /** Source-only hours in the public API; never eligible for an open-now/24h badge. */
   reportedHours24?: boolean;

@@ -214,7 +214,7 @@ function PassportLink({ pet, slug, busy, onNewLink }: { pet: PetProfile; slug: s
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch { /* the field stays selectable */ }
   };
-  const fileName = `vetnear-pasport-${pet.name.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() || "tvaryna"}`;
+  const fileName = `poruch-pasport-${pet.name.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() || "tvaryna"}`;
 
   return (
     <div className="mt-6">

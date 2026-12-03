@@ -13,7 +13,7 @@ import type { AnimalType, PetProfile, PlaceCategory } from "@/lib/types";
 import { URGENT_TRANSITION } from "@/lib/motion";
 
 const DISCLAIMER =
-  "VetNear не ставить діагнози і не замінює ветеринара. Ми допомагаємо швидко знайти відповідний сервіс поруч.";
+  "«Поруч» не ставить діагнози і не замінює ветеринара. Ми допомагаємо швидко знайти відповідний сервіс поруч.";
 
 const link = (category: PlaceCategory) => `/nearby?category=${category}&sort=distance`;
 

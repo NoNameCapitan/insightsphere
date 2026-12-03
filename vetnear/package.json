@@ -1,8 +1,8 @@
 {
-  "name": "vetnear",
-  "version": "1.52.0",
+  "name": "poruch",
+  "version": "1.60.0",
   "private": true,
-  "description": "VetNear — mobile-first local discovery of nearby veterinary clinics, pet stores, pharmacies, grooming and shelters.",
+  "description": "Поруч — urgent vet help and everything for pets nearby: a mobile-first directory for Ukraine, piloted in Kyiv and Kyiv oblast.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

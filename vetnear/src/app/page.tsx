@@ -2,11 +2,11 @@ import Link from "next/link";
 import { DatasetSummary } from "@/components/DatasetSummary";
 import { EmergencyReadinessRail } from "@/components/EmergencyReadinessRail";
 import { FounderNote } from "@/components/FounderNote";
-import { HomeDistricts } from "@/components/HomeDistricts";
 import { HomeCare, HomeHero, HomeServices } from "@/components/HomeHero";
 import { NewsBand } from "@/components/NewsBand";
 import { RecentPlaces } from "@/components/RecentPlaces";
 import { WelcomeGuide } from "@/components/WelcomeGuide";
+import { UkraineCityMap } from "@/components/ukraine/UkraineCityMap";
 import styles from "@/components/Home.module.css";
 
 export default function HomePage() {
@@ -15,15 +15,16 @@ export default function HomePage() {
       <HomeHero />
       <EmergencyReadinessRail />
       <HomeServices />
+      {/* 1.60: the city is chosen on a relief of Ukraine; Kyiv and its oblast are the pilot. */}
+      <div className={`${styles.wrap} ${styles.citySection}`} id="city"><UkraineCityMap compact /></div>
       <div className={styles.wrap}><RecentPlaces className={styles.recent} /></div>
       <div className={styles.wrap}><WelcomeGuide /></div>
       <HomeCare />
-      <HomeDistricts />
       <NewsBand />
 
       <section className={`${styles.wrap} ${styles.about}`} aria-label="Про довідник">
         <details>
-          <summary>Як VetNear перевіряє заклади <span aria-hidden="true">+</span></summary>
+          <summary>Як «Поруч» перевіряє заклади <span aria-hidden="true">+</span></summary>
           <div className={styles.aboutContent} id="how-we-check">
             <DatasetSummary />
             <p>У картці закладу можна переглянути джерело та статус перевірки. Цілодобовий невідкладний прийом позначаємо після підтвердження дзвінком.</p>
@@ -31,7 +32,7 @@ export default function HomePage() {
             <FounderNote className="px-0 pt-1" />
           </div>
         </details>
-        <p className={styles.impact}>10% доходу від платних партнерських планів VetNear спрямує на реабілітацію постраждалих від війни. <Link href="/for-partners">Партнерська програма</Link></p>
+        <p className={styles.impact}>10% доходу від платних партнерських планів «Поруч» спрямує на реабілітацію постраждалих від війни. <Link href="/for-partners">Партнерська програма</Link></p>
       </section>
     </>
   );

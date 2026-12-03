@@ -1,0 +1,262 @@
+/* 1.60 · Ukraine as an engraved relief plate for choosing a city. */
+.atlas {
+  --ua-ink: var(--atlas-ink, #142f28);
+  --ua-paper: var(--atlas-paper, #f6f2e7);
+  --ua-ochre: var(--atlas-ochre, #edc469);
+  display: grid;
+  gap: .75rem;
+}
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; }
+.kicker {
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ua-ink) 72%, transparent);
+}
+.title {
+  font-family: var(--font-atlas-display, Georgia, serif);
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  font-weight: 640;
+  letter-spacing: -.045em;
+  line-height: 1.02;
+  color: var(--ua-ink);
+}
+.locate {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: var(--ua-ink);
+  color: var(--ua-paper);
+  font-weight: 700;
+  font-size: .92rem;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ua-ink) 40%, transparent), 0 8px 22px -12px color-mix(in srgb, var(--ua-ink) 70%, transparent);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.locate svg { width: 20px; height: 20px; }
+.locate:hover { transform: translateY(-1px); }
+.locate:active { transform: translateY(1px) scale(.98); }
+.locate:disabled { opacity: .7; cursor: progress; }
+.geoNote { font-size: .88rem; line-height: 1.45; color: color-mix(in srgb, var(--ua-ink) 82%, transparent); }
+
+.mapWrap { position: relative; display: grid; gap: .75rem; }
+.stage {
+  position: relative;
+  width: 100%;
+  /* The sheet's own proportions, but never taller than the screen leaves room
+     for: the choice under the map must stay in reach without scrolling. */
+  max-height: max(280px, calc(100svh - 200px));
+  overflow: hidden;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ua-paper) 94%, var(--ua-ink));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ua-ink) 18%, transparent), 0 24px 40px -32px color-mix(in srgb, var(--ua-ink) 80%, transparent);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage[data-mode="relief"] { cursor: grab; touch-action: none; }
+.atlas[data-compact] .stage[data-mode="relief"] { touch-action: pan-y; }
+.stage[data-mode="relief"]:active { cursor: grabbing; }
+
+.sheet { position: relative; height: 100%; max-width: 100%; margin: 0 auto; }
+.stage[data-mode="relief"] .sheet { width: 100%; }
+.print { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frame { fill: none; stroke: var(--ua-ink); stroke-width: 2; opacity: .7; }
+.land { fill: var(--ua-paper); stroke: var(--ua-ink); stroke-width: 2.4; stroke-linejoin: round; }
+.pilot { fill: color-mix(in srgb, var(--ua-ochre) 55%, transparent); stroke: var(--ua-ink); stroke-dasharray: 5 4; stroke-width: 1; opacity: .9; }
+.river { fill: none; stroke: color-mix(in srgb, var(--ua-ink) 55%, #3f7d86); stroke-linecap: round; stroke-linejoin: round; }
+
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s ease; }
+.stage[data-mode="relief"] .canvas { opacity: 1; }
+.stage[data-mode="relief"] .print { opacity: 0; transition: opacity .6s ease; }
+
+.pins { position: absolute; inset: 0; pointer-events: none; }
+/* A pin is a zero-size anchor at the city's point: the dot is centred on it, the label sits to the right. */
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: auto;
+  color: var(--ua-ink);
+  text-decoration: none;
+  will-change: transform;
+}
+.stage[data-mode="print"] .pin { transform: none !important; }
+.pin::before {
+  /* A generous, invisible touch target. */
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.pin[data-hidden="true"] { visibility: hidden; }
+.dot {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ua-paper);
+  border: 2px solid var(--ua-ink);
+  transition: transform .2s ease;
+}
+.pin[data-stage="pilot"] .dot { left: -8px; top: -8px; width: 16px; height: 16px; background: var(--ua-ochre); border-width: 2.5px; }
+.pin[data-stage="pilot_region"] .dot { left: -4px; top: -4px; width: 8px; height: 8px; background: var(--ua-ochre); border-width: 1.5px; }
+.pin[data-tiny="true"] .dot { left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-width: 1px; }
+.pin[data-tiny="true"]::before { display: none; }
+.label {
+  position: absolute;
+  left: 10px;
+  top: -10px;
+  white-space: nowrap;
+  font-family: var(--font-atlas-display, Georgia, serif);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 0 .3rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ua-paper) 82%, transparent);
+  transition: opacity .2s ease;
+}
+.pin[data-stage="pilot"] .label { font-size: 15px; font-weight: 700; left: 13px; }
+.pin[data-label="false"] .label { opacity: 0; }
+.stage[data-mode="print"] .pin[data-stage="pilot_region"] .label { opacity: 0; }
+.pin:hover .label, .pin:focus-visible .label { opacity: 1; z-index: 2; }
+.pin:hover .dot { transform: scale(1.25); }
+.pin:focus-visible { outline: none; }
+.pin:focus-visible .dot { outline: 3px solid var(--ua-ochre); outline-offset: 2px; }
+.pin[data-focus] { z-index: 3; }
+.pin[data-focus] .label { opacity: 1; background: var(--ua-ink); color: var(--ua-paper); }
+.pin[data-focus] .dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 2px solid var(--ua-ink);
+  animation: ua-ring 1.8s ease-out infinite;
+}
+.pin[data-mine] .dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ua-ochre) 70%, transparent); }
+@keyframes ua-ring { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+
+.you {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -140%;
+  padding: .1rem .45rem;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.you[data-hidden="true"] { display: none; }
+
+.controls {
+  position: absolute;
+  right: .6rem;
+  top: .6rem;
+  display: grid;
+  gap: .35rem;
+}
+.controls button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ua-paper) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ua-ink) 45%, transparent);
+  color: var(--ua-ink);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  backdrop-filter: blur(4px);
+}
+.controls button:hover { background: var(--ua-ink); color: var(--ua-paper); }
+.hint, .legend {
+  position: absolute;
+  left: .75rem;
+  pointer-events: none;
+  font-size: .78rem;
+  color: color-mix(in srgb, var(--ua-ink) 75%, transparent);
+}
+.hint { top: .7rem; padding: .25rem .6rem; border-radius: 999px; background: color-mix(in srgb, var(--ua-paper) 85%, transparent); font-weight: 600; }
+.legend { bottom: .55rem; left: auto; right: .75rem; font-style: italic; font-size: .7rem; }
+
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .7rem 1.2rem;
+  flex-wrap: wrap;
+  min-height: 64px;
+  padding: .75rem 1rem;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--ua-ink) 25%, transparent);
+  background: color-mix(in srgb, var(--ua-paper) 90%, var(--ua-ochre));
+}
+.choiceStage { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--ua-ink) 70%, transparent); }
+.choiceName { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.6rem; font-weight: 680; letter-spacing: -.03em; color: var(--ua-ink); line-height: 1.1; }
+.choiceNote { font-size: .86rem; line-height: 1.45; color: color-mix(in srgb, var(--ua-ink) 80%, transparent); max-width: 52ch; }
+.go {
+  min-height: 52px;
+  padding: 0 1.3rem;
+  border-radius: 14px;
+  background: var(--ua-ink);
+  color: var(--ua-paper);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.go:hover { filter: brightness(1.15); }
+/* On a wide screen the choice floats over the map's lower corner, like a map
+   app's place card, so the reader never scrolls between choosing and going. */
+@media (min-width: 760px) {
+  .choice[data-float] {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    max-width: min(600px, calc(100% - 2rem));
+    background: color-mix(in srgb, var(--ua-paper) 94%, var(--ua-ochre));
+    box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--ua-ink) 80%, transparent);
+    backdrop-filter: blur(6px);
+    animation: ua-card .32s cubic-bezier(.2, .8, .2, 1);
+  }
+}
+@keyframes ua-card { from { opacity: 0; transform: translateY(8px); } }
+.inline { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+
+.list summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--ua-ink); }
+.list nav { display: grid; gap: .9rem; padding-top: .3rem; }
+.groupTitle { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--ua-ink) 70%, transparent); margin-bottom: .35rem; }
+.group ul { display: flex; flex-wrap: wrap; gap: .4rem; }
+.group a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 .85rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ua-ink) 30%, transparent);
+  color: var(--ua-ink);
+  font-size: .9rem;
+  font-weight: 600;
+}
+.group a:hover, .group a[data-mine] { background: var(--ua-ink); color: var(--ua-paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pin[data-focus] .dot::after { animation: none; opacity: .6; }
+  .canvas, .print, .label, .dot, .locate { transition: none; }
+  .choice[data-float] { animation: none; }
+}
+
+/* On a phone the text under the map already says how to choose; the pill would cover the north-west. */
+@media (max-width: 759px) {
+  .hint { display: none; }
+}

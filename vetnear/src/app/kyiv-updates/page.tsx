@@ -34,7 +34,7 @@ export default function KyivUpdatesPage() {
   return (
     <div className={styles.gazette}>
       <header className={styles.masthead}>
-        <div className={styles.dateline}><span>Актуальне · VetNear</span><span>Київ</span></div>
+        <div className={styles.dateline}><span>Актуальне · Поруч</span><span>Київ</span></div>
         <h1>Київські вісті</h1>
         <p>Новини, події та перевірені зміни у ветсервісах міста.</p>
       </header>
@@ -93,7 +93,7 @@ export default function KyivUpdatesPage() {
       <section className={styles.urgent}>
         <h2 className="font-display text-xl font-bold text-emergency-700">Перевірка термінового прийому</h2>
         <p className="mt-2 text-sm text-ink/70">
-          Позначка 24/7 зʼявляється у VetNear лише після дзвінка. Перед нічним візитом уточніть:
+          Позначка 24/7 зʼявляється у «Поруч» лише після дзвінка. Перед нічним візитом уточніть:
         </p>
         <ul className="mt-3 grid gap-2 text-sm text-ink/75 sm:grid-cols-2">
           {EMERGENCY_VERIFICATION_FIELDS.map((field) => <li key={field}>• {field}</li>)}

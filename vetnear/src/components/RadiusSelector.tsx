@@ -11,7 +11,7 @@ const LABEL: Record<RadiusMeters, string> = {
   10000: "10 км",
 };
 
-/** Concentric-rings glyph + segmented radius control (the VetNear signature). */
+/** Concentric-rings glyph + segmented radius control (the Poruch signature). */
 export function RadiusSelector({
   value,
   onChange,

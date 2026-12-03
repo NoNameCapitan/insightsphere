@@ -20,7 +20,7 @@ function escapeText(value: string): string {
 
 export function buildIcs(events: CalendarEvent[], stamp = new Date()): string {
   const dtstamp = `${stamp.toISOString().slice(0, 19).replace(/[-:]/g, "")}Z`;
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VetNear//Pet reminders//UK", "CALSCALE:GREGORIAN"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Poruch//Pet reminders//UK", "CALSCALE:GREGORIAN"];
   events.forEach((event, index) => {
     lines.push(
       "BEGIN:VEVENT",
@@ -29,7 +29,7 @@ export function buildIcs(events: CalendarEvent[], stamp = new Date()): string {
       `DTSTART;VALUE=DATE:${compact(event.date)}`,
       `DTEND;VALUE=DATE:${nextDay(event.date)}`,
       `SUMMARY:${escapeText(`${event.petName}: ${event.title}`)}`,
-      "DESCRIPTION:Нагадування з медкартки VetNear. Дату уточніть у ветеринара.",
+      "DESCRIPTION:Нагадування з медкартки «Поруч». Дату уточніть у ветеринара.",
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
       `DESCRIPTION:${escapeText(event.title)}`,
