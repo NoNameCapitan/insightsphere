@@ -66,6 +66,13 @@ export const CITIES: City[] = [
   city("kherson", "Херсон", "у Херсоні", "Херсонська область", 46.6354, 32.6169, 9, "next"),
 ];
 
+/** Larger towns first (approximate 2021 population), each stage on its own: when a map has
+ * no room for every label, these speak first. Kyiv is the pilot and always labelled. */
+export const BY_SIZE = ["kharkiv", "odesa", "dnipro", "lviv", "zaporizhzhia", "kryvyi-rih", "mykolaiv", "vinnytsia", "chernihiv",
+  "kherson", "poltava", "khmelnytskyi", "cherkasy", "chernivtsi", "zhytomyr", "sumy", "rivne", "ivano-frankivsk", "ternopil",
+  "kropyvnytskyi", "lutsk", "uzhhorod", "bila-tserkva", "brovary", "irpin", "boryspil", "fastiv", "vyshneve", "bucha",
+  "vasylkiv", "boiarka", "obukhiv", "vyshhorod", "pereiaslav"];
+
 const BY_ID = new Map(CITIES.map((c) => [c.id, c]));
 
 export function cityById(id: string | null | undefined): City | undefined {

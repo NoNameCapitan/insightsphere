@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { CITIES, citiesByStage, KYIV, nearestCity, STAGE_LABELS, STAGE_NOTES, type City } from "@/lib/cities";
+import { BY_SIZE, CITIES, citiesByStage, KYIV, nearestCity, STAGE_LABELS, STAGE_NOTES, type City } from "@/lib/cities";
 import { saveSelectedCity, useSelectedCity } from "@/lib/cities/selection";
 import { buildUkraineRelief, UA_ASPECT, UA_RING, UA_RIVERS, uvOf } from "@/lib/geo/ukraine";
 import { groundAt, screenOf, uaWorld, UkraineScene, UA_DEPTH, type UaPalette, type UaView } from "./ukraineScene";
@@ -22,6 +22,14 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), h
 
 /** Bigger cities win a label when two would overlap. */
 const PRIORITY: Record<City["stage"], number> = { pilot: 3, next: 2, pilot_region: 1 };
+const SIZE_RANK = new Map(BY_SIZE.map((id, i) => [id, i]));
+/** Half the dot size in the stylesheet, per stage. */
+const DOT_RADIUS: Record<City["stage"], number> = { pilot: 8, next: 5, pilot_region: 4 };
+type Box = { x0: number; x1: number; y0: number; y1: number };
+/** Where a label may sit around its dot, in the order it is tried: beside it, then a little above or below. */
+type Side = "e" | "w" | "ne" | "se" | "nw" | "sw";
+const SIDES: Side[] = ["e", "w", "ne", "se", "nw", "sw"];
+const overlaps = (a: Box, b: Box, gap: number) => a.x0 < b.x1 + gap && b.x0 < a.x1 + gap && a.y0 < b.y1 && b.y0 < a.y1;
 
 function readPalette(): UaPalette {
   const style = getComputedStyle(document.documentElement);
@@ -179,14 +187,32 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
     let last = started;
     let running = false;
     let shown = false;
-    const labelBoxes: { x0: number; x1: number; y: number }[] = [];
-    const rank = (c: City) => (c.id === focusRef.current ? 10 : PRIORITY[c.stage]);
+    const rank = (c: City) => (c.id === focusRef.current ? 1e4 : PRIORITY[c.stage] * 100 - (SIZE_RANK.get(c.id) ?? 99));
+    // Real label widths (they change once the display font arrives); an estimate until then.
+    const labelWidth = new Map<string, number>();
+    const measureLabels = () => {
+      for (const c of CITIES) {
+        const width = pinRefs.current[c.id]?.querySelector<HTMLElement>("[data-pin-label]")?.offsetWidth;
+        if (width) labelWidth.set(c.id, width);
+      }
+    };
+    measureLabels();
+    document.fonts?.ready.then(measureLabels, () => {});
+    const spots = new Map<string, { x: number; y: number; inView: boolean; tiny: boolean }>();
+    const labels: Box[] = [];
+    const dots: (Box & { id: string })[] = [];
 
     const placePins = (mvp: ReturnType<UkraineScene["render"]>) => {
-      labelBoxes.length = 0;
-      // The city in focus speaks first, then the bigger ones; the rest wait for more zoom.
-      const order = [...CITIES].sort((a, b) => rank(b) - rank(a));
-      for (const c of order) {
+      spots.clear(); labels.length = 0; dots.length = 0;
+      // What floats over the map (zoom buttons, hint, credit, the city card) is read
+      // before this frame writes anything, so it costs no extra layout.
+      const sr = stage.getBoundingClientRect();
+      const covers: Box[] = [];
+      stage.parentElement?.querySelectorAll<HTMLElement>("[data-map-overlay]").forEach((overlay) => {
+        const r = overlay.getBoundingClientRect();
+        if (r.width && r.height) covers.push({ x0: r.left - sr.left, x1: r.right - sr.left, y0: r.top - sr.top, y1: r.bottom - sr.top });
+      });
+      for (const c of CITIES) {
         const el = pinRefs.current[c.id];
         if (!el) continue;
         const { u, v } = cityUv.get(c.id)!;
@@ -196,13 +222,40 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
         el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
         el.dataset.hidden = inView ? "false" : "true";
         el.dataset.tiny = tiny ? "true" : "false";
-        // Greedy label placement: the label sits right of the dot; one that would
-        // overlap a more important label waits for more zoom.
-        const x0 = p.x - 6, x1 = p.x + 16 + c.name.length * (c.stage === "pilot" ? 8.8 : 7.6);
-        const clash = labelBoxes.some((b) => x0 < b.x1 && b.x0 < x1 && Math.abs(b.y - p.y) < 19);
-        const showLabel = inView && !tiny && !clash;
-        el.dataset.label = showLabel ? "true" : "false";
-        if (showLabel) labelBoxes.push({ x0, x1, y: p.y });
+        spots.set(c.id, { x: p.x, y: p.y, inView, tiny });
+        // The tiny towns around Kyiv at country scale are too small to hide a label.
+        if (inView && !tiny) { const r = DOT_RADIUS[c.stage] + 1; dots.push({ id: c.id, x0: p.x - r, x1: p.x + r, y0: p.y - r, y1: p.y + r }); }
+      }
+      // Greedy labels: the city in focus speaks first, then the bigger ones. A label
+      // sits beside its dot (right, then left), else a little above or below, wherever
+      // no other label, dot, overlay or edge is in the way; one with no room waits for
+      // more zoom. Kyiv and the city in focus always keep theirs. A label stays where it
+      // is while that place is free, so nothing jumps while the map moves.
+      const order = [...CITIES].sort((a, b) => rank(b) - rank(a));
+      for (const c of order) {
+        const el = pinRefs.current[c.id], s = spots.get(c.id);
+        if (!el || !s) continue;
+        if (!s.inView || s.tiny) { el.dataset.label = "false"; continue; }
+        const w = labelWidth.get(c.id) ?? c.name.length * (c.stage === "pilot" ? 8.8 : 7.6) + 10;
+        const off = c.stage === "pilot" ? 13 : 10;
+        const box = (side: Side): Box => {
+          const dy = side[0] === "n" ? -12 : side[0] === "s" ? 12 : 0;
+          return side.endsWith("w")
+            ? { x0: s.x - off - w, x1: s.x - off, y0: s.y - 10 + dy, y1: s.y + 10 + dy }
+            : { x0: s.x + off, x1: s.x + off + w, y0: s.y - 10 + dy, y1: s.y + 10 + dy };
+        };
+        // A neighbour's dot may graze the pill's padding (2 px), never its letters.
+        const free = (b: Box) => b.x0 >= 0 && b.x1 <= view.width && b.y0 >= 0 && b.y1 <= view.height
+          && !labels.some((q) => overlaps(b, q, 3)) && !covers.some((q) => overlaps(b, q, 4))
+          && !dots.some((d) => d.id !== c.id && overlaps({ ...b, y0: b.y0 + 2, y1: b.y1 - 2 }, d, 0));
+        const was = el.dataset.side as Side | undefined;
+        const tries = was && SIDES.includes(was) ? [was, ...SIDES.filter((side) => side !== was)] : SIDES;
+        const must = c.id === focusRef.current || c.stage === "pilot";
+        const side = tries.find((t) => free(box(t))) ?? (must ? tries[0] : null);
+        el.dataset.label = side ? "true" : "false";
+        if (!side) continue;
+        el.dataset.side = side;
+        labels.push(box(side));
       }
       const you = youRef.current, yp = youPointRef.current;
       if (you && yp) {
@@ -383,7 +436,7 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
                     onClick={(e) => { e.preventDefault(); if (current?.id === c.id) choose(c); else flyTo(c); }}
                   >
                     <span className={styles.dot} aria-hidden="true" />
-                    <span className={styles.label} aria-hidden="true">{c.name}</span>
+                    <span className={styles.label} aria-hidden="true" data-pin-label>{c.name}</span>
                   </a>
                 );
               })}
@@ -391,17 +444,17 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
             </div>
           </div>
           {mode === "relief" && (
-            <div className={styles.controls}>
+            <div className={styles.controls} data-map-overlay>
               <button type="button" aria-label="Наблизити" onClick={() => zoomAt(1.7)}>+</button>
               <button type="button" aria-label="Віддалити" onClick={() => zoomAt(1 / 1.7)}>−</button>
               {zoomed && <button type="button" aria-label="Уся Україна" onClick={reset}>⤢</button>}
             </div>
           )}
-          {mode === "relief" && !current && <p className={styles.hint} aria-hidden="true">Наблизьте мапу або торкніться міста</p>}
-          <p className={styles.legend}>Схема рельєфу · межа © OpenStreetMap</p>
+          {mode === "relief" && !current && <p className={styles.hint} aria-hidden="true" data-map-overlay>Наблизьте мапу або торкніться міста</p>}
+          <p className={styles.legend} data-map-overlay>Схема рельєфу · межа © OpenStreetMap</p>
         </div>
 
-        <div className={styles.choice} aria-live="polite" data-float={current || stored ? "" : undefined}>
+        <div className={styles.choice} aria-live="polite" data-float={current || stored ? "" : undefined} data-map-overlay>
           {current ? (
             <>
               <div>

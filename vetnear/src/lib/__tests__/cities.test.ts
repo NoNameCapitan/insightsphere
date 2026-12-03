@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CITIES, KYIV, KYIV_ID, cityById, cityIdOf, citiesByStage, distanceKm, nearestCity, safeNextPath, STAGE_NOTES } from "@/lib/cities";
+import { BY_SIZE, CITIES, KYIV, KYIV_ID, cityById, cityIdOf, citiesByStage, distanceKm, nearestCity, safeNextPath, STAGE_NOTES } from "@/lib/cities";
 import { insideUkraine, uvOf } from "@/lib/geo/ukraine";
 import { PLACES } from "@/lib/data/places";
 
@@ -47,6 +47,11 @@ describe("city registry (1.60)", () => {
     // The Black Sea and a field in Polissia are near no city of ours.
     expect(nearestCity({ latitude: 44.5, longitude: 32.0 })).toBeNull();
     expect(nearestCity({ latitude: 51.45, longitude: 26.6 })).toBeNull();
+  });
+
+  it("orders every city but Kyiv by size for the map labels, once each", () => {
+    expect([...BY_SIZE].sort()).toEqual(CITIES.filter((c) => c.id !== KYIV_ID).map((c) => c.id).sort());
+    expect(BY_SIZE.slice(0, 3)).toEqual(["kharkiv", "odesa", "dnipro"]);
   });
 
   it("groups cities by stage, the pilot first", () => {

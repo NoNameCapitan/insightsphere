@@ -127,6 +127,11 @@
   transition: opacity .2s ease;
 }
 .pin[data-stage="pilot"] .label { font-size: 15px; font-weight: 700; left: 13px; }
+/* Where the label sits around its dot (set by the placement in the component). */
+.pin:is([data-side="w"], [data-side="nw"], [data-side="sw"]) .label { left: auto; right: 10px; }
+.pin[data-stage="pilot"]:is([data-side="w"], [data-side="nw"], [data-side="sw"]) .label { right: 13px; }
+.pin:is([data-side="ne"], [data-side="nw"]) .label { top: -22px; }
+.pin:is([data-side="se"], [data-side="sw"]) .label { top: 2px; }
 .pin[data-label="false"] .label { opacity: 0; }
 .stage[data-mode="print"] .pin[data-stage="pilot_region"] .label { opacity: 0; }
 .pin:hover .label, .pin:focus-visible .label { opacity: 1; z-index: 2; }
