@@ -58,7 +58,7 @@ export default function PassportPrintPage() {
   const { state, link, matrix } = load;
   const snap = state.preview;
   const name = snap.name || "Я загубився";
-  const kind = [snap.species ? ANIMAL_LABELS[snap.species] : null, snap.breed].filter(Boolean).join(" · ");
+  const kind = [snap.species ? ANIMAL_LABELS[snap.species] : null, snap.breed].filter(Boolean).join(", ");
   const label = `QR-код паспорта: ${name}`;
 
   return (
@@ -75,7 +75,7 @@ export default function PassportPrintPage() {
       <div className={styles.sheet} data-print-sheet>
         <div className={styles.card}>
           <div className="min-w-0">
-            <p className={styles.kicker}>Паспорт тварини · Поруч</p>
+            <p className={styles.kicker}>Паспорт тварини «Поруч»</p>
             <p className={styles.name}>{name}</p>
             {kind && <p className={styles.kind}>{kind}</p>}
             <p className={styles.ask}>Знайшли мене? Відскануйте код — там усе, щоб повернути мене додому.</p>

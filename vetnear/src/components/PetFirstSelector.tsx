@@ -52,11 +52,11 @@ export function PetFirstSelector({
       </div>
 
       <div className="mt-4 border-t border-brand-100/70 pt-3.5">
-        <p className="text-xs font-semibold text-ink/50">Що потрібно зараз</p>
+        <p className="text-xs font-semibold text-ink/75">Що потрібно зараз</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {NEEDS.map((n) => (
             <Link key={n.category} href={needHref(n.category)} className="chip-off">
-              {n.label} <span aria-hidden className="text-brand">→</span>
+              {n.label}
             </Link>
           ))}
           <Link

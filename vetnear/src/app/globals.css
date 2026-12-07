@@ -1,6 +1,7 @@
-/* Metric-matched fallbacks: while Manrope and Source Serif 4 load, text is set
-   in Arial / Times New Roman scaled to the same width and line box, so nothing
-   jumps when the real fonts arrive (CLS). Values: measured against the woff2 metrics (see RELEASE_NOTES_V1_48_UK, 1.48.2). */
+/* Metric-matched fallbacks: while Manrope and Alegreya load, text is set in
+   Arial / Times New Roman scaled to the same width and line box, so nothing
+   jumps when the real fonts arrive (CLS). Values: measured against the woff2
+   metrics on Ukrainian headings (RELEASE_NOTES_V1_48_UK, 1.48.2; V1_63_UK). */
 @font-face {
   font-family: "Manrope Fallback";
   src: local("Arial"), local("Helvetica"), local("Liberation Sans");
@@ -10,10 +11,11 @@
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Source Serif Fallback";
+  font-family: "Alegreya Fallback";
   src: local("Times New Roman"), local("Times"), local("Liberation Serif");
-  ascent-override: 103.6%;
-  descent-override: 33.5%;
+  size-adjust: 105.6%;
+  ascent-override: 96.2%;
+  descent-override: 32.7%;
   line-gap-override: 0%;
 }
 
@@ -28,7 +30,9 @@
 
 :root {
   color-scheme: light;
-  --font-atlas-display: "Source Serif 4 Variable", "Source Serif Fallback", Georgia, serif;
+  /* Headlines are cut, not drawn: Alegreya's blunt, low-contrast strokes sit
+     with the linocut. One file per script and no italics (RELEASE_NOTES_V1_63_UK). */
+  --font-atlas-display: "Alegreya Variable", "Alegreya Fallback", Georgia, serif;
   --atlas-paper: #f6f2e7;
   --atlas-ink: #142f28;
   --atlas-rule: #9aa79a;
@@ -42,6 +46,8 @@ html {
 
 body {
   @apply bg-canvas font-sans text-ink antialiased;
+  /* Alegreya's default figures are old-style; a date or a number in a headline stands on the line. */
+  font-variant-numeric: lining-nums;
 }
 
 /* Larger, finger-friendly tap targets on touch devices. */
@@ -50,7 +56,7 @@ body {
   h2,
   h3 {
     @apply font-display tracking-tight text-balance;
-    letter-spacing: -0.022em;
+    letter-spacing: -.005em;
   }
   :focus-visible {
     /* Keep the control shape and shadow visible with keyboard focus. */
@@ -71,7 +77,7 @@ body {
   input:hover,
   select:hover,
   textarea:hover {
-    border-color: rgb(6 117 106 / 0.35);
+    border-color: rgb(var(--c-ink) / 0.55);
   }
 }
 
@@ -79,60 +85,52 @@ body {
   .container-px {
     @apply mx-auto w-full max-w-3xl px-4;
   }
+  /* 1.63 — one set of controls for the whole site. Ink is the normal action,
+     brick is urgent help, an ink outline is the second choice. Pages opened from
+     a search engine used to have a teal set of their own. */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5
-      text-base font-semibold transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.98]
-      disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3
+      text-base font-bold leading-tight disabled:opacity-50 disabled:pointer-events-none;
+    min-height: 48px;
+    border: 1.5px solid transparent;
   }
   .btn-brand {
-    @apply btn bg-brand text-white shadow-card hover:bg-brand-600;
+    @apply btn;
+    background-color: var(--atlas-ink);
+    color: var(--atlas-on-ink);
   }
   .btn-emergency {
-    @apply btn bg-emergency text-white shadow-card hover:bg-emergency-600;
+    @apply btn text-white;
+    background-color: var(--atlas-urgent);
   }
   .btn-ghost {
-    @apply btn border border-brand-100 bg-surface text-ink hover:bg-brand-50 hover:border-brand-200;
+    @apply btn bg-transparent text-ink;
+    border-color: rgb(var(--c-ink) / 0.5);
   }
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5
       text-sm font-medium transition select-none;
   }
   .chip-off {
-    @apply chip border-brand-100 bg-surface text-ink/70 hover:border-brand-300;
+    @apply chip border-brand-200 bg-transparent text-ink/80 hover:border-ink;
   }
   .chip-on {
-    @apply chip border-brand bg-brand-50 text-brand-700;
+    @apply chip;
+    border-color: var(--atlas-ink);
+    background-color: var(--atlas-ink);
+    color: var(--atlas-on-ink);
   }
+  /* A sheet laid on the page: its own paper and a hairline, no shadow, no lift. */
   .card {
-    @apply rounded-3xl border border-brand-100 bg-surface shadow-card
-      transition-[border-color,box-shadow,transform] duration-150;
+    @apply rounded-xl border bg-surface;
+    border-color: rgb(var(--c-ink) / 0.2);
   }
 }
 
-/* Soft premium hovers — desktop pointers only, so mobile taps stay calm. */
 @media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      0 10px 28px -10px rgb(6 117 106 / 0.22),
-      0 4px 10px -6px rgb(15 34 40 / 0.1);
-    border-color: rgb(6 117 106 / 0.28);
-  }
-  .btn-brand:hover,
-  .btn-emergency:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 20px -8px rgb(15 34 40 / 0.3);
-  }
-  .btn-ghost:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px -8px rgb(15 34 40 / 0.18);
-  }
-  .btn-brand:active,
-  .btn-emergency:active,
-  .btn-ghost:active,
-  .card:active {
-    transform: translateY(0) scale(0.98);
-  }
+  .btn-brand:hover { background-color: var(--atlas-ink-hover); }
+  .btn-emergency:hover { background-color: var(--atlas-urgent-hover); }
+  .btn-ghost:hover { border-color: rgb(var(--c-ink)); background-color: rgb(var(--c-ink) / 0.07); }
 }
 
 /* Quiet inline links (footer, header nav) get an eased underline reveal. */
@@ -160,11 +158,14 @@ body {
 }
 
 /* Keep the Leaflet map controls above page content but below modals. */
-.leaflet-container {
+html .leaflet-container {
   font: inherit;
   z-index: 0;
   background: #ece6d3;
 }
+html .leaflet-container .leaflet-bar { border: 1px solid #142f28; border-radius: 4px; overflow: hidden; }
+html .leaflet-container .leaflet-bar a { --dark-keep: 1; width: 44px; height: 44px; line-height: 43px; background: #f6f2e7; color: #142f28; font-size: 1.35rem; }
+html .leaflet-container .leaflet-control-attribution { font-size: .72rem; }
 /* 1.62: the street plan is printed on atlas paper — warm and a little muted,
    so the ink pins and the ochre selection carry the colour, as on /map. */
 .leaflet-tile-pane { filter: sepia(.22) saturate(.7) contrast(.96) brightness(1.01); }
@@ -1139,42 +1140,9 @@ body {
    existing markup, data, routes and event handling while sharpening the visual
    route from an urgent moment to a safe next action.
 --------------------------------------------------------------------------- */
-body {
-  background-image:
-    radial-gradient(circle at 12% 8%, rgb(21 92 80 / 0.075), transparent 28rem),
-    radial-gradient(circle at 88% 12%, rgb(217 39 76 / 0.055), transparent 23rem),
-    linear-gradient(120deg, rgb(255 255 255 / 0.33) 0%, transparent 33%);
-  background-attachment: fixed;
-  letter-spacing: -0.012em;
-}
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.34;
-  background-image: radial-gradient(rgb(16 45 47 / 0.12) 0.7px, transparent 0.8px);
-  background-size: 16px 16px;
-  mask-image: linear-gradient(to bottom, black, transparent 76%);
-}
 h1 {
   text-wrap: balance;
-  letter-spacing: -0.052em;
-}
-.btn-brand {
-  background-image: linear-gradient(135deg, #155c50 0%, #1c7163 100%);
-}
-.btn-emergency {
-  background-image: linear-gradient(135deg, #d9274c 0%, #b81e3e 100%);
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.25) inset,
-    0 12px 26px -10px rgb(217 39 76 / 0.56),
-    0 4px 10px -6px rgb(15 42 46 / 0.24);
-}
-.card {
-  background-image: linear-gradient(145deg, rgb(255 255 255 / 0.97), rgb(255 255 255 / 0.84));
-  backdrop-filter: blur(12px);
+  letter-spacing: -.015em;
 }
 .emergency-cta {
   isolation: isolate;
@@ -1423,27 +1391,7 @@ h1 {
    where it communicates hierarchy or responds to direct interaction.
 --------------------------------------------------------------------------- */
 body {
-  background-image: none;
   letter-spacing: -0.008em;
-}
-body::before {
-  display: none;
-}
-.btn-brand,
-.btn-emergency {
-  background-image: none;
-}
-.card {
-  background-image: none;
-  backdrop-filter: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .card:hover,
-  .service-card:hover {
-    transform: translateY(-1px);
-    border-color: rgb(15 118 110 / 0.22);
-    box-shadow: 0 16px 34px -28px rgb(15 42 46 / 0.3);
-  }
 }
 .hero-aura__glow--mint {
   background: radial-gradient(circle, rgb(15 118 110 / 0.09), transparent 70%);
@@ -2155,7 +2103,8 @@ body { background: var(--atlas-paper); }
   inset: auto 0 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* «Мої тварини» keeps to one line on a 360px phone: its column may take what it needs. */
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(max-content, 1fr);
   gap: .125rem;
   padding: .25rem max(.5rem, env(safe-area-inset-right)) calc(.25rem + env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left));
   background-color: var(--atlas-paper);
@@ -2169,9 +2118,9 @@ body { background: var(--atlas-paper); }
   align-items: center;
   flex-direction: column;
   gap: 2px;
-  border-radius: 10px;
+  border-radius: 3px;
   color: #475e57;
-  font-weight: 650;
+  font-weight: 750;
   font-size: 11px;
   line-height: 1.15;
   text-align: center;
@@ -2190,7 +2139,7 @@ body { background: var(--atlas-paper); }
 
 /* Skeleton placeholder for cards that are still resolving. */
 .skeleton {
-  border-radius: 1.5rem;
+  border-radius: 4px;
   background: linear-gradient(100deg, rgb(6 117 106 / 0.05) 30%, rgb(6 117 106 / 0.1) 50%, rgb(6 117 106 / 0.05) 70%);
   background-size: 220% 100%;
   animation: skeletonSweep 1.6s ease-in-out infinite;
@@ -2410,12 +2359,12 @@ html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
   left: 12px;
   top: 12px;
   z-index: 90;
-  border-radius: 12px;
-  background: #06756a;
+  border-radius: 4px;
+  background: var(--atlas-ink);
   padding: 10px 14px;
   font-size: 14px;
-  font-weight: 600;
-  color: #fff;
+  font-weight: 700;
+  color: var(--atlas-on-ink);
   transform: translateY(-160%);
   transition: transform 300ms var(--ease-out);
 }
@@ -2478,12 +2427,12 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
   color: var(--atlas-ink);
   font-family: var(--font-atlas-display);
   font-size: clamp(1.65rem, 3.2vw, 2rem);
-  font-weight: 700;
+  font-weight: 750;
   line-height: 1;
-  letter-spacing: -.035em;
+  letter-spacing: -.01em;
 }
 .site-header__brand img { width: 32px; height: 32px; }
-.site-header__brand i, .site-footer__wordmark i { font-weight: 550; letter-spacing: -.08em; }
+.site-header__brand i, .site-footer__wordmark i { font-weight: 550; letter-spacing: -.015em; }
 .site-nav__link {
   white-space: nowrap;
   padding: .84rem clamp(.45rem, 1.1vw, .9rem);
@@ -2497,13 +2446,7 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .site-nav__link[aria-current="page"], .site-nav__link:hover { text-decoration-line: underline; }
 @media (min-width: 640px) { .site-header__bar { min-height: 64px; } }
 
-.btn-brand { background-color: #0c6157; color: white; }
-.btn-emergency { background-color: #a13e31; color: white; }
 .card, .spot { position: relative; }
-@media (hover: hover) {
-  .btn-brand:hover { background-color: #094e46; }
-  .btn-emergency:hover { background-color: #862e24; }
-}
 
 
 
@@ -2595,7 +2538,7 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
   font-size: 30px;
   font-weight: 800;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: -.01em;
   color: #06756a;
 }
 .hero-stats dt {
@@ -2722,9 +2665,9 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .tagline {
   font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
   font-size: clamp(1.75rem, 5.4vw, 3rem);
-  font-weight: 700;
+  font-weight: 750;
   line-height: 1.16;
-  letter-spacing: -0.03em;
+  letter-spacing: -.01em;
   color: #142b28;
   text-wrap: balance;
 }
@@ -2751,12 +2694,12 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 
 .site-footer { background-color: var(--atlas-plate, #142f28); color: #f7f1df; border-top: 3px double #7a856b; }
-.site-footer__heading { font-family: var(--font-atlas-display); font-size: 1.32rem; font-weight: 600; color: var(--atlas-ochre); }
+.site-footer__heading { font-family: var(--font-atlas-display); font-size: 1.32rem; font-weight: 750; color: var(--atlas-ochre); }
 .site-footer .link-quiet { color: #f7f1df; }
 .site-footer :focus-visible { outline-color: var(--atlas-ochre); }
 .site-footer__imprint { border-top: 1px solid #68776a; margin-top: 2rem; padding-top: 1rem; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem; }
 .site-footer__imprint > div { max-width: 34rem; }
-.site-footer__wordmark { font-family: var(--font-atlas-display); font-size: clamp(3.5rem, 7vw, 5.5rem); font-weight: 660; letter-spacing: -.045em; line-height: 1; }
+.site-footer__wordmark { font-family: var(--font-atlas-display); font-size: clamp(3.5rem, 7vw, 5.5rem); font-weight: 750; letter-spacing: -.015em; line-height: 1; }
 @media (max-width: 639px), (pointer: coarse) {
   .site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .site-footer nav ul > li + li { margin-top: 0; }
@@ -3010,14 +2953,14 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .distance-pill {
   display: inline-flex;
   align-items: center;
-  border-radius: 9999px;
-  background: #06756a;
-  padding: 3px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: #fff;
-  box-shadow: 0 6px 12px -8px rgb(6 117 106 / 0.8);
+  border-radius: 3px;
+  background: var(--atlas-ochre);
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: lining-nums tabular-nums;
+  --dark-keep: 1;
+  color: #142f28;
 }
 .status-pill {
   display: inline-flex;
@@ -3051,18 +2994,12 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
   color: rgb(20 43 40 / 0.58);
 }
 
-/* --- One warm accent: active filters and hover edges ---------------------- */
+/* --- A chosen filter is inked in ------------------------------------------- */
 [role="group"][aria-label="Категорія"] > button[aria-pressed="true"],
 #nearby-advanced-filters button[aria-pressed="true"] {
-  border-color: #f2a47e;
-  background: linear-gradient(180deg, #fef6f0, #fbe8db);
-  color: #7c3a20;
-  box-shadow: 0 6px 14px -10px rgb(242 164 126 / 0.9);
-}
-@media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    border-color: rgb(242 164 126 / 0.55);
-  }
+  border-color: var(--atlas-ink);
+  background: var(--atlas-ink);
+  color: var(--atlas-on-ink);
 }
 
 /* "Found" number: a small lift each time the value changes. */
@@ -3078,7 +3015,7 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 /* --- Skeletons with the brand shimmer -------------------------------------- */
 .skeleton {
-  background: linear-gradient(100deg, rgb(18 168 146 / 0.07) 25%, rgb(242 164 126 / 0.16) 50%, rgb(18 168 146 / 0.07) 75%);
+  background: linear-gradient(100deg, rgb(var(--c-ink) / 0.05) 25%, rgb(var(--c-ink) / 0.11) 50%, rgb(var(--c-ink) / 0.05) 75%);
   background-size: 220% 100%;
 }
 
@@ -3093,12 +3030,12 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
   place-items: center;
   border-radius: 50% 50% 50% 0;
   border: 2px solid var(--ring);
-  background: #fff;
+  --dark-keep: 1;
+  background: #fffdf6;
   transform: rotate(-45deg);
-  box-shadow:
-    0 8px 14px -6px rgb(11 80 72 / 0.45),
-    0 2px 4px rgb(11 80 72 / 0.18);
+  box-shadow: 0 4px 8px -3px rgb(20 47 40 / 0.5);
 }
+.vn-pin--selected .vn-pin__body { --dark-keep: 1; background: #f4c55f; }
 .vn-pin__body > span {
   line-height: 1;
   transform: rotate(45deg);
@@ -3321,10 +3258,10 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .google-btn {
   display: flex; min-height: 3rem; align-items: center; justify-content: center; gap: .75rem;
   padding: .6rem 1rem; border: 1px solid var(--atlas-ink); border-radius: 2px; background: #fbf6e8;
-  color: var(--atlas-ink); font-weight: 750; box-shadow: 2px 2px 0 var(--atlas-ink);
+  color: var(--atlas-ink); font-weight: 750;
 }
 .google-btn:hover { background: #efe9d3; }
-.google-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--atlas-ink); }
+.google-btn:active { transform: translate(1px, 1px); }
 .google-btn[aria-busy="true"] { color: #4f5d52; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3405,14 +3342,12 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 /* ===========================================================================
    Atlas print map — the district map everywhere (home, filters, lost & found,
-   add place) is the same printed plate: paper with a faint grid, flat districts
-   with an ink outline, the chosen one in ochre. Layout stays with each page.
+   add place) is the same printed plate: flat districts in one ink, the chosen
+   one in ochre. Layout stays with each page.
 =========================================================================== */
 .district-map__stage {
-  background-color: #eeeada;
-  background-image: linear-gradient(#405d451b 1px, transparent 1px), linear-gradient(90deg, #405d451b 1px, transparent 1px);
-  background-size: 1.65rem 1.65rem;
-  border: 1px solid #b5b89f;
+  background: none;
+  border: 0;
   perspective: none;
   /* The flat plate needs the map's own proportions (400×401), not the squashed 3D stage. */
   aspect-ratio: 1 / 1 !important;
@@ -3422,13 +3357,14 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .district-map__piece, .district-map__top,
 .district-map__piece[data-selected], .district-map__piece[data-active] { transform: none; filter: none; }
 .district-map[data-has-active] .district-map__piece:not([data-active]):not([data-selected]) { filter: none; opacity: .82; }
-.district-map__top path { fill: color-mix(in srgb, var(--c) 52%, #c6bf99); stroke: #415044; stroke-width: .85px; }
+/* 1.63: one ink for the city, ochre for the district in hand (the same plate as on a clinic's page). */
+.district-map__top path { --dark-keep: 1; fill: #326052; stroke: var(--atlas-paper); stroke-width: 2; }
 .district-map__piece[data-active] .district-map__top path,
-.district-map__piece[data-selected] .district-map__top path { fill: #e8bd55; stroke: var(--atlas-ink); stroke-width: 2; }
+.district-map__piece[data-selected] .district-map__top path { --dark-keep: 1; fill: #f3c963; stroke: var(--atlas-ink); stroke-width: 2; }
+.district-map__chip .district-map__tag-dot, .district-map__status .district-map__tag-dot, .district-map__tag .district-map__tag-dot { display: none; }
 .district-map__hit path:focus-visible { stroke: var(--atlas-ink); stroke-width: 2.5; stroke-dasharray: 4 3; }
 .district-map__tag {
-  transform: translate(-50%, -115%); border-radius: 2px; background: #faf7e9; border: 1px solid var(--atlas-ink);
-  box-shadow: 1px 1px 0 var(--atlas-ink); animation: none; color: var(--atlas-ink);
+  transform: translate(-50%, -115%); border-radius: 2px; background: #faf7e9; border: 1px solid var(--atlas-ink); animation: none; color: var(--atlas-ink);
 }
 .district-map__tag-dot {
   width: .64rem; height: .64rem; border-radius: 1px; border: 1px solid #48574a; box-shadow: none;
@@ -3451,7 +3387,7 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 .atlas-note__mark {
   display: inline-grid; place-items: center; flex: none; width: 1.3rem; height: 1.3rem; margin-top: .05rem;
-  border: 1px solid var(--atlas-ink); font-family: var(--font-atlas-display); font-size: .85rem; font-weight: 700;
+  border: 1px solid var(--atlas-ink); font-family: var(--font-atlas-display); font-size: .85rem; font-weight: 750;
   color: var(--atlas-ink); background: #fbf6e8;
 }
 

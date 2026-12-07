@@ -1,5 +1,5 @@
 // Text must not jump when the web fonts arrive: every stack that names Manrope
-// or Source Serif 4 lists its metric-matched local fallback right after it.
+// or Alegreya lists its metric-matched local fallback right after it.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -13,7 +13,7 @@ describe("font fallbacks (layout shift)", () => {
   const globals = readFileSync("src/app/globals.css", "utf8");
 
   it("declares metric-matched fallback faces", () => {
-    for (const family of ["Manrope Fallback", "Source Serif Fallback"]) {
+    for (const family of ["Manrope Fallback", "Alegreya Fallback"]) {
       const face = globals.match(new RegExp(`@font-face \\{[^}]*font-family: "${family}"[^}]*\\}`))?.[0];
       expect(face, family).toBeTruthy();
       expect(face).toMatch(/src: local\(/);
@@ -27,7 +27,7 @@ describe("font fallbacks (layout shift)", () => {
     for (const file of files) {
       const source = readFileSync(file, "utf8");
       expect(source.match(/["']Manrope Variable["'](?!["']?,\s*["']{1,2}Manrope Fallback)/g), file).toBeNull();
-      expect(source.match(/"Source Serif 4 Variable"(?!,\s*"Source Serif Fallback")/g), file).toBeNull();
+      expect(source.match(/"Alegreya Variable"(?!,\s*"Alegreya Fallback")/g), file).toBeNull();
     }
   });
 });

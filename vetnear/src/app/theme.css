@@ -13,27 +13,35 @@
   --c-ink: 20 47 40;          /* #142F28 */
   --c-canvas: 246 242 231;    /* #F6F2E7 */
   --c-surface: 255 253 245;   /* #FFFDF5 */
-  --c-peach: 242 164 126;
-  --c-peach-50: 254 246 240;
-  --c-peach-100: 251 232 219;
-  --c-peach-200: 246 210 189;
-  --c-peach-700: 168 87 58;
-  --c-brand: 6 117 106;
-  --c-brand-50: 238 249 245;
-  --c-brand-100: 221 243 235;
-  --c-brand-200: 188 231 217;
-  --c-brand-300: 134 211 191;
-  --c-brand-400: 18 168 146;
-  --c-brand-600: 5 104 94;
-  --c-brand-700: 4 90 82;
-  --c-brand-800: 3 70 64;
-  --c-brand-900: 2 51 47;
-  --c-emergency: 207 68 54;
-  --c-emergency-50: 255 244 241;
-  --c-emergency-100: 253 227 221;
-  --c-emergency-600: 181 56 44;
-  --c-emergency-700: 143 43 34;
+  --c-peach: 237 196 105;
+  --c-peach-50: 250 244 226;
+  --c-peach-100: 245 232 198;
+  --c-peach-200: 234 211 152;
+  --c-peach-700: 112 78 18;
+  /* 1.63: "brand" is the pine of the print (it was a clinic teal until 1.62). */
+  --c-brand: 27 88 70;
+  --c-brand-50: 237 237 221;
+  --c-brand-100: 215 218 199;
+  --c-brand-200: 184 193 172;
+  --c-brand-300: 139 158 138;
+  --c-brand-400: 74 122 100;
+  --c-brand-600: 20 70 56;
+  --c-brand-700: 17 60 48;
+  --c-brand-800: 14 50 41;
+  --c-brand-900: 11 40 33;
+  --c-emergency: 163 58 44;
+  --c-emergency-50: 250 239 230;
+  --c-emergency-100: 243 222 210;
+  --c-emergency-600: 143 47 36;
+  --c-emergency-700: 124 39 29;
   --c-amber: 178 106 18;
+
+  /* The print (1.63): one block, two inkings. By day the field is the ochre of
+     the engraving itself; at night the same block is printed in pine.
+     scripts/atlas-prints.py holds the same two colours. */
+  --atlas-print: #fb9b05;
+  --atlas-print-ink: #142f28;
+  --atlas-print-grain: url("/atlas/hero/grain-day.webp");
 
   /* Text on an ink-filled control, and the deep plate of the footer. */
   --atlas-on-ink: #fffbed;
@@ -57,31 +65,34 @@ html[data-theme="dark"] {
   --atlas-plate: #08110e;
   --atlas-urgent: #b3473a;
   --atlas-urgent-hover: #c25446;
+  --atlas-print: #193c33;
+  --atlas-print-ink: #f3ead2;
+  --atlas-print-grain: url("/atlas/hero/grain-night.webp");
 
   --c-ink: 236 228 207;
   --c-canvas: 14 27 23;
   --c-surface: 22 37 32;
-  --c-peach: 242 164 126;
-  --c-peach-50: 46 33 24;
-  --c-peach-100: 62 42 30;
-  --c-peach-200: 92 62 44;
-  --c-peach-700: 244 188 155;
+  --c-peach: 232 191 98;
+  --c-peach-50: 40 34 20;
+  --c-peach-100: 56 46 26;
+  --c-peach-200: 84 69 38;
+  --c-peach-700: 240 208 138;
   /* DEFAULT/600 stay fills under white text; 50–300 are night tints; 700–900 are text. */
-  --c-brand: 6 117 106;
-  --c-brand-50: 20 45 39;
-  --c-brand-100: 29 58 50;
-  --c-brand-200: 42 80 69;
-  --c-brand-300: 70 122 106;
-  --c-brand-400: 110 205 178;
-  --c-brand-600: 5 104 94;
-  --c-brand-700: 150 220 196;
-  --c-brand-800: 188 234 216;
-  --c-brand-900: 220 245 235;
-  --c-emergency: 194 65 47;
-  --c-emergency-50: 48 24 20;
-  --c-emergency-100: 66 31 25;
-  --c-emergency-600: 169 56 40;
-  --c-emergency-700: 255 170 152;
+  --c-brand: 42 104 84;
+  --c-brand-50: 24 42 35;
+  --c-brand-100: 37 58 49;
+  --c-brand-200: 55 80 68;
+  --c-brand-300: 90 120 102;
+  --c-brand-400: 140 176 148;
+  --c-brand-600: 34 88 71;
+  --c-brand-700: 190 213 186;
+  --c-brand-800: 208 225 203;
+  --c-brand-900: 226 238 221;
+  --c-emergency: 186 66 50;
+  --c-emergency-50: 46 25 20;
+  --c-emergency-100: 64 33 26;
+  --c-emergency-600: 166 56 42;
+  --c-emergency-700: 250 178 158;
   --c-amber: 232 176 108;
 }
 
@@ -134,7 +145,6 @@ html[data-theme="dark"] :where(input, textarea)::placeholder { color: #8f9a8e; }
 
 /* Printed plates on the night desk: engravings and the district map stay paper,
    slightly dimmed, so their dark ink lines remain legible. */
-html[data-theme="dark"] .district-map__stage:not(:has(canvas)) { background-color: #d9d2bb; filter: brightness(.9); border-color: #6b6a55; }
 /* The relief draws its own night plate. */
 html[data-theme="dark"] .district-map__stage:has(canvas) { background-color: var(--atlas-paper); border-color: #56665a; }
 
@@ -146,5 +156,5 @@ html[data-theme="dark"] .district-map__stage:has(canvas) { background-color: var
 html[data-theme="dark"] .leaflet-tile-pane { filter: invert(.9) hue-rotate(180deg) saturate(.42) brightness(.92) contrast(.92); }
 html[data-theme="dark"] .leaflet-container { background: #14221d; }
 
-/* Brand-coloured text links: the day teal is too dark on night paper. */
-html[data-theme="dark"] :is(.text-brand, .hover\:text-brand:hover) { color: #96dcc4; }
+/* Brand-coloured text links: the day pine is too dark on night paper. */
+html[data-theme="dark"] :is(.text-brand, .hover\:text-brand:hover) { color: #bed5ba; }

@@ -22,7 +22,7 @@
   padding-right: 4.5rem;
   font-family: var(--font-atlas-display);
   font-size: 1.08rem;
-  font-weight: 640;
+  font-weight: 750;
   line-height: 1.25;
 }
 .choices {
@@ -52,7 +52,7 @@
 .askNote,
 .done {
   --dark-keep: 1;
-  font-size: 0.8rem;
+  font-size: .86rem;
   line-height: 1.45;
   color: #e2e8d7;
 }
@@ -71,7 +71,7 @@
   min-height: 44px;
   padding: 0 0.6rem;
   color: #e2e8d7;
-  font-size: 0.8rem;
+  font-size: .86rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -82,7 +82,7 @@
 
 .mark {
   margin-top: 0.35rem;
-  font-size: 0.78rem;
+  font-size: .86rem;
   font-weight: 700;
   color: #5a4612;
 }
@@ -106,11 +106,11 @@
 .chainTitle {
   font-family: var(--font-atlas-display);
   font-size: 1.15rem;
-  font-weight: 620;
+  font-weight: 750;
 }
 .clear {
   min-height: 44px;
-  font-size: 0.8rem;
+  font-size: .86rem;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -138,7 +138,7 @@
   overflow-wrap: anywhere;
 }
 .chainOutcome {
-  font-size: 0.78rem;
+  font-size: .86rem;
   color: #4f5d52;
 }
 .next {
@@ -156,7 +156,7 @@
 }
 .chainNote {
   margin-top: 0.4rem;
-  font-size: 0.76rem;
+  font-size: .86rem;
   line-height: 1.45;
   color: #4f5d52;
 }

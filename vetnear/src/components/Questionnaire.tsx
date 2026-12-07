@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TriageResultCard } from "@/components/TriageResultCard";
+import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { resolveTriage } from "@/lib/triage/engine";
 import { t } from "@/lib/i18n";
 import {
@@ -14,6 +15,7 @@ import {
   type Symptom,
   type Urgency,
 } from "@/lib/questionnaire";
+import styles from "./Questionnaire.module.css";
 
 const INTENTS: { key: Intent; label: string }[] = [
   { key: "emergency", label: t.questionnaire.intents.emergency },
@@ -54,6 +56,14 @@ const SYMPTOMS: { key: Symptom; label: string }[] = [
 ];
 
 const TOTAL_STEPS = 5;
+const QUESTIONS = [
+  t.questionnaire.q_what, t.questionnaire.q_urgency, t.questionnaire.q_duration, t.questionnaire.q_eating, t.questionnaire.q_symptoms,
+];
+
+/** Outside the component: a new type on every render would drop the keyboard focus after each choice. */
+function Option({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <button type="button" onClick={onClick} aria-pressed={selected} className={styles.option}>{children}</button>;
+}
 
 export function Questionnaire() {
   const router = useRouter();
@@ -70,16 +80,24 @@ export function Questionnaire() {
   // ОДИН і той самий тріаж-результат (ескалацію за текстом не можна оминути).
   const [freeText, setFreeText] = useState("");
 
+  // A new step is read from its question, not from the "next" button left behind.
+  const stepRef = useRef<HTMLDivElement>(null);
+  const shownStep = useRef(0);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    stepRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }, [step]);
+
   const reco = recommendFromAnswers(a);
   const triage = resolveTriage(a, freeText);
 
   function toResults() {
+    // The same urgent list as the red button. The "confirmed only" filter is empty until a clinic confirms by phone.
+    if (reco.emergencyFirst) { router.push(URGENT_RESULTS_HREF); return; }
     const p = new URLSearchParams();
     if (reco.category !== "all") p.set("category", reco.category);
-    if (reco.emergencyFirst) {
-      p.set("emergency", "1");
-      p.set("sort", "emergency");
-    }
     router.push(`/nearby?${p.toString()}`);
   }
 
@@ -94,145 +112,87 @@ export function Questionnaire() {
     });
   }
 
-  const Option = ({
-    selected,
-    onClick,
-    children,
-  }: {
-    selected: boolean;
-    onClick: () => void;
-    children: React.ReactNode;
-  }) => (
-    <button
-      onClick={onClick}
-      aria-pressed={selected}
-      className={`w-full rounded-2xl border px-4 py-3.5 text-left text-base font-semibold transition ${
-        selected
-          ? "border-brand bg-brand-50 text-brand-700"
-          : "border-brand-100 bg-surface hover:border-brand-300"
-      }`}
-    >
-      {children}
-    </button>
-  );
-
   return (
-    <div className="container-px py-6">
-      <div className="mb-4">
-        <div className="flex items-center justify-between text-sm text-ink/50">
-          <span>{step + 1} / {TOTAL_STEPS + 1}</span>
-          <button onClick={toResults} className="underline hover:text-brand">
-            {t.questionnaire.skip}
-          </button>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-100">
-          <div
-            className="h-full bg-brand transition-[width] duration-200 ease-out motion-reduce:transition-none"
-            style={{ width: `${((step + 1) / (TOTAL_STEPS + 1)) * 100}%` }}
-          />
-        </div>
+    <div className={styles.page}>
+      <div className={styles.progress}>
+        <span>Крок {step + 1} із {TOTAL_STEPS + 1}</span>
+        <button type="button" onClick={toResults}>{t.questionnaire.skip}</button>
+        <div className={styles.track} aria-hidden="true"><i style={{ width: `${((step + 1) / (TOTAL_STEPS + 1)) * 100}%` }} /></div>
       </div>
 
-      <h1 className="text-2xl font-extrabold">{t.questionnaire.title}</h1>
-      <p className="mt-1 text-sm text-ink/60">{t.questionnaire.intro}</p>
+      <h1 className={styles.title}>{t.questionnaire.title}</h1>
+      {step === 0 && <p className={styles.intro}>{t.questionnaire.intro}</p>}
 
-      <div className="mt-5 space-y-2.5">
-        {step === 0 && (
-          <>
-            <h2 className="text-base font-bold">{t.questionnaire.q_what}</h2>
-            {INTENTS.map((o) => (
-              <Option
-                key={o.key}
-                selected={a.intent === o.key}
-                onClick={() => setA({ ...a, intent: o.key })}
-              >
-                {o.label}
-              </Option>
-            ))}
-          </>
-        )}
+      <div ref={stepRef} tabIndex={-1} className={styles.step}>
+        {step < TOTAL_STEPS && <h2 className={styles.question}>{QUESTIONS[step]}</h2>}
+        {step === 0 && INTENTS.map((o) => (
+            <Option
+              key={o.key}
+              selected={a.intent === o.key}
+              onClick={() => setA({ ...a, intent: o.key })}
+            >
+              {o.label}
+            </Option>
+          ))}
 
-        {step === 1 && (
-          <>
-            <h2 className="text-base font-bold">{t.questionnaire.q_urgency}</h2>
-            {URGENCIES.map((o) => (
-              <Option
-                key={o.key}
-                selected={a.urgency === o.key}
-                onClick={() => setA({ ...a, urgency: o.key })}
-              >
-                {o.label}
-              </Option>
-            ))}
-          </>
-        )}
+        {step === 1 && URGENCIES.map((o) => (
+            <Option
+              key={o.key}
+              selected={a.urgency === o.key}
+              onClick={() => setA({ ...a, urgency: o.key })}
+            >
+              {o.label}
+            </Option>
+          ))}
 
-        {step === 2 && (
-          <>
-            <h2 className="text-base font-bold">{t.questionnaire.q_duration}</h2>
-            {DURATIONS.map((o) => (
-              <Option
-                key={o.key}
-                selected={a.duration === o.key}
-                onClick={() => setA({ ...a, duration: o.key })}
-              >
-                {o.label}
-              </Option>
-            ))}
-          </>
-        )}
+        {step === 2 && DURATIONS.map((o) => (
+            <Option
+              key={o.key}
+              selected={a.duration === o.key}
+              onClick={() => setA({ ...a, duration: o.key })}
+            >
+              {o.label}
+            </Option>
+          ))}
 
-        {step === 3 && (
-          <>
-            <h2 className="text-base font-bold">{t.questionnaire.q_eating}</h2>
-            {EATINGS.map((o) => (
-              <Option
-                key={o.key}
-                selected={a.eating === o.key}
-                onClick={() => setA({ ...a, eating: o.key })}
-              >
-                {o.label}
-              </Option>
-            ))}
-          </>
-        )}
+        {step === 3 && EATINGS.map((o) => (
+            <Option
+              key={o.key}
+              selected={a.eating === o.key}
+              onClick={() => setA({ ...a, eating: o.key })}
+            >
+              {o.label}
+            </Option>
+          ))}
 
-        {step === 4 && (
-          <>
-            <h2 className="text-base font-bold">{t.questionnaire.q_symptoms}</h2>
-            {SYMPTOMS.map((o) => (
-              <Option
-                key={o.key}
-                selected={a.symptoms.includes(o.key)}
-                onClick={() => toggleSymptom(o.key)}
-              >
-                {o.label}
-              </Option>
-            ))}
-          </>
-        )}
+        {step === 4 && SYMPTOMS.map((o) => (
+            <Option
+              key={o.key}
+              selected={a.symptoms.includes(o.key)}
+              onClick={() => toggleSymptom(o.key)}
+            >
+              {o.label}
+            </Option>
+          ))}
 
         {step === TOTAL_STEPS && (
-          <TriageResultCard answers={a} freeText={freeText} onFreeTextChange={setFreeText} />
+          <TriageResultCard answers={a} freeText={freeText} onFreeTextChange={setFreeText}>
+            <button type="button" onClick={() => router.push(triage.ctaHref)} className={`btn ${triage.level === "emergency_now" ? "btn-emergency" : "btn-brand"}`}>
+              {triage.ctaLabel}
+            </button>
+          </TriageResultCard>
         )}
       </div>
 
-      <div className="mt-6 flex gap-2">
+      <div className={styles.actions}>
         {step > 0 && (
-          <button onClick={() => setStep((s) => s - 1)} className="btn-ghost flex-1">
+          <button type="button" onClick={() => setStep((s) => s - 1)} className="btn btn-ghost">
             {t.questionnaire.back}
           </button>
         )}
-        {step < TOTAL_STEPS ? (
-          <button onClick={() => setStep((s) => s + 1)} className="btn-brand flex-1">
+        {step < TOTAL_STEPS && (
+          <button type="button" onClick={() => setStep((s) => s + 1)} className="btn btn-brand">
             {t.questionnaire.next}
-          </button>
-        ) : (
-          <button
-            onClick={() => router.push(triage.ctaHref)}
-            className={`${triage.level === "emergency_now" ? "btn-emergency" : "btn-brand"} flex-1`}
-          >
-            {triage.ctaLabel}
           </button>
         )}
       </div>

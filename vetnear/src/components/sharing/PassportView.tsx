@@ -18,7 +18,7 @@ export function formatPhone(phone: string): string {
  * Works without JavaScript: «Я знайшов цю тварину» is a native <details>.
  */
 export function PassportView({ snapshot, as: Heading = "h1", openFound = false }: { snapshot: PassportSnapshot; as?: "h1" | "h3"; openFound?: boolean }) {
-  const kind = [snapshot.species ? ANIMAL_LABELS[snapshot.species] : null, snapshot.breed].filter(Boolean).join(" · ");
+  const kind = [snapshot.species ? ANIMAL_LABELS[snapshot.species] : null, snapshot.breed].filter(Boolean).join(", ");
   const hasContact = Boolean(snapshot.phone || snapshot.telegram);
   return (
     <article className={p.card}>
@@ -36,7 +36,7 @@ export function PassportView({ snapshot, as: Heading = "h1", openFound = false }
       </div>
 
       {openFound && hasContact && <div className={`${p.contacts} mt-4`} aria-label="Контакти власника">
-        {snapshot.phone && <a className={p.foundButton} href={`tel:${snapshot.phone}`}>Подзвонити власнику · {formatPhone(snapshot.phone)}</a>}
+        {snapshot.phone && <a className={p.foundButton} href={`tel:${snapshot.phone}`}>Подзвонити власнику: {formatPhone(snapshot.phone)}</a>}
         {snapshot.telegram && <a className={p.contact} href={`https://t.me/${snapshot.telegram}`} target="_blank" rel="noopener noreferrer">Написати власнику в Telegram</a>}
       </div>}
 

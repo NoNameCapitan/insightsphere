@@ -39,7 +39,7 @@
 }
 .zz { inset: 0; }
 .zz i {
-  left: 40%; top: 30%; font-style: italic; font-weight: 700; line-height: 1; opacity: 0;
+  left: 40%; top: 30%; font-style: italic; font-weight: 750; line-height: 1; opacity: 0;
   font-family: var(--font-atlas-display); font-size: 21cqi; color: var(--atlas-ink, #142f28);
   text-shadow: 0 0 2px rgb(255 248 228 / .9);
 }

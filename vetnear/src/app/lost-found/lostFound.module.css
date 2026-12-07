@@ -1,21 +1,21 @@
 /* Lost & found in the atlas language: paper, ink rules, ochre, one brick red for "lost". */
+.wrap > * { max-width: 47rem; }
 .wrap {
-  width: min(100%, 52rem);
+  width: min(100%, 72rem);
   margin-inline: auto;
   padding: clamp(1rem, 3vw, 2.6rem) clamp(1rem, 3.5vw, 2.5rem) 1.5rem;
   color: var(--atlas-ink);
 }
 .kicker {
   display: flex; align-items: center; gap: .6rem;
-  font-size: .68rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: #3d5146;
+  font-size: .86rem; font-weight: 700; color: #3d5146;
 }
-.kicker::before { content: ""; width: 1.4rem; border-top: 3px double #6f7d6c; }
 
 .intro { padding-bottom: 1.4rem; border-bottom: 1px solid var(--atlas-ink); }
 .intro h1 {
   margin-top: .9rem; max-width: 14ch;
-  font-family: var(--font-atlas-display); font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 620;
-  line-height: .98; letter-spacing: -.055em;
+  font-family: var(--font-atlas-display); font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 750;
+  line-height: .98; letter-spacing: -.015em;
 }
 .intro h1 em { font-weight: 480; }
 .intro > p:last-child { margin-top: 1rem; max-width: 36rem; color: #47584c; line-height: 1.55; }
@@ -23,7 +23,7 @@
 /* Registry: the first stop, printed as a plate with ink rules. */
 .registry { padding-block: 1.5rem; border-bottom: 1px solid var(--atlas-ink); }
 .registry h2, .rescueTitle {
-  margin-top: .55rem; font-family: var(--font-atlas-display); font-weight: 610; letter-spacing: -.035em; line-height: 1.12;
+  margin-top: .55rem; font-family: var(--font-atlas-display); font-weight: 750; letter-spacing: -.01em; line-height: 1.12;
 }
 .registry h2 { font-size: clamp(1.55rem, 3.4vw, 2.2rem); }
 .registry > div > p:last-child { margin-top: .6rem; max-width: 38rem; color: #47584c; line-height: 1.55; font-size: .95rem; }
@@ -32,7 +32,7 @@
   display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .55rem .9rem;
   border: 1px solid var(--atlas-ink); font-size: .9rem; font-weight: 720; text-align: center;
 }
-.plate { background: #fbf6e8; color: var(--atlas-ink); box-shadow: 2px 2px 0 var(--atlas-ink); }
+.plate { background: #fbf6e8; color: var(--atlas-ink); }
 .inkAction { background: var(--atlas-ink); color: var(--atlas-on-ink); }
 
 /* Rescue note: a margin note in ochre, not an alert box. */
@@ -63,16 +63,16 @@
 .error { color: #8a3427; font-size: .9rem; font-weight: 600; }
 .submit {
   min-height: 3rem; margin-top: .2rem; background: var(--atlas-ink); color: var(--atlas-on-ink); font-weight: 750;
-  border: 1px solid var(--atlas-ink); box-shadow: 2px 2px 0 #c9952c;
+  border: 1px solid var(--atlas-ink);
 }
 .note { margin-top: 1.4rem; }
 
 /* Poster entry: a printed index line, not a banner. */
 .posterLink {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; padding: 1rem 1.1rem;
-  border: 1px solid var(--atlas-ink); background: #fbf6e8; color: var(--atlas-ink); box-shadow: 2px 2px 0 var(--atlas-ink);
+  border: 1px solid var(--atlas-ink); background: #fbf6e8; color: var(--atlas-ink);
 }
-.posterLink strong { display: block; font-family: var(--font-atlas-display); font-size: 1.15rem; font-weight: 620; letter-spacing: -.02em; }
+.posterLink strong { display: block; font-family: var(--font-atlas-display); font-size: 1.15rem; font-weight: 750; letter-spacing: -.005em; }
 .posterLink small { display: block; margin-top: .2rem; color: #47584c; font-size: .86rem; line-height: 1.45; }
 .posterLink > span:last-child { font-size: 1.3rem; }
 .cardPoster { display: inline-flex; align-items: center; min-height: 44px; margin-top: .3rem; font-size: .88rem; font-weight: 720; color: #1f4f3e; text-decoration: underline; text-underline-offset: .18em; }
@@ -82,14 +82,13 @@
 .card { padding: 1rem 1.1rem; background: #fffaf0; border: 1px solid #a9b0a0; border-top: 3px solid #285241; }
 .card[data-mode="lost"] { border-top-color: #954438; }
 .cardHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
-.cardHead > p { font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; }
+.cardHead > p { font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 750; letter-spacing: -.005em; }
 .badge {
   display: inline-block; margin-right: .35rem; padding: .1rem .4rem; border: 1px solid currentColor;
-  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif; font-size: .7rem; font-weight: 750; letter-spacing: .06em;
-  text-transform: uppercase; vertical-align: .2em; color: #285241;
+  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif; font-size: .86rem; font-weight: 700; vertical-align: .2em; color: #285241;
 }
 .card[data-mode="lost"] .badge { color: #8a3427; }
-.meta { font-size: .78rem; color: #56635a; }
+.meta { font-size: .86rem; color: #56635a; }
 .cardText { margin-top: .35rem; font-size: .9rem; color: #3e4a40; }
 .share { margin-top: .8rem; }
 
@@ -102,7 +101,7 @@
 }
 @media (max-width: 640px) {
   .registryActions { grid-template-columns: 1fr; }
-  .plate { box-shadow: 1.5px 1.5px 0 var(--atlas-ink); }
+  .plate { }
   .form { padding: 1rem .9rem; }
 }
 

@@ -35,7 +35,7 @@ export const LEVEL_META: Record<
   { title: string; subtitle: string; tone: "red" | "amber" | "green" }
 > = {
   emergency_now: {
-    title: "До лікаря — просто зараз",
+    title: "До лікаря просто зараз",
     subtitle:
       "Ознаки можуть загрожувати життю. Зателефонуйте до найближчої клініки та попередьте, що їдете.",
     tone: "red",
@@ -139,7 +139,7 @@ function withCta(level: TriageLevel, reasons: string[]): TriageResult {
       reasons,
       // Чесний CTA: найближчі клініки (НЕ обіцянка «24/7» без підтвердження).
       ctaHref: SAFE_EMERGENCY_CTA_HREF,
-      ctaLabel: "Найближчі клініки — зараз",
+      ctaLabel: "Подзвонити в клініку",
     };
   }
   return {

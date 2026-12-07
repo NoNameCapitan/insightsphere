@@ -17,9 +17,6 @@ export function HomeCityChip() {
   const city = stored ?? KYIV;
   return (
     <p className={styles.cityChip}>
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
-        <path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" />
-      </svg>
       <span>Ваше місто: <strong>{city.name}</strong></span>
       <a href="#city">Змінити</a>
     </p>
@@ -36,9 +33,9 @@ function countLabel(number: number) {
 }
 
 /** The total the list and the map show, then how much of it we checked: never a bare total that hides the open data. */
-export function tileLabel(total: number, checked: number): string {
-  if (total === 0) return "поки немає у відкритих даних";
-  return checked > 0 ? `${countLabel(total)} · ${checked} перевірено` : `${countLabel(total)} · відкриті дані`;
+export function tileLabel(total: number, checked: number): string[] {
+  if (total === 0) return ["поки немає у відкритих даних"];
+  return [countLabel(total), checked > 0 ? `${checked} перевірено` : "відкриті дані"];
 }
 
 export function ServiceTiles({ tiles }: { tiles: ServiceTile[] }) {
@@ -50,13 +47,12 @@ export function ServiceTiles({ tiles }: { tiles: ServiceTile[] }) {
     .map((tile) => ({ ...tile, total: (ours ? tile.count : 0) + (open[tile.category] ?? 0), checked: ours ? tile.checked : 0 }))
     .filter((tile) => tile.total > 0);
   return (
-    <ul className={styles.services} data-reveal-stagger>
+    <ul className={styles.services}>
       {shown.map(({ category, label, icon, total, checked }) => (
         <li key={category}>
           <Link href={`/nearby?category=${category}`} className={styles.service} data-press>
             <ServiceIcon icon={icon} className={styles.serviceIcon} />
-            <span><strong>{label}</strong><small>{tileLabel(total, checked)}</small></span>
-            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 18 18 6M6 6h12v12" /></svg>
+            <span><strong>{label}</strong><small>{tileLabel(total, checked).map((line) => <span key={line}>{line} </span>)}</small></span>
           </Link>
         </li>
       ))}

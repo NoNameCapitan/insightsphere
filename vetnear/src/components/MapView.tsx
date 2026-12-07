@@ -12,7 +12,7 @@ import {
   TileLayer,
   useMap,
 } from "react-leaflet";
-import { CATEGORY_COLOR, CATEGORY_LABELS } from "@/lib/labels";
+import { CATEGORY_LABELS } from "@/lib/labels";
 import { serviceArtPath } from "@/components/AtlasRecordArt";
 import { isDemoPlace } from "@/lib/data/provenance";
 import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
@@ -25,7 +25,8 @@ const placeIcons = new Map<string, L.DivIcon>();
 
 function placeIcon(place: PlaceWithDistance, active: boolean): L.DivIcon {
   const emergency = isPhoneConfirmedEmergency(place);
-  const ring = emergency ? "#E11D48" : CATEGORY_COLOR[place.category];
+  // The engraving names the kind; red is only for an intake confirmed by phone.
+  const ring = emergency ? "#8f2b22" : "#142f28";
   const size = active ? 46 : (emergency ? 40 : 36);
   const key = [place.category, emergency, active].join(":");
   const cached = placeIcons.get(key);
@@ -33,7 +34,8 @@ function placeIcon(place: PlaceWithDistance, active: boolean): L.DivIcon {
   // Artwork URLs are closed over the local atlas, never provider-controlled.
   const art = serviceArtPath(place.category);
   const imageSize = active ? 30 : 23;
-  const glyph = art ? `<img src="${art}" alt="" width="${imageSize}" height="${imageSize}" style="object-fit:contain;max-width:none">` : "◆";
+  // Leaflet sets `width: auto` on every picture in the marker pane: without an inline size the 240px engraving covers the map.
+  const glyph = art ? `<img src="${art}" alt="" style="display:block;width:${imageSize}px;height:${imageSize}px;object-fit:contain;max-width:none">` : "◆";
   const icon = L.divIcon({
     className: "vetnear-pin",
     html: `<div class="vn-pin${active ? " vn-pin--selected" : ""}" style="--ring:${ring};width:${size}px;height:${size}px;">
@@ -55,9 +57,9 @@ function userIcon(): L.DivIcon {
     _userIcon = L.divIcon({
       className: "vetnear-user",
       html: `<div style="position:relative;width:20px;height:20px;">
-          <span style="position:absolute;inset:0;border-radius:50%;background:#06756A;opacity:.25;
+          <span style="position:absolute;inset:0;border-radius:50%;background:#142f28;opacity:.25;
             animation:vnpulse 2s infinite ease-out;"></span>
-          <span style="position:absolute;inset:5px;border-radius:50%;background:#06756A;border:2px solid #fff;"></span>
+          <span style="position:absolute;inset:5px;border-radius:50%;background:#f59b12;border:2px solid #142f28;"></span>
         </div>
         <style>@keyframes vnpulse{0%{transform:scale(1);opacity:.4}100%{transform:scale(2.4);opacity:0}}</style>`,
       iconSize: [20, 20],
@@ -72,7 +74,7 @@ function shelterIcon(): L.DivIcon {
   if (!_shelterIcon) {
     _shelterIcon = L.divIcon({
       className: "vetnear-shelter-pin",
-      html: `<div style="width:38px;height:38px;border-radius:12px;background:#7f1d1d;border:2px solid #fff;box-shadow:0 4px 12px rgba(127,29,29,.35);display:grid;place-items:center;color:#fff;font-size:20px;">⌂</div>`,
+      html: `<div style="width:38px;height:38px;border-radius:4px;background:#8f2b22;border:2px solid #fff;box-shadow:0 4px 12px rgba(20,47,40,.35);display:grid;place-items:center;color:#fff;font-size:20px;">⌂</div>`,
       iconSize: [38, 38],
       iconAnchor: [19, 19],
       popupAnchor: [0, -20],
@@ -188,7 +190,7 @@ function Routing({
     <Polyline
       positions={line}
       pathOptions={{
-        color: "#06756A",
+        color: "#142f28",
         weight: 5,
         opacity: 0.85,
         dashArray: routed ? undefined : "8 10",
@@ -253,7 +255,7 @@ export default function MapView({
             {CATEGORY_LABELS[p.category]}
             {p.routeByAddress && <small style={{ display: "block" }}>Орієнтир за адресою, не точний вхід</small>}
             {isDemoPlace(p) && (
-              <span style={{ display: "block", color: "#B45309", fontSize: 11, marginTop: 2 }}>
+              <span style={{ display: "block", fontWeight: 700, marginTop: 2 }}>
                 Демо-дані — телефонуйте, щоб підтвердити
               </span>
             )}
@@ -270,7 +272,7 @@ export default function MapView({
           zIndexOffset={1000}
         >
           <Popup>
-            <strong>Укриття · {shelter.address}</strong>
+            <strong>Укриття: {shelter.address}</strong>
             <br />
             <span>{shelter.shelterType ?? "Тип не вказано"}</span>
             <br />
@@ -290,7 +292,7 @@ export default function MapView({
               [origin.latitude, origin.longitude],
               [selectedShelter.latitude, selectedShelter.longitude],
             ]}
-            pathOptions={{ color: "#B91C1C", weight: 4, opacity: 0.85, dashArray: "7 8" }}
+            pathOptions={{ color: "#8f2b22", weight: 4, opacity: 0.85, dashArray: "7 8" }}
           />
         </>
       )}

@@ -3,7 +3,8 @@
   --ua-ink: var(--atlas-ink, #142f28);
   --ua-paper: var(--atlas-paper, #f6f2e7);
   --ua-ochre: var(--atlas-ochre, #edc469);
-  --pa-shadow: 0 10px 28px -16px color-mix(in srgb, var(--ua-ink) 85%, transparent);
+  /* A shadow is dark by day and by night. */
+  --pa-shadow: 0 10px 28px -16px rgb(8 18 15 / .8);
   position: relative;
   height: 100%;
   overflow: hidden;
@@ -30,7 +31,7 @@
 /* City pins carry their count of records. */
 .pinCount {
   margin-left: .38em;
-  font-family: system-ui, sans-serif;
+  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
   font-size: .74em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -122,7 +123,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   padding: .2rem .55rem;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--ua-ink);
   color: var(--ua-paper);
   font-size: 13px;
@@ -151,7 +152,7 @@
   max-width: 100%;
   min-height: 46px;
   padding-left: .85rem;
-  border-radius: 999px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--ua-paper) 95%, transparent);
   border: 1px solid color-mix(in srgb, var(--ua-ink) 30%, transparent);
   color: var(--ua-ink);
@@ -166,7 +167,7 @@
   max-width: min(64vw, 320px);
   padding: 0 2.1rem 0 .25rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -237,7 +238,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--ua-paper) 94%, transparent);
   border: 1px solid color-mix(in srgb, var(--ua-ink) 40%, transparent);
   color: var(--ua-ink);
@@ -275,7 +276,7 @@
   align-self: center;
   max-width: 100%;
   padding: .45rem .85rem;
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--ua-ink);
   color: var(--ua-paper);
   font-size: .86rem;
@@ -290,19 +291,18 @@
   background: color-mix(in srgb, var(--ua-paper) 80%, transparent);
   color: color-mix(in srgb, var(--ua-ink) 78%, transparent);
   font-size: .7rem;
-  font-style: italic;
 }
 .credit a { text-decoration: underline; text-underline-offset: 2px; }
 .creditNear { display: none; }
 .atlas[data-tiles="on"] .creditFar { display: none; }
-.atlas[data-tiles="on"] .creditNear { display: inline; font-style: normal; }
+.atlas[data-tiles="on"] .creditNear { display: inline; }
 
 .bar {
   display: flex;
   align-items: center;
   gap: .9rem;
   padding: .7rem .8rem .7rem 1rem;
-  border-radius: 16px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--ua-paper) 96%, transparent);
   border: 1px solid color-mix(in srgb, var(--ua-ink) 22%, transparent);
   color: var(--ua-ink);
@@ -316,7 +316,7 @@
 /* The hint speaks of the wheel to a mouse and of fingers to a touch screen. */
 .forTouch { display: none; }
 @media (pointer: coarse) { .forMouse { display: none; } .forTouch { display: inline; } }
-.bar strong { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.12rem; letter-spacing: -.02em; }
+.bar strong { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.12rem; letter-spacing: -.005em; }
 .legend { font-size: .78rem; color: color-mix(in srgb, var(--ua-ink) 74%, transparent); }
 .key {
   display: inline-block;
@@ -335,7 +335,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0 1rem;
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--ua-ink);
   color: var(--ua-paper);
   font-weight: 750;
@@ -350,7 +350,7 @@
   touch-action: pan-y;
   max-height: min(62cqh, 560px);
   padding: .5rem .5rem .75rem;
-  border-radius: 20px;
+  border-radius: 4px;
   background: var(--ua-paper);
   border: 1px solid color-mix(in srgb, var(--ua-ink) 28%, transparent);
   box-shadow: 0 -10px 40px -18px rgb(8 18 15 / .55);
@@ -370,11 +370,9 @@
   border-bottom: 1px solid color-mix(in srgb, var(--ua-ink) 14%, transparent);
 }
 .sheetHead > p:not(.sheetTitle) {
-  font-size: .74rem;
+  font-size: .95rem;
   font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--ua-ink) 72%, transparent);
+  color: var(--ua-ink);
 }
 .close {
   flex: none;
@@ -390,7 +388,7 @@
 /* The search card inside: no rule under it, less air on top. */
 .sheet :global(article) { padding-top: .6rem; border-bottom: 0; }
 .close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.sheetTitle { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.12rem; font-weight: 700; line-height: 1.2; color: var(--ua-ink); }
+.sheetTitle { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.12rem; font-weight: 750; line-height: 1.2; color: var(--ua-ink); }
 .groupList { display: grid; gap: .3rem; padding: .4rem .1rem 0; }
 .groupList button {
   display: flex;
@@ -399,7 +397,7 @@
   width: 100%;
   min-height: 56px;
   padding: .45rem .6rem;
-  border-radius: 12px;
+  border-radius: 4px;
   text-align: left;
   color: var(--ua-ink);
 }
@@ -431,7 +429,7 @@
 .listHeadRow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .sheetTitle small {
   margin-left: .35rem;
-  font-family: system-ui, sans-serif;
+  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
   font-size: .78rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -444,7 +442,7 @@
   margin-right: .5rem;
   padding: 0 .75rem;
   min-height: 46px;
-  border-radius: 12px;
+  border-radius: 4px;
   border: 1.5px solid color-mix(in srgb, var(--ua-ink) 50%, transparent);
   background: var(--ua-paper);
   color: var(--ua-ink);

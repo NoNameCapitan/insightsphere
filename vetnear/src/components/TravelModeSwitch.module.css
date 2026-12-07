@@ -1,5 +1,5 @@
 /* Three printed tabs under the route button. */
-.switch { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0; font-size: .82rem; color: var(--atlas-ink); }
+.switch { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0; font-size: .86rem; color: var(--atlas-ink); }
 .label { display: inline-flex; align-items: center; margin-right: .5rem; font-weight: 700; color: #47584c; }
 .option {
   min-height: 40px; padding: .3rem .75rem; border: 1px solid #a3a68d; background: transparent; color: var(--atlas-ink); font-weight: 650;

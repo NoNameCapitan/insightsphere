@@ -33,14 +33,26 @@ describe("motion system", () => {
     const reduced = css.slice(css.lastIndexOf("prefers-reduced-motion: reduce"));
     expect(reduced).toMatch(/::view-transition-group\(\*\)[\s\S]*animation: none !important/);
     expect(reduced).toContain(".nav-progress");
-    // Decorative reveals and presses exist only under no-preference.
-    expect(css).toMatch(/no-preference\)[\s\S]*\[data-reveal\]/);
+    // A press answers the finger only under no-preference.
+    expect(css).toMatch(/no-preference\) \{\s*:where\(button, \.btn, summary, \[data-press\]\)/);
   });
 
-  it("printing shows every revealed element in its final state", () => {
+  it("hides nothing until you scroll to it, and calm routes cut however they are reached (1.63)", () => {
+    const css = read("src/app/motion.css");
+    expect(css).not.toContain("data-reveal");
+    // Scroll timelines may play an engraving's gesture, never reveal text.
+    for (const [rule] of css.matchAll(/[^{}]*\{[^{}]*animation-timeline: view\(\)[^{}]*\}/g)) expect(rule).toContain("[data-icon-motion]");
+    expect(read("src/app/template.tsx")).toContain('isCalmRoute(pathname) ? "page-cut" : PAGE_TRANSITION');
+    for (const kind of ["page", "page-back"]) {
+      const [, duration, delay] = css.match(new RegExp(`::view-transition-new\\(\\.${kind}\\) \\{[^}]*?(\\d+)ms [^}]*?(\\d+)ms`))!;
+      expect(Number(duration) + Number(delay), kind).toBeLessThanOrEqual(400);
+    }
+  });
+
+  it("printing shows everything in its final state", () => {
     const css = read("src/app/motion.css");
     const print = css.slice(css.lastIndexOf("@media print"));
     expect(print).toMatch(/animation: none !important/);
-    expect(print).toMatch(/\[data-reveal\][\s\S]*opacity: 1 !important/);
+    expect(print).toMatch(/transition: none !important/);
   });
 });

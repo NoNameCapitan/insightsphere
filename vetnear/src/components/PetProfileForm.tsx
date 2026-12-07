@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ALL_ANIMALS, ALL_DISTRICTS, ANIMAL_LABELS, DISTRICT_LABELS, normalizeDistrict } from "@/lib/labels";
 import { PLACES } from "@/lib/data/places";
 import { createPet, deletePet, updatePet } from "@/lib/pets/store";
@@ -34,6 +34,8 @@ export function PetProfileForm({ existing }: { existing?: PetProfile }) {
   const [emergencyNote, setEmergencyNote] = useState(existing?.emergencyNote ?? "");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // The card this form has already made: a second tap, or a retry after a failed sync, must not make another.
+  const made = useRef<string | null>(null);
 
   const field = "w-full rounded-2xl border border-brand-100 bg-white px-3.5 py-3 text-ink outline-none placeholder:text-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/35";
   const labelCls = "mb-1.5 block text-sm font-medium text-ink/70";
@@ -78,13 +80,14 @@ export function PetProfileForm({ existing }: { existing?: PetProfile }) {
       preferredDistrict: preferredDistrict || undefined, favoriteClinicId: favoriteClinicId || undefined,
       emergencyNote: emergencyNote.trim() || undefined,
     };
-    const pet = existing ? updatePet(existing.id, payload) : createPet(payload);
+    const id = existing?.id ?? made.current;
+    const pet = id ? updatePet(id, payload) : createPet(payload);
     if (!pet) return;
+    made.current = pet.id;
     // In account mode, wait for the save so a failure is visible right here.
     setSaving(true);
     const failure = await commitPetChanges();
-    setSaving(false);
-    if (failure) { setError(failure); return; }
+    if (failure) { setSaving(false); setError(failure); return; }
     router.push(`/my-pets/${pet.id}`);
   };
 
@@ -102,7 +105,7 @@ export function PetProfileForm({ existing }: { existing?: PetProfile }) {
       <div className="mb-6 grid grid-cols-3 gap-2" aria-label={`Крок ${step} із 3`}>
         {STEPS.map((label, index) => <div key={label}>
           <div className={`h-1 rounded-full ${index + 1 <= step ? "bg-brand" : "bg-brand-100"}`} />
-          <p className={`mt-2 text-xs font-medium ${index + 1 === step ? "text-ink" : "text-ink/40"}`}>{label}</p>
+          <p className={`mt-2 text-xs font-medium ${index + 1 === step ? "text-ink" : "text-ink/75"}`}>{label}</p>
         </div>)}
       </div>
 
@@ -141,7 +144,7 @@ export function PetProfileForm({ existing }: { existing?: PetProfile }) {
             <div><label htmlFor="pet-district" className={labelCls}>Зручний район</label><select id="pet-district" className={field} value={preferredDistrict} onChange={(event) => setPreferredDistrict(event.target.value as KyivDistrict | "")}><option value="">Не вказано</option>{ALL_DISTRICTS.map((item) => <option key={item} value={item}>{DISTRICT_LABELS[item]}</option>)}</select></div>
             <div><label htmlFor="pet-clinic" className={labelCls}>Улюблена клініка</label><select id="pet-clinic" className={field} value={favoriteClinicId} onChange={(event) => setFavoriteClinicId(event.target.value)}><option value="">Не вибрано</option>{CLINICS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
           </div>
-          <div className="rounded-2xl bg-brand-50/60 p-4 text-sm leading-6 text-ink/60">Після збереження ви зможете додати вакцинації, обробки, візити, вагу, документи й нагадування.</div>
+          <div className="rounded-2xl bg-brand-50/60 p-4 text-sm leading-6 text-ink/75">Після збереження ви зможете додати вакцинації, обробки, візити, вагу, документи й нагадування.</div>
           <div className="flex gap-3"><button type="button" className="btn btn-ghost" onClick={() => setStep(2)}>Назад</button><button type="button" className="btn btn-brand flex-1" disabled={saving} onClick={() => { void save(); }}>{saving ? "Зберігаємо…" : existing ? "Зберегти картку" : "Створити медкартку"}</button></div>
         </div>}
       </section>

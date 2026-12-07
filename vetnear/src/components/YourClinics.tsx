@@ -6,7 +6,7 @@ import { yourClinics } from "@/lib/favorites/yourClinics";
 import { useFavoritePlaces } from "@/lib/favorites/useFavoritePlaces";
 import { reportLead } from "@/lib/leads/report";
 import type { Place } from "@/lib/types";
-import { AtlasActionIcon } from "./AtlasRecordArt";
+import { CallTicket } from "./CallTicket";
 import styles from "./YourClinics.module.css";
 
 /** Saved clinics as one quiet row above the urgent results. Ranking below is untouched. */
@@ -22,27 +22,16 @@ export function YourClinics({ places }: { places: Place[] }) {
       <ul>
         {clinics.map((place) => (
           <li key={place.id}>
-            <div className={styles.who}>
-              <p className={styles.name}>{place.name}</p>
-              {place.address && <p className={styles.address}>{place.address}</p>}
-            </div>
-            <a
-              href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
-              className={styles.call}
-              aria-label={`Зателефонувати у ${place.name}`}
-              onClick={() => {
-                track("call_clicked", { placeId: place.id, source: "your_clinic" });
-                reportLead(place.id, "call");
-                feedback.call(place.name, place.phone!);
-              }}
-            >
-              <AtlasActionIcon name="phone" />
-              Зателефонувати
-            </a>
+            <CallTicket place={{ id: place.id, name: place.name, phone: place.phone! }} onClick={() => {
+              track("call_clicked", { placeId: place.id, source: "your_clinic" });
+              reportLead(place.id, "call");
+              feedback.call(place.name, place.phone!);
+            }} />
+            {place.address && <p className={styles.address}>{place.address}</p>}
           </li>
         ))}
       </ul>
-      <p className={styles.note}>Збережені вами. Нижче — інші клініки за звичайним порядком.</p>
+      <p className={styles.note}>Ви зберегли їх раніше. Нижче інші клініки у звичайному порядку.</p>
     </section>
   );
 }

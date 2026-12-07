@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CALL_LOG_EVENT, OUTCOME_LABEL, clearLog, formatCallTime, lastCallTo, nextToTry, readLog, type CallEntry } from "@/lib/calls/log";
 import type { Place } from "@/lib/types";
+import { localPhone } from "@/lib/phone";
 import styles from "./CallLog.module.css";
 
 export function useCallLog(): CallEntry[] {
@@ -56,7 +57,7 @@ export function CallChain({ places }: { places: Pick<Place, "id" | "name" | "pho
       {next && (
         <p className={styles.next}>
           Наступна у цьому списку, кому ви ще не дзвонили:{" "}
-          <a href={`tel:${next.phone}`} data-call-place={next.id} data-call-name={next.name}>{next.name} · {next.phone}</a>
+          <a href={`tel:${next.phone}`} data-call-place={next.id} data-call-name={next.name}>{next.name}, {next.phone && localPhone(next.phone)}</a>
         </p>
       )}
       <p className={styles.chainNote}>Журнал бачите лише ви, на цьому пристрої. «Не відповіли» — не відмова; «кажуть, приймуть» — не гарантія: перед виїздом уточніть адресу і вхід.</p>

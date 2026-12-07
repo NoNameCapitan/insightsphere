@@ -20,7 +20,7 @@ export function speciesTags(s: Species): string[] {
 /** Printed index of the species guides, grouped like an atlas appendix. */
 export function SpeciesIndex() {
   return (
-    <div className={styles.index} data-reveal-stagger>
+    <div className={styles.index}>
       {GROUPS.map((group) => (
         <section key={group} className={styles.indexGroup} aria-label={group}>
           <h3>{group}</h3>

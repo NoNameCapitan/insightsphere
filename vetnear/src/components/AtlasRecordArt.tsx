@@ -29,10 +29,11 @@ export function ServiceEngraving({ category }: { category: PlaceCategory }) {
   );
 }
 
-export function AtlasActionIcon({ name }: { name: "phone" | "route" }) {
+/** `shelter`: the way down, a doorway with steps. */
+export function AtlasActionIcon({ name }: { name: "phone" | "route" | "shelter" }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {name === "phone" ? <path d="m7.9 3.6 2 4.3c.2.5.1 1-.3 1.4l-1.8 1.6a15.3 15.3 0 0 0 5.2 5.3l1.7-1.9c.3-.4.9-.5 1.3-.3l4.4 2c.5.2.8.8.7 1.3l-.6 3.1c-.1.6-.6 1-1.2 1C10.6 21.4 2.6 13.4 2.6 4.8c0-.6.5-1.2 1.1-1.3l2.9-.6c.6-.1 1.1.2 1.3.7Z"/>
+      {name === "shelter" ? <path d="M3 21V9.5L12 3l9 6.5V21M7.5 12.5v3H11v3h3.5V21H18" /> : name === "phone" ? <path d="m7.9 3.6 2 4.3c.2.5.1 1-.3 1.4l-1.8 1.6a15.3 15.3 0 0 0 5.2 5.3l1.7-1.9c.3-.4.9-.5 1.3-.3l4.4 2c.5.2.8.8.7 1.3l-.6 3.1c-.1.6-.6 1-1.2 1C10.6 21.4 2.6 13.4 2.6 4.8c0-.6.5-1.2 1.1-1.3l2.9-.6c.6-.1 1.1.2 1.3.7Z"/>
         : <path d="m21 3-7.3 18-3.2-7.5L3 10.3 21 3ZM10.5 13.5l6-6" />}
     </svg>
   );

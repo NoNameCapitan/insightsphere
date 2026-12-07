@@ -148,7 +148,7 @@ function AccessBody({ pet, userId }: { pet: PetProfile; userId: string }) {
             <li key={member.userId} className={s.row}>
               <div className={s.who}>
                 <strong>{member.email ?? "Без адреси"}{self && <span className={s.you}>Ви</span>}</strong>
-                <span>{ROLE_LABEL[member.role]} · з {shortDate(member.joinedAt)}</span>
+                <span>{ROLE_LABEL[member.role]}, з {shortDate(member.joinedAt)}</span>
               </div>
               {isOwner && (
                 <div className={s.controls}>
@@ -249,8 +249,8 @@ function OwnerInvites({ pet, invites, busy, onChanged, act }: {
             <button type="button" className={s.ghost} onClick={() => { void copy(); }}>{copied ? "Скопійовано" : "Копіювати"}</button>
           </div>
           <p className={s.hint}>
-            {ROLE_LABEL[ticket.invite.role]} · працює один раз · діє до {shortDate(ticket.invite.expiresAt)}
-            {ticket.invite.email ? ` · лише для ${ticket.invite.email}` : ""}
+            {ROLE_LABEL[ticket.invite.role]}, працює один раз, діє до {shortDate(ticket.invite.expiresAt)}
+            {ticket.invite.email ? `, лише для ${ticket.invite.email}` : ""}
           </p>
         </div>
       )}
@@ -287,7 +287,7 @@ function OwnerInvites({ pet, invites, busy, onChanged, act }: {
               <li key={invite.id} className={s.row}>
                 <div className={s.who}>
                   <strong>{invite.email ?? "Будь-хто з посиланням"}</strong>
-                  <span>{ROLE_LABEL[invite.role]} · діє до {shortDate(invite.expiresAt)}</span>
+                  <span>{ROLE_LABEL[invite.role]}, діє до {shortDate(invite.expiresAt)}</span>
                 </div>
                 <button
                   type="button"

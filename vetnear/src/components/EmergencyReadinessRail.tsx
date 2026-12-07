@@ -11,17 +11,16 @@ const scenarios = [
 export function EmergencyReadinessRail() {
   return (
     <section className={styles.section} aria-labelledby="readiness-title">
-      <div className={styles.panel} data-reveal="plate">
+      <div className={styles.panel}>
         <div className={styles.spread}>
           <h2 id="readiness-title">Безпека у місті</h2>
           <HandAndPaw />
         </div>
-        <ul className={styles.list} data-reveal-stagger>
+        <ul className={styles.list}>
           {scenarios.map(({ title, detail, href }) => (
             <li key={href}>
               <Link href={href} className={styles.link}>
-                <span><strong>{title}</strong><small>{detail}</small></span>
-                <svg className={styles.arrow} aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 19 19 5M6 5h13v13" /></svg>
+                <strong>{title}</strong><small>{detail}</small>
               </Link>
             </li>
           ))}

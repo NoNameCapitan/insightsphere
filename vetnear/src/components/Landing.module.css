@@ -1,0 +1,10 @@
+/* Pages opened from a search engine: the headline, the way in, the records. */
+.landing { width: min(100%, 72rem); margin-inline: auto; padding: clamp(1.2rem, 3.4vw, 2.75rem) clamp(1rem, 3.5vw, 2.5rem) 2rem; color: var(--atlas-ink); }
+.landing > :is(h1, h2) { max-width: 16em; font-size: clamp(2.3rem, 6.2vw, 4.6rem); font-weight: 800; line-height: .98; letter-spacing: -.018em; text-wrap: balance; }
+.landing[data-urgent] > h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+.intro { max-width: 42rem; margin-top: .8rem; font-size: 1.05rem; line-height: 1.5; }
+.cta { margin-top: 1.1rem; }
+.list { display: grid; gap: 0 clamp(1.5rem, 4vw, 3.5rem); margin-top: 1.75rem; }
+.list > li { border-top: 1px solid color-mix(in srgb, var(--atlas-ink) 28%, var(--atlas-paper)); }
+.note { margin-top: 1.5rem; }
+@media (min-width: 820px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

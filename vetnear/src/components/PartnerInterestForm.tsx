@@ -44,7 +44,7 @@ export function PartnerInterestForm({ branch, onBack }: { branch: Branch; onBack
       <div role="status" className={styles.sent}>
         <h1 className="font-display text-2xl">Запит отримано</h1>
         <p className="mt-3">Філія: {branch.name}, {branch.address}. Модератор перевірить ваш зв’язок із закладом і використає залишені контакти для відповіді.</p>
-        <p className="mt-3 break-all">Очікує перевірки · Номер: {receipt}</p>
+        <p className="mt-3 break-all">Очікує перевірки. Номер: {receipt}</p>
         <Link href="/nearby" className="btn btn-ghost mt-4">До каталогу</Link>
       </div>
     );

@@ -30,7 +30,7 @@ export const KYIV_OPERATIONAL_UPDATES: KyivOperationalUpdate[] = [
   {
     id: "service-disruptions-november", date: "2026-11-20", status: "confirmed",
     title: "Перебої з транспортом і комунальними послугами можуть змінити дорогу до клініки",
-    area: "Київ, різні райони · 17, 18 та 20 листопада",
+    area: "Київ, різні райони (17, 18 та 20 листопада)",
     summary: "Міські служби повідомляли про наслідки атак та зміни руху. Ці зведення описують ситуацію на відповідну дату, а не чинні перекриття чи закриття клінік.",
     whyItMatters: "Позначка на карті не підтверджує, що лікар приймає або що до закладу можна безперешкодно доїхати.",
     action: "Перш ніж їхати, уточніть прийом і вхід телефоном та перевірте поточні міські повідомлення.",
@@ -43,7 +43,7 @@ export const KYIV_OPERATIONAL_UPDATES: KyivOperationalUpdate[] = [
   {
     id: "pukhnasti-spravy-desna-sky-opening", date: "2026-11-16", status: "source_checked",
     title: "На Троєщині відкрився зоомагазин «Пухнасті справи»",
-    area: "Деснянський район · ТРЦ Desna Sky, вул. Оноре де Бальзака, 85",
+    area: "Деснянський район, ТРЦ Desna Sky, вул. Оноре де Бальзака, 85",
     summary: "14 листопада мережа «Велмарт» відкрила тут перший окремий магазин бренду. Мережа опублікувала повідомлення 16 листопада.",
     whyItMatters: "Це адреса для купівлі корму й товарів для тварин, а не пункт ветеринарної допомоги.",
     action: "Відкрийте картку з адресою. Години роботи та можливість зайти з твариною ще не підтверджені.",
@@ -65,12 +65,12 @@ const showConditions = "У календарі Кінологічного клу�
 export const KYIV_INFO_ITEMS: KyivInfoItem[] = [
   {
     id: "kyiv-miniature-pinscher-show", kind: "event", dateLabel: "28 листопада 2026",
-    title: "Виставка цвергпінчерів", summary: showConditions, area: "Київ · район не вказано", actionLabel: "Уточнити місце й час",
+    title: "Виставка цвергпінчерів", summary: showConditions, area: "Київ, район не вказано", actionLabel: "Уточнити місце й час",
     sources: showSources, activeFrom: "2026-11-23", activeUntil: "2026-11-28",
   },
   {
     id: "kyiv-labrador-show", kind: "event", dateLabel: "29 листопада 2026",
-    title: "Виставка лабрадорів-ретриверів", summary: showConditions, area: "Київ · район не вказано", actionLabel: "Уточнити місце й час",
+    title: "Виставка лабрадорів-ретриверів", summary: showConditions, area: "Київ, район не вказано", actionLabel: "Уточнити місце й час",
     sources: showSources, activeFrom: "2026-11-23", activeUntil: "2026-11-29",
   },
   {
@@ -82,7 +82,7 @@ export const KYIV_INFO_ITEMS: KyivInfoItem[] = [
   },
   {
     id: "happy-paw-warmth", kind: "campaign", dateLabel: "12 листопада 2026 — 6 січня 2027",
-    title: "«Поділись теплом»: зимовий збір для притулків", area: "Вся Україна · можна долучитися з Києва", actionLabel: "Відкрити умови збору",
+    title: "«Поділись теплом»: зимовий збір для притулків", area: "Вся Україна, можна долучитися з Києва", actionLabel: "Відкрити умови збору",
     summary: "Happy Paw та EVA за підтримки Purina збирають кошти на утеплення притулків по Україні. Долучитися з Києва можна через офіційну сторінку кампанії.",
     sources: [
       {label: "Умови від Happy Paw", url: "https://happypaw.ua/ua/news/one/38955"},

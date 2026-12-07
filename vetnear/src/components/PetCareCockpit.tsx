@@ -22,7 +22,7 @@ export function PetCareCockpit() {
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-display text-base font-bold leading-tight text-ink">Допомога поруч</p>
-            <p className="text-[11px] text-ink/50">Київ · радіус 3 км</p>
+            <p className="text-[11px] text-ink/75">Київ · радіус 3 км</p>
           </div>
           <span className="shrink-0 whitespace-nowrap rounded-full bg-brand-50 px-2 py-1 text-[10px] font-semibold text-brand-700">12 місць</span>
         </div>
@@ -48,7 +48,7 @@ export function PetCareCockpit() {
                 <span className="inline-flex items-center gap-0.5 whitespace-nowrap rounded-full border border-brand-200 bg-brand-50 px-1.5 py-0.5 text-[10px] font-medium leading-4 text-brand-700">
                   <VerifiedIcon className="h-3.5 w-3.5" /> Перевірено
                 </span>
-                <span className="inline-flex items-center whitespace-nowrap rounded-full bg-ink/5 px-2 py-0.5 text-[10px] font-medium leading-4 text-ink/60">
+                <span className="inline-flex items-center whitespace-nowrap rounded-full bg-ink/5 px-2 py-0.5 text-[10px] font-medium leading-4 text-ink/75">
                   Відкрито
                 </span>
               </div>

@@ -9,7 +9,7 @@ export default function NewPetPage() {
     <div className={styles.formSheet}>
       <Link href="/my-pets" className={styles.textLink}><span aria-hidden="true">←</span> Мої тварини</Link>
       <h1 className={styles.formTitle}>Нова медична картка</h1>
-      <p className="mt-2 text-sm leading-6 text-ink/55">Три короткі кроки. Медичну історію можна заповнити після створення.</p>
+      <p className="mt-2 text-sm leading-6 text-ink/75">Три короткі кроки. Медичну історію можна заповнити після створення.</p>
       <div className="mt-5">
         <PetProfileForm />
       </div>

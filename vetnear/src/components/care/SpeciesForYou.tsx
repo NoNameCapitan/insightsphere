@@ -21,7 +21,7 @@ export function SpeciesForYou({ id }: { id: SpeciesId }) {
       <section className={styles.panel} aria-labelledby="for-you">
         <h2 id="for-you">Чи підійде вам?</h2>
         <p className={styles.small}>Дайте відповідь на девʼять коротких запитань — і тут зʼявляться поради саме для вашого способу життя.</p>
-        <Link href="/care#match" className={styles.textLink}>Пройти підбір →</Link>
+        <Link href="/care#match" className={styles.textLink}>Пройти підбір</Link>
       </section>
     );
   }

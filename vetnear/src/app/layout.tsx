@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import "@fontsource-variable/manrope";
-import "@fontsource-variable/source-serif-4/standard.css";
-import "@fontsource-variable/source-serif-4/standard-italic.css";
+import "@fontsource-variable/alegreya/wght.css";
 import "./globals.css";
 import "./theme-dark.generated.css";
 import "./theme.css";
@@ -136,7 +135,7 @@ function Footer() {
   return (
     <footer className="site-footer mt-16">
       <div className="site-footer__inner py-8 text-sm">
-        <nav aria-label="Розділи сайту" className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3" data-reveal-stagger>
+        <nav aria-label="Розділи сайту" className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
           {FOOTER_GROUPS.map((g) => (
             <div key={g.title}>
               <p className="site-footer__heading">{g.title}</p>

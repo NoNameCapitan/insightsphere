@@ -115,12 +115,11 @@ export default function NewBranchForm({ initialName, onBack }: { initialName: st
   if (done) {
     return (
       <div className="container-px mx-auto max-w-xl py-12">
-        <div className="rounded-3xl border border-brand-100 bg-surface p-6 shadow-card sm:p-8">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-xl font-bold text-brand">✓</span>
-          <h1 className="mt-5 font-display text-3xl font-bold text-ink">Заявку отримано</h1>
-          <p className="mt-3 leading-7 text-ink/65">Модератор перевірить контакти, адресу та категорію. Профіль зʼявиться у пошуку після схвалення й перевірки координат. Базове розміщення безкоштовне.</p>
-          <div className="mt-6 rounded-2xl bg-brand-50/60 p-4 text-sm leading-6 text-ink/70">Позначку невідкладної або цілодобової допомоги «Поруч» додає тільки після окремого підтвердження телефоном.</div>
-          <p className="mt-4 break-all text-sm text-ink/65">На модерації · Номер: {receipt}</p>
+        <div>
+          <h1 className="text-[clamp(2.3rem,6vw,3.6rem)] font-extrabold leading-none text-ink">Заявку отримано</h1>
+          <p className="mt-3 leading-7 text-ink/75">Модератор перевірить контакти, адресу та категорію. Профіль зʼявиться у пошуку після схвалення й перевірки координат. Базове розміщення безкоштовне.</p>
+          <div className="mt-4 leading-7 text-ink">Позначку невідкладної або цілодобової допомоги «Поруч» додає тільки після окремого підтвердження телефоном.</div>
+          <p className="mt-4 break-all text-sm text-ink/75">Номер заявки на модерації: {receipt}</p>
           <Link href="/nearby" className="btn btn-ghost mt-6 w-full">До каталогу</Link>
         </div>
       </div>
@@ -130,8 +129,8 @@ export default function NewBranchForm({ initialName, onBack }: { initialName: st
   return (
     <div className="container-px mx-auto max-w-xl py-8 sm:py-12">
       <button type="button" onClick={onBack} className="text-sm font-medium text-brand hover:underline">← До пошуку філії</button>
-      <h1 className="mt-4 max-w-lg font-display text-3xl font-bold leading-tight text-ink">Додайте заклад до «Поруч»</h1>
-      <p className="mt-3 max-w-lg leading-7 text-ink/60">Спершу — основні дані філії, потім — перевірка перед надсиланням.</p>
+      <h1 className="mt-4 text-[clamp(2.3rem,6vw,3.6rem)] font-extrabold leading-none text-ink">Додайте заклад до «Поруч»</h1>
+      <p className="mt-3 max-w-lg leading-7 text-ink/75">Спершу основні дані філії, потім перевірка перед надсиланням.</p>
 
       <div className="mt-8" aria-label={`Крок ${step} із 2`}>
         <div className="flex items-center gap-2">
@@ -142,7 +141,7 @@ export default function NewBranchForm({ initialName, onBack }: { initialName: st
             return (
               <div key={label} className="min-w-0 flex-1">
                 <div className={`h-1 rounded-full ${number <= step ? "bg-brand" : "bg-brand-100"}`} />
-                <p className={`mt-2 truncate text-xs font-medium ${active ? "text-ink" : complete ? "text-brand" : "text-ink/40"}`}>{label}</p>
+                <p className={`mt-2 truncate text-xs font-medium ${active ? "text-ink" : complete ? "text-brand" : "text-ink/75"}`}>{label}</p>
               </div>
             );
           })}
@@ -167,12 +166,12 @@ export default function NewBranchForm({ initialName, onBack }: { initialName: st
             {isFreeSocial && <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700">Для притулків і зоозахисних організацій розміщення безкоштовне.</p>}
             <div><label className={labelCls} htmlFor="address">Адреса *</label><input id="address" className={field} value={address} onChange={(event) => setAddress(event.target.value)} /></div>
             <div><label className={labelCls} htmlFor="phone">Телефон *</label><input id="phone" className={field} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+380…" inputMode="tel" /></div>
-            <details className="rounded-xl border border-brand-100 p-4"><summary className="cursor-pointer text-sm font-semibold text-brand">Послуги, сайт та інші деталі · необов’язково</summary><div className="mt-4 space-y-5">
+            <details className="rounded-xl border border-brand-100 p-4"><summary className="cursor-pointer text-sm font-semibold text-brand">Послуги, сайт та інші деталі (необов’язково)</summary><div className="mt-4 space-y-5">
             <div><label className={labelCls} htmlFor="description">Короткий опис</label><textarea id="description" rows={3} className={field} value={description} onChange={(event) => setDescription(event.target.value)} /></div>
             <div><label className={labelCls} htmlFor="services">Основні послуги</label><input id="services" className={field} value={services} onChange={(event) => setServices(event.target.value)} placeholder="вакцинація, огляд, УЗД" /></div>
             <div>
               <p className={labelCls}>Для яких тварин</p>
-              <div className="flex flex-wrap gap-2">{ALL_ANIMALS.map((animal) => <button key={animal} type="button" aria-pressed={animals.includes(animal)} onClick={() => toggleAnimal(animal)} className={`rounded-full border px-3 py-2 text-sm font-medium ${animals.includes(animal) ? "border-brand bg-brand text-white" : "border-brand-100 text-ink/65 hover:border-brand-300"}`}>{ANIMAL_LABELS[animal]}</button>)}</div>
+              <div className="flex flex-wrap gap-2">{ALL_ANIMALS.map((animal) => <button key={animal} type="button" aria-pressed={animals.includes(animal)} onClick={() => toggleAnimal(animal)} className={`rounded-full border px-3 py-2 text-sm font-medium ${animals.includes(animal) ? "border-brand bg-brand text-white" : "border-brand-100 text-ink/75 hover:border-brand-300"}`}>{ANIMAL_LABELS[animal]}</button>)}</div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div><label className={labelCls} htmlFor="contact">Контактна особа</label><input id="contact" className={field} value={contactPerson} onChange={(event) => setContactPerson(event.target.value)} /></div>
@@ -195,8 +194,8 @@ export default function NewBranchForm({ initialName, onBack }: { initialName: st
 
         {step === 2 && (
           <div className="space-y-5">
-            <div className="rounded-2xl bg-brand-50/55 p-4"><p className="font-semibold text-ink">{name}</p><p className="mt-1 text-sm text-ink/60">{CATEGORY_LABELS[category]} · {DISTRICT_LABELS[district]}</p><p className="mt-1 text-sm text-ink/60">{address} · {phone}</p></div>
-            <p className="text-sm leading-6 text-ink/60">Ми перевіримо дані перед публікацією. Статус 24/7 або невідкладної допомоги не можна заявити самостійно — його підтверджує модератор телефоном.</p>
+            <div className="rounded-2xl bg-brand-50/55 p-4"><p className="font-semibold text-ink">{name}</p><p className="mt-1 text-sm text-ink/75">{CATEGORY_LABELS[category]}, {DISTRICT_LABELS[district]}</p><p className="mt-1 text-sm text-ink/75">{address}, {phone}</p></div>
+            <p className="text-sm leading-6 text-ink/75">Ми перевіримо дані перед публікацією. Статус 24/7 або невідкладної допомоги не можна заявити самостійно — його підтверджує модератор телефоном.</p>
             <div className="space-y-3 rounded-2xl border border-brand-100 p-4 text-sm">
               <label className="flex items-start gap-3"><input type="checkbox" className="mt-1" checked={representativeConfirmed} onChange={(event) => setRepConfirmed(event.target.checked)} /><span>Я підтверджую, що представляю цей заклад.</span></label>
               <label className="flex items-start gap-3"><input type="checkbox" className="mt-1" checked={consentModeration} onChange={(event) => setConsent(event.target.checked)} /><span>Я погоджуюсь на перевірку та модерацію наданих даних.</span></label>

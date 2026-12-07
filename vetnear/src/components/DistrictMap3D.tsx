@@ -180,8 +180,8 @@ export function DistrictMap3D({
             <span className="district-map__tag-dot" style={{ ["--c" as string]: DISTRICT_SHAPES[shown].color }} />
             <strong>{DISTRICT_LABELS[shown]}</strong>
             <span>
-              · {counts[shown]} {placesWord(counts[shown])}
-              {selected === shown ? " · обрано" : ""}
+              {counts[shown]} {placesWord(counts[shown])}
+              {selected === shown ? ", обрано" : ""}
             </span>
           </>
         ) : (

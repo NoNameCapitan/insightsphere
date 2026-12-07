@@ -22,7 +22,7 @@ export function NetworkNotice() {
     <div className={styles.notice} role="status">
       <span>Немає мережі.</span>{" "}
       {/* A plain link: client navigation needs the network, a full load reaches the stored page. */}
-      <a href="/offline">Телефони ветклінік без інтернету →</a>
+      <a href="/offline">Телефони ветклінік без інтернету</a>
     </div>
   );
 }

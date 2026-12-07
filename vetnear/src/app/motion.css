@@ -1,10 +1,11 @@
 /* Poruch motion — the atlas in movement.
-   Paper and ink have depth: pages recede into the paper and rise out of it,
-   sections are printed onto the sheet as you reach them, every control
-   answers a touch at once. Three rules hold everywhere:
-     1. urgent navigation never waits on decoration (page-cut, < 100 ms);
+   Motion answers a person: a page they opened, a control they pressed, a
+   sheet they unfolded. Engravings move because they depict something alive.
+   Since 1.63 nothing is hidden until you scroll to it: the text of a page is
+   on the page. Three rules hold everywhere:
+     1. urgent navigation and calm routes never wait on decoration (page-cut);
      2. prefers-reduced-motion turns all of it off;
-     3. only transform / opacity / clip-path move, so scrolling stays smooth. */
+     3. only transform / opacity move, so scrolling stays smooth. */
 
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -49,25 +50,13 @@
   animation: none;
 }
 
-/* Forward: the old sheet sinks into the paper, the new one rises out of the light. */
-::view-transition-old(.page) {
-  transform-origin: 50% 40vh;
-  animation: 260ms var(--ease-in) both page-recede;
-}
-::view-transition-new(.page) {
-  transform-origin: 50% 40vh;
-  animation: 620ms var(--ease-out) 110ms both page-rise;
-}
+/* Forward: the old sheet sinks into the paper, the new one rises out of it. */
+::view-transition-old(.page) { transform-origin: 50% 40vh; animation: 140ms var(--ease-in) both page-recede; }
+::view-transition-new(.page) { transform-origin: 50% 40vh; animation: 300ms var(--ease-out) 60ms both page-rise; }
 /* Back: the sheet lifts towards the reader, the previous one settles back. */
-::view-transition-old(.page-back) {
-  transform-origin: 50% 40vh;
-  animation: 240ms var(--ease-in) both page-lift;
-}
-::view-transition-new(.page-back) {
-  transform-origin: 50% 40vh;
-  animation: 560ms var(--ease-out) 90ms both page-settle;
-}
-/* Urgent: a clean cut. */
+::view-transition-old(.page-back) { transform-origin: 50% 40vh; animation: 140ms var(--ease-in) both page-lift; }
+::view-transition-new(.page-back) { transform-origin: 50% 40vh; animation: 280ms var(--ease-out) 60ms both page-settle; }
+/* Urgent and calm: a clean cut. */
 ::view-transition-old(.page-cut) {
   animation: 80ms linear both fade-out;
 }
@@ -75,18 +64,10 @@
   animation: 80ms linear both fade-in;
 }
 
-@keyframes page-recede {
-  to { opacity: 0; transform: scale(0.955) translateY(-12px); filter: blur(5px) saturate(0.6); }
-}
-@keyframes page-rise {
-  from { opacity: 0; transform: scale(1.035) translateY(28px); filter: blur(7px); }
-}
-@keyframes page-lift {
-  to { opacity: 0; transform: scale(1.04) translateY(18px); filter: blur(5px); }
-}
-@keyframes page-settle {
-  from { opacity: 0; transform: scale(0.96) translateY(-16px); filter: blur(7px); }
-}
+@keyframes page-recede { to { opacity: 0; transform: scale(0.985) translateY(-6px); } }
+@keyframes page-rise { from { opacity: 0; transform: scale(1.012) translateY(12px); } }
+@keyframes page-lift { to { opacity: 0; transform: scale(1.012) translateY(8px); } }
+@keyframes page-settle { from { opacity: 0; transform: scale(0.988) translateY(-8px); } }
 @keyframes fade-in {
   from { opacity: 0; }
 }
@@ -94,28 +75,10 @@
   to { opacity: 0; }
 }
 
-/* Phones: the same depth without blur (large blurred snapshots are costly). */
-@media (max-width: 699px) {
-  ::view-transition-old(.page) { animation-name: page-recede-lite; }
-  ::view-transition-new(.page) { animation-name: page-rise-lite; animation-duration: 520ms; }
-  ::view-transition-old(.page-back) { animation-name: page-lift-lite; }
-  ::view-transition-new(.page-back) { animation-name: page-settle-lite; }
-}
-@keyframes page-recede-lite { to { opacity: 0; transform: scale(0.96) translateY(-10px); } }
-@keyframes page-rise-lite { from { opacity: 0; transform: scale(1.03) translateY(24px); } }
-@keyframes page-lift-lite { to { opacity: 0; transform: scale(1.04) translateY(14px); } }
-@keyframes page-settle-lite { from { opacity: 0; transform: scale(0.965) translateY(-12px); } }
-
 /* Shared elements (a pet's portrait from the list into its record). */
 ::view-transition-group(.morph) {
-  animation-duration: 520ms;
+  animation-duration: 320ms;
   animation-timing-function: var(--ease-out);
-}
-::view-transition-image-pair(.morph) {
-  animation-name: morph-ink;
-}
-@keyframes morph-ink {
-  40% { filter: blur(2px) sepia(0.3); }
 }
 
 /* ── Navigation progress: an ochre thread under the header ─────────────── */
@@ -128,8 +91,7 @@
   transform-origin: 0 50%;
   scale: 0 1;
   opacity: 0;
-  background: linear-gradient(90deg, #c9952c, var(--atlas-ochre) 60%, #fff3c7);
-  box-shadow: 0 0 12px rgb(237 196 105 / 0.7);
+  background: var(--atlas-print, #f59b12);
   pointer-events: none;
 }
 .nav-progress[data-state="loading"] {
@@ -152,7 +114,6 @@
   :where(button, .btn, summary, [data-press]) {
     transition:
       transform var(--dur-press) var(--ease-press),
-      translate var(--dur-quick) var(--ease-out),
       box-shadow var(--dur-press) var(--ease-press),
       background-color 160ms ease,
       border-color 160ms ease,
@@ -161,11 +122,6 @@
   /* A pressed stamp: the control sinks into the paper. */
   :where(button:not(:disabled), .btn, summary, [data-press]):active {
     transform: translate(1px, 1px) scale(0.975);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where([data-press]):hover {
-      translate: 0 -2px;
-    }
   }
   :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
     animation: focus-ink 280ms var(--ease-out);
@@ -204,57 +160,6 @@
 }
 @keyframes swap-in {
   from { opacity: 0; translate: 0 10px; }
-}
-
-/* ── Printing onto the sheet as you scroll (scroll-driven, no JavaScript) ─
-   Content already on screen at load is shown at once; only what scrolls into
-   view is printed in. Browsers without scroll timelines show it plainly. */
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    [data-reveal],
-    [data-reveal-stagger] > * {
-      animation: reveal-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 65%;
-    }
-    [data-reveal="ink"],
-    [data-motion="full"] :is(h2, .reveal-ink):not([data-reveal-off]) {
-      animation: reveal-ink linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-    [data-reveal="rule"] {
-      animation-name: reveal-rule;
-      transform-origin: 0 50%;
-    }
-    [data-reveal="plate"] {
-      animation-name: reveal-plate;
-    }
-    [data-reveal-stagger] > * {
-      animation-range: entry calc(var(--i, 0) * 7%) entry calc(55% + var(--i, 0) * 7%);
-    }
-    [data-reveal-stagger] > :nth-child(2) { --i: 1; }
-    [data-reveal-stagger] > :nth-child(3) { --i: 2; }
-    [data-reveal-stagger] > :nth-child(4) { --i: 3; }
-    [data-reveal-stagger] > :nth-child(5) { --i: 4; }
-    [data-reveal-stagger] > :nth-child(6) { --i: 5; }
-    [data-reveal-stagger] > :nth-child(n + 7) { --i: 6; }
-  }
-}
-@keyframes reveal-rise {
-  from { opacity: 0; translate: 0 36px; }
-}
-@keyframes reveal-ink {
-  from { opacity: 0.15; clip-path: inset(-10% 100% -10% 0); translate: -10px 0; }
-  to { opacity: 1; clip-path: inset(-10% -2% -10% 0); translate: 0 0; }
-}
-@keyframes reveal-rule {
-  from { scale: 0 1; }
-}
-@keyframes reveal-plate {
-  from { opacity: 0; scale: 0.94; translate: 0 40px; clip-path: inset(12% 6% 12% 6%); }
-  to { opacity: 1; scale: 1; translate: 0 0; clip-path: inset(0 0 0 0); }
 }
 
 /* ── Living engravings (LivingImg): the canvas takes the picture's place
@@ -344,21 +249,13 @@ img[data-living="under"] { visibility: hidden; }
 
 /* ── Paper never waits for motion ──────────────────────────────────────
    Printing (a medical record, a lost-pet notice, a page of the atlas) shows
-   everything in its final state: no half-printed reveals, no frozen gestures. */
+   everything in its final state: no frozen gestures. */
 @media print {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-  [data-reveal],
-  [data-reveal-stagger] > *,
-  [data-motion="full"] :is(h2, .reveal-ink) {
-    opacity: 1 !important;
-    clip-path: none !important;
-    translate: none !important;
-    scale: none !important;
   }
   .nav-progress {
     display: none !important;

@@ -1,6 +1,6 @@
 {
   "name": "poruch",
-  "version": "1.62.0",
+  "version": "1.63.0",
   "private": true,
   "description": "Поруч — urgent vet help and everything for pets nearby: a mobile-first directory for Ukraine, piloted in Kyiv and Kyiv oblast.",
   "scripts": {
@@ -27,8 +27,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource-variable/alegreya": "5.3.1",
     "@fontsource-variable/manrope": "^5.3.0",
-    "@fontsource-variable/source-serif-4": "5.3.1",
     "@react-leaflet/core": "2.1.0",
     "@supabase/supabase-js": "^2.110.0",
     "leaflet": "1.9.4",

@@ -91,7 +91,7 @@ export function AccountPanel() {
         <h2 className={styles.subtitle}>Дані та приватність</h2>
         <p className={styles.lead}>
           В акаунті зберігаються ваша пошта й картки тварин. Файли, прикріплені до записів, лишаються лише на пристрої, де їх додано.{" "}
-          <Link href="/privacy">Політика конфіденційності</Link> · <Link href="/terms">Умови</Link>
+          <Link href="/privacy">Політика конфіденційності</Link>{" "}<Link href="/terms">Умови</Link>
         </p>
         {error && <p role="alert" className={styles.error}>{error}</p>}
         {family ? (

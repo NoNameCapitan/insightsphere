@@ -118,46 +118,52 @@ export function SafetyPanel({
       ? "Жовта дронова загроза у Києві"
       : "Повітряна тривога у Києві";
 
+  const toggle = (
+    <button
+      type="button"
+      onClick={() => {
+        if (safety.dismissed) safety.setDismissed(false);
+        else { safety.setDismissed(true); setSelectedShelterId(null); onResume(); }
+      }}
+      className="btn btn-ghost max-sm:w-full"
+    >
+      {safety.dismissed ? "Показати укриття" : "Продовжити до клініки"}
+    </button>
+  );
+
   if (!active) return <NearestShelterButton alert={alert} onAlertStatus={safety.acceptAlert} onRefresh={safety.refreshAlert} />;
 
   return (
-        <section className="rounded-3xl border border-emergency/30 bg-emergency-50 p-3 sm:p-4" aria-label="Укриття під час тривоги">
+        <section className="rounded border-2 border-emergency bg-emergency-50 p-4" aria-label="Укриття під час тривоги">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p role="status" className="font-display text-lg font-extrabold text-emergency-700">{levelLabel}</p>
-              <p className="mt-1 text-xs text-ink/75">{safety.dismissed ? "Підказку згорнуто. Пошук і вибір закладу не змінено." : "Маршрут до закладу не змінюється автоматично."}</p>
+              <p role="status" className="font-display text-2xl font-extrabold leading-tight text-emergency-700">{levelLabel}</p>
+              <p className="mt-1 text-[.95rem] text-ink">{safety.dismissed ? "Підказку згорнуто. Пошук і вибір закладу не змінено." : "Маршрут до закладу не змінюється автоматично."}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (safety.dismissed) safety.setDismissed(false);
-                else { safety.setDismissed(true); setSelectedShelterId(null); onResume(); }
-              }}
-              className="btn btn-ghost min-h-11 py-2 text-sm"
-            >
-              {safety.dismissed ? "Показати укриття" : "Продовжити до клініки"}
-            </button>
+            {safety.dismissed && toggle}
           </div>
 
           {!safety.dismissed && <>
-          <div className="mt-2">
+          <div className="mt-3">
             <NearestShelterButton alert={alert} onAlertStatus={safety.acceptAlert} onRefresh={safety.refreshAlert} />
           </div>
-          <details className="mt-2"><summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-brand">Точки на карті й налаштування</summary>
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-emergency/15 bg-white/70 px-3 py-1.5 text-xs font-medium text-ink/70">
+          {/* The shelter comes first; going on to the clinic is the second, deliberate choice. */}
+          <div className="mt-3">{toggle}</div>
+          <details className="mt-2"><summary className="min-h-11 cursor-pointer content-center font-semibold">Точки на карті й налаштування</summary>
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-[.95rem]">
             <input
               type="checkbox"
               checked={safety.preferenceEnabled}
               onChange={(event) => setEnabled(event.target.checked)}
-              className="h-4 w-4 accent-brand"
+              className="h-5 w-5 accent-brand"
             />
             Показувати точки укриттів під час тривоги
           </label>
 
           {enabled && (
-            <div className="mt-4">
+            <div className="mt-3">
               {!shelters.length && (
-                <p className="text-sm text-ink/75">
+                <p className="text-[.95rem] text-ink">
                   {loadingShelters ? "Шукаємо найближчі укриття…" : "Потрібна геолокація або офіційний набір тимчасово недоступний."}
                 </p>
               )}
@@ -166,10 +172,10 @@ export function SafetyPanel({
                   {shelters.slice(0, 3).map((shelter, index) => (
                     <div
                       key={shelter.id}
-                      className={`min-w-[220px] rounded-2xl border p-3 text-left text-sm ${
+                      className={`min-w-[220px] rounded border p-3 text-left text-[.95rem] ${
                         shelter.id === selectedShelterId
-                          ? "border-emergency bg-white ring-1 ring-emergency/20"
-                          : "border-emergency/20 bg-white/70"
+                          ? "border-emergency bg-surface ring-1 ring-emergency"
+                          : "border-emergency/40 bg-surface"
                       }`}
                     >
                       <button
@@ -179,7 +185,7 @@ export function SafetyPanel({
                       >
                         <span className="font-bold text-emergency-700">{index + 1}. {formatDistance(shelter.distanceMeters)}</span>
                         <span className="mt-1 block font-medium text-ink">{shelter.address}</span>
-                        <span className="mt-1 block text-xs text-ink/75">
+                        <span className="mt-1 block text-sm text-ink/85">
                         {shelter.declaredOpen24h ? "У наборі: цілодобово" : shelter.workingHours ?? "Графік не вказано"}
                         </span>
                       </button>
@@ -188,23 +194,23 @@ export function SafetyPanel({
                   ))}
                 </div>
               )}
-              {shelterWarning && <p className="mt-2 text-xs text-ink/75">⚠️ {shelterWarning}</p>}
+              {shelterWarning && <p className="mt-2 text-sm font-semibold text-ink">{shelterWarning}</p>}
               {shelters.length > 0 && (
-                <p className="mt-1 text-xs text-ink/75">
-                  Відстань — по прямій. Після вибору точки пунктир показує напрямок, а не прохідний шлях. Покроковий маршрут відкриється лише за вашим запитом.
+                <p className="mt-1 text-sm text-ink/85">
+                  Відстань по прямій. Після вибору точки пунктир показує напрямок, а не прохідний шлях. Покроковий маршрут відкриється лише за вашим запитом.
                 </p>
               )}
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={onOpenMap} className="btn btn-brand py-2 text-sm">
+                <button type="button" onClick={onOpenMap} className="btn btn-brand">
                   Відкрити карту укриттів
                 </button>
-                <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="btn btn-ghost py-2 text-sm">
+                <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                   Офіційна карта ↗
                 </a>
               </div>
             </div>
           )}
-          {!enabled && <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="block min-h-11 content-center text-xs text-brand underline">Офіційна карта укриттів ↗</a>}
+          {!enabled && <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="block min-h-11 content-center text-[.95rem] underline underline-offset-4">Офіційна карта укриттів ↗</a>}
           </details></>}
         </section>
   );

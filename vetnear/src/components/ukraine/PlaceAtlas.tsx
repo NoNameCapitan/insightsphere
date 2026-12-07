@@ -67,7 +67,7 @@ const KYIV_CHECKED_COUNT = KYIV_CHECKED.filter(isCheckedRecord).length;
 /** What a city row in the list can honestly say about its records. */
 function cityRowNote(city: City): string {
   if (city.stage === "pilot") return `${KYIV_CHECKED_COUNT} перевірених`;
-  return city.stage === "pilot_region" ? "відкриті дані · обдзвонюємо" : "відкриті дані";
+  return city.stage === "pilot_region" ? "відкриті дані, обдзвонюємо" : "відкриті дані";
 }
 const SHORT = new Map(MAP_CATEGORIES.map((c) => [c.id, c.short]));
 const shortOf = (c: PlaceCategory) => SHORT.get(chipOf(c)) ?? "Заклад";
@@ -763,7 +763,7 @@ export function PlaceAtlas() {
             <option value="">{streets ? "Оберіть місто" : "Уся Україна"}</option>
             {groups.map(({ stage, cities }) => (
               <optgroup key={stage} label={STAGE_LABELS[stage]}>
-                {cities.map((c) => <option key={c.id} value={c.id}>{c.name} · {cityTotal(c.id)}</option>)}
+                {cities.map((c) => <option key={c.id} value={c.id}>{c.name} ({cityTotal(c.id)})</option>)}
               </optgroup>
             ))}
           </select>
@@ -806,7 +806,7 @@ export function PlaceAtlas() {
       {selected ? (
         <aside className={styles.sheet} aria-label={`Заклад: ${selected.name}`} data-map-overlay>
           <div className={styles.sheetHead}>
-            <p>{shortOf(selected.category)}{cityById(cityIdOf(selected)) ? ` · ${cityById(cityIdOf(selected))!.name}` : ""}</p>
+            <p>{shortOf(selected.category)}{cityById(cityIdOf(selected)) ? `, ${cityById(cityIdOf(selected))!.name}` : ""}</p>
             <button type="button" className={styles.close} onClick={() => setSelected(null)} aria-label="Закрити картку">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
@@ -826,7 +826,7 @@ export function PlaceAtlas() {
               <li key={p.id}>
                 <button type="button" onClick={() => select(p.place)} data-checked={p.checked || undefined}>
                   <span className={styles.groupGlyph}><Glyph category={p.place.category} /></span>
-                  <span><strong>{p.place.name}</strong><small>{shortOf(p.place.category)} · {p.checked ? "перевірений" : "не перевірений"}</small></span>
+                  <span><strong>{p.place.name}</strong><small>{shortOf(p.place.category)}, {p.checked ? "перевірений" : "не перевірений"}</small></span>
                 </button>
               </li>
             ))}
@@ -864,7 +864,7 @@ export function PlaceAtlas() {
             <>
               <p className={styles.listNote} aria-live="polite">
                 {you ? "Найближчі до вас" : "Найближчі до середини мапи"}
-                {nearby.matched > nearby.items.length ? ` · показано ${nearby.items.length} із ${nearby.matched}` : nearby.matched ? ` · ${nearby.matched}` : ""}
+                {nearby.matched > nearby.items.length ? `, показано ${nearby.items.length} із ${nearby.matched}` : nearby.matched ? `, ${nearby.matched}` : ""}
               </p>
               {nearby.items.length > 0 ? (
                 <ul className={styles.groupList}>
@@ -872,7 +872,7 @@ export function PlaceAtlas() {
                     <li key={place.id}>
                       <button type="button" onClick={() => select(place)} data-checked={checked || undefined}>
                         <span className={styles.groupGlyph}><Glyph category={place.category} /></span>
-                        <span className={styles.rowText}><strong>{place.name}</strong><small>{shortOf(place.category)} · {checked ? "перевірений" : "відкриті дані"}</small></span>
+                        <span className={styles.rowText}><strong>{place.name}</strong><small>{shortOf(place.category)}, {checked ? "перевірений" : "відкриті дані"}</small></span>
                         <span className={styles.km}>{formatDistance(km)}</span>
                       </button>
                     </li>
@@ -902,7 +902,7 @@ export function PlaceAtlas() {
                     <button type="button" onClick={() => { setListOpen(false); flyToCity(city, true); }} data-mine={stored?.id === city.id || undefined}>
                       <span className={styles.rowText}>
                         <strong>{city.name}</strong>
-                        <small>{stored?.id === city.id ? "Ваше місто · " : ""}{total} {plural(total, "заклад", "заклади", "закладів")} · {cityRowNote(city)}</small>
+                        <small>{stored?.id === city.id ? "Ваше місто, " : ""}{total} {plural(total, "заклад", "заклади", "закладів")}, {cityRowNote(city)}</small>
                       </span>
                       {km !== null && <span className={styles.km}>{formatDistance(km)}</span>}
                     </button>
@@ -918,14 +918,14 @@ export function PlaceAtlas() {
           <div className={styles.barText}>
             {here ? (
               <p>
-                <strong>{here.name}</strong> · {hereCount} {plural(hereCount, "заклад", "заклади", "закладів")}
-                {hereChecked > 0 && <> · {hereChecked} перевірених</>}
-                {open.loading && <> · завантажуємо…</>}
+                <strong>{here.name}</strong>: {hereCount} {plural(hereCount, "заклад", "заклади", "закладів")}
+                {hereChecked > 0 && <>, {hereChecked} перевірених</>}
+                {open.loading && <>, завантажуємо…</>}
               </p>
             ) : <p>{open.loading ? "Завантажуємо заклади…" : "Тут поки немає закладів із нашого списку міст."}</p>}
             {nearestToYou && (
               <button type="button" className={styles.nearest} onClick={() => select(nearestToYou.place)}>
-                <span>Найближчий до вас:</span> <b>{nearestToYou.place.name}</b> · {formatDistance(nearestToYou.km)}
+                <span>Найближчий до вас:</span> <b>{nearestToYou.place.name}</b>, {formatDistance(nearestToYou.km)}
               </button>
             )}
             {/* The "checked" key only where checked records are: elsewhere it would suggest some are. */}
@@ -942,7 +942,7 @@ export function PlaceAtlas() {
           <div className={styles.barText}>
             <p>{mode === "flat"
               ? "Тривимірна мапа не працює в цьому браузері. Оберіть місто — заклади відкриються списком."
-              : here ? <><strong>{here.name}</strong> · наблизьте ще, щоб побачити заклади</>
+              : here ? <><strong>{here.name}</strong>: наблизьте ще, щоб побачити заклади</>
               : <>Оберіть місто: торкніться його на мапі або нижче. <span className={styles.forMouse}>Коліщатко наближає, перетягування рухає мапу.</span><span className={styles.forTouch}>Двома пальцями — наблизити.</span></>}</p>
             {here && mode !== "flat" && <p className={styles.legend}>{STAGE_NOTES[here.stage]}</p>}
             {!here && mode !== "flat" && (
@@ -961,7 +961,7 @@ export function PlaceAtlas() {
       )}
 
       <p className={styles.credit} data-map-overlay>
-        <span className={styles.creditFar}>Схема рельєфу · межа © OpenStreetMap</span>
+        <span className={styles.creditFar}>Схема рельєфу, межа © OpenStreetMap</span>
         <a className={styles.creditNear} href={TILE_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
       </p>
       </div>

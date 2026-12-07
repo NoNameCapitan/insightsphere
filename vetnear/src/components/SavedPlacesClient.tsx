@@ -42,8 +42,7 @@ export function SavedPlacesClient() {
     <div className={styles.wrap}>
       <Link href="/nearby" className={styles.back}>← До пошуку</Link>
       <header className={styles.intro}>
-        <p className={styles.kicker}>Ваша сторінка атласу</p>
-        <h1>Збережені <em>місця</em></h1>
+        <h1>Збережені місця</h1>
         <p>Ваші клініки, грумери й інші корисні контакти — під рукою.</p>
         <p className={styles.small}>Список зберігається лише в цьому браузері. Після очищення його даних збережені місця зникнуть.</p>
       </header>
@@ -62,11 +61,11 @@ export function SavedPlacesClient() {
         <section className={styles.empty}>
           <h2>Залиште потрібні місця під рукою.</h2>
           <p>Натисніть сердечко біля закладу — тут з’явиться його картка й прямий контакт. Можна почати зі свого ветеринара або грумера.</p>
-          <Link href="/nearby" className={styles.inkAction}>Знайти місце <span aria-hidden>→</span></Link>
+          <Link href="/nearby" className={styles.inkAction}>Знайти місце</Link>
         </section>
       ) : (
         <>
-          <p className={styles.count} role="status">У вашому списку: <strong>{ids.length}</strong>{!catalogReady ? " · Оновлюємо каталог…" : ""}</p>
+          <p className={styles.count} role="status">У вашому списку: <strong>{ids.length}</strong>{!catalogReady ? ". Оновлюємо каталог…" : ""}</p>
           <div className={styles.list}>{places.map((place) => <PlaceCard key={place.id} place={{ ...place, distanceMeters: null }} />)}</div>
           {catalogReady && unavailable.length > 0 && (
             <section className={styles.note} aria-label="Місця без доступної картки">
@@ -75,7 +74,7 @@ export function SavedPlacesClient() {
             </section>
           )}
           <p className={styles.small}>Збереження не підтверджує прийом зараз. Перед візитом зателефонуйте до закладу.</p>
-          <Link href="/nearby" className={styles.textLink}>Знайти ще місця <span aria-hidden>→</span></Link>
+          <Link href="/nearby" className={styles.textLink}>Знайти ще місця</Link>
         </>
       )}
       <RecentPlaces className={styles.recent} />

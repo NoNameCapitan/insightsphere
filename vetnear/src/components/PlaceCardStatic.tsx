@@ -1,72 +1,51 @@
 // Server-safe place card for STATIC pages (SEO landings, district pages).
 // No "use client", no hooks, no analytics — pure HTML so static generation is
 // fast and cannot block. The interactive client PlaceCard is used only on the
-// dynamic /nearby surface.
+// dynamic /nearby surface; since 1.63 both are the same printed record.
 import Link from "next/link";
+import { AllDayHoursNote } from "@/components/AllDayHoursNote";
+import { AtlasActionIcon, ServiceEngraving } from "@/components/AtlasRecordArt";
 import { RecordEvidenceLine } from "@/components/RecordEvidenceLine";
 import { supportsPublicRoute } from "@/lib/data/recordEvidence";
-import { AllDayHoursNote } from "@/components/AllDayHoursNote";
-import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
-import { CATEGORY_EMOJI, CATEGORY_LABELS } from "@/lib/labels";
+import { CATEGORY_LABELS, districtLabel } from "@/lib/labels";
 import { googleMapsRoute } from "@/lib/maps";
+import { localPhone } from "@/lib/phone";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
 import type { Place } from "@/lib/types";
+import styles from "./AtlasDirectory.module.css";
 
 export function PlaceCardStatic({ place }: { place: Place }) {
   const website = safeUrl(place.website);
-  const isEmergency = isPhoneConfirmedEmergency(place);
-
   return (
-    <div className={`card p-4 ${isEmergency ? "ring-1 ring-emergency/40" : ""}`}>
-      <div className="flex items-start gap-3">
-        <div
-          aria-hidden
-          className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-2xl ${
-            isEmergency ? "bg-emergency-50" : "bg-brand-50"
-          }`}
-        >
-          {CATEGORY_EMOJI[place.category]}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <Link
-            href={`/place/${place.slug}`}
-            className="font-display font-bold text-ink transition-colors hover:text-brand"
-          >
-            {place.name}
-          </Link>
-          <p className="text-sm text-ink/60">{CATEGORY_LABELS[place.category]}</p>
-          <RecordEvidenceLine place={place} />
-          <AllDayHoursNote place={place} />
-          {place.services.length > 0 && (
-            <p className="mt-2 line-clamp-1 text-xs text-ink/50">
-              {place.services.join(" · ")}
-            </p>
-          )}
+    <article className={styles.record}>
+      <div className={styles.recordHeader}>
+        <div className={styles.recordEngraving}><ServiceEngraving category={place.category} /></div>
+        <div className={styles.recordIdentity}>
+          <p className={styles.meta}>{[CATEGORY_LABELS[place.category], place.district && districtLabel(place.district)].filter(Boolean).join(", ")}</p>
+          <h2 className={styles.recordName}><Link href={`/place/${place.slug}`}>{place.name}</Link></h2>
+          {place.address && <p className={styles.street}>{place.address}</p>}
         </div>
       </div>
-
-      <div className={`mt-3 grid gap-2 ${place.phone ? "grid-cols-3" : "grid-cols-2"}`}>
-        {place.phone && <a href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name} className="btn btn-brand py-2 text-sm">
-          Зателефонувати
-        </a>}
-        {supportsPublicRoute(place) && <a
-          href={googleMapsRoute(place)}
-          {...EXTERNAL_LINK_PROPS}
-          className={`btn py-2 text-sm ${place.phone ? "btn-ghost" : "btn-brand"}`}
-        >
-          Маршрут
-        </a>}
-        {website ? (
-          <a href={website} {...EXTERNAL_LINK_PROPS} className="btn btn-ghost py-2 text-sm">
-            Сайт
+      <RecordEvidenceLine place={place} />
+      <AllDayHoursNote place={place} />
+      <div className={styles.recordActions}>
+        {place.phone && (
+          <a href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name} className="btn btn-brand" aria-label={`Зателефонувати у ${place.name}: ${localPhone(place.phone)}`}>
+            <AtlasActionIcon name="phone" />
+            <span className={styles.dial}>{localPhone(place.phone)}</span>
           </a>
-        ) : (
-          <Link href={`/place/${place.slug}`} className="btn btn-ghost py-2 text-sm">
-            Деталі
-          </Link>
+        )}
+        {supportsPublicRoute(place) && (
+          <a href={googleMapsRoute(place)} {...EXTERNAL_LINK_PROPS} className={place.phone ? "btn btn-ghost" : "btn btn-brand"} aria-label={`Маршрут до ${place.name}`}>
+            <AtlasActionIcon name="route" />
+            Маршрут
+          </a>
         )}
       </div>
-    </div>
+      <div className={styles.recordLinks}>
+        <Link href={`/place/${place.slug}`}>Картка закладу</Link>
+        {website && <a href={website} {...EXTERNAL_LINK_PROPS}>Сайт</a>}
+      </div>
+    </article>
   );
 }

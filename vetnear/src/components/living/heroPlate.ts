@@ -1,19 +1,19 @@
 // The home engraving as one living plate (WebGL 1, one quad).
 //
-// The picture is three clean plates cut from the engraving (bg, dial, animals;
-// scripts/atlas-hero-plates.py) composed here in one pass, so nothing can slip
+// The picture is two clean plates cut from the engraving (the city, the
+// animals; scripts/atlas-hero-plates.py), inked for the day or for the night
+// (scripts/atlas-prints.py) and composed here in one pass, so nothing can slip
 // out of register. A camera tilt moves each plate by its depth: the city far,
-// the astrolabe between, the animals near, the dog's muzzle nearest. Because
-// the city plate is clean behind the animals, the depth move never shows a
-// seam. Fur bends across its own strands (a strand-axis field from the
-// engraving), most at the tips, with a wave running from root to tip; gusts
-// roll in from the west and the reader's pointer adds its own breeze. The dog
-// sniffs, the cat blinks, both breathe, the astrolabe swings, the Dnipro
-// drifts and the leaves shiver. At uLive = 0 the frame is the engraving itself.
+// the animals near, the dog's muzzle nearest. Because the city plate is clean
+// behind the animals, the depth move never shows a seam. Fur bends across its
+// own strands (a strand-axis field from the engraving), most at the tips, with
+// a wave running from root to tip; gusts roll in from the west and the reader's
+// pointer adds its own breeze. The dog sniffs, the cat blinks, both breathe,
+// the Dnipro drifts and the leaves shiver. At uLive = 0 the frame is the
+// engraving itself. (Until 1.62 a brass astrolabe hung between the two.)
 
 export interface HeroImages {
   bg: HTMLImageElement;
-  dial: HTMLImageElement;
   animals: HTMLImageElement;
   fur: HTMLImageElement;
   scene: HTMLImageElement;
@@ -27,7 +27,6 @@ export interface HeroState {
   breath: number;
   sniff: number;
   blink: number;
-  dial: number;
   /** Up to four breezes: [x, y, vx, vy] in plate units, with their strength 0..1. */
   gusts: Float32Array;
   gustLife: Float32Array;
@@ -50,8 +49,9 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec2 vUv;
-uniform sampler2D uBg, uDial, uAnimals, uFur, uScene;
-uniform float uTime, uLive, uBreath, uSniff, uBlink, uDialAngle;
+uniform sampler2D uBg, uAnimals, uFur, uScene;
+uniform float uTime, uLive, uBreath, uSniff, uBlink;
+uniform vec3 uLid;                      // the cream of the eyelid: full by day, dimmed at night
 uniform vec2 uTilt;
 uniform vec4 uGust[${GUSTS}];
 uniform float uGustLife[${GUSTS}];
@@ -84,7 +84,7 @@ vec4 lid(vec2 uv, vec2 centre, vec2 radius, float angle) {
   fur = mix(fur, vec3(0.961, 0.894, 0.702), smoothstep(0.55, 1.0, t));
   float h = dot(uv * SIZE, vec2(0.469, 0.883)) / 5.0;
   float line = 1.0 - smoothstep(0.12, 0.26, abs(fract(h) - 0.5));
-  fur = mix(fur, vec3(0.235, 0.353, 0.235), line * 0.45 * (1.0 - smoothstep(0.45, 0.8, t)));
+  fur = mix(fur * uLid, vec3(0.235, 0.353, 0.235), line * 0.45 * (1.0 - smoothstep(0.45, 0.8, t)));
   float lash = 1.0 - smoothstep(1.1, 2.3, abs((n.y - edge) * radius.y));
   fur = mix(fur, vec3(0.11, 0.204, 0.153), lash);
   return vec4(fur, inside * max(cover, lash * step(edge - 0.2, n.y)));
@@ -113,15 +113,6 @@ void main() {
   }
   vec3 col = texture2D(uBg, ub - off * uLive / SIZE).rgb;
   col += sc.r * (noise(p * vec2(8.0, 38.0) + vec2(t * 0.26, 0.0)) - 0.5) * 0.035 * uLive;
-
-  // ── The astrolabe: between the city and the animals, swinging on its axis.
-  vec2 ud = uv - depthShift(0.35);
-  vec2 dq = (ud - vec2(0.455, 0.489)) * SIZE;
-  float da = uDialAngle * uLive;
-  dq = vec2(cos(da) * dq.x + sin(da) * dq.y, -sin(da) * dq.x + cos(da) * dq.y);
-  ud = vec2(0.455, 0.489) + dq / SIZE;
-  vec4 dial = texture2D(uDial, ud) * inPlate(ud);
-  col = dial.rgb + col * (1.0 - dial.a);
 
   // ── The animals: nearest; they breathe from the shoulders.
   float dAnimals = texture2D(uScene, uv).b;
@@ -173,7 +164,11 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   return shader;
 }
 
-const UNIFORMS = ["uBg", "uDial", "uAnimals", "uFur", "uScene", "uTime", "uLive", "uBreath", "uSniff", "uBlink", "uDialAngle", "uTilt", "uGust", "uGustLife"] as const;
+const UNIFORMS = ["uBg", "uAnimals", "uFur", "uScene", "uTime", "uLive", "uBreath", "uSniff", "uBlink", "uLid", "uTilt", "uGust", "uGustLife"] as const;
+/** Texture units, in order; the two ink plates are the ones a change of theme replaces. */
+const PLATES: [keyof HeroImages, (typeof UNIFORMS)[number], boolean][] = [
+  ["bg", "uBg", false], ["animals", "uAnimals", true], ["fur", "uFur", false], ["scene", "uScene", false],
+];
 
 export class HeroPlate {
   private gl: WebGLRenderingContext;
@@ -181,8 +176,9 @@ export class HeroPlate {
   private textures: WebGLTexture[] = [];
   private sourceWidth: number;
 
-  constructor(private canvas: HTMLCanvasElement, images: HeroImages) {
-    const gl = canvas.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "low-power" });
+  constructor(private canvas: HTMLCanvasElement, images: HeroImages, night = false) {
+    // The plate is opaque, yet alpha stays on: whatever a compositor leaves out, the still print under it shows.
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "low-power" });
     if (!gl) throw new Error("webgl unavailable");
     this.gl = gl;
     const program = gl.createProgram()!;
@@ -198,19 +194,29 @@ export class HeroPlate {
     const loc = gl.getAttribLocation(program, "aPos");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const order: [keyof HeroImages, (typeof UNIFORMS)[number], boolean][] = [
-      ["bg", "uBg", false], ["dial", "uDial", true], ["animals", "uAnimals", true], ["fur", "uFur", false], ["scene", "uScene", false],
-    ];
-    order.forEach(([key, uniform, premultiply], unit) => {
+    PLATES.forEach(([key, uniform, premultiply], unit) => {
       this.textures.push(this.upload(images[key], unit, premultiply));
       gl.uniform1i(this.u[uniform], unit);
     });
+    this.setLid(night);
     this.sourceWidth = images.bg.naturalWidth;
   }
 
-  private upload(source: HTMLImageElement, unit: number, premultiply: boolean) {
+  /** The same block in the other ink: new plates for the city and the animals, nothing else moves. */
+  ink(images: Pick<HeroImages, "bg" | "animals">, night: boolean) {
+    PLATES.forEach(([key, , premultiply], unit) => {
+      if (key === "bg" || key === "animals") this.upload(images[key], unit, premultiply, this.textures[unit]);
+    });
+    this.setLid(night);
+  }
+
+  private setLid(night: boolean) {
+    if (night) this.gl.uniform3f(this.u.uLid, 0.9, 0.93, 0.98);
+    else this.gl.uniform3f(this.u.uLid, 1, 1, 1);
+  }
+
+  private upload(source: HTMLImageElement, unit: number, premultiply: boolean, texture = this.gl.createTexture()!) {
     const gl = this.gl;
-    const texture = gl.createTexture()!;
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
@@ -222,13 +228,20 @@ export class HeroPlate {
     return texture;
   }
 
-  /** Match the drawing buffer to the displayed size, never beyond the plates' own pixels. */
-  resize(cssWidth: number) {
+  /**
+   * Match the drawing buffer to the displayed size, never beyond the plates' own
+   * pixels. `cssHeight` is the part of the plate in sight, from its top: a phone
+   * crops the shoulders, and what is cropped is not drawn.
+   */
+  resize(cssWidth: number, cssHeight = cssWidth * 0.8) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(1, Math.round(Math.min(cssWidth * dpr, this.sourceWidth)));
-    const h = Math.max(1, Math.round(w * 0.8));
+    const full = Math.max(1, Math.round(w * 0.8));
+    const shown = Math.min(Math.floor(cssHeight), cssWidth * 0.8);
+    const h = Math.max(1, Math.round((full * shown) / (cssWidth * 0.8)));
     if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
-    this.gl.viewport(0, 0, w, h);
+    this.canvas.style.height = `${shown}px`;
+    this.gl.viewport(0, h - full, w, full);
   }
 
   render(state: HeroState) {
@@ -239,7 +252,6 @@ export class HeroPlate {
     gl.uniform1f(u.uBreath, state.breath);
     gl.uniform1f(u.uSniff, state.sniff);
     gl.uniform1f(u.uBlink, state.blink);
-    gl.uniform1f(u.uDialAngle, state.dial);
     gl.uniform4fv(u.uGust, state.gusts);
     gl.uniform1fv(u.uGustLife, state.gustLife);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

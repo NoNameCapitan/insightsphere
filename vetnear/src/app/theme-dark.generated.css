@@ -2,7 +2,7 @@
    Do not edit: run `npm run theme:dark`. Hand-written dark rules live in theme.css. */
 
 /* ── from src/app/globals.css ── */
-:where(html[data-theme="dark"]) .leaflet-container { background: #2e2b21; }
+html[data-theme="dark"] .leaflet-container { background: #2e2b21; }
 :where(html[data-theme="dark"]) .service-card__icon { background: linear-gradient(155deg, #141f1b 0%, #182521 52%, #1f2d28 100%); }
 :where(html[data-theme="dark"]) .service-card--emergency .service-card__icon { background: linear-gradient(180deg, #16231f 0%, #141f1b 92%); }
 :where(html[data-theme="dark"]) .service-card--clinic { background-image: linear-gradient(180deg, #141f1b 0%, #182521 100%); }
@@ -15,7 +15,6 @@
   :where(html[data-theme="dark"]) .service-card--emergency:hover { background-image: linear-gradient(180deg, #141f1b 0%, #15221e 100%); }
 }
 :where(html[data-theme="dark"]) .cockpit__chip { background: #141f1beb; color: #e0ecedbf; }
-:where(html[data-theme="dark"]) .card { background-image: linear-gradient(145deg, #141f1bf7, #141f1bd6); }
 :where(html[data-theme="dark"]) .readiness-card { color: #cde4e0; background: linear-gradient(145deg, #141f1bfa, #192722eb); }
 :where(html[data-theme="dark"]) .readiness-card__icon { color: #cde4e0; background: #141f1bd1; }
 :where(html[data-theme="dark"]) .readiness-card--emergency { color: #d1a8b1; background: linear-gradient(145deg, #141f1b, #16231f 94%); }
@@ -54,13 +53,10 @@
 :where(html[data-theme="dark"]) .hero-urgent__icon { color: #c89c98; }
 :where(html[data-theme="dark"]) .status-pill--open { background: #1c2823; color: #d3e8e6; }
 :where(html[data-theme="dark"]) .status-pill--closed { color: #e1ebea94; }
-:where(html[data-theme="dark"]) [role="group"][aria-label="Категорія"] > button[aria-pressed="true"], :where(html[data-theme="dark"]) #nearby-advanced-filters button[aria-pressed="true"] { background: linear-gradient(180deg, #17241f, #29211c); color: #dcc6bd; }
-:where(html[data-theme="dark"]) .vn-pin__body { background: #141f1b; }
 :where(html[data-theme="dark"]) .service-card.card { border-color: #30443ce6; background-color: #15211d; }
 :where(html[data-theme="dark"]) .google-btn { background: #192722; }
 :where(html[data-theme="dark"]) .google-btn:hover { background: #2e2b20; }
 :where(html[data-theme="dark"]) .google-btn[aria-busy="true"] { color: #c6cbc7; }
-:where(html[data-theme="dark"]) .district-map__stage { background-color: #2b2920; border: 1px solid #57584c; }
 :where(html[data-theme="dark"]) .district-map__tag { background: #192722; }
 :where(html[data-theme="dark"]) .district-map__tag-count { background: #333024; }
 :where(html[data-theme="dark"]) .district-map__status { color: #c6cbc7; }

@@ -15,11 +15,12 @@ import { FiltersBar } from "@/components/Filters";
 import { GeoFallback } from "@/components/GeoFallback";
 import { Disclaimer } from "@/components/JsonLd";
 import { PlaceCard } from "@/components/PlaceCard";
+import { UrgentRecord } from "@/components/UrgentRecord";
 import { GoogleMore } from "@/components/GoogleMore";
 import { CallChain } from "@/components/CallChain";
 import { isSearchablePublicPlace } from "@/lib/data/provenance";
 import { PLACES } from "@/lib/data/places";
-import { EMERGENCY_EMPTY_STATE, getUrgentSearchFilters, hasPhoneConfirmedEmergency } from "@/lib/data/verification";
+import { EMERGENCY_EMPTY_STATE, getUrgentSearchFilters, hasPhoneConfirmedEmergency, isPhoneConfirmedEmergency } from "@/lib/data/verification";
 import { RadiusSelector } from "@/components/RadiusSelector";
 import { SafetyPanel, useSafetyOverlay } from "@/components/SafetyOverlay";
 import { track } from "@/lib/analytics";
@@ -30,6 +31,8 @@ import { supportsPublicRoute } from "@/lib/data/recordEvidence";
 import Link from "next/link";
 import { ALL_ANIMALS, ALL_CATEGORIES, CATEGORY_LABELS, districtLabel, normalizeDistrict } from "@/lib/labels";
 import { getActivePet } from "@/lib/pets/store";
+import { sharedNumbers } from "@/lib/phone";
+import { printedCount } from "@/lib/places/paging";
 import { mergePlaceLayers } from "@/lib/places/publish";
 import { getPlaces, hydratePublishedPlaces } from "@/lib/store";
 import { cityById, KYIV, KYIV_ID, nearestCity, STAGE_NOTES } from "@/lib/cities";
@@ -63,6 +66,19 @@ const QUICK_CATEGORIES: { id: FilterState["category"]; label: string; rare?: tru
   { id: "dog_walking", label: "Вигул", rare: true },
   { id: "pet_friendly_place", label: "Дружні місця", rare: true },
 ];
+
+/**
+ * How many records the list prints at once (1.63). Kyiv alone has over eight
+ * hundred: printed whole, the list was 300 000 px tall on a phone, and nobody
+ * could reach what stands under it.
+ */
+const PAGE_SIZE = 20;
+const URGENT_PAGE_SIZE = 40;
+const plural = new Intl.PluralRules("uk");
+function clinicsLabel(n: number) {
+  const form = plural.select(n);
+  return `${n} ${form === "one" ? "клініка" : form === "few" ? "клініки" : "клінік"}`;
+}
 
 const SORT_KEYS: FilterState["sort"][] = ["distance", "pet_match", "open_now", "emergency", "verified", "recent", "rating"];
 const VALID_RADII: RadiusMeters[] = [1000, 2000, 3000, 5000, 10000];
@@ -192,7 +208,18 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
   }, [query, eligiblePlaces, origin, pet, filters, urgentIntent]);
 
   const emergencyMode = urgentIntent || filters.emergency || filters.category === "emergency_vet";
-  const selected = result.places.find((p) => p.id === selectedId);
+  const selectedIndex = result.places.findIndex((p) => p.id === selectedId);
+  const selected = selectedIndex >= 0 ? result.places[selectedIndex] : undefined;
+  // One page of records, more on request. A new search starts from its first
+  // page; a record opened from a link or on the way back is always printed.
+  const pageSize = emergencyMode ? URGENT_PAGE_SIZE : PAGE_SIZE;
+  const listKey = `${city.id}|${query}|${JSON.stringify(filters)}`;
+  const [printed, setPrinted] = useState({ key: listKey, count: pageSize });
+  const limit = printedCount(printed.key === listKey ? printed.count : pageSize, selectedIndex, pageSize);
+  const listed = result.places.slice(0, limit);
+  const waiting = result.places.length - listed.length;
+  const branches = useMemo(() => sharedNumbers(result.places), [result.places]);
+  const confirmed = emergencyMode ? result.places.filter((p) => isPhoneConfirmedEmergency(p)).length : 0;
   const showingMap = view === "map" && (result.places.length > 0 || safetyOn && safety.enabled);
   const nextRadius = origin ? VALID_RADII.find((r) => r > filters.radius) : undefined;
   const filterCount = Object.keys(DEFAULT_FILTERS).filter((key) =>
@@ -302,17 +329,17 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
               : origin ? geo.status === "manual" ? "Від вибраної точки" : "Від збереженої точки" : `Усі заклади ${city.locative}`}
           </p>
           <button type="button" aria-expanded={chooseOrigin} aria-controls="nearby-location-options"
-            className="min-h-11 text-sm font-semibold text-brand hover:underline" onClick={() => setChooseOrigin(!chooseOrigin)}>
+            className="min-h-11 text-[.95rem] font-semibold underline underline-offset-4" onClick={() => setChooseOrigin(!chooseOrigin)}>
             {chooseOrigin ? "Згорнути" : "Місце пошуку"}
           </button>
         </div>
         {chooseOrigin && <div id="nearby-location-options" className="pb-2">
           <div className="mb-2 flex flex-wrap gap-2">
-            <button type="button" disabled={geo.status === "prompting"} className="btn btn-ghost min-h-11 px-3 py-2 text-sm"
+            <button type="button" disabled={geo.status === "prompting"} className="btn btn-ghost"
               onClick={() => { replaceParams({ area: null }); geo.request(); }}>
               Визначити моє місце
             </button>
-            {origin && <button type="button" className="min-h-11 px-2 text-sm font-semibold text-brand hover:underline"
+            {origin && <button type="button" className="min-h-11 px-2 font-semibold underline underline-offset-4"
               onClick={() => { replaceParams({ area: "city" }); setChooseOrigin(false); }}>Шукати по всьому місту</button>}
           </div>
           {(geo.status === "denied" || geo.status === "unavailable") &&
@@ -340,19 +367,23 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
 
   const urgencyNote = emergencyMode && (
     <div className={styles.urgentNote}>
-      <h2 className="font-semibold">Спочатку зателефонуйте у клініку.</h2>{" "}
-      <p className="mt-1 text-sm leading-5">
-        {urgentIntent && !filters.emergency ? "У списку й звичайні ветклініки: уточніть, чи приймає лікар зараз. " : "Перед виїздом уточніть, чи приймає лікар зараз. "}
-        <a href="/offline" className={styles.offlineLink}>Телефони без мережі</a>
-      </p>
+      {result.places.length > 0 && <h2>Дзвоніть підряд, доки не приймуть.</h2>}
+      {result.places.length > 0 && <p>
+        {confirmed === 0 ? "Невідкладний прийом жодна ще не підтвердила."
+          : confirmed === result.places.length ? "Невідкладний прийом підтвердили дзвінком. Чи вільний лікар зараз, уточніть."
+          : `Невідкладний прийом підтвердили дзвінком ${confirmed} із ${result.places.length}, вони позначені червоним.`}
+      </p>}
       <CallScript pet={pet} compact />
+      <a href="/offline" className={styles.offlineLink}>Телефони без мережі</a>
     </div>
   );
   const cityHref = `/cities?next=${encodeURIComponent(urgentIntent ? "/nearby?intent=urgent" : "/nearby")}`;
   // In an emergency the trigger names only what narrows the list; the city has its own link beside it.
-  const triggerLabel = filters.district !== "all" ? districtLabel(filters.district) : origin ? "Біля вас" : emergencyMode ? "" : "Тварина, район, сортування";
+  const triggerLabel = filters.district !== "all" ? districtLabel(filters.district) : origin ? "Біля вас" : emergencyMode ? clinicsLabel(result.places.length) : "Тварина, район, сортування";
   // Category and text sit in sight; "Ще фільтри" counts only what is behind it.
-  const hiddenCount = emergencyMode ? filterCount : filterCount - Number(filters.category !== DEFAULT_FILTERS.category) - Number(Boolean(query));
+  // "Clinics only" comes with the urgent search itself: it is not a filter someone has set.
+  const hiddenCount = filterCount - Number(filters.category !== DEFAULT_FILTERS.category)
+    - (emergencyMode ? Number(urgentIntent && filters.emergency) : Number(Boolean(query)));
 
   return (
     <div className={styles.directory} data-urgent={emergencyMode || undefined}>
@@ -399,7 +430,7 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
             )}
             <button ref={filterTrigger} type="button" aria-expanded={controlsOpen} aria-controls="atlas-filters"
               className={styles.filterTrigger} onClick={() => setControlsOpen(!controlsOpen)}>
-              <span>{triggerLabel}{origin && ` · ${filters.radius / 1000} км`}</span>
+              <span>{triggerLabel}{origin && `, ${filters.radius / 1000} км`}</span>
               <strong>{controlsOpen ? "Згорнути" : emergencyMode ? "Фільтри" : "Ще фільтри"}{hiddenCount > 0 && ` (${hiddenCount})`}</strong>
             </button>
           </div>
@@ -414,38 +445,37 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
         <div className={styles.resultArea}>
           <div className={styles.resultCount}>
             <p role="status" aria-live="polite" aria-atomic="true" className="font-semibold text-ink">
-              Знайдено: <span className="tabular-nums">{result.places.length}</span>
-              {filters.category !== "all" && ` · ${CATEGORY_LABELS[filters.category]}`}
+              {emergencyMode ? clinicsLabel(result.places.length) : <>Знайдено: <span className="tabular-nums">{result.places.length}</span></>}
             </p>
-            {origin ? <span className="text-xs text-ink/70">Радіус {result.appliedRadius / 1000} км</span> : emergencyMode && <span className="text-xs text-ink/70">{city.name}</span>}
+            {origin && <span className="text-sm text-ink/75">Радіус {result.appliedRadius / 1000} км</span>}
             <SavedPlacesLink />
           </div>
 
           {!isKyiv && cityFeed.state === "loading" && <p role="status" className="mb-3 text-sm text-ink/75">Завантажуємо заклади {city.locative}…</p>}
           {!isKyiv && cityFeed.state === "error" && (
-            <div role="alert" className="mb-3 rounded-2xl border border-brand-100 bg-white px-4 py-3 text-sm leading-6">
-              <p className="font-semibold text-ink">Не вдалося завантажити заклади {city.locative}.</p>
-              <p className="text-ink/75">Схоже, зв’язок перервався. Якщо тварині погано, телефонуйте у найближчу ветклініку, яку знаєте, або спробуйте ще раз.</p>
+            <div role="alert" className="mb-3 border-y border-ink py-3 leading-6">
+              <p className="font-display text-2xl font-bold leading-tight text-ink">Не вдалося завантажити заклади {city.locative}</p>
+              <p className="mt-1">Схоже, зв’язок перервався. Якщо тварині погано, телефонуйте у найближчу ветклініку, яку знаєте, або спробуйте ще раз.</p>
               <div className="mt-1 flex flex-wrap gap-x-5">
-                <button type="button" className="min-h-11 font-semibold text-brand underline underline-offset-4" onClick={() => window.location.reload()}>Спробувати ще раз</button>
+                <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => window.location.reload()}>Спробувати ще раз</button>
                 {/* A plain search in the reader's own maps app: not our data, so not our claim — but a way forward when every minute counts. */}
-                <a className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`ветклініка ${city.name}`)}`} target="_blank" rel="noopener noreferrer">Шукати ветклініки в Картах</a>
+                <a className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`ветклініка ${city.name}`)}`} target="_blank" rel="noopener noreferrer">Шукати ветклініки в Картах</a>
               </div>
             </div>
           )}
           {isKyiv && urgentIntent && <YourClinics places={eligiblePlaces} />}
 
           {result.expandedFrom && (
-            <p className="mb-3 rounded-2xl bg-amber/10 px-4 py-2 text-sm text-amber">
-              Нічого не знайдено в межах {result.expandedFrom / 1000} км. Показуємо
+            <p className="mb-3 leading-6">
+              У межах {result.expandedFrom / 1000} км нічого немає. Показуємо
               найближчі в межах {result.appliedRadius / 1000} км.
             </p>
           )}
 
           {origin && result.places.length > 0 && result.places.length <= 2 && result.appliedRadius < 10000 && (
-            <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-brand-100 bg-white px-4 py-3">
-              <p className="text-sm leading-5 text-ink/75">У цьому радіусі мало закладів.</p>
-              {nextRadius && <button type="button" onClick={() => update({ radius: nextRadius })} className="shrink-0 text-sm font-semibold text-brand hover:underline">Шукати до {nextRadius / 1000} км</button>}
+            <div className="mb-3 flex flex-wrap items-center gap-x-4 leading-6">
+              <p>У цьому радіусі мало закладів.</p>
+              {nextRadius && <button type="button" onClick={() => update({ radius: nextRadius })} className="min-h-11 font-semibold underline underline-offset-4">Шукати до {nextRadius / 1000} км</button>}
             </div>
           )}
 
@@ -477,42 +507,36 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
             <div className={styles.emptyResults}>
               {nextRadius ? (
                 <>
-                  <p className="font-display text-lg font-bold">У межах {filters.radius / 1000} км збігів немає</p>
-                  <p className="mt-1 text-sm">Збільште відстань. Категорія й інші умови залишаться без змін.</p>
+                  <p className={styles.emptyTitle}>У межах {filters.radius / 1000} км збігів немає</p>
+                  <p>Збільште відстань. Категорія й інші умови залишаться без змін.</p>
                   <button type="button" onClick={() => update({ radius: nextRadius })} className="btn btn-brand mt-3">Шукати до {nextRadius / 1000} км</button>
                 </>
               ) : emergencyMode ? (
                 <>
-                  <p className="text-ink/75">{!urgentIntent ? EMERGENCY_EMPTY_STATE : isKyiv
+                  <p>{!urgentIntent ? EMERGENCY_EMPTY_STATE : isKyiv
                     ? `За цими умовами клінік не знайдено. Перегляньте всі ветклініки ${city.locative} та уточніть прийом телефоном.`
                     : `Терміновий прийом ${city.locative} ми ще не перевіряли. Перегляньте всі ветклініки з відкритої мапи й уточніть прийом телефоном.`}</p>
                   <Link href={`${urgentIntent ? "/nearby?intent=urgent&clinics=all&area=city" : "/nearby?category=veterinary_clinic&area=city"}${isKyiv ? "" : `&city=${city.id}`}`} className="btn btn-brand mt-3">Показати всі ветклініки</Link>
                 </>
               ) : filters.category === "shelter" && !allPlaces.some((p) => p.category === "shelter" && isSearchablePublicPlace(p)) ? (
                 <>
-                  <p className="font-display text-lg font-bold text-ink">
-                    Перевірених притулків у базі поки немає
-                  </p>
-                  <p className="mx-auto mt-1 max-w-sm text-sm text-ink/75">
+                  <p className={styles.emptyTitle}>Перевірених притулків у базі поки немає</p>
+                  <p>
                     Ми додаємо притулок лише після перевірки контактів, тому не показуємо
                     непідтверджені адреси. Ось що можна зробити зараз:
                   </p>
-                  <div className="mt-4 flex flex-wrap justify-center gap-2">
-                    <Link href="/care/adoption" className="btn btn-brand py-2 text-sm">Притулки: як взяти тварину</Link>
-                    <Link href="/lost-found" className="btn btn-ghost py-2 text-sm">Знайшли тварину?</Link>
-                    <Link href="/add-place" className="btn btn-ghost py-2 text-sm">Додати притулок</Link>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Link href="/care/adoption" className="btn btn-brand">Притулки: як взяти тварину</Link>
+                    <Link href="/lost-found" className="btn btn-ghost">Знайшли тварину?</Link>
+                    <Link href="/add-place" className="btn btn-ghost">Додати притулок</Link>
                   </div>
                 </>
               ) : (
                 <>
-                  <p className="font-display font-bold text-ink">
-                    За цими фільтрами нічого не знайдено
-                  </p>
-                  <p className="mx-auto mt-1 max-w-sm text-sm text-ink/75">
-                    Спробуйте іншу назву, вулицю або категорію.
-                  </p>
-                  <div className="mt-4 flex flex-wrap justify-center gap-2">
-                    <button type="button" className="btn btn-brand py-2 text-sm" onClick={() => {
+                  <p className={styles.emptyTitle}>За цими фільтрами нічого не знайдено</p>
+                  <p>Спробуйте іншу назву, вулицю або категорію.</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button type="button" className="btn btn-brand" onClick={() => {
                       if (origin) replaceParams({ area: "city", place: null });
                       else if (query) replaceParams({ q: null, place: null });
                       else if (filters.district !== "all") update({ district: "all" });
@@ -526,27 +550,41 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
             <>
             {emergencyMode && <CallChain places={result.places} />}
             <ul className={styles.records}>
-              {result.places.map((p) => (
+              {listed.map((p) => (
                 <li key={p.id} id={`record-${p.id}`} tabIndex={-1} className={styles.recordAnchor}
                   data-selected={p.id === selectedId || undefined} onClickCapture={(e) => markBeforeDetail(p.id, e.target)}>
-                  <PlaceCard
-                    place={p}
-                    publicSlug={profileSlugs.get(p.id) ?? null}
-                    origin={liveOrigin}
-                    emergencyMode={emergencyMode}
-                    petAnimal={pet?.animalType}
-                    activePetId={pet?.id}
-                    activePet={pet}
-                    alert={alertNow}
-                  />
-                  {supportsPublicRoute(p) && availabilityDuringAlert(p, alertNow) !== "closed" && <button type="button" className={styles.locateRecord}
-                    aria-label={`На карті: ${p.name}`} onClick={() => selectOnMap(p.id)}>
-                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2"/><path d="M10 1v4m0 10v4M1 10h4m10 0h4"/></svg>
-                    На карті
-                  </button>}
+                  {emergencyMode && p.phone ? (
+                    <UrgentRecord
+                      place={{ ...p, phone: p.phone }}
+                      publicSlug={profileSlugs.get(p.id) ?? null}
+                      origin={liveOrigin}
+                      alert={alertNow}
+                      activePet={pet}
+                      branches={branches.get(p.phone)}
+                      onLocate={() => selectOnMap(p.id)}
+                    />
+                  ) : (
+                    <PlaceCard
+                      place={p}
+                      publicSlug={profileSlugs.get(p.id) ?? null}
+                      origin={liveOrigin}
+                      emergencyMode={emergencyMode}
+                      petAnimal={pet?.animalType}
+                      activePetId={pet?.id}
+                      activePet={pet}
+                      alert={alertNow}
+                      onLocate={() => selectOnMap(p.id)}
+                    />
+                  )}
                 </li>
               ))}
             </ul>
+            {waiting > 0 && (
+              <div className={styles.nextPage}>
+                <button type="button" onClick={() => setPrinted({ key: listKey, count: limit + pageSize })}>Показати ще {Math.min(pageSize, waiting)}</button>
+                <p role="status">Показано {listed.length} із {result.places.length}</p>
+              </div>
+            )}
             </>
           )}
 

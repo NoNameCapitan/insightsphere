@@ -118,7 +118,7 @@ export function GoogleMore({ enabled, category, query, center, radiusKm, cityNam
             <li key={place.placeId} className={styles.googleRow}>
               <p className={styles.googleText}>
                 <strong>{place.name}</strong>
-                <span>{place.address && <>{place.address} · </>}<span className="tabular-nums">{formatDistance(place.km)}</span></span>
+                <span>{place.address && <>{place.address}, </>}<span className="tabular-nums">{formatDistance(place.km)}</span></span>
               </p>
               <span className={styles.googleActions}>
                 {place.phone && <a href={telHref(place.phone)}>Подзвонити<span className="sr-only"> у «{place.name}»</span></a>}

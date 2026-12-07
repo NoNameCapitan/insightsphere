@@ -37,7 +37,7 @@ export function SocialImpact({ className = "", compact = false }: { className?: 
           </div>
         </div>
         {!compact && (
-          <ul className="space-y-1.5 border-t border-brand-100/70 px-5 py-4 text-xs text-ink/60">
+          <ul className="space-y-1.5 border-t border-brand-100/70 px-5 py-4 text-xs text-ink/75">
             <li>
               • Для інвестиційних або грантових коштів соціальний внесок визначається
               окремо відповідно до юридичних та фінансових умов.

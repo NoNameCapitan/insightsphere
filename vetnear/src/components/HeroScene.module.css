@@ -1,81 +1,21 @@
-/* The home engraving in depth. Coordinates are those of the 1100×880 plate.
-   The stage reproduces object-fit: cover with the same focal point as the
-   picture, so the living plate (canvas) lies exactly over the engraving. */
+/* The home engraving. The block is 1100 × 880 (5 : 4): the stage keeps that
+   shape and the cover decides how much of it shows (the faces always do).
+   The still print is the first paint; the living plate lies exactly over it. */
+.stage { position: absolute; inset: 0 0 auto; width: 100%; aspect-ratio: 5 / 4; }
+/* The paper's grain is a hair lighter on the block than on the field beside it:
+   in the open sky the left edge melts into the field. The bank stays sharp. */
 .stage {
-  --px: 0.5;
-  --py: 0.44;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
+  mask:
+    linear-gradient(to right, transparent, #000 7%) top / 100% 53.2% no-repeat,
+    linear-gradient(#000, #000) bottom / 100% 47% no-repeat;
 }
-@supports (width: 1cqw) {
-  .stage {
-    --sw: max(100cqw, 125cqh);
-    inset: auto;
-    width: var(--sw);
-    height: calc(var(--sw) * 0.8);
-    left: calc((100cqw - var(--sw)) * var(--px));
-    top: calc((100cqh - var(--sw) * 0.8) * var(--py));
-  }
-}
-@media (max-width: 699px) {
-  .stage { --py: 0.33; }
-}
-
-.base { position: absolute; inset: 0; }
-.stage img, .plate {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
+.stage img, .plate { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* Two inkings of one block; only the one in use is drawn (and downloaded). */
+.night { display: none; }
+:global(html[data-theme="dark"]) .day { display: none; }
+:global(html[data-theme="dark"]) .night { display: block; }
 /* The plate takes over only once it has drawn the engraving itself. */
 .plate { visibility: hidden; }
 .stage[data-live="true"] .plate { visibility: visible; }
-.glow, .motes { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
-.stage[data-live="true"] .glow, .stage[data-live="true"] .motes { opacity: 1; transition: opacity 1600ms cubic-bezier(0.22, 1, 0.36, 1); }
-
-.glow {
-  background: radial-gradient(circle at 84% 12%, rgb(255 246 205 / 0.7), transparent 42%);
-  mix-blend-mode: soft-light;
-}
-.motes i {
-  position: absolute;
-  width: 0.45%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgb(255 248 222 / 0.85);
-  box-shadow: 0 0 6px rgb(255 240 190 / 0.8);
-  opacity: 0;
-}
-.motes i:nth-child(1) { left: 58%; top: 18%; animation-duration: 15s; }
-.motes i:nth-child(2) { left: 72%; top: 9%; animation-duration: 19s; animation-delay: -4s; }
-.motes i:nth-child(3) { left: 90%; top: 30%; animation-duration: 14s; animation-delay: -8s; }
-.motes i:nth-child(4) { left: 64%; top: 38%; animation-duration: 21s; animation-delay: -2s; }
-.motes i:nth-child(5) { left: 82%; top: 22%; animation-duration: 17s; animation-delay: -11s; }
-.motes i:nth-child(6) { left: 30%; top: 30%; animation-duration: 18s; animation-delay: -6s; }
-.motes i:nth-child(7) { left: 12%; top: 46%; animation-duration: 16s; animation-delay: -13s; }
-.motes i:nth-child(8) { left: 95%; top: 12%; animation-duration: 20s; animation-delay: -9s; }
-.motes i:nth-child(9) { left: 48%; top: 6%; animation-duration: 22s; animation-delay: -15s; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .glow { animation: glow 8s ease-in-out infinite alternate; }
-  .motes i { animation-name: mote; animation-timing-function: linear; animation-iteration-count: infinite; }
-}
-
-@keyframes glow {
-  from { opacity: 0.45; }
-  to { opacity: 1; }
-}
-@keyframes mote {
-  0% { opacity: 0; transform: translate(0, 0); }
-  15% { opacity: 0.8; }
-  85% { opacity: 0.6; }
-  100% { opacity: 0; transform: translate(-60px, -70px); }
-}
-
-/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
-:global(:where(html[data-theme="dark"])) .motes i { background: #1a2823d9; }
-/* @generated dark-theme:end */
+/* One column: the sky is above, not beside. */
+@media (max-width: 759px) { .stage { mask: none; } }

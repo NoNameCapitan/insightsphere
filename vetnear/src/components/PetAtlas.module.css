@@ -1,12 +1,12 @@
 .album, .formSheet, .recordSheet {
-  width: min(100% - 2rem, 64rem);
+  width: min(100%, 72rem);
   margin-inline: auto;
-  padding-block: clamp(1.75rem, 5vw, 4.75rem);
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 3.5vw, 2.5rem);
   color: var(--atlas-ink);
 }
 .albumHead { display: flex; justify-content: space-between; align-items: end; gap: 1rem; border-bottom: 3px double var(--atlas-ink); padding-bottom: clamp(1.25rem, 3vw, 2rem); }
 .albumHead h1, .emptyText h2, .backup h2, .petCard h2, .recordSheet .recordName, .formSheet .formTitle, .recordSheet h2 {
-  font-family: var(--font-atlas-display); font-weight: 580; color: var(--atlas-ink); letter-spacing: -.05em; line-height: 1.02;
+  font-family: var(--font-atlas-display); font-weight: 750; color: var(--atlas-ink); letter-spacing: -.015em; line-height: 1.02;
 }
 .albumHead h1 { font-size: clamp(3.1rem, 7vw, 5.9rem); }
 .albumHead p, .emptyText p, .backup p, .cardIdentity p { font-size: .94rem; line-height: 1.65; color: #485c50; }
@@ -17,7 +17,7 @@
 .book::before { content: ""; position: absolute; inset: .35rem; left: .5rem; border: 1px solid #536042; pointer-events: none; }
 .book span, .book i { font-family: var(--font-atlas-display); }
 .book span { font-weight: 620; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1; }
-.book i { font-size: .8rem; }
+.book i { font-size: .8rem; font-style: normal; }
 .book img { width: 74%; height: auto; mix-blend-mode: multiply; }
 .emptyText h2 { font-size: clamp(2.1rem, 4.5vw, 3.65rem); max-width: 16ch; }
 .emptyText p { margin-block: 1rem 1.25rem; max-width: 26rem; }
@@ -36,12 +36,12 @@
 .portrait { display: grid; flex: none; place-items: center; width: 4.7rem; aspect-ratio: 1; max-width: 28%; overflow: hidden; border: 1px solid #a6ad97; background: #e8e7d5; }
 .portrait span { font: 500 2.8rem/1 var(--font-atlas-display); color: #435641; }
 .portrait img { height: 100%; width: 100%; object-fit: cover; }
-.cardIdentity .active, .entry > p { font-size: .73rem; font-weight: 700; color: #53644e; }
+.cardIdentity .active, .entry > p { font-size: .86rem; font-weight: 700; color: #53644e; }
 .petCard h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); }
 .entry { margin-block: 1.25rem .25rem; padding-top: .7rem; border-top: 1px solid #c3c8b9; }
 .entry strong { display: block; font-size: .94rem; font-weight: 600; overflow-wrap: anywhere; }
 .cardFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem .75rem; }
-.progress { display: flex; align-items: center; gap: .5rem; font-size: .75rem; color: #4b5e50; }
+.progress { display: flex; align-items: center; gap: .5rem; font-size: .86rem; color: #4b5e50; }
 .progress progress { height: 4px; width: 4rem; background: #d9decc; appearance: none; }
 .progress progress::-webkit-progress-bar { background: #d9decc; }
 .progress progress::-webkit-progress-value { background: #59744f; }

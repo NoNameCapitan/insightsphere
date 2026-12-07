@@ -54,9 +54,9 @@ export default function ForPartnersPage() {
       <section className={styles.partnerHero}>
         <div>
           <p className={styles.kicker}>«Поруч» для партнерів</p>
-          <h1>Станьте помітними саме тоді, коли власнику <em>потрібна допомога</em></h1>
+          <h1>Станьте помітними саме тоді, коли власнику потрібна допомога</h1>
           <p className={styles.lead}>Додайте заклад до перевіреного каталогу Києва. Базовий профіль безкоштовний, а публікація відбувається після модерації.</p>
-          <div className={styles.heroActions}><Link href="/add-place" className={styles.action}>Додати або знайти свій заклад <span aria-hidden="true">→</span></Link><a href="#pricing" className={styles.secondaryAction}>Порівняти плани</a></div>
+          <div className={styles.heroActions}><Link href="/add-place" className={styles.action}>Додати або знайти свій заклад</Link><a href="#pricing" className={styles.secondaryAction}>Порівняти плани</a></div>
           <p className={styles.small}>Без оплати. Якщо філія вже є в каталозі, повторно вводити адресу не потрібно.</p>
         </div>
         <div className={styles.clinicPrint} aria-hidden="true">

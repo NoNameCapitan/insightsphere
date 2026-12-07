@@ -13,13 +13,13 @@ const config: Config = {
         ink: v("ink"),
         canvas: v("canvas"),
         surface: v("surface"),
-        // Apricot — the single warm accent. Emotion only, never for urgent actions.
+        // Ochre tints — the one warm accent, never for urgent actions ("peach" is the historical name).
         peach: { DEFAULT: v("peach"), 50: v("peach-50"), 100: v("peach-100"), 200: v("peach-200"), 700: v("peach-700") },
         brand: {
           DEFAULT: v("brand"), 50: v("brand-50"), 100: v("brand-100"), 200: v("brand-200"), 300: v("brand-300"),
           400: v("brand-400"), 500: v("brand"), 600: v("brand-600"), 700: v("brand-700"), 800: v("brand-800"), 900: v("brand-900"),
         },
-        // Warm coral red — reserved strictly for emergency.
+        // Brick red — reserved strictly for urgent help.
         emergency: { DEFAULT: v("emergency"), 50: v("emergency-50"), 100: v("emergency-100"), 600: v("emergency-600"), 700: v("emergency-700") },
         amber: { DEFAULT: v("amber") },
       },
@@ -28,14 +28,19 @@ const config: Config = {
         display: ["var(--font-atlas-display)"],
         sans: ["'Manrope Variable'", "'Manrope Fallback'", "system-ui", "-apple-system", "'Segoe UI'", "sans-serif"],
       },
+      // The smallest text is still read at arm's length, at night, one-handed.
+      fontSize: { xs: ["0.84rem", { lineHeight: "1.25rem" }], sm: ["0.92rem", { lineHeight: "1.4rem" }] },
+      // 1.63 — a sheet of paper has corners. Controls and panels share a cut
+      // corner; only filter chips and round buttons stay round (rounded-full).
       borderRadius: {
-        xl: "0.875rem",
-        "2xl": "1.25rem",
-        "3xl": "1.5rem",
+        xl: "4px",
+        "2xl": "4px",
+        "3xl": "6px",
       },
+      // Ink lies flat. Only what floats over the page (a menu, a map card) casts a shadow.
       boxShadow: {
-        card: "0 1px 2px rgba(11,80,72,0.04), 0 14px 30px -22px rgba(11,80,72,0.22)",
-        pop: "0 26px 58px -32px rgba(11,80,72,0.32)",
+        card: "none",
+        pop: "0 18px 40px -22px rgb(20 47 40 / 0.45)",
       },
       keyframes: {
         ping2: {

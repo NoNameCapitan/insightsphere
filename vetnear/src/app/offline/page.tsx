@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CallTicket } from "@/components/CallTicket";
 import { OfflineYourPlaces } from "@/components/OfflineYourPlaces";
 import styles from "@/components/Offline.module.css";
 import { PLACES } from "@/lib/data/places";
@@ -36,8 +37,7 @@ export default function OfflinePage() {
   return (
     <div className={styles.wrap}>
       <header className={styles.intro}>
-        <p className={styles.kicker}>Довідка атласу · працює без мережі</p>
-        <h1>Телефони <em>під рукою</em></h1>
+        <h1>Телефони без мережі</h1>
         <p>Тут можна знайти номер без геолокації та акаунта. Без інтернету довідник відкриється, якщо пристрій уже зберіг його; для дзвінка потрібен телефонний зв’язок.</p>
         <p className={styles.callFirst}><strong>Спочатку зателефонуйте.</strong> Графік у довіднику не гарантує, що лікар приймає зараз. Під час тривоги комунальні клініки можуть не приймати.</p>
       </header>
@@ -47,7 +47,7 @@ export default function OfflinePage() {
       <section className={styles.directory} aria-labelledby="offline-clinics">
         <div className={styles.sectionHead}>
           <h2 id="offline-clinics">Ветклініки Києва за районами</h2>
-          <p>{clinicsLabel(total)} з телефоном{AS_OF ? ` · найсвіжіша перевірка — ${formatDate(AS_OF)}` : ""}</p>
+          <p>{clinicsLabel(total)} з телефоном.{AS_OF ? ` Найсвіжіша перевірка: ${formatDate(AS_OF)}` : ""}</p>
         </div>
         <details className="my-2 text-sm"><summary className="cursor-pointer py-3 font-semibold">Перейти до свого району</summary>
           <ul className="flex flex-wrap gap-x-4">{GROUPS.map((g, i) => <li key={g.district}><a href={`#district-${i}`} className="inline-flex min-h-11 items-center underline">{g.district}</a></li>)}</ul>
@@ -58,16 +58,12 @@ export default function OfflinePage() {
             <ul>
               {group.clinics.map((clinic) => (
                 <li key={clinic.id} className={styles.entry}>
+                  <CallTicket place={clinic} />
                   <div>
-                    <p className={styles.name}>{clinic.name}</p>
-                    {clinic.address && <p className={styles.address}>{clinic.address}</p>}
-                    <p className={styles.address}>{clinic.lastVerifiedAt ? "Остання перевірка: " + formatDate(clinic.lastVerifiedAt) : "Дата перевірки невідома"}</p>
-                    {clinic.underReview && <p className={styles.reviewMark}>Дані ще на перевірці — уточніть адресу телефоном</p>}
+                    {clinic.address && <p className={styles.where}>{clinic.address}</p>}
+                    <p className={styles.proof}>{clinic.lastVerifiedAt ? "Остання перевірка: " + formatDate(clinic.lastVerifiedAt) : "Дата перевірки невідома"}</p>
+                    {clinic.underReview && <p className={styles.reviewMark}>Дані ще на перевірці, уточніть адресу телефоном</p>}
                   </div>
-                  <a href={`tel:${clinic.phone}`} className={styles.call} aria-label={`Зателефонувати у ${clinic.name}: ${clinic.phone}`}>
-                    <span>Зателефонувати</span>
-                    <span className={styles.number}>{clinic.phone}</span>
-                  </a>
                 </li>
               ))}
             </ul>
@@ -78,7 +74,7 @@ export default function OfflinePage() {
       <AtlasPlate name="offline" small caption="Ця сторінка зберігається на пристрої: номери відкриються навіть під час відключення світла, якщо ви вже заходили сюди з мережею." />
 
       <p className={styles.footnote}>
-        Коли мережа повернеться — <Link href="/nearby?intent=urgent">відкрийте термінову допомогу</Link>: там карта, відстань і актуальний статус тривоги.
+        Коли мережа повернеться, <Link href="/nearby?intent=urgent">відкрийте термінову допомогу</Link>: там карта, відстань і актуальний статус тривоги.
       </p>
     </div>
   );

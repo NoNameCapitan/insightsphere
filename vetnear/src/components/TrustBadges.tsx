@@ -11,7 +11,7 @@ const TONE: Record<TrustBadge, string> = {
   open_now: "border-brand-200 bg-brand-50 text-brand-700",
   emergency: "border-emergency/20 bg-emergency-50 text-emergency-700",
   data_outdated: "border-amber/30 bg-amber/10 text-amber",
-  free: "border-ink/10 bg-ink/5 text-ink/60",
+  free: "border-ink/10 bg-ink/5 text-ink/75",
 };
 
 const ICON: Record<TrustBadge, string> = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { placeVerdict } from "@/lib/places/verdict";
+import { placeVerdict, URGENT_UNCONFIRMED, URGENT_UNCONFIRMED_BRIEF } from "@/lib/places/verdict";
 import type { AlertAvailability } from "@/lib/safety/placeAvailability";
 import type { Place } from "@/lib/types";
 
@@ -26,11 +26,14 @@ function subscribe(notify: () => void) {
     }
   };
 }
-export function PlaceVerdict({ place, availability = "normal", urgent = false }: {
+export function PlaceVerdict({ place, availability = "normal", urgent = false, brief = false }: {
   place: Place; availability?: AlertAvailability; urgent?: boolean;
+  /** On the call sheet, where the full sentence already stands above the list. */
+  brief?: boolean;
 }) {
   const minute = useSyncExternalStore<number | null>(subscribe, tick, initial);
+  const verdict = placeVerdict(place, availability, urgent, minute === null ? null : new Date(minute * 60_000));
   return <span className={availability === "closed" ? "text-sm font-bold text-emergency" : "text-sm font-semibold text-ink"}>
-    {placeVerdict(place, availability, urgent, minute === null ? null : new Date(minute * 60_000))}
+    {brief && verdict === URGENT_UNCONFIRMED ? URGENT_UNCONFIRMED_BRIEF : verdict}
   </span>;
 }

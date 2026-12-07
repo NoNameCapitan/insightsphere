@@ -9,16 +9,16 @@
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; }
 .stageLine {
   margin-top: .35rem;
-  font-size: .88rem;
+  font-size: 1rem;
   line-height: 1.4;
-  color: color-mix(in srgb, var(--ua-ink) 76%, transparent);
+  color: color-mix(in srgb, var(--ua-ink) 80%, transparent);
   text-wrap: pretty;
 }
 .title {
   font-family: var(--font-atlas-display, Georgia, serif);
-  font-size: clamp(1.9rem, 4.4vw, 3rem);
-  font-weight: 640;
-  letter-spacing: -.045em;
+  font-size: clamp(2.1rem, 3.7vw, 3.3rem);
+  font-weight: 780;
+  letter-spacing: -.015em;
   line-height: 1.02;
   color: var(--ua-ink);
 }
@@ -28,17 +28,14 @@
   gap: .5rem;
   min-height: 48px;
   padding: 0 1.1rem;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--ua-ink);
-  color: var(--ua-paper);
-  font-weight: 700;
-  font-size: .92rem;
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--ua-ink) 40%, transparent), 0 8px 22px -12px color-mix(in srgb, var(--ua-ink) 70%, transparent);
-  transition: transform .18s ease, box-shadow .18s ease;
+  color: var(--atlas-on-ink);
+  font-weight: 750;
+  font-size: 1rem;
 }
 .locate svg { width: 20px; height: 20px; }
-.locate:hover { transform: translateY(-1px); }
-.locate:active { transform: translateY(1px) scale(.98); }
+@media (hover: hover) and (pointer: fine) { .locate:hover:not(:disabled) { background: var(--atlas-ink-hover); } }
 .locate:disabled { opacity: .7; cursor: progress; }
 .geoNote { font-size: .88rem; line-height: 1.45; color: color-mix(in srgb, var(--ua-ink) 82%, transparent); }
 
@@ -50,9 +47,7 @@
      for: the choice under the map must stay in reach without scrolling. */
   max-height: max(280px, calc(100svh - 200px));
   overflow: hidden;
-  border-radius: 18px;
   background: color-mix(in srgb, var(--ua-paper) 94%, var(--ua-ink));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ua-ink) 18%, transparent), 0 24px 40px -32px color-mix(in srgb, var(--ua-ink) 80%, transparent);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -119,7 +114,7 @@
   white-space: nowrap;
   font-family: var(--font-atlas-display, Georgia, serif);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 750;
   line-height: 20px;
   padding: 0 .3rem;
   border-radius: 6px;
@@ -176,7 +171,7 @@
 .controls button {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--ua-paper) 92%, transparent);
   border: 1px solid color-mix(in srgb, var(--ua-ink) 45%, transparent);
   color: var(--ua-ink);
@@ -185,7 +180,7 @@
   line-height: 1;
   backdrop-filter: blur(4px);
 }
-.controls button:hover { background: var(--ua-ink); color: var(--ua-paper); }
+@media (hover: hover) and (pointer: fine) { .controls button:hover { background: var(--ua-ink); color: var(--ua-paper); } }
 .hint, .legend {
   position: absolute;
   left: .75rem;
@@ -193,8 +188,8 @@
   font-size: .78rem;
   color: color-mix(in srgb, var(--ua-ink) 75%, transparent);
 }
-.hint { top: .7rem; padding: .25rem .6rem; border-radius: 999px; background: color-mix(in srgb, var(--ua-paper) 85%, transparent); font-weight: 600; }
-.legend { bottom: .55rem; left: auto; right: .75rem; font-style: italic; font-size: .7rem; }
+.hint { top: .7rem; font-size: .86rem; font-weight: 600; }
+.legend { bottom: .55rem; left: auto; right: .75rem; font-size: .7rem; }
 
 .choice {
   display: flex;
@@ -202,25 +197,21 @@
   justify-content: space-between;
   gap: .7rem 1.2rem;
   flex-wrap: wrap;
-  min-height: 64px;
-  padding: .75rem 1rem;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--ua-ink) 25%, transparent);
-  background: color-mix(in srgb, var(--ua-paper) 90%, var(--ua-ochre));
+  min-height: 44px;
 }
-.choiceStage { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--ua-ink) 70%, transparent); }
-.choiceName { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.6rem; font-weight: 680; letter-spacing: -.03em; color: var(--ua-ink); line-height: 1.1; }
-.choiceNote { font-size: .86rem; line-height: 1.45; color: color-mix(in srgb, var(--ua-ink) 80%, transparent); max-width: 52ch; }
+.choiceStage { font-size: .86rem; font-weight: 700; color: color-mix(in srgb, var(--ua-ink) 70%, transparent); }
+.choiceName { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.6rem; font-weight: 750; letter-spacing: -.01em; color: var(--ua-ink); line-height: 1.1; }
+.choiceNote { font-size: .95rem; line-height: 1.45; color: color-mix(in srgb, var(--ua-ink) 80%, transparent); max-width: 52ch; }
 .go {
   min-height: 52px;
   padding: 0 1.3rem;
-  border-radius: 14px;
+  border-radius: 4px;
   background: var(--ua-ink);
   color: var(--ua-paper);
   font-weight: 700;
   font-size: 1rem;
 }
-.go:hover { filter: brightness(1.15); }
+@media (hover: hover) and (pointer: fine) { .go:hover { background: var(--atlas-ink-hover); } }
 /* 1.61: the city can also be opened on the place map. */
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .onMap {
@@ -228,7 +219,7 @@
   align-items: center;
   min-height: 52px;
   padding: 0 1.15rem;
-  border-radius: 14px;
+  border-radius: 4px;
   border: 1.5px solid var(--ua-ink);
   color: var(--ua-ink);
   font-weight: 700;
@@ -254,18 +245,20 @@
     left: 1rem;
     bottom: 1rem;
     max-width: min(600px, calc(100% - 2rem));
-    background: color-mix(in srgb, var(--ua-paper) 94%, var(--ua-ochre));
-    box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--ua-ink) 80%, transparent);
-    backdrop-filter: blur(6px);
+    padding: .9rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--ua-ink) 30%, transparent);
+    border-radius: 4px;
+    background: var(--ua-paper);
+    box-shadow: 0 18px 40px -24px rgb(8 18 15 / .8);
     animation: ua-card .32s cubic-bezier(.2, .8, .2, 1);
   }
 }
 @keyframes ua-card { from { opacity: 0; transform: translateY(8px); } }
 .inline { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
 
-.list summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--ua-ink); }
+.list summary { min-height: 44px; display: inline-flex; align-items: center; gap: .6rem; cursor: pointer; font-weight: 700; color: var(--ua-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .24em; }
 .list nav { display: grid; gap: .9rem; padding-top: .3rem; }
-.groupTitle { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--ua-ink) 70%, transparent); margin-bottom: .35rem; }
+.groupTitle { margin-bottom: .4rem; font-weight: 700; color: var(--ua-ink); }
 .group ul { display: flex; flex-wrap: wrap; gap: .4rem; }
 .group a {
   display: inline-flex;
@@ -278,11 +271,12 @@
   font-size: .9rem;
   font-weight: 600;
 }
-.group a:hover, .group a[data-mine] { background: var(--ua-ink); color: var(--ua-paper); }
+.group a[data-mine] { background: var(--ua-ink); color: var(--ua-paper); }
+@media (hover: hover) and (pointer: fine) { .group a:hover { border-color: var(--ua-ink); } }
 
 @media (prefers-reduced-motion: reduce) {
   .pin[data-focus] .dot::after { animation: none; opacity: .6; }
-  .canvas, .print, .label, .dot, .locate { transition: none; }
+  .canvas, .print, .label, .dot { transition: none; }
   .choice[data-float] { animation: none; }
 }
 

@@ -8,13 +8,12 @@
 .back { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; font-weight: 700; }
 .kicker {
   display: flex; align-items: center; gap: .6rem; margin-top: .4rem;
-  font-size: .68rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: #3d5146;
+  font-size: .86rem; font-weight: 700; color: #3d5146;
 }
-.kicker::before { content: ""; width: 1.4rem; border-top: 3px double #6f7d6c; }
 .intro { padding-bottom: 1.3rem; border-bottom: 1px solid var(--atlas-ink); }
 .intro h1 {
   margin-top: .8rem; font-family: var(--font-atlas-display); font-size: clamp(2.2rem, 5.6vw, 3.7rem);
-  font-weight: 620; line-height: .98; letter-spacing: -.05em;
+  font-weight: 750; line-height: .98; letter-spacing: -.015em;
 }
 .intro h1 em { font-weight: 480; }
 .intro > p:last-child { margin-top: .9rem; max-width: 40rem; color: #47584c; line-height: 1.55; }
@@ -29,9 +28,9 @@
 .mode + .mode { border-left: 1px solid var(--atlas-ink); }
 .mode[aria-pressed="true"] { background: var(--atlas-ink); color: var(--atlas-on-ink); }
 .group { display: grid; gap: .65rem; padding: 1rem; border: 1px solid #a9b0a0; background: #fffaf0; }
-.group legend { padding-inline: .35rem; font-family: var(--font-atlas-display); font-size: 1.15rem; font-weight: 620; letter-spacing: -.02em; }
+.group legend { padding-inline: .35rem; font-family: var(--font-atlas-display); font-size: 1.15rem; font-weight: 750; letter-spacing: -.005em; }
 .label { display: grid; gap: .3rem; font-size: .84rem; font-weight: 700; color: #33463b; }
-.hint { font-size: .78rem; font-weight: 500; color: #56635a; }
+.hint { font-size: .86rem; font-weight: 500; color: #56635a; }
 .hint a { text-decoration: underline; text-underline-offset: .15em; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .field {
@@ -55,7 +54,7 @@
 .primary, .secondary {
   min-height: 3rem; padding: .55rem .9rem; border: 1px solid var(--atlas-ink); font-size: .92rem; font-weight: 750;
 }
-.primary { background: var(--atlas-ink); color: var(--atlas-on-ink); box-shadow: 2px 2px 0 #c9952c; }
+.primary { background: var(--atlas-ink); color: var(--atlas-on-ink); }
 .secondary { background: #fbf6e8; color: var(--atlas-ink); }
 .primary:disabled, .secondary:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
 .status { grid-column: 1 / -1; font-size: .85rem; color: #47584c; }
@@ -70,7 +69,7 @@
 .sheetHead {
   --dark-keep: 1;
   padding: .45rem .5rem; background: #8a3427; color: #fffdf7;
-  font-family: var(--font-atlas-display); font-size: clamp(1.25rem, 3.2vw, 2rem); font-weight: 650; letter-spacing: -.02em; text-transform: uppercase;
+  font-family: var(--font-atlas-display); font-size: clamp(1.25rem, 3.2vw, 2rem); font-weight: 750; letter-spacing: -.005em; text-transform: uppercase;
 }
 .sheetHead[data-mode="found"] { --dark-keep: 1; background: #285241; }
 .photo {
@@ -83,11 +82,11 @@
 .sheetBody { --dark-keep: 1; display: grid; gap: .55rem; }
 .sheetQr { display: flex; justify-content: center; align-items: center; gap: .6rem; font-size: .85rem; }
 .sheetQr svg { flex: none; width: 22mm; height: 22mm; }
-.sheetName { --dark-keep: 1; font-family: var(--font-atlas-display); font-size: clamp(1.6rem, 4.4vw, 2.6rem); font-weight: 650; line-height: 1; letter-spacing: -.035em; color: #142f28; }
+.sheetName { --dark-keep: 1; font-family: var(--font-atlas-display); font-size: clamp(1.6rem, 4.4vw, 2.6rem); font-weight: 750; line-height: 1; letter-spacing: -.01em; color: #142f28; }
 .sheetSummary { --dark-keep: 1; font-size: clamp(.9rem, 1.9vw, 1.1rem); font-weight: 700; color: #142f28; }
 .sheetWhere, .sheetNote { --dark-keep: 1; font-size: clamp(.78rem, 1.5vw, .92rem); color: #33463b; line-height: 1.4; }
 .sheetCall { --dark-keep: 1; margin-top: .2rem; font-size: clamp(.8rem, 1.5vw, .95rem); font-weight: 700; color: #33463b; }
-.sheetPhone { --dark-keep: 1; font-family: var(--font-atlas-display); font-size: clamp(1.5rem, 4vw, 2.4rem); font-weight: 680; letter-spacing: -.01em; color: #142f28; font-variant-numeric: tabular-nums; }
+.sheetPhone { --dark-keep: 1; font-family: var(--font-atlas-display); font-size: clamp(1.5rem, 4vw, 2.4rem); font-weight: 750; letter-spacing: -.01em; color: #142f28; font-variant-numeric: tabular-nums; }
 .tabs {
   --dark-keep: 1;
   display: grid; grid-template-columns: repeat(8, 1fr); flex: none; margin: auto -8.2% 0; border-top: 1px dashed #142f28; height: clamp(5.5rem, 15vw, 8.5rem);
@@ -104,7 +103,7 @@
 
 /* Post text */
 .post { padding: 1rem; border: 1px solid #a9b0a0; background: #fffaf0; display: grid; gap: .7rem; }
-.post h2 { font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 620; }
+.post h2 { font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 750; }
 .postText { white-space: pre-wrap; font: inherit; font-size: .86rem; line-height: 1.5; color: #33463b; padding: .7rem .8rem; background: #fffdf6; border: 1px solid #c6c2a8; }
 .shareRow { display: flex; flex-wrap: wrap; gap: .5rem; }
 .shareRow a {

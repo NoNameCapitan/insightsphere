@@ -317,7 +317,7 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
           <p className={styles.stageLine}>
             Київ — перевірені заклади. Київщина — обдзвонюємо. Ще {citiesCount(groups.find((g) => g.stage === "next")?.cities.length ?? 0)} — відкриті дані.
           </p>
-          {compact && <Link href="/map" className={styles.mapLink}>Усі заклади на мапі <span aria-hidden="true">→</span></Link>}
+          {compact && <Link href="/map" className={styles.mapLink}>Усі заклади на мапі</Link>}
         </div>
         <button type="button" className={styles.locate} onClick={locate} disabled={geo.state === "asking"}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" /></svg>
@@ -379,7 +379,7 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
             </div>
           )}
           {mode === "relief" && !current && <p className={styles.hint} aria-hidden="true" data-map-overlay>Наблизьте мапу або торкніться міста</p>}
-          <p className={styles.legend} data-map-overlay>Схема рельєфу · межа © OpenStreetMap</p>
+          <p className={styles.legend} data-map-overlay>Схема рельєфу, межа © OpenStreetMap</p>
         </div>
 
         <div className={styles.choice} aria-live="polite" data-float={current || stored ? "" : undefined} data-map-overlay>

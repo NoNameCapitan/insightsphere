@@ -67,7 +67,7 @@ export function AuthForm({ next, initialError }: { next: string; initialError?: 
     return (
       <div role="status">
         <p className={styles.kicker}>Лист надіслано</p>
-        <h1 className={styles.title}>Перевірте <em>пошту</em></h1>
+        <h1 className={styles.title}>Перевірте пошту</h1>
         <p className={styles.lead}>
           Ми надіслали посилання для входу на <strong className="break-words">{sentTo}</strong>.
           Відкрийте лист і натисніть кнопку — ви повернетесь сюди вже в акаунті.
@@ -81,7 +81,7 @@ export function AuthForm({ next, initialError }: { next: string; initialError?: 
   return (
     <div>
       <p className={styles.kicker}>Акаунт «Поруч»</p>
-      <h1 className={styles.title}>Вхід до <em>Поруч</em></h1>
+      <h1 className={styles.title}>Вхід до Поруч</h1>
       <p className={styles.lead}>
         Щоб зберігати картки тварин і бачити їх на будь-якому пристрої. Пошук клінік працює без акаунта.
       </p>

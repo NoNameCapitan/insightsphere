@@ -421,7 +421,7 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
 
       <p className="district-map__status" role="status">
         {shown ? (
-          <><strong>{DISTRICT_LABELS[shown]}</strong><span> · {counts[shown]} {placesWord(counts[shown])}</span></>
+          <><strong>{DISTRICT_LABELS[shown]}</strong><span> {counts[shown]} {placesWord(counts[shown])}</span></>
         ) : (
           <span>{mode === "relief" ? "Поверніть рельєф пальцем або мишею. Торкніться району, щоб побачити заклади." : "Оберіть район на схемі або у списку"}</span>
         )}
@@ -447,7 +447,7 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
           </li>
         ))}
       </ul>
-      <p className="district-map__credit">Схема рельєфу: висоти умовні, не топографія · Межі районів © OpenStreetMap contributors</p>
+      <p className="district-map__credit">Схема рельєфу: висоти умовні, не топографія. Межі районів © OpenStreetMap contributors</p>
     </div>
   );
 }
