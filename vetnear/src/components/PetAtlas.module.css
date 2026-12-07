@@ -31,7 +31,7 @@
 .textLink:hover { text-decoration-color: currentColor; }
 .textLink:focus-within, .formSheet label:has(input[type=file]:focus-visible), .recordSheet label:has(input[type=file]:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; margin-block: 1.5rem .4rem; }
-.petCard { height: 100%; padding: clamp(1rem, 2.5vw, 1.6rem); border: 1px solid var(--atlas-rule); border-inline-start: 5px solid var(--atlas-ink); background: #fbf8ee; }
+.petCard { height: 100%; padding: clamp(1rem, 2.5vw, 1.6rem); border: 1px solid var(--atlas-rule); border-top: 2px solid var(--atlas-ink); background: #fbf8ee; }
 .cardIdentity { display: flex; gap: .95rem; align-items: center; overflow-wrap: anywhere; }
 .portrait { display: grid; flex: none; place-items: center; width: 4.7rem; aspect-ratio: 1; max-width: 28%; overflow: hidden; border: 1px solid #a6ad97; background: #e8e7d5; }
 .portrait span { font: 500 2.8rem/1 var(--font-atlas-display); color: #435641; }
@@ -52,7 +52,7 @@
 .formSheet .formTitle { margin-top: .65rem; border-top: 3px double var(--atlas-ink); padding-top: 1rem; }
 .formSheet :is(input:not([type=file]), select, textarea), .recordSheet :is(input:not([type=file]), select, textarea) { border-radius: 3px; background-color: #fffdf6; border-color: #acb5a5; }
 .formSheet section, .recordSheet section, .recordSheet header { border-radius: 3px; background: #fbf8ee; border-color: #a5af9f; box-shadow: none; }
-.recordSheet header, .formSheet section { border-left: 5px solid var(--atlas-ink); }
+.recordSheet header, .formSheet section { border-top: 2px solid var(--atlas-ink); }
 .formSheet button[aria-pressed], .recordSheet nav button { border-radius: 3px; box-shadow: none; }
 .recordSheet nav button[aria-pressed=true] { background: #e1e6d4; border-color: var(--atlas-ink); }
 .formSheet :global(.btn), .recordSheet :global(.btn) { border-radius: 3px; min-height: 44px; box-shadow: none; }

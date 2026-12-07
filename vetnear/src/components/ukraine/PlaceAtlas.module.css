@@ -110,6 +110,7 @@
 .marker:focus-visible { outline: 3px solid var(--ua-ochre); outline-offset: 2px; }
 .marker[data-selected] { scale: 1.28; z-index: 5000; }
 .markerName {
+  display: none;
   position: absolute;
   bottom: calc(100% + 8px);
   left: 50%;
@@ -216,9 +217,9 @@
   font-weight: 680;
   box-shadow: var(--pa-shadow);
   backdrop-filter: blur(8px);
-  transition: background-color .15s ease, color .15s ease, scale .15s ease;
+  transition: background-color .15s ease, color .15s ease, scale .15s var(--ease-press, cubic-bezier(.3, .7, .4, 1));
 }
-.chips button:active { scale: .96; }
+.chips button:active { scale: .96; transform: none; }
 .chips button small { font-size: .76rem; font-weight: 650; opacity: .68; font-variant-numeric: tabular-nums; }
 .chips button[aria-pressed="true"] { background: var(--ua-ink); color: var(--ua-paper); border-color: var(--ua-ink); }
 
@@ -245,10 +246,10 @@
   line-height: 1;
   box-shadow: var(--pa-shadow);
   backdrop-filter: blur(8px);
-  transition: background-color .15s ease, color .15s ease, scale .15s ease;
+  transition: background-color .15s ease, color .15s ease, scale .15s var(--ease-press, cubic-bezier(.3, .7, .4, 1));
 }
 .controls button svg { width: 21px; height: 21px; }
-.controls button:active { scale: .94; }
+.controls button:active { scale: .94; transform: none; }
 @media (hover: hover) { .controls button:hover { background: var(--ua-ink); color: var(--ua-paper); } }
 .controls button:disabled { opacity: .6; cursor: progress; }
 
@@ -402,7 +403,7 @@
   text-align: left;
   color: var(--ua-ink);
 }
-.groupList button:hover { background: color-mix(in srgb, var(--ua-ink) 6%, transparent); }
+@media (hover: hover) and (pointer: fine) { .groupList button:hover { background: color-mix(in srgb, var(--ua-ink) 6%, transparent); } }
 .groupList strong { display: block; font-weight: 700; }
 .groupList small { display: block; font-size: .8rem; opacity: .75; }
 .groupGlyph {
@@ -416,6 +417,128 @@
 }
 .groupGlyph svg { width: 19px; height: 19px; }
 .groupList button[data-checked] .groupGlyph { background: var(--ua-ink); color: var(--ua-paper); box-shadow: 0 0 0 2px var(--ua-ochre); }
+
+/* 1.62 · A marker says its name: always when chosen, on hover with a mouse, on keyboard focus. */
+.marker[data-selected] .markerName, .marker[data-kind="place"]:focus-visible .markerName { display: block; }
+.marker[data-kind="place"]:focus-visible { z-index: 4999 !important; }
+@media (hover: hover) and (pointer: fine) {
+  .marker[data-kind="place"]:hover { z-index: 4999 !important; }
+  .marker[data-kind="place"]:hover .markerName { display: block; scale: .9; }
+}
+
+/* ── 1.62 · The list on the map ──────────────────────────────────────── */
+.listHead { display: grid; justify-content: stretch; align-items: stretch; gap: .45rem; padding-bottom: .55rem; }
+.listHeadRow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.sheetTitle small {
+  margin-left: .35rem;
+  font-family: system-ui, sans-serif;
+  font-size: .78rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--ua-ink) 70%, transparent);
+}
+.listSearch {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-right: .5rem;
+  padding: 0 .75rem;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--ua-ink) 50%, transparent);
+  background: var(--ua-paper);
+  color: var(--ua-ink);
+}
+.listSearch:focus-within { border-color: var(--ua-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ua-ochre) 70%, transparent); }
+.listSearch svg { flex: none; width: 18px; height: 18px; }
+.listSearch input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+.listSearch input:focus { outline: none; }
+.listSearch input::placeholder { color: color-mix(in srgb, var(--ua-ink) 62%, transparent); opacity: 1; }
+.listNote { margin: .55rem .6rem .05rem; font-size: .76rem; font-weight: 650; color: color-mix(in srgb, var(--ua-ink) 70%, transparent); }
+.rowText { flex: 1; min-width: 0; }
+.rowText strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; }
+.km {
+  flex: none;
+  align-self: center;
+  font-size: .82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--ua-ink) 80%, transparent);
+}
+.listEmpty { padding: .9rem .7rem .4rem; font-size: .9rem; line-height: 1.45; color: var(--ua-ink); }
+.listEmpty button { min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; color: var(--ua-ink); }
+.listFoot {
+  display: grid;
+  margin-top: .5rem;
+  padding: .3rem .6rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--ua-ink) 14%, transparent);
+}
+.listFoot a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--ua-ink);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.listFoot a + a { font-weight: 600; color: color-mix(in srgb, var(--ua-ink) 76%, transparent); }
+
+/* After "Де я?": the nearest record, one tap away. */
+.nearest {
+  display: block;
+  min-height: 44px;
+  padding: .45rem 0 .3rem;
+  text-align: left;
+  font-size: .9rem;
+  line-height: 1.35;
+  color: var(--ua-ink);
+}
+.nearest span { color: color-mix(in srgb, var(--ua-ink) 74%, transparent); }
+.nearest b { font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
+
+/* The whole country: the reader's city and the largest ones, one tap each. */
+.quickCities {
+  display: flex;
+  gap: .35rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin: .25rem -.2rem 0;
+  padding: 2px .2rem 3px;
+  /* More cities past the edge: the row fades out instead of being cut. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+.quickCities::-webkit-scrollbar { display: none; }
+.quickCities button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 .85rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ua-ink) 30%, transparent);
+  background: var(--ua-paper);
+  color: var(--ua-ink);
+  font-size: .86rem;
+  font-weight: 700;
+  transition: background-color .15s ease, color .15s ease, scale .15s var(--ease-press, cubic-bezier(.3, .7, .4, 1));
+}
+.quickCities button:active { scale: .96; transform: none; }
+.quickCities button[data-mine] { border-color: var(--ua-ink); box-shadow: inset 0 0 0 1px var(--ua-ink); }
+.quickCities button[data-all] { background: var(--ua-ink); color: var(--ua-paper); border-color: var(--ua-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .quickCities button:not([data-all]):hover { background: color-mix(in srgb, var(--ua-ink) 8%, var(--ua-paper)); }
+}
 
 @keyframes pa-rise { from { opacity: 0; transform: translateY(10px); } }
 
@@ -445,7 +568,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marker, .chips button, .controls button { transition: none; }
+  .marker, .chips button, .controls button, .quickCities button { transition: none; }
   .bar, .sheet { animation: none; }
 }
 

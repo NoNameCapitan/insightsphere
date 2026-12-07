@@ -42,8 +42,8 @@
 .ticket p { font-size: .85rem; line-height: 1.5; }
 .ticket .field { margin-block: .6rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; }
 
-.note { margin-top: 1rem; padding: .7rem .9rem; border-left: 3px solid #c9952c; background: #f3ebd2; color: #3e4a40; font-size: .85rem; line-height: 1.55; }
-.error { margin-top: 1rem; padding: .7rem .9rem; border-left: 4px solid #954438; background: #f2e4d8; color: #713428; font-size: .86rem; line-height: 1.5; }
+.note { margin-top: 1rem; padding: .7rem .9rem; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); background: #f3ebd2; color: #3e4a40; font-size: .85rem; line-height: 1.55; }
+.error { margin-top: 1rem; padding: .7rem .9rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: #f2e4d8; color: #713428; font-size: .86rem; line-height: 1.5; }
 .empty { margin-top: .9rem; padding: .8rem .9rem; border: 1px dashed #a9b0a0; color: #4f5f53; font-size: .85rem; line-height: 1.5; }
 
 /* The ochre seal on a shared card. */
@@ -68,7 +68,7 @@
 .qr svg { display: block; width: 100%; height: 100%; }
 
 /* Hand-over offer: an ochre-ruled slip, the same weight as an invitation ticket. */
-.offer { margin-top: 1rem; padding: .95rem 1rem; border: 1px solid #8d6d22; border-left: 5px solid #c9952c; background: #f6eed3; }
+.offer { margin-top: 1rem; padding: .95rem 1rem; border: 1px solid #8d6d22; background: #f6eed3; }
 .offerTitle { font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; }
 .offerLine { margin-top: .3rem; font-size: .8rem; font-weight: 700; color: #6b4f12; }
 .consequences { display: grid; gap: .3rem; margin-top: .6rem; padding-left: 1.1rem; list-style: disc; font-size: .85rem; line-height: 1.5; }

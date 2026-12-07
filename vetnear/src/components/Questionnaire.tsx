@@ -127,7 +127,7 @@ export function Questionnaire() {
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-100">
           <div
-            className="h-full bg-brand transition-all"
+            className="h-full bg-brand transition-[width] duration-200 ease-out motion-reduce:transition-none"
             style={{ width: `${((step + 1) / (TOTAL_STEPS + 1)) * 100}%` }}
           />
         </div>

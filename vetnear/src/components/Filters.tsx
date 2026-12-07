@@ -32,6 +32,7 @@ export function FiltersBar({
   onReset,
   showEmergency = false,
   showDistricts = true,
+  showCategory = true,
 }: {
   filters: FilterState;
   onChange: (next: Partial<FilterState>) => void;
@@ -39,6 +40,8 @@ export function FiltersBar({
   showEmergency?: boolean;
   /** Kyiv districts only make sense in Kyiv (1.60). */
   showDistricts?: boolean;
+  /** Off where category chips already sit in sight (1.62), so the choice is made in one place. */
+  showCategory?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const sel =
@@ -46,7 +49,7 @@ export function FiltersBar({
   return (
     <div id="nearby-advanced-filters" className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
-        <select
+        {showCategory && <select
           aria-label="Категорія"
           className={sel}
           value={filters.category}
@@ -56,7 +59,7 @@ export function FiltersBar({
           {ALL_CATEGORIES.filter((c) => c !== "emergency_vet" || showEmergency || filters.category === c).map((c) => (
             <option key={c} value={c}>{filterCategoryLabel(c)}</option>
           ))}
-        </select>
+        </select>}
 
         <select
           aria-label="Тварина"

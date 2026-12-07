@@ -171,6 +171,11 @@ describe("dark palette meets WCAG AA", () => {
     expect(contrast([255, 255, 255], dark("--c-emergency"))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("white on the urgent plate, at rest and on hover (1.62)", () => {
+    expect(contrast([255, 255, 255], dark("--atlas-urgent"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast([255, 255, 255], dark("--atlas-urgent-hover"))).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("raised muted text (ink at 72 %) on canvas and surface", () => {
     const ink = dark("--c-ink");
     expect(contrast(over(ink, 0.72, canvas), canvas)).toBeGreaterThanOrEqual(4.5);
@@ -180,6 +185,10 @@ describe("dark palette meets WCAG AA", () => {
 
 describe("light palette stays AA for muted text", () => {
   const light = tokens(":root");
+  it("white on the urgent plate, at rest and on hover", () => {
+    expect(contrast([255, 255, 255], light("--atlas-urgent"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast([255, 255, 255], light("--atlas-urgent-hover"))).toBeGreaterThanOrEqual(4.5);
+  });
   it("ink at 72 % on canvas", () => {
     const canvas = light("--c-canvas");
     expect(contrast(over(light("--c-ink"), 0.72, canvas), canvas)).toBeGreaterThanOrEqual(4.5);

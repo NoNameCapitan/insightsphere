@@ -93,8 +93,7 @@
 .chain {
   margin: 0.75rem 0 1rem;
   padding: 0.85rem 1rem;
-  border: 1px solid #a9b0a0;
-  border-left: 5px solid #c9952c;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
   background: #fbf6e6;
   color: var(--atlas-ink);
 }
@@ -181,7 +180,7 @@
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .mark { color: #e5dfce; }
 :global(:where(html[data-theme="dark"])) .mark[data-outcome="accepted"] { color: #cbe1d6; }
-:global(:where(html[data-theme="dark"])) .chain { border: 1px solid #485f57; background: #192722; }
+:global(:where(html[data-theme="dark"])) .chain { background: #192722; }
 :global(:where(html[data-theme="dark"])) .chainList li { border-bottom: 1px dashed #4b4e45; }
 :global(:where(html[data-theme="dark"])) .chainList time { color: #c6cbc7; }
 :global(:where(html[data-theme="dark"])) .chainOutcome { color: #c6cbc7; }

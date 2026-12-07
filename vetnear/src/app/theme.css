@@ -39,6 +39,10 @@
   --atlas-on-ink: #fffbed;
   --atlas-ink-hover: #1f4236;
   --atlas-plate: #142f28;
+  /* The filled urgent control. White type on it stays AA in both themes
+     (the --c-emergency-700 channel is a TEXT red at night, not a fill). */
+  --atlas-urgent: #8f2b22;
+  --atlas-urgent-hover: #7c271d;
 }
 
 html[data-theme="dark"] {
@@ -51,6 +55,8 @@ html[data-theme="dark"] {
   --atlas-on-ink: #0e1b17;
   --atlas-ink-hover: #d6ccb1;
   --atlas-plate: #08110e;
+  --atlas-urgent: #b3473a;
+  --atlas-urgent-hover: #c25446;
 
   --c-ink: 236 228 207;
   --c-canvas: 14 27 23;
@@ -86,6 +92,13 @@ html[data-theme-ready] .tabbar {
   transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease;
 }
 
+/* --- Browser surfaces: selection, scrollbars and taps belong to the atlas --- */
+::selection { background: rgb(237 196 105 / 0.45); color: inherit; }
+html { scrollbar-color: color-mix(in srgb, var(--atlas-ink, #142f28) 38%, transparent) var(--atlas-paper, #f6f2e7); }
+/* A tap leaves a faint ochre print instead of the platform's blue box. */
+html { -webkit-tap-highlight-color: rgb(237 196 105 / 0.28); }
+:where(a, button, [role="button"], label, summary, select) { touch-action: manipulation; }
+
 /* --- Header toggle: a small printed seal ------------------------------------ */
 .theme-toggle {
   display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none;
@@ -102,6 +115,8 @@ html[data-theme="dark"] .theme-toggle[data-preference="dark"] { color: var(--atl
 =========================================================================== */
 html[data-theme="dark"] body { background: var(--atlas-paper); color: var(--atlas-ink); }
 html[data-theme="dark"] ::selection { background: rgb(232 191 98 / 0.32); color: inherit; }
+/* Tailwind's emergency-700 is light text red at night; as a fill it takes the urgent plate. */
+html[data-theme="dark"] :is(.bg-emergency-700, .hover\:bg-emergency-700:hover) { background-color: var(--atlas-urgent); }
 html[data-theme="dark"] .site-footer { background-color: var(--atlas-plate); }
 /* The recommended plan keeps its ochre plate at night, so its type stays dark ink. */
 html[data-theme="dark"] [class*="plan"][data-available] { background: #e8cf8a; color: #142f28; }
@@ -126,6 +141,10 @@ html[data-theme="dark"] .district-map__stage:has(canvas) { background-color: var
 @media print {
   html[data-theme="dark"] { color-scheme: light; }
 }
+
+/* The street plan at night: the same tiles, printed in negative on pine. */
+html[data-theme="dark"] .leaflet-tile-pane { filter: invert(.9) hue-rotate(180deg) saturate(.42) brightness(.92) contrast(.92); }
+html[data-theme="dark"] .leaflet-container { background: #14221d; }
 
 /* Brand-coloured text links: the day teal is too dark on night paper. */
 html[data-theme="dark"] :is(.text-brand, .hover\:text-brand:hover) { color: #96dcc4; }

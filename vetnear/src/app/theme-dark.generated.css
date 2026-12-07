@@ -2,6 +2,7 @@
    Do not edit: run `npm run theme:dark`. Hand-written dark rules live in theme.css. */
 
 /* ── from src/app/globals.css ── */
+:where(html[data-theme="dark"]) .leaflet-container { background: #2e2b21; }
 :where(html[data-theme="dark"]) .service-card__icon { background: linear-gradient(155deg, #141f1b 0%, #182521 52%, #1f2d28 100%); }
 :where(html[data-theme="dark"]) .service-card--emergency .service-card__icon { background: linear-gradient(180deg, #16231f 0%, #141f1b 92%); }
 :where(html[data-theme="dark"]) .service-card--clinic { background-image: linear-gradient(180deg, #141f1b 0%, #182521 100%); }

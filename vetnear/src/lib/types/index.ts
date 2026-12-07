@@ -186,39 +186,23 @@ export type VerificationStatus =
  * yet been human-reviewed. Kept separate from Place: these are review inputs,
  * never published as-is.
  */
-export interface GooglePlaceCandidate {
-  id: string;
-  googlePlaceId?: string | null;
-  name: string;
+/**
+ * A Google place to call (1.62). Google's terms let us keep a place ID and
+ * nothing else, so that is all a lead holds: whoever calls looks the place up
+ * live in Google Maps, and only what the place itself confirms on the phone
+ * becomes one of our records. A lead is never public and never a check.
+ */
+export interface GooglePlaceLead {
+  placeId: string;
+  /** Our city id (src/lib/cities). */
+  city: string;
+  /** What we searched for, in our own words (src/lib/google/places.ts). */
   category: PlaceCategory;
-  address: string;
-  district?: KyivDistrict | null;
-  phone?: string | null;
-  website?: string | null;
-  googleMapsUri?: string | null;
-  rating?: number | null;
-  userRatingCount?: number | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  animalTypes: AnimalType[];
-  emergencyAvailable?: boolean;
-  isOpen24_7?: boolean;
-  businessStatus?: string | null;
-  types?: string[];
-  // Review-queue flags (never auto-published).
-  emergencyCandidate?: boolean;
-  open24_7Candidate?: boolean;
-  duplicateCandidate?: boolean;
-  matchedExistingPlaceId?: string | null;
-  qualityScore?: number;
-  // Always external + review-only on import.
-  dataSource: "google_places_external";
-  verificationStatus: "needs_review" | "needs_phone_confirmation";
-  verified: false;
-  status?: "needs_review";
-  lastVerifiedAt?: string | null;
-  sourceLabel?: string;
-  sourceUrl?: string;
+  /** Our record at the same spot, matched in memory during the import. */
+  matchedPlaceId: string | null;
+  /** YYYY-MM-DD: first and latest import that found it. */
+  firstSeen: string;
+  lastSeen: string;
 }
 
 /** Provenance fields mixed into Place / PartnerSubmission. */

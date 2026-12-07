@@ -21,7 +21,7 @@ import { PLACES } from "@/lib/data/places";
 import { buildUkraineRelief, UA_ASPECT, UA_RING, UA_RIVERS, uvOf } from "@/lib/geo/ukraine";
 import type { Place, PlaceCategory } from "@/lib/types";
 import { CityPinLayout, overlayBoxes } from "./cityPins";
-import { chipOf, citiesInView, clusterPoints, isCheckedRecord, MAP_CATEGORIES, markerLabel, plural, toPoints, worldOf, zoomStep, type Cluster } from "./placeLayer";
+import { chipOf, citiesInView, cityList, clusterPoints, formatDistance, isCheckedRecord, MAP_CATEGORIES, markerLabel, nearestPlaces, plural, toPoints, worldOf, zoomStep, type Cluster } from "./placeLayer";
 import { geoOfWorld, subRect, TILE_ATTRIBUTION_URL, TileCache, tilesForView, tileWorldBox } from "./tiles";
 import { groundAt, readPalette, screenOf, uaWorld, UkraineScene, UA_DEPTH, worldPerPixel, type TileDraw, type UaView } from "./ukraineScene";
 import pin from "./UkraineCityMap.module.css";
@@ -63,8 +63,24 @@ const RIVER_PATHS = UA_RIVERS.map((r) => ({
 /** Our checked Kyiv records that the public may see; they have their own pages. */
 const KYIV_CHECKED = PLACES.filter(isSearchablePublicPlace);
 const CHECKED_IDS = new Set(KYIV_CHECKED.map((p) => p.id));
+const KYIV_CHECKED_COUNT = KYIV_CHECKED.filter(isCheckedRecord).length;
+/** What a city row in the list can honestly say about its records. */
+function cityRowNote(city: City): string {
+  if (city.stage === "pilot") return `${KYIV_CHECKED_COUNT} перевірених`;
+  return city.stage === "pilot_region" ? "відкриті дані · обдзвонюємо" : "відкриті дані";
+}
 const SHORT = new Map(MAP_CATEGORIES.map((c) => [c.id, c.short]));
 const shortOf = (c: PlaceCategory) => SHORT.get(chipOf(c)) ?? "Заклад";
+
+/** One tap from the whole country: the reader's own city first, then the largest. */
+const QUICK_CITY_IDS = ["kyiv", "lviv", "kharkiv", "odesa", "dnipro"];
+/** Words for a plain Google Maps search. It is only a link out: no Google data is shown on this map. */
+const MAPS_QUERY: Record<string, string> = {
+  all: "ветклініка", veterinary_clinic: "ветклініка", vet_pharmacy: "ветаптека", grooming: "грумінг для тварин",
+  pet_store: "зоомагазин", pet_boarding: "перетримка тварин", shelter: "притулок для тварин",
+};
+const mapsSearch = (city: City, category: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${MAPS_QUERY[category] ?? MAPS_QUERY.all} ${city.name}`)}`;
 
 /** Records per city before anything loads: open data, plus the checked set in Kyiv. */
 function cityTotal(id: string): number {
@@ -139,6 +155,13 @@ export function PlaceAtlas() {
   const [group, setGroup] = useState<Cluster | null>(null);
   const [turned, setTurned] = useState(false);
   const [geo, setGeo] = useState<{ state: "idle" | "asking" | "done" | "error"; message?: string }>({ state: "idle" });
+  // 1.62: the list on the map, and where the reader is once they share it (it never leaves this page).
+  const [listOpen, setListOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [you, setYou] = useState<{ latitude: number; longitude: number } | null>(null);
+  const listButton = useRef<HTMLButtonElement>(null);
+  const listInput = useRef<HTMLInputElement>(null);
+  const refocusList = useRef(false);
 
   // Which cities' records to load: those whose circle reaches into the view, once the reader is close.
   const loadIds = useMemo(() => {
@@ -148,11 +171,6 @@ export function PlaceAtlas() {
   const open = useOpenPlaces(loadIds);
   const places = useMemo(() => [...(loadIds.includes(KYIV_ID) ? KYIV_CHECKED : []), ...open.places], [loadIds, open.places]);
   const points = useMemo(() => toPoints(places, UA_DEPTH), [places]);
-  const counts = useMemo(() => {
-    const out = new Map<PlaceCategory, number>();
-    for (const p of points) out.set(chipOf(p.place.category), (out.get(chipOf(p.place.category)) ?? 0) + 1);
-    return out;
-  }, [points]);
   const shown = useMemo(() => (category === "all" ? points : points.filter((p) => chipOf(p.place.category) === category)), [points, category]);
   const clusters = useMemo(() => {
     const radius = (step >= 10 ? ADDRESS_PX : CLUSTER_PX) * worldPerPixel({ zoom: 2 ** step, ...size });
@@ -165,13 +183,37 @@ export function PlaceAtlas() {
   // The city in view: the open card's own, else the one under the middle of the map.
   const here = selected ? cityById(cityIdOf(selected)) ?? null : center && band !== "country" ? nearestCity(center, 25)?.city ?? null : null;
   // Counted from the city's own file, as on its pin; a record near two towns counts in both.
-  const hereList = useMemo(() => {
-    if (!here) return [];
-    const all = [...(here.id === KYIV_ID ? KYIV_CHECKED : []), ...(open.byCity[here.id] ?? [])];
-    return category === "all" ? all : all.filter((p) => chipOf(p.category) === category);
-  }, [here, open.byCity, category]);
+  const hereAll = useMemo(() => (here ? [...(here.id === KYIV_ID ? KYIV_CHECKED : []), ...(open.byCity[here.id] ?? [])] : []), [here, open.byCity]);
+  const hereList = useMemo(() => (category === "all" ? hereAll : hereAll.filter((p) => chipOf(p.category) === category)), [hereAll, category]);
   const hereCount = hereList.length;
   const hereChecked = useMemo(() => hereList.filter(isCheckedRecord).length, [hereList]);
+  // The chips count what the bar, the list and the search page count: the city in view
+  // (1.62; they used to count every town loaded around it, so the numbers disagreed).
+  const counts = useMemo(() => {
+    const out = new Map<PlaceCategory, number>();
+    for (const p of here ? hereAll : points.map((pt) => pt.place)) out.set(chipOf(p.category), (out.get(chipOf(p.category)) ?? 0) + 1);
+    return out;
+  }, [here, hereAll, points]);
+  const countAll = here ? hereAll.length : points.length;
+
+  // The list on the map: the city's records nearest the reader (or the middle of the map), or the cities.
+  const listMode: "places" | "cities" = band === "streets" && here ? "places" : "cities";
+  const fromLat = you?.latitude ?? center?.latitude ?? here?.center.latitude ?? KYIV.center.latitude;
+  const fromLng = you?.longitude ?? center?.longitude ?? here?.center.longitude ?? KYIV.center.longitude;
+  const nearby = useMemo(
+    () => (listOpen && listMode === "places" ? nearestPlaces(hereList, { latitude: fromLat, longitude: fromLng }, query, 60) : null),
+    [listOpen, listMode, hereList, fromLat, fromLng, query],
+  );
+  const cityRows = useMemo(() => (listOpen && listMode === "cities" ? cityList(query, you) : []), [listOpen, listMode, query, you]);
+  // After "Де я?": the record nearest the reader in the city in view, one tap away.
+  const nearestToYou = useMemo(
+    () => (you && band === "streets" && hereList.length ? nearestPlaces(hereList, you, "", 1).items[0] ?? null : null),
+    [you, band, hereList],
+  );
+  const quickCities = useMemo(
+    () => [...new Set([...(stored ? [stored.id] : []), ...QUICK_CITY_IDS])].slice(0, 5).map((id) => cityById(id)).filter((c): c is City => !!c),
+    [stored],
+  );
 
   // ── Camera ────────────────────────────────────────────────────────────
   const scale = useCallback(() => {
@@ -296,6 +338,7 @@ export function PlaceAtlas() {
       const found = nearestCity(point, 90);
       const { x, z } = worldOf(point.latitude, point.longitude, UA_DEPTH);
       if (Math.abs(x) > 1 || Math.abs(z) > UA_DEPTH) { setGeo({ state: "done", message: "Ви поза мапою України. Оберіть місто зі списку." }); return; }
+      setYou(point);
       flyTo({ fx: x, fz: z, zoom: 170 });
       setGeo({ state: "done", message: found ? `Поруч: ${found.city.name}. Місце лишається на цьому пристрої.` : "Поруч із вами поки немає міста з нашого списку." });
     }, (error) => {
@@ -600,18 +643,33 @@ export function PlaceAtlas() {
   };
 
   useEffect(() => {
-    if (!selected && !group) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setSelected(null); setGroup(null); } };
+    if (!selected && !group && !listOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (selected || group) { setSelected(null); setGroup(null); return; }
+      // Escape in a filled search field first empties it (the browser does that); the next one closes the list.
+      if (e.target === listInput.current && listInput.current?.value) return;
+      refocusList.current = true;
+      setListOpen(false);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, group]);
+  }, [selected, group, listOpen]);
+  // A new kind of list starts with an empty search.
+  useEffect(() => { setQuery(""); }, [listMode]);
+  // With a mouse the search takes the keyboard at once; on a phone the keyboard would cover the list.
+  useEffect(() => {
+    if (listOpen && window.matchMedia("(pointer: fine)").matches) listInput.current?.focus();
+    if (!listOpen && refocusList.current) { refocusList.current = false; listButton.current?.focus(); }
+  }, [listOpen]);
+  const closeList = () => { refocusList.current = true; setListOpen(false); };
 
   const groups = citiesByStage();
   const streets = band === "streets";
   const failedHere = open.failed.length > 0;
 
   return (
-    <div ref={atlasRef} className={styles.atlas} data-tiles="off" data-band={band} data-card={selected || group ? "open" : undefined}>
+    <div ref={atlasRef} className={styles.atlas} data-tiles="off" data-band={band} data-card={selected || group || listOpen ? "open" : undefined}>
       <div
         ref={stageRef}
         className={`${pin.stage} ${styles.stage}`}
@@ -684,7 +742,7 @@ export function PlaceAtlas() {
                   onClick={() => onMarker(c)}
                 >
                   {one ? <Glyph category={one.place.category} /> : <span>{c.points.length}</span>}
-                  {one && one.id === selected?.id && <span className={styles.markerName} aria-hidden="true">{one.place.name}</span>}
+                  {one && <span className={styles.markerName} aria-hidden="true">{one.place.name}</span>}
                 </button>
               );
             })}
@@ -712,7 +770,7 @@ export function PlaceAtlas() {
         </label>
         {streets && (
           <div className={styles.chips} role="group" aria-label="Що показати">
-            <button type="button" aria-pressed={category === "all"} onClick={() => setCategory("all")}>Усі <small>{points.length}</small></button>
+            <button type="button" aria-pressed={category === "all"} onClick={() => setCategory("all")}>Усі <small>{countAll}</small></button>
             {MAP_CATEGORIES.filter((c) => counts.get(c.id)).map((c) => (
               <button key={c.id} type="button" aria-pressed={category === c.id} data-cat={c.id} onClick={() => setCategory(category === c.id ? "all" : c.id)}>
                 {c.label} <small>{counts.get(c.id)}</small>
@@ -774,6 +832,87 @@ export function PlaceAtlas() {
             ))}
           </ul>
         </aside>
+      ) : listOpen ? (
+        <aside id="atlas-list" className={styles.sheet} aria-label={listMode === "places" && here ? `Заклади: ${here.name}` : "Міста"} data-map-overlay>
+          <div className={`${styles.sheetHead} ${styles.listHead}`}>
+            <div className={styles.listHeadRow}>
+              <p className={styles.sheetTitle}>
+                {listMode === "places" && here
+                  ? <>{here.name} <small>{hereCount} {plural(hereCount, "заклад", "заклади", "закладів")}</small></>
+                  : <>Міста <small>{CITIES.length}</small></>}
+              </p>
+              <button type="button" className={styles.close} onClick={closeList} aria-label="Закрити список">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+            <label className={styles.listSearch}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+              <span className="sr-only">{listMode === "places" ? "Пошук закладу за назвою чи вулицею" : "Пошук міста"}</span>
+              <input
+                ref={listInput}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={listMode === "places" ? "Назва або вулиця…" : "Назва міста…"}
+                autoComplete="off"
+                spellCheck={false}
+                enterKeyHint="search"
+              />
+            </label>
+          </div>
+          {listMode === "places" && here && nearby ? (
+            <>
+              <p className={styles.listNote} aria-live="polite">
+                {you ? "Найближчі до вас" : "Найближчі до середини мапи"}
+                {nearby.matched > nearby.items.length ? ` · показано ${nearby.items.length} із ${nearby.matched}` : nearby.matched ? ` · ${nearby.matched}` : ""}
+              </p>
+              {nearby.items.length > 0 ? (
+                <ul className={styles.groupList}>
+                  {nearby.items.map(({ place, km, checked }) => (
+                    <li key={place.id}>
+                      <button type="button" onClick={() => select(place)} data-checked={checked || undefined}>
+                        <span className={styles.groupGlyph}><Glyph category={place.category} /></span>
+                        <span className={styles.rowText}><strong>{place.name}</strong><small>{shortOf(place.category)} · {checked ? "перевірений" : "відкриті дані"}</small></span>
+                        <span className={styles.km}>{formatDistance(km)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles.listEmpty}>
+                  {query.trim() ? <>Нічого не знайдено за «{query.trim()}». </> : <>Тут поки немає таких закладів. </>}
+                  {query.trim() && <button type="button" onClick={() => setQuery("")}>Очистити пошук</button>}
+                </p>
+              )}
+              <div className={styles.listFoot}>
+                <Link href={`/nearby?city=${here.id}${category === "all" ? "" : `&category=${category}`}${query.trim() ? `&q=${encodeURIComponent(query.trim())}` : ""}`}>
+                  Відкрити в пошуку з фільтрами
+                </Link>
+                <a href={mapsSearch(here, category)} target="_blank" rel="noopener noreferrer">
+                  Шукати ще в Google Maps<span className="sr-only"> (відкриється нова вкладка; це не наші дані)</span>
+                </a>
+              </div>
+            </>
+          ) : (
+            <ul className={styles.groupList}>
+              {cityRows.map(({ city, km }) => {
+                const total = cityTotal(city.id);
+                return (
+                  <li key={city.id}>
+                    <button type="button" onClick={() => { setListOpen(false); flyToCity(city, true); }} data-mine={stored?.id === city.id || undefined}>
+                      <span className={styles.rowText}>
+                        <strong>{city.name}</strong>
+                        <small>{stored?.id === city.id ? "Ваше місто · " : ""}{total} {plural(total, "заклад", "заклади", "закладів")} · {cityRowNote(city)}</small>
+                      </span>
+                      {km !== null && <span className={styles.km}>{formatDistance(km)}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+              {cityRows.length === 0 && <li className={styles.listEmpty}>Такого міста поки немає в «Поруч». Спробуйте іншу назву.</li>}
+            </ul>
+          )}
+        </aside>
       ) : streets ? (
         <div className={styles.bar} data-map-overlay aria-live="polite">
           <div className={styles.barText}>
@@ -784,13 +923,19 @@ export function PlaceAtlas() {
                 {open.loading && <> · завантажуємо…</>}
               </p>
             ) : <p>{open.loading ? "Завантажуємо заклади…" : "Тут поки немає закладів із нашого списку міст."}</p>}
+            {nearestToYou && (
+              <button type="button" className={styles.nearest} onClick={() => select(nearestToYou.place)}>
+                <span>Найближчий до вас:</span> <b>{nearestToYou.place.name}</b> · {formatDistance(nearestToYou.km)}
+              </button>
+            )}
+            {/* The "checked" key only where checked records are: elsewhere it would suggest some are. */}
             <p className={styles.legend}>
-              <span className={styles.key} data-checked="true" aria-hidden="true" /> перевірені
-              <span className={styles.key} aria-hidden="true" /> з відкритих даних — телефонуйте перед виїздом
+              {hereChecked > 0 && <><span className={styles.key} data-checked="true" aria-hidden="true" /> перевірені </>}
+              <span className={styles.key} aria-hidden="true" /> {hereChecked > 0 ? "" : "усі "}з відкритих даних — телефонуйте перед виїздом
             </p>
             {failedHere && <p className={styles.legend}>Частина закладів не завантажилась. Перевірте зв’язок і посуньте мапу.</p>}
           </div>
-          {here && <Link className={styles.list} href={`/nearby?city=${here.id}${category === "all" ? "" : `&category=${category}`}`}>Списком</Link>}
+          {here && <button ref={listButton} type="button" className={styles.list} onClick={() => setListOpen(true)}>Список</button>}
         </div>
       ) : (
         <div className={styles.bar} data-map-overlay>
@@ -798,13 +943,20 @@ export function PlaceAtlas() {
             <p>{mode === "flat"
               ? "Тривимірна мапа не працює в цьому браузері. Оберіть місто — заклади відкриються списком."
               : here ? <><strong>{here.name}</strong> · наблизьте ще, щоб побачити заклади</>
-              : <>Оберіть місто вгорі або торкніться його на мапі. <span className={styles.forMouse}>Коліщатко наближає, перетягування рухає мапу.</span><span className={styles.forTouch}>Двома пальцями — наблизити.</span></>}</p>
+              : <>Оберіть місто: торкніться його на мапі або нижче. <span className={styles.forMouse}>Коліщатко наближає, перетягування рухає мапу.</span><span className={styles.forTouch}>Двома пальцями — наблизити.</span></>}</p>
             {here && mode !== "flat" && <p className={styles.legend}>{STAGE_NOTES[here.stage]}</p>}
+            {!here && mode !== "flat" && (
+              <div className={styles.quickCities} role="group" aria-label="Швидкий вибір міста">
+                <button ref={listButton} type="button" data-all onClick={() => setListOpen(true)}>Усі міста</button>
+                {quickCities.map((c) => (
+                  <button key={c.id} type="button" onClick={() => flyToCity(c, true)} data-mine={stored?.id === c.id || undefined}>{c.name}</button>
+                ))}
+              </div>
+            )}
           </div>
           {mode === "flat"
             ? <Link className={styles.list} href="/cities?next=/nearby">Обрати місто</Link>
-            : here ? <button type="button" className={styles.list} onClick={() => flyToCity(here, true)}>Наблизити</button>
-            : stored && <button type="button" className={styles.list} onClick={() => flyToCity(stored)}>{stored.name}</button>}
+            : here && <button type="button" className={styles.list} onClick={() => flyToCity(here, true)}>Наблизити</button>}
         </div>
       )}
 

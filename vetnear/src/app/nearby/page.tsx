@@ -48,10 +48,12 @@ function NearbyFallback() {
 
 export default async function NearbyPage({ searchParams }: { searchParams: Promise<NearbyQuery> }) {
   const query = await searchParams;
+  // 1.62: "Ще з Google Maps" asks our server, which holds the key; the page only needs to know there is one.
+  const googleEnabled = Boolean(process.env.GOOGLE_PLACES_API_KEY?.trim());
   // useSearchParams inside NearbyClient requires a Suspense boundary.
   return (
     <Suspense fallback={query.intent === "urgent" ? <UrgentGuestContacts query={query} /> : <NearbyFallback />}>
-      <NearbyClient />
+      <NearbyClient googleEnabled={googleEnabled} />
     </Suspense>
   );
 }

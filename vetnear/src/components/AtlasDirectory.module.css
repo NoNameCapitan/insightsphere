@@ -81,18 +81,36 @@
   background: var(--paper);
   border-radius: 2px;
 }
-.categories { display: flex; gap: .3rem; overflow-x: auto; margin-block: .65rem; padding: 3px 2px; }
+.categories {
+  display: flex;
+  gap: .35rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin-block: .65rem;
+  padding: 3px 2px;
+  /* More chips past the edge: the row fades out instead of being cut. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.categories::-webkit-scrollbar { display: none; }
+/* The same pill as the chips on the map: one vocabulary for "show only this kind". */
 .categoryButton {
   flex: none;
   min-height: 44px;
-  padding: .25rem .7rem;
-  font-size: .84rem;
+  padding: .25rem .95rem;
+  font-size: .86rem;
   font-weight: 700;
-  border: 1px solid var(--rule);
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
   color: var(--ink);
-  border-radius: 2px;
+  border-radius: 999px;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, scale .15s var(--ease-press, cubic-bezier(.3, .7, .4, 1));
 }
-.directory .categories > .categoryButton[aria-pressed="true"] { box-shadow: none; border-color: var(--ink); background: var(--mark); color: var(--atlas-plate, #142f28); }
+.categoryButton:active { scale: .96; transform: none; }
+.directory .categories > .categoryButton[aria-pressed="true"] { box-shadow: none; border-color: var(--ink); background: var(--ink); color: var(--paper); }
+/* Search and kinds stay in sight on a phone; the rest waits behind "Ще фільтри". */
+.quickSearch { display: grid; grid-template-columns: minmax(0, 1fr); gap: .1rem; margin-bottom: .2rem; }
+.quickSearch .categories { margin-block: .45rem .35rem; }
+.offlineLink { font-weight: 650; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
 .urgentFilters { padding-inline: .7rem; border: 1px solid var(--rule); background: #faf6ea; }
 .resultCount {
   display: flex;
@@ -112,7 +130,8 @@
   color: var(--ink, #112e29);
   border-bottom: 1px solid var(--ink, #112e29);
 }
-.record[data-urgent="true"] { border-left: 3px solid #a03e31; padding-left: .8rem; }
+/* A phone-confirmed urgent intake: the ledger line is washed in brick, not striped. */
+.record[data-urgent="true"] { padding-inline: .8rem; background: #f6e9de; }
 .recordHeader { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: start; gap: .65rem; }
 .recordEngraving {
   width: clamp(3.1rem, 6vw, 5rem);
@@ -224,7 +243,7 @@
   .searchRail { background: #ebe8d9; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 1.1rem; }
   .railTitle { display: block; font-size: clamp(1.65rem, 2.5vw, 2.15rem); font-weight: 580; line-height: 1.2; letter-spacing: -.045em; margin-bottom: 1rem; }
   .resultCount { border-top: 3px solid var(--ink); }
-  .categories { flex-wrap: wrap; overflow: visible; padding: 0; margin-bottom: 0; }
+  .categories { flex-wrap: wrap; overflow: visible; padding: 0; margin-bottom: 0; mask-image: none; }
   .categoryButton { background: transparent; }
   .recordHeader { gap: 1rem; }
 }
@@ -241,7 +260,7 @@
 .urgentNote {
   margin-bottom: .8rem;
   padding: .7rem 1rem;
-  border-left: 3px solid #a03e31;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   background: #f6e9de;
   color: #802e24;
 }
@@ -258,7 +277,7 @@
   .directory[data-urgent="true"] .resultCount > span { font-size: .72rem; white-space: nowrap; }
 }
 @media (min-width: 880px) {
-  .searchRail .urgentNote { background: transparent; padding: 0 0 .9rem; border-left: 0; border-bottom: 1px solid #ad8372; }
+  .searchRail .urgentNote { background: transparent; padding: 0 0 .9rem; border: 0; border-bottom: 1px solid #ad8372; }
 }
 @media (max-width: 679px) {
   .directory[data-urgent="true"] .record { display: flex; flex-direction: column; }
@@ -277,7 +296,7 @@
 .controlSheet[data-open="true"] { display: block; padding-block: .65rem; }
 .applyFilters { width: 100%; min-height: 44px; margin-top: .7rem; border: 1px solid var(--ink); font-weight: 700; }
 .mapRegion, .recordAnchor { scroll-margin-top: 6rem; }
-.mapCaption { flex-wrap: wrap; padding: .7rem .8rem; margin-top: .7rem; border-inline-start: 3px solid var(--mark); background: var(--paper); }
+.mapCaption { flex-wrap: wrap; padding: .7rem .8rem; margin-top: .7rem; border: 1px solid var(--rule); background: var(--paper); }
 .mapCaption div { flex: 1 1 11rem; min-width: 0; }
 .mapCaption strong, .mapCaption small { display: block; overflow-wrap: anywhere; }
 .mapCaption strong { font: 600 1.18rem/1.2 var(--font-atlas-display, Georgia, serif); }
@@ -296,6 +315,27 @@
 @media (min-width: 880px) {
   .directory:not([data-urgent]) .controlSheet { display: block; }
   .directory:not([data-urgent]) :is(.filterTrigger,.applyFilters) { display: none; }
+}
+.triggerRow { display: flex; align-items: stretch; min-width: 0; }
+.triggerRow > .filterTrigger { flex: 1 1 auto; min-width: 0; }
+.triggerCity { display: none; }
+/* 1.62 — urgent on a phone: the first clinic's call button above the tab bar.
+   Title and view switch share a row; the city moves into the filter row; the
+   stage note gives way (each record still says whether it is checked). */
+@media (max-width: 679px) {
+  .directory[data-urgent="true"] .masthead { flex-wrap: nowrap; align-items: center; gap: .6rem; }
+  .directory[data-urgent="true"] .directoryTitle { min-width: 0; font-size: clamp(1.35rem, 6.4vw, 1.6rem); letter-spacing: -.045em; line-height: 1.05; text-wrap: balance; }
+  .directory[data-urgent="true"] .viewSwitch { flex: none; }
+  .directory[data-urgent="true"] > .cityBar:not([role="status"]) { display: none; }
+  .directory[data-urgent="true"] .triggerCity {
+    display: inline-flex; align-items: baseline; gap: .5rem; flex: none; min-height: 44px; padding: .65rem .9rem .5rem 0;
+    border-block: 1px solid var(--rule); color: var(--ink);
+  }
+  .triggerCity strong { font: 650 1.05rem/1.1 var(--font-atlas-display, Georgia, serif); }
+  .triggerCity span { font-size: .84rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+  .directory[data-urgent="true"] .filterTrigger { justify-content: flex-end; gap: .5rem; }
+  .directory[data-urgent="true"] .filterTrigger > span:empty { display: none; }
+  .directory[data-urgent="true"] .resultCount > span { display: none; }
 }
 
 /* 1.60: the city a search is about, and what we can honestly say about its records. */
@@ -319,6 +359,14 @@
   color: var(--ink);
 }
 .cityNote { font-size: .84rem; line-height: 1.35; color: color-mix(in srgb, var(--ink) 78%, transparent); }
+/* A phone gets one slim line: the city and the way to change it. In an emergency the note gives way to the clinics. */
+@media (max-width: 679px) {
+  .cityBar { flex-wrap: nowrap; margin-bottom: .7rem; padding: .2rem .3rem .2rem .85rem; }
+  .cityBar p { flex-direction: column; gap: 0; }
+  .cityNote { font-size: .76rem; line-height: 1.3; }
+  .directory[data-urgent="true"] .cityNote { display: none; }
+  .cityChange { flex: none; }
+}
 .cityChange {
   display: inline-flex;
   align-items: center;
@@ -331,7 +379,68 @@
   color: var(--ink);
   background: var(--paper);
 }
-.cityChange:hover { background: var(--ink); color: var(--paper); }
+@media (hover: hover) and (pointer: fine) { .cityChange:hover { background: var(--ink); color: var(--paper); } }
+
+/* 1.62: "Ще з Google Maps" — apart from our records, behind a dashed rule: another source, another book. */
+.googleIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem 1.2rem;
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 55%, transparent);
+  font-size: .95rem;
+  line-height: 1.4;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.googleIntro > p { min-width: 0; max-width: 34rem; }
+.googleOut { font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+.googleButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.googleButton:disabled { opacity: .72; cursor: progress; }
+.googleButton:focus-visible, .googleOut:focus-visible, .googleActions a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .googleButton:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+}
+.googleError { flex-basis: 100%; font-size: .88rem; color: #8f2b22; }
+.googleMore { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px dashed color-mix(in srgb, var(--ink) 55%, transparent); color: var(--ink); }
+.googleHead h2 { font: 650 1.2rem/1.15 var(--font-atlas-display, Georgia, serif); letter-spacing: -.01em; text-wrap: balance; }
+.googleHead h2:focus:not(:focus-visible) { outline: none; }
+.googleHead p { margin-top: .25rem; font-size: .88rem; line-height: 1.4; color: var(--muted); }
+.googleList { list-style: none; margin: .55rem 0 0; padding: 0; }
+.googleRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .15rem 1rem;
+  padding: .6rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.googleText { min-width: 0; }
+.googleText strong { display: block; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.googleText > span { display: block; margin-top: .1rem; font-size: .85rem; line-height: 1.35; color: var(--muted); }
+.googleActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 1rem; }
+.googleActions a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; font-weight: 650; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
+.googleEmpty { margin-top: .6rem; font-size: .9rem; line-height: 1.45; color: var(--muted); }
+/* Google's name as its attribution: plain type, not translated, not restyled. */
+.googleCredit { margin-top: .55rem; text-align: right; font: 500 .8rem/1.2 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: normal; color: #5e5e5e; }
+@media (max-width: 519px) {
+  .googleRow { grid-template-columns: minmax(0, 1fr); }
+  .googleActions { justify-content: flex-start; }
+}
 
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .directory, :global(:where(html[data-theme="dark"])) .profile { --rule: #4a625a; --muted: #c6ccc8; }
@@ -341,6 +450,7 @@
 :global(:where(html[data-theme="dark"])) .advanced > div:has(button[aria-controls="nearby-advanced-filters"]) { background: #182521; }
 :global(:where(html[data-theme="dark"])) .urgentFilters { background: #182622; }
 :global(:where(html[data-theme="dark"])) .emptyResults { background: #2d2b22; }
+:global(:where(html[data-theme="dark"])) .record[data-urgent="true"] { background: #29221d; }
 :global(:where(html[data-theme="dark"])) .recordEngraving { background: #2c2920; border: 1px solid #4e5045; }
 :global(:where(html[data-theme="dark"])) .recordHeader :global(.favorite-place) { color: #c3cdc8; border: 1px solid #4f544a; }
 :global(:where(html[data-theme="dark"])) .street { color: #d1dad6; }
@@ -370,4 +480,6 @@
 @media (min-width: 880px) {
   :global(:where(html[data-theme="dark"])) .searchRail .urgentNote { border-bottom: 1px solid #695851; }
 }
+:global(:where(html[data-theme="dark"])) .googleError { color: #d8b8b6; }
+:global(:where(html[data-theme="dark"])) .googleCredit { color: #c4c4c4; }
 /* @generated dark-theme:end */

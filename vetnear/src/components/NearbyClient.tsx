@@ -15,6 +15,7 @@ import { FiltersBar } from "@/components/Filters";
 import { GeoFallback } from "@/components/GeoFallback";
 import { Disclaimer } from "@/components/JsonLd";
 import { PlaceCard } from "@/components/PlaceCard";
+import { GoogleMore } from "@/components/GoogleMore";
 import { CallChain } from "@/components/CallChain";
 import { isSearchablePublicPlace } from "@/lib/data/provenance";
 import { PLACES } from "@/lib/data/places";
@@ -48,8 +49,8 @@ const MapView = dynamic(() => import("@/components/MapView"), {
   loading: () => <div className="skeleton h-full w-full" />,
 });
 
-/** One-tap category chips; everything else stays behind "Фільтри". */
-const QUICK_CATEGORIES: { id: FilterState["category"]; label: string }[] = [
+/** One-tap category chips, always in sight; the rarer kinds appear only where the city has such records. */
+const QUICK_CATEGORIES: { id: FilterState["category"]; label: string; rare?: true }[] = [
   { id: "all", label: "Усі" },
   { id: "veterinary_clinic", label: "Ветклініки" },
   { id: "vet_pharmacy", label: "Ветаптеки" },
@@ -57,6 +58,10 @@ const QUICK_CATEGORIES: { id: FilterState["category"]; label: string }[] = [
   { id: "grooming", label: "Грумінг" },
   { id: "pet_boarding", label: "Перетримка" },
   { id: "shelter", label: "Притулки" },
+  { id: "animal_volunteer_help", label: "Зоозахист", rare: true },
+  { id: "dog_training", label: "Дресирування", rare: true },
+  { id: "dog_walking", label: "Вигул", rare: true },
+  { id: "pet_friendly_place", label: "Дружні місця", rare: true },
 ];
 
 const SORT_KEYS: FilterState["sort"][] = ["distance", "pet_match", "open_now", "emergency", "verified", "recent", "rating"];
@@ -97,7 +102,7 @@ function normalizeSearch(value: string) {
   return value.toLocaleLowerCase("uk").replace(/[’ʼ']/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-export function NearbyClient() {
+export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolean } = {}) {
   const params = useSearchParams();
   const geo = useGeo();
   // 1.60: the city comes from the link, else from the reader's earlier choice, else Kyiv.
@@ -188,6 +193,7 @@ export function NearbyClient() {
 
   const emergencyMode = urgentIntent || filters.emergency || filters.category === "emergency_vet";
   const selected = result.places.find((p) => p.id === selectedId);
+  const showingMap = view === "map" && (result.places.length > 0 || safetyOn && safety.enabled);
   const nextRadius = origin ? VALID_RADII.find((r) => r > filters.radius) : undefined;
   const filterCount = Object.keys(DEFAULT_FILTERS).filter((key) =>
     filters[key as keyof FilterState] !== DEFAULT_FILTERS[key as keyof FilterState]).length + Number(Boolean(query));
@@ -255,8 +261,24 @@ export function NearbyClient() {
         </div>
   );
 
-  const searchControls = (
-    <>
+  const presentKinds = new Set(eligiblePlaces.map((p) => p.category));
+  const categoryChips = (
+    <div className={styles.categories} role="group" aria-label="Категорія">
+      {QUICK_CATEGORIES.filter((c) => !c.rare || presentKinds.has(c.id as PlaceCategory) || filters.category === c.id).map((c) => (
+        <button
+          key={c.id}
+          type="button"
+          aria-pressed={filters.category === c.id}
+          onClick={() => update({ category: c.id })}
+          className={styles.categoryButton}
+        >
+          {c.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const searchForm = (
       <form role="search" aria-label={`Пошук закладів: ${city.name}`} className={styles.searchForm}
         onSubmit={(event) => {
           event.preventDefault();
@@ -265,11 +287,14 @@ export function NearbyClient() {
           closeFilters();
         }}>
         <input key={query} type="search" name="q" aria-label="Назва закладу, вулиця або район" autoComplete="off" enterKeyHint="search"
-          placeholder="Назва закладу, вулиця або район" defaultValue={query}
+          placeholder="Назва, вулиця або район…" defaultValue={query}
           className="min-h-11 min-w-0 flex-1 rounded-xl bg-transparent px-2 text-base text-ink placeholder:text-ink/75 sm:px-3" />
         <button type="submit" className="btn btn-brand min-h-11 px-4 py-2 text-sm">Знайти</button>
       </form>
+  );
 
+  const moreControls = (
+    <>
       <div className={styles.origin}>
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <p role="status" className="text-sm font-medium text-ink/75">
@@ -303,21 +328,7 @@ export function NearbyClient() {
 
       <div className={styles.advanced}>
         {origin && <RadiusSelector value={filters.radius} onChange={(r) => update({ radius: r })} />}
-        <FiltersBar filters={filters} onChange={update} onReset={reset} showEmergency={hasPhoneConfirmedEmergency(publicPlaces)} showDistricts={isKyiv} />
-      </div>
-
-      <div className={styles.categories} role="group" aria-label="Категорія">
-        {QUICK_CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            aria-pressed={filters.category === c.id}
-            onClick={() => update({ category: c.id })}
-            className={styles.categoryButton}
-          >
-            {c.label}
-          </button>
-        ))}
+        <FiltersBar filters={filters} onChange={update} onReset={reset} showEmergency={hasPhoneConfirmedEmergency(publicPlaces)} showDistricts={isKyiv} showCategory={false} />
       </div>
 
       <div className="mt-2.5 empty:hidden">
@@ -331,13 +342,17 @@ export function NearbyClient() {
     <div className={styles.urgentNote}>
       <h2 className="font-semibold">Спочатку зателефонуйте у клініку.</h2>{" "}
       <p className="mt-1 text-sm leading-5">
-        {urgentIntent && !filters.emergency ? "Прийом у звичайних ветклініках потребує підтвердження. " : ""}
-        Перед виїздом уточніть, чи приймає лікар зараз.
+        {urgentIntent && !filters.emergency ? "У списку й звичайні ветклініки: уточніть, чи приймає лікар зараз. " : "Перед виїздом уточніть, чи приймає лікар зараз. "}
+        <a href="/offline" className={styles.offlineLink}>Телефони без мережі</a>
       </p>
       <CallScript pet={pet} compact />
-      <a href="/offline" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Телефони за районами без карти</a>
     </div>
   );
+  const cityHref = `/cities?next=${encodeURIComponent(urgentIntent ? "/nearby?intent=urgent" : "/nearby")}`;
+  // In an emergency the trigger names only what narrows the list; the city has its own link beside it.
+  const triggerLabel = filters.district !== "all" ? districtLabel(filters.district) : origin ? "Біля вас" : emergencyMode ? "" : "Тварина, район, сортування";
+  // Category and text sit in sight; "Ще фільтри" counts only what is behind it.
+  const hiddenCount = emergencyMode ? filterCount : filterCount - Number(filters.category !== DEFAULT_FILTERS.category) - Number(Boolean(query));
 
   return (
     <div className={styles.directory} data-urgent={emergencyMode || undefined}>
@@ -350,7 +365,7 @@ export function NearbyClient() {
           <span className={styles.cityName}>{city.name}</span>
           <span className={styles.cityNote}>{STAGE_NOTES[city.stage]}</span>
         </p>
-        <Link href={`/cities?next=${encodeURIComponent(urgentIntent ? "/nearby?intent=urgent" : "/nearby")}`} className={styles.cityChange}>Інше місто</Link>
+        <Link href={cityHref} className={styles.cityChange}>Інше місто</Link>
       </div>
       {elsewhere && (
         <div className={styles.cityBar} role="status">
@@ -374,14 +389,25 @@ export function NearbyClient() {
         <aside className={styles.searchRail} aria-label="Пошук і фільтри">
           {!safetyOn && urgencyNote}
           {!emergencyMode && <h2 className={styles.railTitle}>Пошук і фільтри</h2>}
-          <button ref={filterTrigger} type="button" aria-expanded={controlsOpen} aria-controls="atlas-filters"
-            className={styles.filterTrigger} onClick={() => setControlsOpen(!controlsOpen)}>
-            <span>{filters.district !== "all" ? districtLabel(filters.district) : origin ? "Біля вас" : city.name}{origin && ` · ${filters.radius / 1000} км`}</span>
-            <strong>{controlsOpen ? "Згорнути" : "Фільтри"}{filterCount > 0 && ` (${filterCount})`}</strong>
-          </button>
+          {!emergencyMode && <div className={styles.quickSearch}>{searchForm}{categoryChips}</div>}
+          <div className={styles.triggerRow}>
+            {/* Phones in an emergency: the city and its change share one row with the filters. */}
+            {emergencyMode && (
+              <Link href={cityHref} className={styles.triggerCity}>
+                <strong>{city.name}</strong> <span>Інше місто</span>
+              </Link>
+            )}
+            <button ref={filterTrigger} type="button" aria-expanded={controlsOpen} aria-controls="atlas-filters"
+              className={styles.filterTrigger} onClick={() => setControlsOpen(!controlsOpen)}>
+              <span>{triggerLabel}{origin && ` · ${filters.radius / 1000} км`}</span>
+              <strong>{controlsOpen ? "Згорнути" : emergencyMode ? "Фільтри" : "Ще фільтри"}{hiddenCount > 0 && ` (${hiddenCount})`}</strong>
+            </button>
+          </div>
           <div id="atlas-filters" className={styles.controlSheet} data-open={controlsOpen}
             onKeyDown={(event) => { if (event.key === "Escape") closeFilters(); }}>
-            {searchControls}
+            {emergencyMode && searchForm}
+            {emergencyMode && categoryChips}
+            {moreControls}
             <button type="button" className={styles.applyFilters} onClick={closeFilters}>Показати результати ({result.places.length})</button>
           </div>
         </aside>
@@ -423,7 +449,7 @@ export function NearbyClient() {
             </div>
           )}
 
-          {view === "map" && (result.places.length > 0 || safetyOn && safety.enabled) ? (
+          {showingMap ? (
             <section id="directory-map" tabIndex={-1} aria-label="Місця на карті" className={styles.mapRegion}>
             {selected && supportsPublicRoute(selected) && availabilityDuringAlert(selected, alertNow) !== "closed" && <div className={styles.mapCaption}
               onClickCapture={(e) => markBeforeDetail(selected.id, e.target)}>
@@ -524,6 +550,20 @@ export function NearbyClient() {
             </>
           )}
 
+          {/* 1.62: more from Google, live and apart — only beside a list, never on our maps. */}
+          {!showingMap && (isKyiv || cityFeed.state !== "loading") && (
+            <GoogleMore
+              key={`${city.id}|${filters.category}|${query}|${origin ? `${origin.latitude.toFixed(2)},${origin.longitude.toFixed(2)}` : "city"}|${emergencyMode}`}
+              enabled={googleEnabled}
+              category={filters.category}
+              query={query}
+              center={origin ?? city.center}
+              radiusKm={origin ? Math.max(2, filters.radius / 1000) : city.radiusKm}
+              cityName={city.name}
+              ours={isKyiv ? kyivAll : cityFeed.places}
+              urgent={emergencyMode}
+            />
+          )}
         </div>
       </div>
 

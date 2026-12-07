@@ -4,7 +4,7 @@
 // Clusters are made on the plate, not on the screen: the same zoom step gives
 // the same groups wherever the reader pans, so nothing reshuffles under the
 // finger. A step is one doubling of the zoom.
-import { CITIES, distanceKm, type City } from "@/lib/cities";
+import { BY_SIZE, CITIES, distanceKm, KYIV_ID, type City } from "@/lib/cities";
 import { isOpenMapRecord } from "@/lib/cities/osm";
 import { uvOf } from "@/lib/geo/ukraine";
 import type { Place, PlaceCategory } from "@/lib/types";
@@ -130,4 +130,55 @@ const rules = new Intl.PluralRules("uk");
 export function plural(n: number, one: string, few: string, many: string): string {
   const form = rules.select(n);
   return form === "one" ? one : form === "few" ? few : many;
+}
+
+// ── The list on the map (1.62) ─────────────────────────────────────────
+
+/** Lower case, one kind of apostrophe, single spaces: what a search compares. */
+export function searchKey(text: string): string {
+  return text.toLocaleLowerCase("uk").replace(/[\u2019\u02bc`\u2018]/g, "'").replace(/\s+/g, " ").trim();
+}
+
+export interface NearItem { place: Place; km: number; checked: boolean }
+
+/**
+ * A city's records nearest a point, narrowed by a name or a street when the
+ * reader types one (every word must appear). `matched` counts all that match,
+ * so the list can say how many it leaves to the full search.
+ */
+export function nearestPlaces(places: Place[], from: { latitude: number; longitude: number }, query = "", limit = 60): { items: NearItem[]; matched: number } {
+  const words = searchKey(query).split(" ").filter(Boolean);
+  const out: NearItem[] = [];
+  for (const place of places) {
+    if (!Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) continue;
+    if (words.length) {
+      const hay = searchKey(`${place.name} ${place.address ?? ""}`);
+      if (!words.every((w) => hay.includes(w))) continue;
+    }
+    out.push({ place, km: distanceKm(from, place), checked: isCheckedRecord(place) });
+  }
+  out.sort((a, b) => a.km - b.km || a.place.name.localeCompare(b.place.name, "uk"));
+  return { items: out.slice(0, limit), matched: out.length };
+}
+
+const ONE_DECIMAL = new Intl.NumberFormat("uk", { maximumFractionDigits: 1 });
+/** "350 м", "1,2 км", "14 км". */
+export function formatDistance(km: number): string {
+  if (km < 1) return `${Math.max(10, Math.round(km * 100) * 10)} м`;
+  return `${km < 10 ? ONE_DECIMAL.format(Math.round(km * 10) / 10) : Math.round(km)} км`;
+}
+
+const SIZE_RANK = new Map(BY_SIZE.map((id, i) => [id, i]));
+/**
+ * Cities for the list on the map: nearest first once the reader has shared
+ * where they are; otherwise Kyiv (the pilot), then by size. A query matches the
+ * name, the oblast or the Latin id ("lviv").
+ */
+export function cityList(query: string, from: { latitude: number; longitude: number } | null, cities: City[] = CITIES): { city: City; km: number | null }[] {
+  const q = searchKey(query);
+  const rank = (c: City) => (c.id === KYIV_ID ? -1 : SIZE_RANK.get(c.id) ?? 999);
+  return cities
+    .filter((c) => !q || searchKey(`${c.name} ${c.oblast} ${c.id}`).includes(q))
+    .map((c) => ({ city: c, km: from ? distanceKm(from, c.center) : null }))
+    .sort((a, b) => (a.km !== null && b.km !== null ? a.km - b.km : rank(a.city) - rank(b.city)));
 }

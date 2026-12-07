@@ -22,7 +22,7 @@
 .sources { display: flex; align-items: flex-start; flex-wrap: wrap; column-gap: 1rem; }
 .sources :is(a) { display: inline-flex; align-items: center; gap: .27rem; min-height: 44px; color: var(--atlas-ink); font-weight: 650; font-size: .82rem; line-height: 1.45; text-decoration: underline; text-decoration-color: #8c9d8e; text-underline-offset: .2rem; overflow-wrap: anywhere; }
 .sources a:hover { text-decoration-color: currentColor; }
-.urgent { margin-top: clamp(1.25rem, 3vw, 2rem); border-block: 1px solid #a6684d; border-left: 4px solid #894129; background: #f0e6d8; padding: clamp(1rem, 2.5vw, 1.6rem); }
+.urgent { margin-top: clamp(1.25rem, 3vw, 2rem); border: 1px solid #a6684d; background: #f0e6d8; padding: clamp(1rem, 2.5vw, 1.6rem); }
 .urgent h2 { font-size: clamp(1.55rem, 3vw, 2.3rem); color: #5e3326; }
 .dispatch { display: grid; grid-template-columns: minmax(8rem, .3fr) 1fr; gap: clamp(1rem, 4vw, 3.5rem); padding-block: clamp(1rem, 2.5vw, 1.9rem); border-top: 1px solid var(--atlas-rule); }
 .dispatchMeta { display: flex; flex-direction: column; gap: .35rem; }

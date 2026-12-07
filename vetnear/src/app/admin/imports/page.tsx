@@ -29,9 +29,9 @@ export default function ImportsPage() {
         className="mt-4 flex items-center justify-between rounded-2xl border border-brand-100 bg-brand-50/40 px-4 py-3 hover:bg-brand-50"
       >
         <span>
-          <span className="block font-semibold text-ink">Перевірка імпорту Google Places →</span>
+          <span className="block font-semibold text-ink">Черга дзвінків із Google Maps →</span>
           <span className="block text-sm text-ink/60">
-            Зовнішні кандидати (needs_review) — ручна перевірка перед публікацією.
+            Лише ідентифікатори закладів: відкрийте в Google Maps, зателефонуйте, внесіть підтверджене.
           </span>
         </span>
       </Link>

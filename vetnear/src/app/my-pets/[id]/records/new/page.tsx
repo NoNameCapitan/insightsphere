@@ -70,7 +70,7 @@ export default function NewMedicalRecordPage() {
     setPet(getPet(params.id));
     setLoaded(true);
   }, [params.id]);
-  const field = "w-full rounded-2xl border border-brand-100 bg-white px-3.5 py-3 text-ink outline-none placeholder:text-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/10";
+  const field = "w-full rounded-2xl border border-brand-100 bg-white px-3.5 py-3 text-ink outline-none placeholder:text-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/35";
   const label = "mb-1.5 block text-sm font-medium text-ink/70";
 
   const readFile = (file?: File) => {

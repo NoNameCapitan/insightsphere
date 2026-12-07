@@ -164,9 +164,16 @@
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
-.event {
-  border-left: 3px solid #c9952c;
-  padding-left: 0.8rem;
+/* Events carry an ochre dot by their dateline: a key, not a stripe. */
+.event .meta::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: #c9952c;
+  vertical-align: 0.05em;
 }
 .meta,
 .check {
@@ -216,7 +223,7 @@
 }
 .note {
   padding: 0.6rem 0.8rem;
-  border-left: 3px solid #c9952c;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
   background: #f3ebd2;
 }
 

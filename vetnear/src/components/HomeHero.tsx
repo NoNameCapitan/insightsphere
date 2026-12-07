@@ -4,9 +4,11 @@ import { SavedPlacesLink } from "@/components/SavedPlacesLink";
 import type { ServiceIconName } from "@/components/ServiceIcon";
 import { HomeCityChip, ServiceTiles } from "@/components/HomeCity";
 import Link from "next/link";
+import { CITIES, cityIdOf, KYIV_ID } from "@/lib/cities";
 import { PLACES } from "@/lib/data/places";
 import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
+import { isCheckedRecord } from "@/components/ukraine/placeLayer";
 import type { PlaceCategory } from "@/lib/types";
 import styles from "./Home.module.css";
 
@@ -18,15 +20,21 @@ const CATEGORIES: { category: PlaceCategory; label: string; icon: ServiceIconNam
   { category: "pet_boarding", label: "Перетримка", icon: "boarding" },
 ];
 
-const QUICK: [string, string][] = [
+/** Second-line ways in, printed as plain links under the search. */
+const GUIDED: [string, string][] = [
   ["/nearby?openNow=1", "Відкрито зараз"],
-  ["/nearby?category=vet_pharmacy", "Ветаптеки"],
+  ["/help", "Не знаю, що обрати"],
+  ["/lost-found", "Загубилася тварина"],
   ["/my-pets", "Медкартка"],
 ];
 
-const categoryCounts = PLACES.reduce<Partial<Record<PlaceCategory, number>>>((counts, place) => {
-  if (isSearchablePublicPlace(place) && !isDemoPlace(place)) {
-    counts[place.category] = (counts[place.category] ?? 0) + 1;
+/** Our own Kyiv records per kind, and how many of them are checked (the map's rule: a call or the sources).
+ * Open-data records are added per city on the client. */
+const categoryCounts = PLACES.reduce<Partial<Record<PlaceCategory, { count: number; checked: number }>>>((counts, place) => {
+  if (isSearchablePublicPlace(place) && !isDemoPlace(place) && cityIdOf(place) === KYIV_ID) {
+    const entry = (counts[place.category] ??= { count: 0, checked: 0 });
+    entry.count += 1;
+    if (isCheckedRecord(place)) entry.checked += 1;
   }
   return counts;
 }, {});
@@ -44,12 +52,12 @@ export function HomeHero() {
     <div className={styles.wrap}>
       <section className={styles.cover} aria-labelledby="home-title">
         <div className={styles.heading}>
-          <p className={styles.kicker}>Пілот: Київ і Київщина · далі великі міста</p>
-          <h1 id="home-title">Допомога для тварини — <em>поруч.</em></h1>
+          {/* The no-break space keeps the dash with its word: a line never starts with "—". */}
+          <h1 id="home-title">Допомога для тварини{"\u00a0"}— <em>поруч.</em></h1>
         </div>
 
         <div className={styles.tools}>
-          <p className={styles.lead}>Терміново — найближча ветклініка й дзвінок одним дотиком. Щодня — ветаптеки, зоомагазини й грумінг. Що перевірено, видно ще до виїзду.</p>
+          <p className={styles.lead}>Терміново — найближча ветклініка й дзвінок одним дотиком. Щодня — ветаптеки, зоомагазини й грумінг у {CITIES.length} містах. Що перевірено, видно ще до виїзду.</p>
           <HomeCityChip />
           <div className={styles.helpActions}>
             <a href={URGENT_RESULTS_HREF} className={styles.urgentMain} data-press>
@@ -63,21 +71,16 @@ export function HomeHero() {
               Знайти поруч
             </Link>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5">
-            <Link href="/help" className={styles.guided}>Не знаю, що обрати <Arrow /></Link>
-            <Link href="/lost-found" className={styles.guided}>Загубилася тварина <Arrow /></Link>
-          </div>
-          <details className={styles.lookup}>
-            <summary>Пошук за назвою чи адресою <span aria-hidden="true">+</span></summary>
-            <form role="search" aria-label="Пошук закладів" method="get" action="/nearby" className={styles.search}>
-              <label className="sr-only" htmlFor="home-query">Пошук закладу</label>
-              <input id="home-query" type="search" name="q" autoComplete="off" enterKeyHint="search" placeholder="Назва, вулиця або район…" />
-              <button type="submit">Знайти <Arrow /></button>
-            </form>
-            <nav className={styles.quick} aria-label="Швидкі сценарії">
-              {QUICK.map(([href, label]) => <Link key={href} href={href} data-press>{label}</Link>)}
-            </nav>
-          </details>
+          {/* 1.62: the search is in sight, not behind a "+". */}
+          <form role="search" aria-label="Пошук закладів" method="get" action="/nearby" className={styles.search}>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+            <label className="sr-only" htmlFor="home-query">Пошук закладу за назвою чи адресою</label>
+            <input id="home-query" type="search" name="q" autoComplete="off" enterKeyHint="search" placeholder="Назва або вулиця…" />
+            <button type="submit">Знайти <Arrow /></button>
+          </form>
+          <nav className={styles.guidedRow} aria-label="Швидкі сценарії">
+            {GUIDED.map(([href, label]) => <Link key={href} href={href} className={styles.guided}>{label} <Arrow /></Link>)}
+          </nav>
         </div>
         <a href="#city" className={styles.illustration} aria-label="Обрати місто на мапі України">
           <HeroScene />
@@ -97,7 +100,7 @@ export function HomeServices() {
           <h2 id="categories-title">Знайти поблизу</h2>
           <span className={styles.headerLinks}><SavedPlacesLink /><Link href="/nearby" className={styles.textLink}>Усі заклади <Arrow /></Link></span>
         </div>
-        <ServiceTiles tiles={CATEGORIES.map((c) => ({ ...c, count: categoryCounts[c.category] ?? 0 })).filter((c) => c.count > 0)} />
+        <ServiceTiles tiles={CATEGORIES.map((c) => ({ ...c, count: categoryCounts[c.category]?.count ?? 0, checked: categoryCounts[c.category]?.checked ?? 0 }))} />
       </section>
     </div>
   );

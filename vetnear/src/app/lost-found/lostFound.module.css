@@ -37,7 +37,7 @@
 
 /* Rescue note: a margin note in ochre, not an alert box. */
 .rescue {
-  margin-top: 1.5rem; padding: 1.1rem 1.2rem; border-left: 4px solid #c9952c; background: #f1e6c6;
+  margin-top: 1.5rem; padding: 1.1rem 1.2rem; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); background: #f1e6c6;
   color: #3e4a40; font-size: .93rem; line-height: 1.6;
 }
 .rescueTitle { margin: 0 0 .35rem; font-size: 1.2rem; color: var(--atlas-ink); }
@@ -77,10 +77,10 @@
 .posterLink > span:last-child { font-size: 1.3rem; }
 .cardPoster { display: inline-flex; align-items: center; min-height: 44px; margin-top: .3rem; font-size: .88rem; font-weight: 720; color: #1f4f3e; text-decoration: underline; text-underline-offset: .18em; }
 
-/* Cards: printed slips; "lost" carries the brick rule, "found" the pine one. */
+/* Cards: printed slips; "lost" carries the brick head rule, "found" the pine one. */
 .cards { display: grid; gap: .8rem; margin-top: 1.4rem; }
-.card { padding: 1rem 1.1rem; background: #fffaf0; border: 1px solid #a9b0a0; border-left: 4px solid #285241; }
-.card[data-mode="lost"] { border-left-color: #954438; }
+.card { padding: 1rem 1.1rem; background: #fffaf0; border: 1px solid #a9b0a0; border-top: 3px solid #285241; }
+.card[data-mode="lost"] { border-top-color: #954438; }
 .cardHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
 .cardHead > p { font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; }
 .badge {

@@ -1,8 +1,9 @@
 "use client";
 // The home page's sense of place (1.60): which city the actions below search,
-// and service tiles that only count what is checked (Kyiv) and say plainly
-// where the rest comes from (open data). The city is the reader's earlier
-// choice on this device; before it is read, Kyiv — the pilot — is assumed.
+// and service tiles that count what the list and the map will show for that
+// city (1.62: checked records plus open-data ones), naming how many are
+// checked. The city is the reader's earlier choice on this device; before it
+// is read, Kyiv — the pilot — is assumed.
 import Link from "next/link";
 import { KYIV, KYIV_ID } from "@/lib/cities";
 import { OPEN_COVERAGE } from "@/lib/cities/openSnapshot";
@@ -25,7 +26,8 @@ export function HomeCityChip() {
   );
 }
 
-export interface ServiceTile { category: PlaceCategory; label: string; icon: ServiceIconName; count: number }
+/** `count`: our own Kyiv records of the kind; `checked`: how many of them are checked. Other cities have none of ours yet. */
+export interface ServiceTile { category: PlaceCategory; label: string; icon: ServiceIconName; count: number; checked: number }
 
 const plurals = new Intl.PluralRules("uk");
 function countLabel(number: number) {
@@ -33,21 +35,27 @@ function countLabel(number: number) {
   return `${number} ${form === "one" ? "заклад" : form === "few" ? "заклади" : "закладів"}`;
 }
 
-/** Outside Kyiv a tile counts open-data records and says so: none of them is checked yet. */
-function openLabel(number: number) {
-  return number > 0 ? `${countLabel(number)} · відкриті дані` : "поки немає у відкритих даних";
+/** The total the list and the map show, then how much of it we checked: never a bare total that hides the open data. */
+export function tileLabel(total: number, checked: number): string {
+  if (total === 0) return "поки немає у відкритих даних";
+  return checked > 0 ? `${countLabel(total)} · ${checked} перевірено` : `${countLabel(total)} · відкриті дані`;
 }
 
 export function ServiceTiles({ tiles }: { tiles: ServiceTile[] }) {
   const [stored] = useSelectedCity();
-  const outside = stored && stored.id !== KYIV_ID ? stored : null;
+  const city = stored ?? KYIV;
+  const open = OPEN_COVERAGE[city.id]?.byCategory ?? {};
+  const ours = city.id === KYIV_ID;
+  const shown = tiles
+    .map((tile) => ({ ...tile, total: (ours ? tile.count : 0) + (open[tile.category] ?? 0), checked: ours ? tile.checked : 0 }))
+    .filter((tile) => tile.total > 0);
   return (
     <ul className={styles.services} data-reveal-stagger>
-      {tiles.map(({ category, label, icon, count }) => (
+      {shown.map(({ category, label, icon, total, checked }) => (
         <li key={category}>
           <Link href={`/nearby?category=${category}`} className={styles.service} data-press>
             <ServiceIcon icon={icon} className={styles.serviceIcon} />
-            <span><strong>{label}</strong><small>{outside ? openLabel(OPEN_COVERAGE[outside.id]?.byCategory[category] ?? 0) : countLabel(count)}</small></span>
+            <span><strong>{label}</strong><small>{tileLabel(total, checked)}</small></span>
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 18 18 6M6 6h12v12" /></svg>
           </Link>
         </li>

@@ -20,7 +20,7 @@
 .foundButton { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: .7rem 1rem; background: var(--atlas-ink); border: 1px solid var(--atlas-ink); border-radius: 3px; color: var(--atlas-on-ink); font-size: 1rem; font-weight: 750; cursor: pointer; }
 .found .foundButton::after { content: "↓"; font-size: 1.1rem; }
 .found[open] .foundButton::after { content: "↑"; }
-.foundBody { margin-top: .9rem; padding: .95rem 1rem; border-left: 3px solid #c9952c; background: #f3ebd2; font-size: .92rem; line-height: 1.55; }
+.foundBody { margin-top: .9rem; padding: .95rem 1rem; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); background: #f3ebd2; font-size: .92rem; line-height: 1.55; }
 .foundBody p + p, .foundBody p + ul, .foundBody ul + p { margin-top: .6rem; }
 .contacts { display: grid; gap: .5rem; margin-block: .2rem .7rem; }
 .contact { display: inline-flex; flex-wrap: wrap; column-gap: .4rem; align-items: center; justify-content: center; text-align: center; min-height: 3rem; padding: .6rem 1rem; border: 1px solid var(--atlas-ink); background: #fffaf0; color: var(--atlas-ink); font-weight: 750; box-shadow: 2px 2px 0 var(--atlas-ink); }

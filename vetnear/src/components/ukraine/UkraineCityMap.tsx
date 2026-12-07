@@ -21,6 +21,13 @@ const approach = (from: number, to: number, dt: number, tau: number) => from + (
 const ease = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(1 - t, 4));
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
+
+const cityPlurals = new Intl.PluralRules("uk");
+/** "22 міста", "25 міст", "21 місто". */
+function citiesCount(n: number): string {
+  const form = cityPlurals.select(n);
+  return `${n} ${form === "one" ? "місто" : form === "few" ? "міста" : "міст"}`;
+}
 export function withCity(next: string, id: string): string {
   const [path, query = ""] = next.split("?");
   const params = new URLSearchParams(query);
@@ -305,8 +312,11 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
     <section className={styles.atlas} data-compact={compact || undefined} aria-labelledby="ua-map-title">
       <div className={styles.head}>
         <div>
-          <p className={styles.kicker}>Пілот: Київ і Київщина · далі великі міста</p>
           <h2 id="ua-map-title" className={styles.title}>Оберіть місто</h2>
+          {/* What each stage means, under the title rather than as an eyebrow over it. */}
+          <p className={styles.stageLine}>
+            Київ — перевірені заклади. Київщина — обдзвонюємо. Ще {citiesCount(groups.find((g) => g.stage === "next")?.cities.length ?? 0)} — відкриті дані.
+          </p>
           {compact && <Link href="/map" className={styles.mapLink}>Усі заклади на мапі <span aria-hidden="true">→</span></Link>}
         </div>
         <button type="button" className={styles.locate} onClick={locate} disabled={geo.state === "asking"}>

@@ -57,12 +57,12 @@ export function Landing({
       </div>
 
       {emergencyMode && places.length === 0 ? (
-        <div className="mt-5 rounded-3xl border border-emergency/20 bg-emergency-50/50 p-8 text-center">
-          <p aria-hidden className="text-3xl">🩺</p>
-          <p className="mt-3 text-sm font-medium text-emergency-700">
+        // A printed slip in brick, like the urgent note in the list: no emoji, no bubble.
+        <div className="mt-5 border border-emergency/30 bg-emergency-50/60 px-5 py-5">
+          <p className="text-sm font-semibold text-emergency-700 text-pretty">
             Немає закладів зі свіжим телефонним підтвердженням невідкладного прийому.
           </p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-ink/65">
+          <p className="mt-1.5 max-w-md text-sm text-ink/70 text-pretty">
             Можна зателефонувати до клініки й уточнити, чи прийме лікар саме зараз.
           </p>
           <Link

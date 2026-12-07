@@ -9,6 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useSession } from "@/lib/auth/client";
+import { KYIV } from "@/lib/cities";
 import { useSelectedCity } from "@/lib/cities/selection";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { URGENT_TRANSITION } from "@/lib/motion";
@@ -197,7 +198,7 @@ export function SiteDrawer() {
 
             <Link href="/cities?next=/map" className={styles.city} onClick={close}>
               <span className={styles.cityLabel}>Ваше місто</span>
-              <span className={styles.cityName}>{city ? city.name : "не вибрано"}</span>
+              <span className={styles.cityName}>{(city ?? KYIV).name}</span>
               <span className={styles.cityChange}>Змінити</span>
             </Link>
 

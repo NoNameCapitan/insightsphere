@@ -58,57 +58,40 @@ app, demo/unverified emergency listings are hidden from public emergency-first
 results unless `NEXT_PUBLIC_SHOW_DEMO_EMERGENCY=true` (dev/staging only); when
 hidden, a safe empty state is shown instead.
 
-## Safe Google Places import
+## Google Places: live block and call queue (1.62)
 
-Google Places is used **only as a source of candidates** for review — never as a
-publishing pipeline.
+Google's terms allow keeping a **place ID** and nothing else. Name, address,
+phone and position may only be shown live, credited to "Google Maps". They are
+never stored and never drawn on a non-Google map. So Google feeds the product
+in exactly two ways:
 
-- **Candidates are not public by default.** The importer writes to
-  `src/lib/data/google-places.ts` (external candidates), `data/imports/google-places-review.csv`,
-  and `data/imports/google-places-raw.json`. It never modifies `src/lib/data/places.ts`.
-- **Every candidate stays external:** `dataSource: "google_places_external"`,
-  `verificationStatus: "needs_review"` (or `"needs_phone_confirmation"`), `verified: false`,
-  `status: "needs_review"`. Nothing is marked `manual_verified` / `verified` until a human
-  approves it in `/admin/imports/google-places`.
-- **Emergency / 24-7 providers are excluded from automatic import.** `emergency_vet` is not
-  in the default category set, and `--exclude-emergency=true` (the default) skips it. Any
-  result that looks emergency/24-7 (name, query, types, opening hours) is flagged
-  `emergencyCandidate: true` + `verificationStatus: "needs_phone_confirmation"` and separated
-  in the review CSV. **Emergency providers require a phone confirmation before public use.**
-- **Duplicates** are detected against existing `PLACES` (by phone, website domain, normalized
-  name, and coordinate proximity) and marked `duplicateCandidate: true` +
-  `matchedExistingPlaceId`. They are never imported as new public places.
-- **Review priority** is a simple `qualityScore` (phone/website/rating/reviews/address/coords
-  add points; missing phone/coords, emergency, and duplicates subtract). The CSV is sorted by
-  score, with emergency candidates listed separately.
+1. **Live, for readers.** "Ще з Google Maps" under the list on `/nearby`
+   (`src/components/GoogleMore.tsx` → `/api/google-places`). It loads only on a
+   button press, uses a minimal field mask, and is never cached or stored. It
+   leaves out closed places and places we already list. Per-reader and daily
+   limits apply (`GOOGLE_PLACES_DAILY_CAP`). It is never shown on `/map` or on
+   the list's map view. Without a key it is a plain Google Maps search link.
+2. **Place IDs, for callers.** `npm run import:google-places` searches all 35
+   cities for six kinds of place. It keeps only *leads* in
+   `src/lib/data/google-places.ts`: place ID, our city, our kind, our matching
+   record (matched in memory) and dates. Work the queue at
+   `/admin/imports/google-places`: open the place in Google Maps, call it, and
+   add to our data only what the place itself confirmed on the phone.
 
-### Cost & security
+Nothing from Google is ever 24/7, "open now" or urgent intake. Those are facts
+for the call sheet, under the charter's rules.
 
-- Keep the **Google API key server-side in `.env.local`** (e.g. `GOOGLE_PLACES_API_KEY=...`).
-  **Never** use a `NEXT_PUBLIC_` prefix — that would ship the key to the browser.
-- The importer runs only as a Node script (never in the app runtime) and uses a **minimal
-  field mask** to reduce request cost.
+### Key, cost and safety
 
-### Usage examples
+- `GOOGLE_PLACES_API_KEY` is server-side only (`.env.local`, Vercel env).
+  **Never** use a `NEXT_PUBLIC_` prefix. Restrict the key to the Places API (New).
+- The live block asks for id, name, short address, location, Google's link and
+  business status. The phone is added only with `GOOGLE_PLACES_WITH_PHONE=1`,
+  which is a costlier tier.
+- An import run is capped by `--max-requests` (default 900).
 
 ```bash
-# Default safe categories, several districts, emergency excluded:
-npm run import:google-places -- \
-  --categories=veterinary_clinic,pet_store,vet_pharmacy,grooming,pet_boarding,shelter \
-  --districts=pecherskyi,obolonskyi,darnytskyi,holosiivskyi,solomianskyi \
-  --limit=100 --exclude-emergency=true
-
-# Narrower run:
-npm run import:google-places -- \
-  --categories=pet_store,vet_pharmacy,grooming \
-  --districts=podilskyi,shevchenkivskyi,sviatoshynskyi \
-  --limit=80 --exclude-emergency=true
-
-# No API key needed for these (build-safe):
-npm run import:google-places -- --empty     # reset to an empty candidate list
-npm run import:google-places -- --sample    # one sample candidate for UI testing
-npm run import:google-places -- --dry-run   # fetch + score, but write nothing
+npm run import:google-places -- --dry-run                        # search, match, write nothing
+npm run import:google-places -- --cities=lviv,odesa --categories=veterinary_clinic,vet_pharmacy
+npm run import:google-places -- --empty                          # reset the queue
 ```
-
-After an import, review candidates at `/admin/imports/google-places`. Approvals there are
-the only way a candidate becomes public — and emergency candidates require a phone call first.

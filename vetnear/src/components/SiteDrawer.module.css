@@ -11,9 +11,9 @@
   color: var(--atlas-ink);
   font-weight: 700;
   font-size: .9rem;
-  transition: background-color .16s ease, transform .16s ease;
+  transition: background-color .16s ease, transform var(--dur-press, 140ms) var(--ease-press, cubic-bezier(.3, .7, .4, 1));
 }
-.trigger:hover { background: color-mix(in srgb, var(--atlas-ink) 7%, transparent); }
+@media (hover: hover) and (pointer: fine) { .trigger:hover { background: color-mix(in srgb, var(--atlas-ink) 7%, transparent); } }
 .trigger:active { transform: scale(.96); }
 .trigger:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
 .burger { display: grid; gap: 4px; width: 20px; }
@@ -98,9 +98,9 @@
   height: 44px;
   border-radius: 999px;
   color: var(--atlas-ink);
-  transition: background-color .16s ease, transform .16s ease;
+  transition: background-color .16s ease, transform var(--dur-press, 140ms) var(--ease-press, cubic-bezier(.3, .7, .4, 1));
 }
-.close:hover { background: color-mix(in srgb, var(--atlas-ink) 8%, transparent); }
+@media (hover: hover) and (pointer: fine) { .close:hover { background: color-mix(in srgb, var(--atlas-ink) 8%, transparent); } }
 .close:active { transform: scale(.94); }
 .close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
@@ -121,22 +121,22 @@
   min-height: 60px;
   padding: .7rem .9rem;
   border-radius: 14px;
-  transition: transform .16s ease, background-color .16s ease;
+  transition: transform var(--dur-press, 140ms) var(--ease-press, cubic-bezier(.3, .7, .4, 1)), background-color .16s ease;
 }
 .urgent:active, .primaryLink:active { transform: scale(.98); }
 .urgent svg, .primaryLink svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .urgent span, .primaryLink span { display: grid; gap: .1rem; line-height: 1.2; }
 .urgent strong, .primaryLink strong { font-size: 1.02rem; }
 .urgent small, .primaryLink small { font-size: .8rem; opacity: .8; }
-.urgent { background: #8f2f24; color: #fff; }
-.urgent:hover { background: #7c271d; }
+.urgent { background: var(--atlas-urgent, #8f2b22); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .urgent:hover { background: var(--atlas-urgent-hover, #7c271d); } }
 
 .primary { display: grid; gap: .5rem; }
 .primaryLink {
   background: color-mix(in srgb, var(--atlas-ochre) 32%, var(--atlas-paper));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--atlas-ink) 16%, transparent);
 }
-.primaryLink:hover { background: color-mix(in srgb, var(--atlas-ochre) 46%, var(--atlas-paper)); }
+@media (hover: hover) and (pointer: fine) { .primaryLink:hover { background: color-mix(in srgb, var(--atlas-ochre) 46%, var(--atlas-paper)); } }
 .primaryLink[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--atlas-ink); }
 
 .city {
@@ -173,7 +173,7 @@
   font-weight: 650;
   transition: background-color .14s ease;
 }
-.group a:hover { background: color-mix(in srgb, var(--atlas-ink) 6%, transparent); }
+@media (hover: hover) and (pointer: fine) { .group a:hover { background: color-mix(in srgb, var(--atlas-ink) 6%, transparent); } }
 .group a[aria-current="page"] { background: color-mix(in srgb, var(--atlas-ochre) 40%, transparent); }
 .group a small { font-size: .78rem; font-weight: 500; opacity: .72; }
 
@@ -185,8 +185,6 @@
   color: color-mix(in srgb, var(--atlas-ink) 70%, transparent);
 }
 
-:global(html[data-theme="dark"]) .urgent { background: #b3473a; }
-:global(html[data-theme="dark"]) .urgent:hover { background: #c25446; }
 :global(html[data-theme="dark"]) .shade { background: rgb(0 0 0 / .6); }
 
 @media (prefers-reduced-motion: reduce) {

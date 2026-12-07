@@ -10,11 +10,15 @@ import type { Place } from "@/lib/types";
 import {
   chipOf,
   citiesInView,
+  cityList,
   clusterPoints,
+  formatDistance,
   isCheckedRecord,
   MAP_CATEGORIES,
   markerLabel,
+  nearestPlaces,
   plural,
+  searchKey,
   toPoints,
   worldOf,
   zoomStep,
@@ -176,6 +180,65 @@ describe("records on the map", () => {
     expect(markerLabel(three, short)).toBe("3 заклади поруч, з них перевірених 1. Наблизити");
     expect(chipOf("emergency_vet")).toBe("veterinary_clinic");
     expect([1, 2, 5, 11, 21, 22].map((n) => plural(n, "заклад", "заклади", "закладів"))).toEqual(["заклад", "заклади", "закладів", "закладів", "заклад", "заклади"]);
+  });
+});
+
+describe("the list on the map (1.62)", () => {
+  const center = { latitude: 50.45, longitude: 30.52 };
+  const near = place("near", 50.451, 30.521, { name: "Ветклініка «Лапа»", address: "вул. Січових Стрільців, 1" });
+  const mid = place("mid", 50.46, 30.53, { name: "Зоомагазин Барбос", address: "просп. Перемоги, 10", category: "pet_store" });
+  const far = place("far", 50.6, 30.9, { name: "Ветаптека на Обʼїзній", address: "вул. Обʼїзна, 3", category: "vet_pharmacy" });
+
+  it("puts the nearest record first and says how far it is", () => {
+    const { items, matched } = nearestPlaces([far, mid, near], center);
+    expect(items.map((i) => i.place.id)).toEqual(["near", "mid", "far"]);
+    expect(matched).toBe(3);
+    expect(items[0].km).toBeLessThan(0.2);
+    expect(items.every((i) => i.checked === false)).toBe(true);
+  });
+
+  it("narrows by every typed word in the name or the street, apostrophes alike", () => {
+    expect(nearestPlaces([far, mid, near], center, "перемоги").items.map((i) => i.place.id)).toEqual(["mid"]);
+    expect(nearestPlaces([far, mid, near], center, "  ЛАПА  січових ").items.map((i) => i.place.id)).toEqual(["near"]);
+    expect(nearestPlaces([far, mid, near], center, "об'їзн").items.map((i) => i.place.id)).toEqual(["far"]);
+    expect(nearestPlaces([far, mid, near], center, "кіт").matched).toBe(0);
+    expect(searchKey("Обʼїзна  ВУЛ")).toBe("об'їзна вул");
+  });
+
+  it("keeps the list short but counts everything that matched", () => {
+    const many = Array.from({ length: 90 }, (_, i) => place(`p${i}`, 50.45 + i / 1000, 30.52));
+    const { items, matched } = nearestPlaces(many, center, "", 60);
+    expect(items).toHaveLength(60);
+    expect(matched).toBe(90);
+  });
+
+  it("skips a record without coordinates instead of sorting it anywhere", () => {
+    expect(nearestPlaces([place("x", Number.NaN, 30), near], center).items.map((i) => i.place.id)).toEqual(["near"]);
+  });
+
+  it("writes distances the Ukrainian way", () => {
+    expect(formatDistance(0.004)).toBe("10 м");
+    expect(formatDistance(0.347)).toBe("350 м");
+    expect(formatDistance(1.24)).toBe("1,2 км");
+    expect(formatDistance(9.96)).toBe("10 км");
+    expect(formatDistance(14.4)).toBe("14 км");
+  });
+
+  it("lists cities: Kyiv first, then by size; nearest first once the reader shares a place", () => {
+    const plain = cityList("", null);
+    expect(plain).toHaveLength(CITIES.length);
+    expect(plain[0].city.id).toBe(KYIV_ID);
+    expect(plain[1].city.id).toBe("kharkiv");
+    expect(plain.every((c) => c.km === null)).toBe(true);
+    const fromLviv = cityList("", cityById("lviv")!.center);
+    expect(fromLviv[0].city.id).toBe("lviv");
+    expect(fromLviv[0].km).toBeLessThan(1);
+  });
+
+  it("finds a city by its name, its oblast or its Latin id", () => {
+    expect(cityList("льв", null).map((c) => c.city.id)).toEqual(["lviv"]);
+    expect(cityList("lviv", null).map((c) => c.city.id)).toEqual(["lviv"]);
+    expect(cityList("київська", null).every((c) => c.city.oblast === "Київська область")).toBe(true);
   });
 });
 

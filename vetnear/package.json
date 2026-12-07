@@ -1,6 +1,6 @@
 {
   "name": "poruch",
-  "version": "1.61.0",
+  "version": "1.62.0",
   "private": true,
   "description": "Поруч — urgent vet help and everything for pets nearby: a mobile-first directory for Ukraine, piloted in Kyiv and Kyiv oblast.",
   "scripts": {
@@ -16,7 +16,7 @@
     "release:gate": "npm run data:audit -- --strict && node --env-file-if-exists=.env.local scripts/release-gate.mjs",
     "smoke": "node --env-file-if-exists=.env.local scripts/smoke.mjs",
     "billing:expire": "node --env-file-if-exists=.env.local scripts/billing-expire.mjs",
-    "import:google-places": "node scripts/import-google-places.mjs",
+    "import:google-places": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./scripts/register-ts-alias.mjs scripts/import-google-places.mts",
     "build:places": "node scripts/build-verified-places.mjs",
     "check:places": "node scripts/build-verified-places.mjs --check",
     "data:audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./scripts/register-ts-alias.mjs scripts/data-audit.mts",

@@ -11,7 +11,7 @@ export function PlaceEvidence({ place }: { place: Place }) {
   const label = check?.sourceUrl ? "Відкрити джерело звірки" : place.sourceLabel || "Відкрити джерело";
   return <details className="min-w-0 text-sm text-ink/80">
     <summary className="min-h-11 cursor-pointer content-center py-2 font-medium text-brand">Як перевірено</summary>
-    <div className="space-y-1.5 border-l-2 border-brand/30 pl-3 pb-2 leading-relaxed">
+    <div className="space-y-1.5 border-l border-brand/30 pl-3 pb-2 leading-relaxed">
       {check && <p>Звірка відкритого джерела{deskDate ? ` · ${deskDate}` : " · дата невідома"}. Це не перевірка прийому телефоном.</p>}
       {check?.note && <p>{check.note}</p>}
       {source ? <a href={source} {...EXTERNAL_LINK_PROPS} className="underline">{label}</a> : <p>{place.sourceLabel || "Посилання на джерело не вказано."}</p>}

@@ -7,12 +7,12 @@
   gap: .75rem;
 }
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; }
-.kicker {
-  font-size: .74rem;
-  font-weight: 700;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--ua-ink) 72%, transparent);
+.stageLine {
+  margin-top: .35rem;
+  font-size: .88rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--ua-ink) 76%, transparent);
+  text-wrap: pretty;
 }
 .title {
   font-family: var(--font-atlas-display, Georgia, serif);

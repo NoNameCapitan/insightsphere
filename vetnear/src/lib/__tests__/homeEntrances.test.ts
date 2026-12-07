@@ -17,9 +17,11 @@ function cover() {
 describe("Atlas home entrances", () => {
   it("puts urgent help first, then nearby, without expanding or completing anything", () => {
     const section = cover();
-    const links = [...section.querySelectorAll("a")].filter(a => !a.closest("details"));
+    const links = [...section.querySelectorAll("a")];
     const routes = links.filter(a => !a.getAttribute("href")!.startsWith("#"));
-    expect(routes.slice(0, 3).map(a => a.getAttribute("href"))).toEqual([URGENT_RESULTS_HREF, "/nearby", "/help"]);
+    expect(routes.slice(0, 2).map(a => a.getAttribute("href"))).toEqual([URGENT_RESULTS_HREF, "/nearby"]);
+    // Then the plain ways in, under the search (1.62).
+    expect(routes.slice(2).map(a => a.getAttribute("href"))).toEqual(["/nearby?openNow=1", "/help", "/lost-found", "/my-pets"]);
     expect(routes[0].textContent).toContain("Терміново до ветклініки");
     expect(routes[1].textContent).toContain("Знайти поруч");
     expect(links.some(a => a.getAttribute("href") === "/lost-found")).toBe(true);
@@ -28,14 +30,20 @@ describe("Atlas home entrances", () => {
     expect(section.textContent).toContain("Ваше місто: Київ");
   });
 
-  it("keeps named search, quick links and the normal GET path inside one native disclosure", () => {
-    const details = cover().querySelector("details")!;
-    expect(details.open).toBe(false);
-    const form = details.querySelector("form")!;
+  it("shows the named search at once, on the normal GET path, with nothing folded away (1.62)", () => {
+    const section = cover();
+    expect(section.querySelector("details")).toBeNull();
+    const form = section.querySelector('form[role="search"]') as HTMLFormElement;
     expect(form.method).toBe("get");
     expect(form.getAttribute("action")).toBe("/nearby");
-    expect(form.querySelector('input[name="q"]')).not.toBeNull();
-    expect(details.querySelector('a[href="/lost-found"]')).toBeNull();
-    expect(details.querySelector('a[href="/my-pets"]')).not.toBeNull();
+    const input = form.querySelector('input[name="q"]')!;
+    expect(section.querySelector(`label[for="${input.id}"]`)?.textContent).toContain("Пошук закладу");
+  });
+
+  it("opens on the heading itself, and its dash never starts a line", () => {
+    const section = cover();
+    const heading = section.querySelector("h1")!;
+    expect(heading.previousElementSibling).toBeNull();
+    expect(heading.textContent).toContain("тварини\u00a0—");
   });
 });

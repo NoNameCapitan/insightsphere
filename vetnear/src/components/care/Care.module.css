@@ -125,7 +125,7 @@
 .channel h3 { font-family: var(--font-atlas-display); font-size: 1.12rem; font-weight: 640; line-height: 1.2; }
 .channel p { font-size: .88rem; line-height: 1.5; color: #47584c; }
 .channel a { font-weight: 720; font-size: .86rem; text-decoration: underline; text-underline-offset: .18em; }
-.note { margin-top: 1rem; padding: .9rem 1rem; border-left: 4px solid var(--atlas-ochre, #edc469); background: #f1e6c6; color: #3e4a40; font-size: .92rem; line-height: 1.55; }
+.note { margin-top: 1rem; padding: .9rem 1rem; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); background: #f1e6c6; color: #3e4a40; font-size: .92rem; line-height: 1.55; }
 
 /* Entry strip (home, medical card) */
 .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 1rem; border-block: 1px solid var(--atlas-ink); }

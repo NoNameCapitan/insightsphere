@@ -50,6 +50,12 @@ const SECTIONS: LegalSection[] = [
           заклад.</strong>
         </p>
         <p>Помітили помилку — скористайтеся кнопкою «Повідомити про неточність» на сторінці закладу.</p>
+        <p>
+          Блок «Ще з Google Maps» показує дані Google такими, як їх віддає Google. Ми ці заклади не перевіряли.
+          Користуючись ним, ви погоджуєтеся з{" "}
+          <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer">Додатковими умовами Google Maps</a> і{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Політикою конфіденційності Google</a>.
+        </p>
       </>
     ),
   },
@@ -114,7 +120,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Умови користування"
-      updated="12 листопада 2026"
+      updated="7 грудня 2026"
       intro={<p>Користуючись «Поруч», ви погоджуєтеся з цими умовами. Ми написали їх коротко й без дрібного шрифту.</p>}
       sections={SECTIONS}
     />

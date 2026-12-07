@@ -21,7 +21,7 @@
 .inkAction { margin-top: 1.3rem; background: var(--atlas-ink); color: var(--atlas-on-ink); }
 .plate { margin-top: .8rem; background: #fbf6e8; color: var(--atlas-ink); box-shadow: 2px 2px 0 var(--atlas-ink); }
 .textLink { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-top: .6rem; font-size: .88rem; font-weight: 750; color: var(--atlas-ink); text-decoration: underline; text-underline-offset: .2em; }
-.note { margin-top: 1.3rem; padding: .95rem 1.1rem; border-left: 3px solid #c9952c; background: #f3ebd2; color: #3e4a40; font-size: .9rem; line-height: 1.55; }
+.note { margin-top: 1.3rem; padding: .95rem 1.1rem; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); background: #f3ebd2; color: #3e4a40; font-size: .9rem; line-height: 1.55; }
 .note > .textLink { display: flex; }
 
 /* Heart on place cards: a small ink-ringed seal; saved = ochre. */
@@ -33,7 +33,7 @@
 .heart:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
 .compact { width: 36px; height: 36px; }
 .compact svg { width: 1rem; height: 1rem; }
-.favoriteError { position: absolute; right: 0; top: calc(100% + .35rem); z-index: 5; width: min(18rem, 80vw); padding: .55rem .7rem; border-left: 3px solid #954438; background: #f2e4d8; color: #713428; font-size: .78rem; line-height: 1.45; }
+.favoriteError { position: absolute; right: 0; top: calc(100% + .35rem); z-index: 5; width: min(18rem, 80vw); padding: .55rem .7rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: #f2e4d8; color: #713428; font-size: .78rem; line-height: 1.45; }
 
 /* Entry link (nearby, home, footer). */
 .entry { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .85rem; font-weight: 750; color: var(--atlas-ink); }

@@ -43,7 +43,7 @@ export default function NewBranchForm({ initialName, onBack }: { initialName: st
   const [errors, setErrors] = useState<string[]>([]);
   const [done, setDone] = useState(false);
 
-  const field = "w-full rounded-xl border border-brand-100 bg-surface px-3.5 py-3 text-ink outline-none placeholder:text-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/10";
+  const field = "w-full rounded-xl border border-brand-100 bg-surface px-3.5 py-3 text-ink outline-none placeholder:text-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/35";
   const labelCls = "mb-1.5 block text-sm font-medium text-ink/75";
   const num = (value: string) => (value.trim() === "" ? undefined : Number(value));
   const isFreeSocial = FREE_SOCIAL_CATEGORIES.includes(category);
