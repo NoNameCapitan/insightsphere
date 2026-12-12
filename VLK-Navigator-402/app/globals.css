@@ -2880,3 +2880,30 @@ input {
 @media (pointer: coarse) {
   .article-list-return { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* ============================================================
+   v38.33 — клавіатура на сповіщенні та великий текст
+   ============================================================ */
+
+/* 1. Сповіщення — зупинка клавіатури, але кільця фокуса воно не мало:
+   користувач потрапляв на нього й не бачив, де опинився (WCAG 2.4.7). */
+[data-sonner-toast]:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+.dark [data-sonner-toast]:focus-visible { outline-color: var(--brand-tint); }
+
+/* 2. При 200% зумі ряд дій шапки не вміщався, і останню кнопку зрізало краєм
+   вікна. Дозволяємо ряду переноситися: шапка стає вищою, але жодна дія не
+   зникає. За звичайних розмірів перенесення не настає — правило бездіяльне. */
+.header-actions { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+
+/* 3. Довгий підпис кнопки ТДВ на головному екрані при великому тексті виходив
+   за край. Дозволяємо йому переноситися, зберігаючи ціль дотику. */
+.welcome-screen .home-tdv-action {
+  height: auto;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
