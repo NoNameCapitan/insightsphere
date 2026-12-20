@@ -64,7 +64,7 @@ def pkce_pair():
 
 # Tests replace this with a fake; production uses urllib directly.
 urlopen = request.urlopen
-USER_AGENT = "MusicDNACopilot/3.3 (local app; read-only)"
+USER_AGENT = "MusicDNACopilot/3.4 (local app; read-only)"
 
 
 def http_json(url, *, method="GET", params=None, form=None, headers=None, timeout=30):
@@ -279,8 +279,22 @@ class ConnectorManager:
             self._save(data)
         return {"provider": pid, "cleared": True}
 
-    def config(self, pid) -> dict:
+    def own_config(self, pid) -> dict:
         return self.get(pid).get("config") or {}
+
+    def config(self, pid) -> dict:
+        """The user's own setup, or else the distributor's built-in app (see builtin.py)."""
+        own = self.own_config(pid)
+        if own:
+            return own
+        from . import builtin
+        return builtin.config(pid)
+
+    def uses_builtin(self, pid) -> bool:
+        if self.own_config(pid):
+            return False
+        from . import builtin
+        return bool(builtin.config(pid))
 
     # -- tokens ----------------------------------------------------------------
     def token(self, pid) -> dict | None:
@@ -303,14 +317,16 @@ class ConnectorManager:
     def status(self, pid) -> dict:
         conn = self.connector(pid)
         entry = self.get(pid)
-        cfg = entry.get("config") or {}
+        own = entry.get("config") or {}
+        cfg = self.config(pid)
         tok = self.token(pid)
         return {"provider": pid, "configured": conn.is_configured(cfg), "connected": bool(tok),
+                "builtin": self.uses_builtin(pid),
                 "account": entry.get("account") if tok else None,
                 "remembered": bool(entry.get("token")), "connected_at": entry.get("connected_at") if tok else None,
                 "last_sync": entry.get("last_sync"), "error": self.last_error.get(pid),
-                "config_public": {f["name"]: (("•" * 6) if f.get("secret") else cfg.get(f["name"]))
-                                  for f in conn.fields if cfg.get(f["name"])}}
+                "config_public": {f["name"]: (("•" * 6) if f.get("secret") else own.get(f["name"]))
+                                  for f in conn.fields if own.get(f["name"])}}
 
     # -- connect flow ----------------------------------------------------------
     def redirect_uri(self, pid, base_url):

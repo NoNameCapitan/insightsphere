@@ -14,6 +14,7 @@ Status honesty rules
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 import tempfile
 from pathlib import Path
@@ -99,6 +100,27 @@ def spotify_state():
         return False, False, None, None
     who = getattr(SPOTIFY.session, "display_name", None) if connected else None
     return configured, connected, who, SPOTIFY.last_error or None
+
+
+def spotify_uses_builtin():
+    """True when Spotify sign-in uses the distributor's built-in app, not the user's own Client ID."""
+    try:
+        sc = _mod("spotify_connector")
+        env = sc.load_env() if sc else {}
+        if (env.get("SPOTIFY_CLIENT_ID") or "").strip() not in ("", "your_spotify_client_id_here"):
+            return False
+        from connectors import MANAGER, builtin
+        return not MANAGER.own_config("spotify") and bool(builtin.config("spotify"))
+    except Exception:
+        return False
+
+
+def lastfm_builtin_key():
+    try:
+        from mtr_app import local_config
+        return local_config.builtin_lastfm_available() and not (local_config.get_lastfm().get("api_key"))
+    except Exception:
+        return False
 
 
 def lastfm_state():
@@ -319,6 +341,7 @@ def provider_cards(store: Store):
             card["capabilities"] = ["live", "import"]
             card["live"] = True
             card["configured"] = sp_configured
+            card["builtin"] = sp_configured and spotify_uses_builtin()
             card["auth"] = "spotify"
             if not sp_configured:
                 card["badge"] = "REQUIRES_SETUP"
@@ -338,6 +361,7 @@ def provider_cards(store: Store):
             card["capabilities"] = ["live", "import"]
             card["live"] = True
             card["auth"] = "lastfm"
+            card["builtin_key"] = lastfm_builtin_key()
             if lf_key and lf_user:
                 card["badge"] = "LIVE_CONNECTION"
                 card["configured"] = True
@@ -353,6 +377,7 @@ def provider_cards(store: Store):
             card["live"] = True
             card["auth"] = conn.auth
             card["configured"] = st["configured"]
+            card["builtin"] = st.get("builtin", False)
             card["capabilities"] = ["live"] + (["import"] if parser else [])
             card["config_public"] = st["config_public"]
             if st["connected"]:
@@ -612,6 +637,9 @@ def save_lastfm_credentials(username, api_key):
     api_key = (api_key or "").strip()
     if not username:
         raise ProductError("BAD_REQUEST", "Username needed", "Enter your Last.fm username.")
+    if not api_key and not lastfm_builtin_key() and not os.environ.get("LASTFM_API_KEY", "").strip():
+        raise ProductError("REQUIRES_SETUP", "Last.fm API key needed",
+                           "Enter a free Last.fm API key (last.fm/api/account/create).")
     local_config.set_lastfm(username, api_key or None)
     key, user = lastfm_state()
     return {"api_key_present": key, "username": user}

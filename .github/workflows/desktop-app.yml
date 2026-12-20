@@ -64,6 +64,16 @@ jobs:
           python-version: "3.12"
       - name: Install build tools (build time only; the app stays stdlib-only)
         run: python -m pip install pyinstaller pillow
+      - name: Write built-in app keys (only if the repository has them as secrets)
+        env:
+          MDNA_SPOTIFY_CLIENT_ID: ${{ secrets.MDNA_SPOTIFY_CLIENT_ID }}
+          MDNA_GOOGLE_CLIENT_ID: ${{ secrets.MDNA_GOOGLE_CLIENT_ID }}
+          MDNA_GOOGLE_CLIENT_SECRET: ${{ secrets.MDNA_GOOGLE_CLIENT_SECRET }}
+          MDNA_LASTFM_API_KEY: ${{ secrets.MDNA_LASTFM_API_KEY }}
+          MDNA_DEEZER_APP_ID: ${{ secrets.MDNA_DEEZER_APP_ID }}
+          MDNA_DEEZER_SECRET: ${{ secrets.MDNA_DEEZER_SECRET }}
+          MDNA_APPLE_DEVELOPER_TOKEN: ${{ secrets.MDNA_APPLE_DEVELOPER_TOKEN }}
+        run: python packaging/write_builtin_apps.py
       - name: Build
         run: python packaging/build_desktop.py
       - name: Check the packaged app runs

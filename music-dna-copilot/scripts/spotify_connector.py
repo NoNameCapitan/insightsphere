@@ -584,6 +584,14 @@ def _ui_setup() -> dict:
         return {}
 
 
+def _builtin_client_id() -> str:
+    try:
+        from connectors import builtin
+        return builtin.config("spotify").get("client_id", "")
+    except Exception:
+        return ""
+
+
 def load_config() -> tuple[str, str]:
     env = load_env()
     client_id = env.get("SPOTIFY_CLIENT_ID", "").strip()
@@ -593,6 +601,9 @@ def load_config() -> tuple[str, str]:
         ui = _ui_setup()
         client_id = ui.get("client_id", "")
         redirect_uri = redirect_uri or ui.get("redirect_uri", "")
+    if not client_id or client_id == "your_spotify_client_id_here":
+        # Fallback: the distributor's built-in Spotify app (builtin_apps.json).
+        client_id = _builtin_client_id()
     redirect_uri = redirect_uri or DEFAULT_REDIRECT_URI
     if not client_id or client_id == "your_spotify_client_id_here":
         raise SpotifyAuthError(

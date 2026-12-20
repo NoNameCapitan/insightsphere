@@ -585,6 +585,9 @@ details.menu > summary::-webkit-details-marker { display: none; }
 .fb-simple .fb svg { width: 18px; height: 18px; }
 .history-cards.always { display: grid; gap: 8px; }
 .setting.column { grid-template-columns: 1fr; }
+.sign-in-way { border-color: rgba(98, 227, 194, .35); }
+.sign-in-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.sign-in-btn { min-width: 220px; }
 
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 1100px) {
@@ -629,6 +632,7 @@ details.menu > summary::-webkit-details-marker { display: none; }
   .btn-wide { width: 100%; min-width: 0; }
   .notice.demo > .btn { width: 100%; }
   .quick-form .row .btn { width: 100%; }
+  .sign-in-btn { width: 100%; min-width: 0; }
   .src-actions { width: 100%; justify-content: flex-end; }
   .unified { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .capsule-head { grid-template-columns: 1fr; }

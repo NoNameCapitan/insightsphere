@@ -1,4 +1,4 @@
-// Music DNA Copilot 3.3 — web app (vanilla ES modules, no build step, no dependencies)
+// Music DNA Copilot 3.4 — web app (vanilla ES modules, no build step, no dependencies)
 //
 // Simple on purpose: four sections (Home, My taste, Music, Settings), one clear
 // action per screen, plain words in Russian, Ukrainian or English.
@@ -150,6 +150,12 @@ const TX = {
   mu_way1_d: ["The quickest way if you use Last.fm or ListenBrainz.", "Самый быстрый способ, если у тебя есть Last.fm или ListenBrainz.", "Найшвидший спосіб, якщо в тебе є Last.fm або ListenBrainz."],
   mu_way2: ["From a file", "Из файла", "З файлу"],
   mu_way2_d: ["Any service lets you download your listening history as a file. Choose the service, then the file.", "Любой сервис позволяет скачать историю прослушиваний файлом. Выбери сервис, потом файл.", "Будь-який сервіс дозволяє завантажити історію прослуховувань файлом. Обери сервіс, потім файл."],
+  mu_way3_dx: ["{s}: a one-time setup of your own app (about 5 minutes), then one click.", "{s}: нужно один раз настроить своё приложение (~5 минут), потом — в один клик.", "{s}: треба один раз налаштувати свій застосунок (~5 хвилин), потім — в один клік."],
+  si_title: ["Sign in", "Войти через сервис", "Увійти через сервіс"],
+  si_lead: ["One click: the service's page opens, you press “Allow”, and your music is added.", "Один клик: откроется страница сервиса, нажми «Разрешить», и музыка добавится сама.", "Один клік: відкриється сторінка сервісу, натисни «Дозволити», і музика додасться сама."],
+  si_with: ["Sign in with {s}", "Войти через {s}", "Увійти через {s}"],
+  si_spotify_note: ["Spotify lets only accounts the app's author added in. If sign-in is refused, send them the e-mail of your Spotify account.", "Spotify пускает только аккаунты, которые автор программы добавил вручную. Если вход не пускает — отправь ему почту своего аккаунта Spotify.", "Spotify пускає лише акаунти, які автор програми додав вручну. Якщо вхід не пускає — надішли йому пошту свого акаунта Spotify."],
+  si_google_note: ["Google may warn that the app isn't verified: choose “Advanced” → “Go to … (unsafe)”. Access is read-only.", "Google может предупредить, что приложение не проверено: нажми «Дополнительно» → «Перейти на страницу…». Доступ только на чтение.", "Google може попередити, що застосунок не перевірено: натисни «Додатково» → «Перейти на сторінку…». Доступ лише на читання."],
   mu_way3: ["Connect an account", "Подключить аккаунт", "Підключити акаунт"],
   mu_way3_d: ["Spotify, YouTube Music, Deezer and Apple Music need a one-time setup (about 5 minutes). After that, one click.", "Spotify, YouTube Music, Deezer и Apple Music нужно один раз настроить (~5 минут). Потом — в один клик.", "Spotify, YouTube Music, Deezer і Apple Music треба один раз налаштувати (~5 хвилин). Потім — в один клік."],
   service: ["Service", "Сервис", "Сервіс"], choose_file: ["Choose file…", "Выбрать файл…", "Обрати файл…"],
@@ -421,7 +427,7 @@ function applyStatic() {
   set(".skip-link", t("skip"));
   const foot = $(".sidebar-foot"); if (foot) foot.innerHTML = `<span class="dot" aria-hidden="true"></span>${esc(t("local_foot"))}`;
   set('#confirm button[value="cancel"]', t("cancel"));
-  const brand = $(".sidebar .brand-name small"); if (brand) brand.textContent = "Copilot 3.3";
+  const brand = $(".sidebar .brand-name small"); if (brand) brand.textContent = "Copilot 3.4";
   $$(".lang-switch").forEach((el) => el.remove());
   const sw = `<div class="lang-switch" role="group" aria-label="${esc(t("language"))}">${LANGS.map((l) => `<button type="button" data-lang="${l}" aria-pressed="${l === LANG}">${{ ru: "RU", uk: "UA", en: "EN" }[l]}</button>`).join("")}</div>`;
   $(".sidebar-foot")?.insertAdjacentHTML("beforebegin", sw);
@@ -1109,8 +1115,8 @@ function quickBlock(cards) {
   if (lf && lf.state !== "connected") {
     parts.push(`<form class="quick-form" data-form="lastfm">
       <label for="lf-user">${t("lf_user")}</label><input class="input" id="lf-user" name="username" autocomplete="username" required spellcheck="false">
-      <label for="lf-key">${t("lf_key")}</label><input class="input" id="lf-key" name="api_key" autocomplete="off" required spellcheck="false">
-      <small class="faint">${t("lf_key_help")}</small>
+      ${lf.builtin_key ? "" : `<label for="lf-key">${t("lf_key")}</label><input class="input" id="lf-key" name="api_key" autocomplete="off" required spellcheck="false">
+      <small class="faint">${t("lf_key_help")}</small>`}
       <div><button class="btn btn-primary">${t("connect")}</button></div></form>`);
   }
   if (!parts.length) return "";
@@ -1129,14 +1135,25 @@ function fileBlock(cards) {
     <div class="file-help"><b>${t("file_where")}</b><p id="imp-how">${esc(fileHelp(first.id))}</p></div>
   </section>`;
 }
+// Services the distributor ships a built-in app for: a plain "Sign in with …" button, no setup.
+function signInBlock(cards) {
+  const list = DIRECT.map((id) => cards.find((c) => c.id === id)).filter((c) => c && c.builtin && c.state !== "connected");
+  if (!list.length) return "";
+  return `<section class="way sign-in-way"><h3>${icon("link")} ${t("si_title")}</h3><p class="muted">${t("si_lead")}</p>
+    <div class="sign-in-row">${list.map((c) => `<button class="btn btn-lg btn-primary sign-in-btn" data-act="connect" data-provider="${esc(c.id)}" data-label="${esc(c.label)}">${esc(t("si_with", { s: c.label }))}</button>`).join("")}</div>
+    ${list.some((c) => c.id === "spotify") ? `<p class="faint" style="font-size:13px">${t("si_spotify_note")}</p>` : ""}
+    ${list.some((c) => c.id === "youtube_music") ? `<p class="faint" style="font-size:13px">${t("si_google_note")}</p>` : ""}
+  </section>`;
+}
 function directBlock(cards, onboarding) {
-  const list = DIRECT.map((id) => cards.find((c) => c.id === id)).filter((c) => c && c.state !== "connected");
+  const list = DIRECT.map((id) => cards.find((c) => c.id === id)).filter((c) => c && !c.builtin && c.state !== "connected");
   if (!list.length) return "";
   const grid = `<div class="direct-grid">${list.map((c) => directCard(c)).join("")}</div>`;
+  const lead = list.length === DIRECT.length ? t("mu_way3_d") : t("mu_way3_dx", { s: list.map((c) => c.label).join(", ") });
   if (onboarding) {
-    return `<details class="way way-fold"><summary><h3>${icon("link")} ${t("mu_way3")}</h3><p class="muted">${t("mu_way3_d")}</p></summary>${grid}</details>`;
+    return `<details class="way way-fold"><summary><h3>${icon("link")} ${t("mu_way3")}</h3><p class="muted">${esc(lead)}</p></summary>${grid}</details>`;
   }
-  return `<section class="way"><h3>${icon("link")} ${t("mu_way3")}</h3><p class="muted">${t("mu_way3_d")}</p>${grid}</section>`;
+  return `<section class="way"><h3>${icon("link")} ${t("mu_way3")}</h3><p class="muted">${esc(lead)}</p>${grid}</section>`;
 }
 function directCard(c) {
   const ready = c.configured && c.can_connect;
@@ -1180,7 +1197,7 @@ function setupPanel(c) {
     </form>`;
 }
 function addMusicBlocks(cards, onboarding) {
-  return `<div class="ways">${quickBlock(cards)}${fileBlock(cards)}${directBlock(cards, onboarding)}</div>`;
+  return `<div class="ways">${signInBlock(cards)}${quickBlock(cards)}${fileBlock(cards)}${directBlock(cards, onboarding)}</div>`;
 }
 async function startConnect(p, label, remember = true) {
   const { connect } = await api(`sources/${p}/connect`, { method: "POST", body: { remember } });

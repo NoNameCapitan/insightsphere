@@ -60,6 +60,18 @@ def get_lastfm():
     return load().get("lastfm", {})
 
 
+def _builtin_lastfm_key():
+    try:
+        from connectors import builtin
+        return builtin.config("lastfm").get("api_key", "")
+    except Exception:
+        return ""
+
+
+def builtin_lastfm_available():
+    return bool(_builtin_lastfm_key())
+
+
 def apply_to_env():
     """Fill LASTFM_* env vars from local config where the environment is empty.
 
@@ -67,5 +79,10 @@ def apply_to_env():
     lf = get_lastfm()
     if lf.get("api_key") and not os.environ.get("LASTFM_API_KEY", "").strip():
         os.environ["LASTFM_API_KEY"] = lf["api_key"]
+    if not os.environ.get("LASTFM_API_KEY", "").strip():
+        # The distributor's built-in Last.fm key (builtin_apps.json): users only type a user name.
+        key = _builtin_lastfm_key()
+        if key:
+            os.environ["LASTFM_API_KEY"] = key
     if lf.get("username") and not os.environ.get("LASTFM_USERNAME", "").strip():
         os.environ["LASTFM_USERNAME"] = lf["username"]

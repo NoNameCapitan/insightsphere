@@ -27,7 +27,7 @@ ZIP_PATH = DIST / f"{RELEASE_NAME}.zip"
 INCLUDE_TOP = [
     "scripts", "examples", "schemas", "data", "ux", "docs", "api", "web",
     "index.html", "app.py", "vercel.json", "pyproject.toml", "VERCEL_DEPLOY.md",
-    ".env.example", "requirements.txt", ".gitignore",
+    ".env.example", "requirements.txt", ".gitignore", "builtin_apps.example.json", "builtin_apps.json", "OWNER_SETUP.md",
     "start_linux.sh", "start_mac.command", "start_windows.bat",
     "run_app.py", "desktop_app.py", "packaging", "DESKTOP_APP.md", "RUN_APP_WINDOWS.bat", "RUN_APP_MAC.command", "RUN_APP_LINUX.sh", ".claude",
     # docs

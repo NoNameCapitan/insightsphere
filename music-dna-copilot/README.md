@@ -1,5 +1,8 @@
-# Music DNA Copilot 3.3 🧬🎧
+# Music DNA Copilot 3.4 🧬🎧
 
+> **3.4:** **one-click sign-in.** After the distributor registers the apps once (`OWNER_SETUP.md`),
+> friends just press *Sign in with Spotify / YouTube Music* or type their Last.fm name.
+>
 > **3.3:** **simpler, in your language.** The app speaks Russian, Ukrainian or English, has
 > four sections (Home, My taste, My music, Settings), picks music in two taps (mood, how much
 > new), rates tracks with three buttons, and updates your taste by itself when you add music.

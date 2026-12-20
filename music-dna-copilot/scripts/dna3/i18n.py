@@ -192,6 +192,8 @@ EXACT = {
     "App credentials you pasted in setup and, when you chose to stay connected, access tokens. Readable only by your user account (0600).":
         ("Ключи из настройки подключений и токены входа. Доступно только вашему пользователю.", "Ключі з налаштування підключень і токени входу. Доступно лише вашому користувачеві."),
     # misc
+    "Last.fm API key needed": ("Нужен ключ API Last.fm", "Потрібен ключ API Last.fm"),
+    "Enter a free Last.fm API key (last.fm/api/account/create).": ("Введи бесплатный ключ API Last.fm (last.fm/api/account/create).", "Введи безкоштовний ключ API Last.fm (last.fm/api/account/create)."),
     "This import replaced your previous one from the same service.": ("Этот файл заменил предыдущий из того же сервиса.", "Цей файл замінив попередній з того ж сервісу."),
     "Connect or import at least one music source to build your DNA.": ("Подключи сервис или загрузи файл, чтобы узнать свой вкус.", "Підключи сервіс або завантаж файл, щоб дізнатися свій смак."),
     "Connect or import at least one music source, then build your DNA.": ("Подключи сервис или загрузи файл.", "Підключи сервіс або завантаж файл."),

@@ -58,6 +58,20 @@ def main():
     check("no __pycache__ / .pyc in the release zip",
           not any("__pycache__" in n or n.endswith(".pyc") for n in base))
     check("no personal data files in the release zip", not leaked, ", ".join(leaked[:3]))
+    # Built-in app keys may ship (public app identifiers), but never signing keys.
+    builtin_names = [n for n in names if n.endswith("/builtin_apps.json") or n == "builtin_apps.json"]
+    if builtin_names:
+        import json as _json
+        with zipfile.ZipFile(ZIP_PATH) as zf:
+            try:
+                bdata = _json.loads(zf.read(builtin_names[0]).decode("utf-8"))
+            except ValueError:
+                bdata = None
+        allowed = {"spotify": {"client_id"}, "youtube_music": {"client_id", "client_secret"},
+                   "deezer": {"app_id", "secret"}, "apple_music": {"developer_token"}, "lastfm": {"api_key"}}
+        ok = isinstance(bdata, dict) and all(
+            k in allowed and isinstance(v, dict) and set(v) <= allowed[k] for k, v in bdata.items())
+        check("builtin_apps.json holds only app identifiers (no signing keys)", ok)
 
     # --- must be present (a friend needs these) ---
     def present(rel):

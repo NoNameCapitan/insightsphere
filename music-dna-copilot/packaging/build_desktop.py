@@ -35,7 +35,7 @@ BUILD = ROOT / "build" / "desktop"
 NAME = "Music DNA Copilot"
 LINUX_NAME = "music-dna-copilot"
 DATA_DIRS = ["scripts", "web", "examples", "data", "schemas"]
-DATA_FILES = ["VERSION", "index.html", ".env.example"]
+DATA_FILES = ["VERSION", "index.html", ".env.example", "builtin_apps.json"]  # the last one only if present
 SKIP_DIRS = {"__pycache__", "outputs", ".pytest_cache"}
 
 

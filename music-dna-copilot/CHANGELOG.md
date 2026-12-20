@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.4.0 — "Sign in with …" without setup
+
+### Added
+- Built-in app keys (`scripts/connectors/builtin.py`): when the person who distributes the app
+  registers the Spotify, Google and Last.fm apps once (`OWNER_SETUP.md`), everyone else gets
+  **Sign in with Spotify / YouTube Music** buttons and a Last.fm field that needs only a user name.
+  Keys come from `builtin_apps.json` (kept out of git, included in the release zip and the desktop
+  build) or, for the desktop build, from `MDNA_*` repository secrets via
+  `packaging/write_builtin_apps.py`.
+- Only public app identifiers are accepted; signing keys (Apple `.p8`) are refused, and
+  `release_check.py` verifies that. A user's own setup and `.env` always win.
+- 13 built-in app checks in `test_live_connectors.py`.
+
 ## 3.3.0 — Simple mode, in your language
 
 ### Changed

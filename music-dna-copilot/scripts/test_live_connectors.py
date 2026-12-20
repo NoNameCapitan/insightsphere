@@ -25,6 +25,8 @@ from urllib.parse import parse_qs, urlsplit
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 os.environ["MTR_CONFIG_DIR"] = tempfile.mkdtemp(prefix="mtr-conn-")
+# Never pick up a real builtin_apps.json from the checkout; section 8b points this at a fixture.
+os.environ["MTR_BUILTIN_APPS"] = os.path.join(tempfile.mkdtemp(prefix="mtr-builtin-"), "none.json")
 for _k in ("SPOTIFY_CLIENT_ID", "SPOTIFY_REDIRECT_URI"):
     os.environ.pop(_k, None)
 
@@ -457,6 +459,53 @@ def main():
     os.environ["SPOTIFY_CLIENT_ID"] = "from-env"
     check(".env still wins over the form", sc.load_config()[0] == "from-env")
     os.environ.pop("SPOTIFY_CLIENT_ID")
+
+    print("8b. Built-in apps: \"Sign in with …\" without per-user setup")
+    from connectors import builtin
+    MANAGER.clear_setup("spotify")
+    bfile = os.path.join(tempfile.mkdtemp(prefix="mtr-builtin-"), "builtin_apps.json")
+    with open(bfile, "w", encoding="utf-8") as fh:
+        json.dump({"spotify": {"client_id": "builtin-sp"},
+                   "youtube_music": {"client_id": "g.apps.googleusercontent.com", "client_secret": "gs"},
+                   "lastfm": {"api_key": "lfkey"},
+                   "deezer": {"app_id": "123"},                       # incomplete: ignored
+                   "apple_music": {"private_key": "-----BEGIN PRIVATE KEY-----"},  # signing keys never load
+                   "evil": {"client_id": "x"}}, fh)
+    old_builtin = os.environ["MTR_BUILTIN_APPS"]
+    os.environ["MTR_BUILTIN_APPS"] = bfile
+    try:
+        check("only complete, known entries load", builtin.available() == ["lastfm", "spotify", "youtube_music"])
+        check("placeholder values are ignored", builtin._clean("spotify", {"client_id": "your_spotify_client_id"}) == {})
+        st = MANAGER.status("youtube_music")
+        check("built-in Google app makes YouTube Music ready to sign in", st["configured"] and st["builtin"])
+        check("built-in values are never echoed to the page", st["config_public"] == {})
+        cards = {c["id"]: c for c in SRC.provider_cards(store)}
+        check("cards flag built-in sign-in", cards["youtube_music"]["builtin"] and cards["youtube_music"]["can_connect"])
+        check("an incomplete built-in Deezer entry is not used", not cards["deezer"]["builtin"] and not builtin.config("deezer"))
+        check("Spotify uses the built-in Client ID", sc.load_config()[0] == "builtin-sp" and cards["spotify"]["builtin"])
+        check("Last.fm needs only a user name", cards["lastfm"]["builtin_key"])
+        code, body = call(store, "POST", "sources/lastfm/credentials", {"username": "rob"})
+        check("Last.fm saved with user name alone", code == 200 and body["lastfm"]["api_key_present"])
+        MANAGER.save_setup("youtube_music", {"client_id": "own.apps.googleusercontent.com", "client_secret": "own"})
+        st = MANAGER.status("youtube_music")
+        check("the user's own app wins over the built-in one", not st["builtin"] and MANAGER.config("youtube_music")["client_secret"] == "own")
+        MANAGER.clear_setup("youtube_music")
+        os.environ["SPOTIFY_CLIENT_ID"] = "from-env"
+        check(".env wins over the built-in Spotify app", sc.load_config()[0] == "from-env" and not SRC.spotify_uses_builtin())
+        os.environ.pop("SPOTIFY_CLIENT_ID")
+        code, body = call(store, "POST", "sources/youtube_music/connect", {"remember": True}, headers={**H, "Host": "localhost:8790"})
+        check("built-in Google sign-in starts PKCE with the shipped client",
+              code == 200 and "client_id=g.apps.googleusercontent.com" in body["connect"]["redirect"])
+    finally:
+        os.environ["MTR_BUILTIN_APPS"] = old_builtin
+        os.environ.pop("LASTFM_API_KEY", None)
+        os.environ.pop("LASTFM_USERNAME", None)
+        try:
+            from mtr_app import local_config
+            local_config.clear_lastfm()
+        except Exception:
+            pass
+        MANAGER.pending.clear()
 
     print("9. Privacy: forget every connection")
     MANAGER.save_setup("listenbrainz", {"username": "rob"})

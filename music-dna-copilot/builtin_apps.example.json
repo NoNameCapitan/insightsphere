@@ -1,0 +1,5 @@
+{
+  "spotify": {"client_id": "your_spotify_client_id"},
+  "youtube_music": {"client_id": "your_google_desktop_client_id.apps.googleusercontent.com", "client_secret": "your_google_desktop_client_secret"},
+  "lastfm": {"api_key": "your_lastfm_api_key"}
+}

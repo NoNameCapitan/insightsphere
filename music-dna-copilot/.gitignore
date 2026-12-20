@@ -1,6 +1,8 @@
 # Environment Variables
 .env
 .env.local
+# Built-in app keys for the "Sign in" buttons (see OWNER_SETUP.md); kept out of git
+builtin_apps.json
 
 # Python
 __pycache__/
