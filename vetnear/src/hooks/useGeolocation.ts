@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { locationAllowed, readReaderPoint, saveReaderPoint } from "@/lib/geo/readerPoint";
 import type { Coordinates } from "@/lib/types";
 
 export type GeoStatus =
@@ -17,11 +18,11 @@ export interface GeoState {
   error: string | null;
 }
 
-const STORAGE_KEY = "vetnear:coords";
-
 /**
  * Browser geolocation with graceful fallback:
  *  - request()        -> ask for permission
+ *  - resume()         -> the same, but only when the reader has already said yes
+ *                        to this site: no prompt, and a failure stays silent (1.68)
  *  - setManual(c)     -> use a manually chosen point (denied/unsupported)
  *  - persists the last known point to localStorage
  */
@@ -37,29 +38,9 @@ export function useGeolocation() {
 
   // Restore last known location on mount.
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Coordinates;
-        if (
-          Number.isFinite(parsed?.latitude) && Math.abs(parsed.latitude) <= 90 &&
-          Number.isFinite(parsed?.longitude) && Math.abs(parsed.longitude) <= 180
-        ) {
-          setState((s) => ({ ...s, coords: parsed }));
-        }
-      }
-    } catch {
-      /* ignore corrupt storage */
-    }
+    const saved = readReaderPoint();
+    if (saved) setState((s) => ({ ...s, coords: saved }));
     return () => { requestVersion.current += 1; };
-  }, []);
-
-  const persist = useCallback((coords: Coordinates) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(coords));
-    } catch {
-      /* storage may be unavailable */
-    }
   }, []);
 
   const request = useCallback(() => {
@@ -76,7 +57,7 @@ export function useGeolocation() {
           latitude: pos.coords.latitude,
           longitude: pos.coords.longitude,
         };
-        persist(coords);
+        saveReaderPoint(coords);
         setState({ status: "granted", coords, error: null });
       },
       (err) => {
@@ -89,16 +70,30 @@ export function useGeolocation() {
       },
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
     );
-  }, [persist]);
+  }, []);
+
+  const resume = useCallback((stillWanted: () => boolean = () => true) => {
+    const current = requestVersion.current;
+    void locationAllowed().then((allowed) => {
+      if (!allowed || current !== requestVersion.current) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        // The reader chose a place, asked again or started reading meanwhile: leave the page as it is.
+        if (current !== requestVersion.current || !stillWanted()) return;
+        const coords: Coordinates = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+        saveReaderPoint(coords);
+        setState({ status: "granted", coords, error: null });
+      }, () => {}, { enableHighAccuracy: false, timeout: 8_000, maximumAge: 300_000 });
+    });
+  }, []);
 
   const setManual = useCallback(
     (coords: Coordinates) => {
       requestVersion.current += 1;
-      persist(coords);
+      saveReaderPoint(coords);
       setState({ status: "manual", coords, error: null });
     },
-    [persist],
+    [],
   );
 
-  return { ...state, request, setManual };
+  return { ...state, request, resume, setManual };
 }

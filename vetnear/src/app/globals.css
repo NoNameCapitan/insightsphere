@@ -3085,6 +3085,7 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
   position: relative;
 }
 .vn-pin__body {
+  --glyph-cut-on: #fff;
   position: absolute;
   inset: 0;
   display: grid;
@@ -3501,10 +3502,13 @@ html[data-theme="dark"] { --brand-north: #e8bf62; }
 }
 
 /* 1.66 · Atlas glyphs: one pen, one ochre detail. */
-.glyph { --glyph-accent: var(--brand-north); overflow: visible; }
+.glyph { --glyph-accent: var(--brand-north); --glyph-cut: var(--atlas-paper); overflow: visible; }
 .glyph__accent { stroke: var(--glyph-accent); }
 .glyph__fill { fill: var(--glyph-accent); stroke: var(--glyph-accent); }
-.glyph__lamp { fill: var(--glyph-accent); fill-opacity: .22; }
+.glyph__lamp { fill: var(--glyph-accent); fill-opacity: .3; }
+/* 1.68: service silhouettes; a cut-out shows whatever stands behind the glyph. */
+.glyph__solid { fill: currentColor; }
+.glyph__cut { fill: var(--glyph-cut-on, var(--glyph-cut)); stroke: none; }
 .glyph__ground { stroke-opacity: .32; }
 .glyph__urgent { stroke: rgb(var(--c-emergency-700)); }
 @media (forced-colors: active) {

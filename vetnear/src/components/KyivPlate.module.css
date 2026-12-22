@@ -45,6 +45,15 @@
 
 .map { display: block; width: 100%; height: auto; aspect-ratio: 412 / 413; overflow: visible; margin-top: .35rem; }
 
+/* 1.68 · The print stands up: PlateModel draws over the same box, then the flat ink steps aside. */
+.stage { position: relative; display: block; touch-action: pan-y; }
+.model { position: absolute; left: -5%; top: 0; width: 110%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.stage[data-model="on"] { cursor: grab; }
+.stage[data-model="on"]:active { cursor: grabbing; }
+.stage[data-model="on"] .model { opacity: 1; }
+.stage[data-model="on"] .map > :is(.river, .riverFlow, .districts, .radius, .sweep, .places, .centre, .scale) { opacity: 0; animation: none; transition: opacity .18s ease; }
+.north { transform-box: fill-box; transform-origin: 50% 60%; }
+
 .graticule line { stroke: currentColor; stroke-opacity: .1; stroke-width: .8; stroke-dasharray: 1 4; }
 .river { fill: none; stroke: var(--plate-water); stroke-opacity: .5; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
 .riverFlow { fill: none; stroke: var(--folio-sheet, #fffcf4); stroke-opacity: .7; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 3 15; }
@@ -160,6 +169,7 @@
 @keyframes plate-flow { to { stroke-dashoffset: -180; } }
 
 @media (max-width: 699px) {
+  .map { aspect-ratio: 412 / 380; }
   .stand { max-width: 30rem; }
   .sub { display: none; }
 }

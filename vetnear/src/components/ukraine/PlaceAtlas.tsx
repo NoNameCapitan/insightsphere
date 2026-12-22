@@ -13,26 +13,30 @@
 import { preferLightAtlas } from "@/components/atlasDevice";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { AtlasGlyph } from "@/components/icons/AtlasGlyphs";
+import { glyphOf } from "@/components/icons/ServiceIcons";
 import { PlaceCard } from "@/components/PlaceCard";
 import { CITIES, cityById, cityIdOf, citiesByStage, KYIV, KYIV_ID, nearestCity, STAGE_LABELS, STAGE_NOTES, type City } from "@/lib/cities";
 import { OPEN_COVERAGE } from "@/lib/cities/openSnapshot";
-import { saveSelectedCity, useOpenPlaces, useSelectedCity } from "@/lib/cities/selection";
+import { saveSelectedCity, useOpenPlaces, useSelectedCity, readSelectedCity } from "@/lib/cities/selection";
 import { isSearchablePublicPlace } from "@/lib/data/provenance";
 import { PLACES } from "@/lib/data/places";
+import { locationAllowed, readReaderPoint, saveReaderPoint } from "@/lib/geo/readerPoint";
 import { buildUkraineRelief, UA_ASPECT, UA_RING, UA_RIVERS, uvOf } from "@/lib/geo/ukraine";
 import type { Place, PlaceCategory } from "@/lib/types";
 import { CityPinLayout, overlayBoxes } from "./cityPins";
-import { chipOf, citiesInView, cityList, clusterPoints, formatDistance, isCheckedRecord, MAP_CATEGORIES, markerLabel, nearestPlaces, plural, toPoints, worldOf, zoomStep, type Cluster } from "./placeLayer";
+import { chipOf, citiesInView, cityList, featurePoints, formatDistance, isCheckedRecord, MAP_CATEGORIES, markerLabel, markersOf, nearestPlaces, plural, ringKm, toPoints, worldOf, zoomStep, type Cluster, type Marker } from "./placeLayer";
 import { geoOfWorld, subRect, TILE_ATTRIBUTION_URL, TileCache, tilesForView, tileWorldBox } from "./tiles";
 import { groundAt, readPalette, screenOf, uaWorld, UkraineScene, UA_DEPTH, worldPerPixel, type TileDraw, type UaView } from "./ukraineScene";
 import pin from "./UkraineCityMap.module.css";
 import styles from "./PlaceAtlas.module.css";
 
 import { CameraControls } from "./CameraControls";
+import { MapFilter } from "./MapFilter";
 import { DistrictSpread } from "../DistrictSpread";
 import { DEFAULT_TILT, DEGREE, MAX_TILT, bearingOf, nearestNorth, pitchAt, reliefAt } from "./atlasCamera";
-import { ALL_DAY_NOT_FROM_OPEN_MAP, MAP_TOGGLES, NO_MAP_TOGGLES, passesQuickToggles } from "@/lib/places/quickToggles";
+import { ALL_DAY_NOT_FROM_OPEN_MAP, NO_MAP_TOGGLES, passesQuickToggles } from "@/lib/places/quickToggles";
 import { easeFlight, planFlight, type Flight } from "./flight";
 
 const FLAT_PITCH = pitchAt(0);
@@ -48,6 +52,10 @@ const TILES_FULL = 15;
 const CLUSTER_PX = 52;
 /** Close to the street, only records a few metres apart still gather: those at one address. */
 const ADDRESS_PX = 24;
+/** Two full pins never stand closer than this on screen (1.68). */
+const PIN_GAP_PX = 46;
+/** With this few records in view there is no crowd: every one of them is a full pin. */
+const SPARSE = 12;
 const PILOT_RADIUS_KM = 85;
 /** Kilometres per world unit on the plate (both axes, at Ukraine's latitude). */
 const KM_PER_WORLD = 707;
@@ -106,22 +114,10 @@ type Gesture = {
   onControl: boolean;
 };
 
-const GLYPHS: Partial<Record<PlaceCategory, ReactNode>> = {
-  veterinary_clinic: <path d="M12 6.5v11M6.5 12h11" strokeWidth="2.6" />,
-  vet_pharmacy: <><rect x="4.5" y="9" width="15" height="6" rx="3" transform="rotate(-40 12 12)" /><path d="M12 9v6" transform="rotate(-40 12 12)" /></>,
-  grooming: <><circle cx="7.5" cy="16.5" r="2.4" /><circle cx="16.5" cy="16.5" r="2.4" /><path d="M9.2 14.8 16.5 5.5M14.8 14.8 7.5 5.5" /></>,
-  pet_store: <><path d="M6 9h12l-1.1 10.5H7.1Z" /><path d="M9.3 9V7.5a2.7 2.7 0 0 1 5.4 0V9" /></>,
-  pet_boarding: <><path d="M4.5 11.5 12 5l7.5 6.5V19h-15Z" /><path d="M10 19v-4.5h4V19" /></>,
-  shelter: <path d="M12 19s-6.5-4.2-6.5-9.2A3.7 3.7 0 0 1 12 7.6a3.7 3.7 0 0 1 6.5 2.2c0 5-6.5 9.2-6.5 9.2Z" />,
-};
+const Glyph = ({ category }: { category: PlaceCategory }) => <AtlasGlyph name={glyphOf(chipOf(category))} />;
 
-function Glyph({ category }: { category: PlaceCategory }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      {GLYPHS[chipOf(category)] ?? <circle cx="12" cy="12" r="3.5" />}
-    </svg>
-  );
-}
+/** Where the reader is: measured now, or the point they chose or shared earlier on this device. */
+type Reader = { latitude: number; longitude: number; live: boolean };
 
 export function PlaceAtlas() {
   const router = useRouter();
@@ -133,6 +129,8 @@ export function PlaceAtlas() {
   const pinRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const markerRefs = useRef(new Map<string, HTMLButtonElement>());
   const youRef = useRef<HTMLSpanElement>(null);
+  const ringRef = useRef<SVGPathElement>(null);
+  const ringLabelRef = useRef<HTMLSpanElement>(null);
   const sceneRef = useRef<UkraineScene | null>(null);
   const viewRef = useRef<UaView>({ pitch: FLAT_PITCH, yaw: 0, fx: 0, fz: 0, zoom: 1, lift: 0, width: 1, height: 1 });
   const targetRef = useRef<Target>({ fx: 0, fz: 0, zoom: 1, yaw: 0 });
@@ -147,7 +145,7 @@ export function PlaceAtlas() {
   const flightRef = useRef<{ plan: Flight; startedAt: number } | null>(null);
   const reducedRef = useRef(false);
   const dirtyRef = useRef(true);
-  const clustersRef = useRef<Cluster[]>([]);
+  const clustersRef = useRef<Marker[]>([]);
   const youPointRef = useRef<{ u: number; v: number } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<Gesture | null>(null);
@@ -157,6 +155,12 @@ export function PlaceAtlas() {
   const introDone = useRef(false);
   const pendingCity = useRef<City | null>(null);
   const pendingPlace = useRef<string | null>(null);
+  /** The reader's point to open the map at, and whether to frame their nearest places once those are loaded. */
+  const pendingReader = useRef<Reader | null>(null);
+  const fitReader = useRef(false);
+  /** The reader has moved the map: from then on it never moves by itself. */
+  const touched = useRef(false);
+  const focusRef = useRef<{ x: number; z: number; viewKm: number } | null>(null);
   const cityUv = useMemo(() => new Map(CITIES.map((c) => [c.id, uvOf(c.center.latitude, c.center.longitude)])), []);
 
   const [mode, setMode] = useState<"print" | "relief" | "flat">("print");
@@ -176,7 +180,9 @@ export function PlaceAtlas() {
   // 1.62: the list on the map, and where the reader is once they share it (it never leaves this page).
   const [listOpen, setListOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [you, setYou] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [you, setYou] = useState<Reader | null>(null);
+  /** The part of the map the pins are chosen for: follows the reader's pan in strides, not pixel by pixel. */
+  const [focus, setFocus] = useState<{ x: number; z: number; viewKm: number } | null>(null);
   const listButton = useRef<HTMLButtonElement>(null);
   const listInput = useRef<HTMLInputElement>(null);
   const refocusList = useRef(false);
@@ -190,12 +196,21 @@ export function PlaceAtlas() {
   const places = useMemo(() => [...(loadIds.includes(KYIV_ID) ? KYIV_CHECKED : []), ...open.places], [loadIds, open.places]);
   const points = useMemo(() => toPoints(places, UA_DEPTH), [places]);
   const shown = useMemo(() => points.filter((p) => (category === "all" || chipOf(p.place.category) === category) && passes(p.place)), [points, category, passes]);
+  const youAt = useMemo(() => (you ? worldOf(you.latitude, you.longitude, UA_DEPTH) : null), [you]);
+  /** The reader stands in the part of the map in view: the pins are the places nearest to them. */
+  const aroundYou = !!youAt && !!focus && band === "streets" && Math.hypot(youAt.x - focus.x, youAt.z - focus.z) * KM_PER_WORLD <= focus.viewKm * 1.1;
+  const unit = worldPerPixel({ zoom: 2 ** step, ...size });
+  const featured = useMemo(() => {
+    const from = aroundYou ? youAt : focus;
+    if (!from || !focus) return [];
+    const inView = shown.filter((p) => Math.hypot(p.x - focus.x, p.z - focus.z) * KM_PER_WORLD <= focus.viewKm);
+    return featurePoints(inView, from, PIN_GAP_PX * unit, category === "all", inView.length <= SPARSE ? SPARSE : undefined);
+  }, [shown, focus, youAt, aroundYou, unit, category]);
   const clusters = useMemo(() => {
-    const radius = (step >= 10 ? ADDRESS_PX : CLUSTER_PX) * worldPerPixel({ zoom: 2 ** step, ...size });
-    const rest = clusterPoints(shown.filter((p) => p.id !== selected?.id), radius);
-    const mine = points.find((p) => p.id === selected?.id);
-    return mine ? [...rest, { id: mine.id, x: mine.x, z: mine.z, points: [mine] }] : rest;
-  }, [shown, points, step, size, selected]);
+    // Dots a little beyond the edges only: enough for the next pan, not the whole city's buttons.
+    const around = focus ? shown.filter((p) => Math.hypot(p.x - focus.x, p.z - focus.z) * KM_PER_WORLD <= focus.viewKm * 2.2) : shown;
+    return markersOf(points, around, new Set([...featured.map((p) => p.id), selected?.id ?? ""]), (step >= 10 ? ADDRESS_PX : CLUSTER_PX) * unit);
+  }, [shown, points, focus, featured, step, unit, selected]);
   useEffect(() => { clustersRef.current = clusters; dirtyRef.current = true; }, [clusters]);
 
   // The city in view: the open card's own, else the one under the middle of the map.
@@ -223,10 +238,11 @@ export function PlaceAtlas() {
     [listOpen, listMode, hereList, fromLat, fromLng, query],
   );
   const cityRows = useMemo(() => (listOpen && listMode === "cities" ? cityList(query, you) : []), [listOpen, listMode, query, you]);
-  // After "Де я?": the record nearest the reader in the city in view, one tap away.
-  const nearestToYou = useMemo(
-    () => (you && band === "streets" && hereList.length ? nearestPlaces(hereList, you, "", 1).items[0] ?? null : null),
-    [you, band, hereList],
+  // Around the reader, nearest first, one tap each: chosen by the pins' own rule but without their
+  // spacing, so a place next door to another is not missed, and the row stays put while zooming.
+  const strip = useMemo(
+    () => (you && youAt && aroundYou ? nearestPlaces(featurePoints(shown, youAt, 0, category === "all").map((p) => p.place), you, "", 8).items : []),
+    [you, youAt, aroundYou, shown, category],
   );
   const quickCities = useMemo(
     () => [...new Set([...(stored ? [stored.id] : []), ...QUICK_CITY_IDS])].slice(0, 5).map((id) => cityById(id)).filter((c): c is City => !!c),
@@ -250,6 +266,11 @@ export function PlaceAtlas() {
     const g = geoOfWorld(t.fx, t.fz);
     const viewKm = (worldPerPixel({ zoom: t.zoom, width: v.width, height: v.height }) * Math.hypot(v.width, v.height) * KM_PER_WORLD) / 2;
     setCenter({ latitude: g.latitude, longitude: g.longitude, viewKm });
+    const was = focusRef.current;
+    if (!was || Math.hypot(t.fx - was.x, t.fz - was.z) * KM_PER_WORLD > was.viewKm * 0.35 || Math.abs(Math.log2(viewKm / was.viewKm)) > 0.6) {
+      focusRef.current = { x: t.fx, z: t.fz, viewKm };
+      setFocus(focusRef.current);
+    }
   }, []);
   const scheduleSettle = useCallback((ms = 220) => {
     window.clearTimeout(settleTimer.current);
@@ -374,24 +395,72 @@ export function PlaceAtlas() {
     flyTo({ fx: c.x, fz: c.z, zoom: Math.min(MAX_ZOOM, Math.max(targetRef.current.zoom * 2.6, zoomFor(spread * 3.2))) });
   }, [select, flyTo, zoomFor]);
 
+  /** Bring the map to the reader; their nearest places are framed as soon as they are loaded. */
+  const goToReader = useCallback((point: Reader): boolean => {
+    const { x, z } = worldOf(point.latitude, point.longitude, UA_DEPTH);
+    if (Math.abs(x) > 1 || Math.abs(z) > UA_DEPTH) return false;
+    youPointRef.current = uvOf(point.latitude, point.longitude);
+    fitReader.current = true;
+    setYou(point); setSelected(null); setGroup(null);
+    flyTo({ fx: x, fz: z, zoom: 170 });
+    return true;
+  }, [flyTo]);
+
   const locate = useCallback(() => {
     if (!("geolocation" in navigator)) { setGeo({ state: "error", message: "Цей браузер не визначає місце. Оберіть місто зі списку." }); return; }
     setGeo({ state: "asking", message: "Чекаємо на дозвіл браузера…" });
     navigator.geolocation.getCurrentPosition((pos) => {
-      const point = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
-      youPointRef.current = uvOf(point.latitude, point.longitude);
+      const point: Reader = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, live: true };
       const found = nearestCity(point, 90);
-      const { x, z } = worldOf(point.latitude, point.longitude, UA_DEPTH);
-      if (Math.abs(x) > 1 || Math.abs(z) > UA_DEPTH) { setGeo({ state: "done", message: "Ви поза мапою України. Оберіть місто зі списку." }); return; }
-      setYou(point);
-      flyTo({ fx: x, fz: z, zoom: 170 });
-      setGeo({ state: "done", message: found ? `Найближче місто з довідника: ${found.city.name}. Ваше місце лишається на цьому пристрої.` : "Поруч із вами поки немає міста з нашого списку." });
+      if (!goToReader(point)) { setGeo({ state: "done", message: "Ви поза мапою України. Оберіть місто зі списку." }); return; }
+      saveReaderPoint({ latitude: point.latitude, longitude: point.longitude });
+      setGeo({ state: "done", message: found ? "Ваше місце лишається на цьому пристрої." : "Поруч із вами поки немає міста з нашого списку." });
     }, (error) => {
       setGeo({ state: "error", message: error.code === error.PERMISSION_DENIED
         ? "Доступ до місця не надано. Оберіть місто зі списку або наблизьте мапу."
         : "Не вдалося визначити місце. Оберіть місто зі списку." });
     }, { enableHighAccuracy: false, timeout: 12_000, maximumAge: 600_000 });
-  }, [flyTo]);
+  }, [goToReader]);
+
+  // 1.68: the map opens around the reader when it already may — the point saved on this
+  // device, then a fresh one if they have allowed location before. It never asks by itself,
+  // a link to another city or to a place wins, and a map the reader has moved stays put.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("place")) return;
+    let alive = true;
+    const linked = cityById(params.get("city"));
+    const fits = (point: Reader, chosen: City | null) => {
+      const city = nearestCity(point, 90)?.city;
+      return !!city && (!chosen || city.id === chosen.id);
+    };
+    const saved = readReaderPoint();
+    if (saved && fits({ ...saved, live: false }, linked ?? readSelectedCity() ?? null)) pendingReader.current = { ...saved, live: false };
+    void locationAllowed().then((allowed) => {
+      if (!allowed || !alive) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const point: Reader = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, live: true };
+        if (!alive || touched.current || !fits(point, linked ?? null)) return;
+        saveReaderPoint({ latitude: point.latitude, longitude: point.longitude });
+        if (introDone.current) goToReader(point); else pendingReader.current = point;
+      }, () => {}, { enableHighAccuracy: false, timeout: 8_000, maximumAge: 300_000 });
+    });
+    return () => { alive = false; };
+  }, [goToReader]);
+
+  // Frame the reader's nearest places: close enough to tell the streets, wide enough to hold them.
+  useEffect(() => {
+    if (!fitReader.current || !youAt || band !== "streets" || open.loading || !shown.length) return;
+    fitReader.current = false;
+    const near = featurePoints(shown, youAt, 0, category === "all").slice(0, 6);
+    const km = Math.max(...near.map((p) => Math.hypot(p.x - youAt.x, p.z - youAt.z))) * KM_PER_WORLD;
+    const zoom = zoomFor(clamp(km * 2.5, 1.2, 16) / KM_PER_WORLD);
+    if (Math.abs(Math.log2(zoom / targetRef.current.zoom)) > 0.25) flyTo({ fx: youAt.x, fz: youAt.z, zoom });
+  }, [youAt, band, open.loading, shown, category, zoomFor, flyTo]);
+  const chooseCategory = useCallback((kind: PlaceCategory | "all") => {
+    setCategory(kind);
+    if (aroundYou) fitReader.current = true;
+  }, [aroundYou]);
 
   // A note from the location button steps aside after a while; a question to the browser stays.
   useEffect(() => {
@@ -491,7 +560,7 @@ export function PlaceAtlas() {
     /** The opening print (1.66): from the reader's city, or Kyiv, outwards. */
     let printFrom = -1;
     const PRINT_MS = 1700;
-    let lastKey = "", lastBand = "", lastStep = -1, missing = false, lastWater = 0, lastRetry = 0;
+    let lastKey = "", lastBand = "", lastStem = "", lastStep = -1, missing = false, lastWater = 0, lastRetry = 0;
 
     const tileDraws = (alpha: number, now: number): TileDraw[] => {
       const w = view.width, h = view.height;
@@ -603,11 +672,12 @@ export function PlaceAtlas() {
       if (Math.abs(goal - view.pitch) < .0003) view.pitch = goal;
       const degrees = (Math.PI / 2 - view.pitch) / DEGREE;
       view.lift = intro * reliefAt(view.zoom, degrees < .01 ? 0 : degrees);
-      if (!introDone.current && (pendingCity.current || reducedRef.current || now - started > 600)) {
+      if (!introDone.current && (pendingReader.current || pendingCity.current || reducedRef.current || now - started > 600)) {
         introDone.current = true;
-        const city = pendingCity.current;
-        pendingCity.current = null;
-        if (city) flyToCity(city);
+        const city = pendingCity.current, reader = pendingReader.current;
+        pendingCity.current = null; pendingReader.current = null;
+        if (reader && goToReader(reader)) { /* flying to the reader */ }
+        else if (city) flyToCity(city);
         else settle();
       }
 
@@ -634,6 +704,35 @@ export function PlaceAtlas() {
           you.style.translate = `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`;
           you.dataset.hidden = p.behind ? "true" : "false";
         }
+        // A ring on the ground around the reader, one round distance wide: it lies in the
+        // map's own perspective, so it turns and tilts with it and gives the pins a scale.
+        const ring = ringRef.current, ringLabel = ringLabelRef.current;
+        if (ring && ringLabel) {
+          const show = !!yp && placesOn;
+          ring.style.display = ringLabel.style.display = show ? "" : "none";
+          if (show) {
+            const cx = (yp.u - 0.5) * 2, cz = (yp.v - 0.5) * 2 * UA_DEPTH;
+            const km = ringKm(worldPerPixel(view) * KM_PER_WORLD * Math.min(view.width, view.height) * 0.4);
+            const at = (a: number) => screenOf(mvp, view, [cx + (Math.cos(a) * km) / KM_PER_WORLD, 0, cz + (Math.sin(a) * km) / KM_PER_WORLD]);
+            let d = "", top = { x: 0, y: Infinity }, behind = false;
+            for (let i = 0; i < 48; i++) {
+              const q = at((i / 48) * Math.PI * 2);
+              behind ||= q.behind;
+              if (q.y < top.y) top = q;
+              d += `${i ? "L" : "M"}${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+            }
+            if (behind) ring.style.display = ringLabel.style.display = "none";
+            else {
+              ring.setAttribute("d", `${d}Z`);
+              ringLabel.style.translate = `${top.x.toFixed(1)}px ${top.y.toFixed(1)}px`;
+              const text = formatDistance(km);
+              if (ringLabel.textContent !== text) ringLabel.textContent = text;
+            }
+          }
+        }
+        // Pins stand up with the plate and lie down on a flat map.
+        const stem = `${Math.round(5 + Math.max(0, degrees) * 0.42)}px`;
+        if (stem !== lastStem) { lastStem = stem; stage.style.setProperty("--stem", stem); }
         atlas.dataset.tiles = tileAlpha > 0.05 ? "on" : "off";
       }
       const nextBand = view.zoom >= PLACES_ZOOM ? "streets" : view.zoom >= TILES_FROM - 2 ? "region" : "country";
@@ -657,7 +756,7 @@ export function PlaceAtlas() {
       scene.dispose();
       sceneRef.current = null;
     };
-  }, [cityUv, flyToCity, settle, lost]);
+  }, [cityUv, flyToCity, goToReader, settle, lost]);
 
   // ── Gestures ────────────────────────────────────────────────────────
   const point = (e: { clientX: number; clientY: number }) => {
@@ -677,6 +776,7 @@ export function PlaceAtlas() {
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (mode !== "relief") return;
     if (e.pointerType === "mouse" && e.button !== 0 && e.button !== 2) return;
+    touched.current = true; fitReader.current = false;
     // A touch stops a flight where it is, as a hand stops a turning globe.
     land();
     pointers.current.set(e.pointerId, point(e));
@@ -751,6 +851,7 @@ export function PlaceAtlas() {
     if (!stage || mode !== "relief") return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      touched.current = true; fitReader.current = false;
       const p = point(e);
       const delta = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1);
       // A trackpad pinch arrives as a wheel with ctrl held, in small steps.
@@ -772,7 +873,7 @@ export function PlaceAtlas() {
       keys.ArrowUp = () => changeTilt(tilt - 5); keys.ArrowDown = () => changeTilt(tilt + 5);
     }
     const run = keys[e.key];
-    if (run) { e.preventDefault(); run(); }
+    if (run) { e.preventDefault(); touched.current = true; fitReader.current = false; run(); }
   };
 
   useEffect(() => {
@@ -810,6 +911,7 @@ export function PlaceAtlas() {
   const cityListHref = (city: City) => `/nearby?city=${city.id}${category === "all" ? "" : "&category=" + category}`;
   const changeCity = (id: string) => {
     const city = cityById(id);
+    touched.current = true; fitReader.current = false;
     if (!city) { reset(); return; }
     if (mode === "flat") { saveSelectedCity(id); router.push(cityListHref(city)); }
     else flyToCity(city, true);
@@ -871,8 +973,13 @@ export function PlaceAtlas() {
                 </a>
               );
             })}
+            {mode === "relief" && you && <>
+              <svg className={styles.ring} aria-hidden="true" focusable="false"><path ref={ringRef} /></svg>
+              <span ref={ringLabelRef} className={styles.ringLabel} aria-hidden="true" />
+            </>}
             {mode === "relief" && clusters.map((c) => {
               const one = c.points.length === 1 ? c.points[0] : null;
+              const full = c.look === "pin";
               return (
                 <button
                   key={c.id}
@@ -880,22 +987,22 @@ export function PlaceAtlas() {
                   type="button"
                   className={styles.marker}
                   data-hidden="true"
-                  data-kind={one ? "place" : "group"}
+                  data-kind={full ? "place" : "dot"}
                   data-cat={one ? chipOf(one.place.category) : undefined}
                   data-checked={(one ? one.checked : c.points.some((p) => p.checked)) || undefined}
                   data-selected={one && one.id === selected?.id ? "true" : undefined}
-                  data-size={one ? undefined : c.points.length >= 100 ? "l" : c.points.length >= 10 ? "m" : "s"}
+                  data-size={full ? undefined : c.points.length >= 40 ? "l" : c.points.length >= 6 ? "m" : "s"}
                   aria-label={markerLabel(c, shortOf)}
                   aria-pressed={one ? one.id === selected?.id : undefined}
                   onClick={() => onMarker(c)}
                 >
-                  {one ? <Glyph category={one.place.category} /> : <span>{c.points.length}</span>}
-                  {one && <span className={styles.markerName} aria-hidden="true">{one.place.name}</span>}
-                  {one && <span className={styles.markerRing} aria-hidden="true" />}
+                  {one && full && <span className={styles.head}><Glyph category={one.place.category} /></span>}
+                  <span className={styles.markerName} aria-hidden="true">{one ? one.place.name : `${c.points.length} ${plural(c.points.length, "заклад", "заклади", "закладів")}`}</span>
+                  {full && <span className={styles.markerRing} aria-hidden="true" />}
                 </button>
               );
             })}
-            <span ref={youRef} className={`${pin.you} ${styles.you}`} data-hidden="true" aria-hidden="true">Ви тут</span>
+            <span ref={youRef} className={`${pin.you} ${styles.you}`} data-hidden="true" aria-hidden="true">{you && !you.live ? "Ваша точка" : "Ви тут"}</span>
           </div>
         </div>
       </div>
@@ -923,23 +1030,8 @@ export function PlaceAtlas() {
         )}
         </div>
         {streets && (
-          <div className={styles.chips} data-only role="group" aria-label="Показати лише">
-            {MAP_TOGGLES.map(({ key, label }) => (
-              <button key={key} type="button" aria-pressed={only[key]} onClick={() => setOnly((was) => ({ ...was, [key]: !was[key] }))}>
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-        {streets && (
-          <div className={styles.chips} role="group" aria-label="Що показати">
-            <button type="button" aria-pressed={category === "all"} onClick={() => setCategory("all")}>Усі <small>{countAll}</small></button>
-            {MAP_CATEGORIES.filter((c) => counts.get(c.id)).map((c) => (
-              <button key={c.id} type="button" aria-pressed={category === c.id} data-cat={c.id} onClick={() => setCategory(category === c.id ? "all" : c.id)}>
-                {c.label} <small>{counts.get(c.id)}</small>
-              </button>
-            ))}
-          </div>
+          <MapFilter category={category} counts={counts} total={countAll} only={only}
+            onCategory={chooseCategory} onToggle={(key) => setOnly((was) => ({ ...was, [key]: !was[key] }))} />
         )}
       </div>
 
@@ -1076,20 +1168,42 @@ export function PlaceAtlas() {
           )}
         </aside>
       ) : streets ? (
-        <div className={styles.bar} data-map-overlay aria-live="polite">
-          <div className={styles.barText}>
-            {here ? (
+        <div className={`${styles.bar} ${styles.streetBar}`} data-map-overlay data-around={strip.length > 0 || undefined}>
+          <div className={styles.barText} aria-live="polite">
+            {strip.length > 0 && here ? (
+              <p><strong>{you?.live ? "Поруч із вами" : "Біля вашої точки"}</strong> <span className={styles.rest}>ще {Math.max(0, hereCount - strip.length)} {here.locative}</span></p>
+            ) : here ? (
               <p>
                 <strong>{here.name}</strong> · {hereCount} {plural(hereCount, "заклад", "заклади", "закладів")}
                 {hereChecked > 0 && <> · {hereChecked} перевірених</>}
                 {open.loading && <> · завантажуємо…</>}
               </p>
-            ) : <p>{open.loading ? "Завантажуємо заклади…" : "Тут поки немає закладів із нашого списку міст."}</p>}
-            {nearestToYou && (
-              <button type="button" className={styles.nearest} onClick={() => select(nearestToYou.place)}>
-                <span>Найближчий до вас:</span> <b>{nearestToYou.place.name}</b> · {formatDistance(nearestToYou.km)}
-              </button>
-            )}
+            ) : <p>{open.loading || !center || center.viewKm > 60 ? "Завантажуємо заклади…" : "Тут поки немає закладів із нашого списку міст."}</p>}
+          </div>
+          {here && (
+            <div className={styles.barActions}>
+              {strip.length === 0 && (
+                <button type="button" className={styles.nearMe} onClick={() => (you ? goToReader(you) : locate())} disabled={geo.state === "asking"}>
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /></svg>
+                  Поруч зі мною
+                </button>
+              )}
+              <button ref={listButton} type="button" className={styles.list} onClick={() => setListOpen(true)}>Список</button>
+            </div>
+          )}
+          {strip.length > 0 && (
+            <ul key={strip[0].place.id} className={styles.strip} aria-label="Найближчі місця">
+              {strip.map(({ place, km, checked }) => (
+                <li key={place.id}>
+                  <button type="button" onClick={() => select(place)} data-checked={checked || undefined}>
+                    <span className={styles.groupGlyph}><Glyph category={place.category} /></span>
+                    <span><strong>{place.name}</strong><small><b>{formatDistance(km)}</b> {checked ? "перевірений" : "відкриті дані"}</small></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className={styles.barNotes}>
             {/* The "checked" key only where checked records are: elsewhere it would suggest some are. */}
             <p className={styles.legend}>
               {hereChecked > 0 && <><span className={styles.key} data-checked="true" aria-hidden="true" /> перевірені </>}
@@ -1103,7 +1217,6 @@ export function PlaceAtlas() {
             {noStreets && <p className={styles.legend}>Бракує даних про вулиці. Адреси є у списку.</p>}
             {failedHere && <p className={styles.legend}>Частина закладів не завантажилась. Перевірте зв’язок і посуньте мапу.</p>}
           </div>
-          {here && <button ref={listButton} type="button" className={styles.list} onClick={() => setListOpen(true)}>Список</button>}
         </div>
       ) : (
         <div className={styles.bar} data-map-overlay>

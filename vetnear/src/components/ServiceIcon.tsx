@@ -11,8 +11,8 @@ const CYCLE: Record<ServiceIconName, number> = { clinic: 1100, pharmacy: 1100, s
 
 /**
  * A service glyph that acts out its trade when its link is hovered or
- * focused: the cross on the vet's bag beats twice, the capsule rolls, the
- * kibble hops in the bowl, the scissors snip, the kennel door lights up.
+ * focused: the clinic's cross beats twice, the capsule rolls, the
+ * bone hops on the bag, the scissors snip, the kennel door lights up.
  * Only a mouse or a keyboard plays the scenes, and never with reduced motion.
  */
 export function ServiceIcon({ icon, className }: { icon: ServiceIconName; className?: string }) {

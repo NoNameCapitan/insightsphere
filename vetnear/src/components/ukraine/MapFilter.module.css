@@ -1,0 +1,92 @@
+/* 1.68 · What the map shows: one button on a phone, a row on a wide screen. */
+.shell { position: relative; max-width: 100%; --out: cubic-bezier(.22, 1, .36, 1); }
+.trigger {
+  display: inline-flex; align-items: center; gap: .5rem;
+  min-height: 46px; max-width: 100%; padding: 0 .7rem 0 .4rem;
+  border-radius: 6px; border: 1px solid var(--folio-edge); background: var(--folio-sheet);
+  color: var(--ua-ink); box-shadow: var(--folio-shadow);
+  font-size: .92rem; font-weight: 750;
+  transition: scale .15s var(--out);
+}
+.trigger:active { scale: .97; transform: none; }
+.triggerIcon {
+  display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 5px;
+  background: var(--ua-ink); color: var(--ua-paper);
+}
+.triggerIcon :global(.glyph) { width: 21px; height: 21px; --glyph-accent: var(--ua-ochre); --glyph-cut-on: var(--ua-ink); }
+.triggerText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.triggerText small { font-size: .78rem; font-weight: 650; opacity: .74; }
+.chevron { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .22s var(--out); }
+.shell[data-open] .chevron { rotate: 180deg; }
+
+.kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
+.kind {
+  display: grid; justify-items: center; align-content: center; gap: .1rem;
+  min-height: 82px; padding: .45rem .1rem .4rem;
+  border-radius: 6px; background: color-mix(in srgb, var(--ua-ink) 5%, transparent); color: var(--ua-ink);
+  font-size: .72rem; font-weight: 720; line-height: 1.2; text-align: center;
+}
+.kindIcon { width: 30px; height: 30px; margin-bottom: .2rem; }
+.kindIcon :global(.glyph) { display: block; width: 100%; height: 100%; --glyph-cut-on: var(--folio-sheet); }
+.kindLabel { max-width: 100%; }
+.kind small { font-size: .74rem; font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
+.kind[aria-pressed="true"] { background: var(--ua-ink); color: var(--ua-paper); }
+.kind[aria-pressed="true"] .kindIcon :global(.glyph) { --glyph-accent: var(--ua-ochre); --glyph-cut-on: var(--ua-ink); }
+.toggles { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; padding-top: .55rem; border-top: 1px solid color-mix(in srgb, var(--ua-ink) 14%, transparent); }
+.toggle {
+  display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; padding: 0 .6rem 0 .4rem;
+  border-radius: 6px; border: 1px solid color-mix(in srgb, var(--ua-ink) 28%, transparent); background: var(--folio-sheet);
+  color: var(--ua-ink); font-size: .79rem; font-weight: 680; white-space: nowrap;
+}
+.toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: .22; }
+.toggle[aria-pressed="true"] { background: var(--st-call-bg, #3f5a28); color: var(--st-call-fg, #f7f4e6); border-color: var(--st-call-bg, #3f5a28); }
+.toggle[aria-pressed="true"] svg { opacity: 1; }
+.shell button:focus-visible { outline: 3px solid var(--ua-ochre); outline-offset: 2px; }
+
+@media (max-width: 759px) {
+  .panel {
+    position: absolute; left: 0; top: calc(100% + .45rem); z-index: 6;
+    width: min(calc(100cqw - 1.5rem), 25rem);
+    padding: .55rem;
+    border-radius: 8px; border: 1px solid var(--folio-edge); border-top: 3px solid var(--folio-brass);
+    background: var(--folio-sheet); box-shadow: 0 24px 50px -22px rgb(8 18 15 / .6), var(--folio-shadow);
+    visibility: hidden; opacity: 0; scale: .94; translate: 0 -8px;
+    transform-origin: 2.5rem 0;
+    transition: opacity .15s ease, scale .18s var(--out), translate .18s var(--out), visibility 0s .18s;
+  }
+  .shell[data-open] .panel { visibility: visible; opacity: 1; scale: 1; translate: none; transition: opacity .16s ease, scale .26s var(--out), translate .26s var(--out), visibility 0s; }
+  /* The kinds come out one after another; folding back they go at once. Transitions, so a second tap turns them round midway. */
+  .kind, .toggle { opacity: 0; translate: 0 -10px; scale: .92; transition: opacity .12s ease, translate .12s ease, scale .12s ease; }
+  .shell[data-open] :is(.kind, .toggle) {
+    opacity: 1; translate: none; scale: 1;
+    transition: opacity .2s ease calc(var(--i) * 22ms), translate .28s var(--out) calc(var(--i) * 22ms), scale .28s var(--out) calc(var(--i) * 22ms), background-color .15s ease, color .15s ease;
+  }
+  .shell[data-open] :is(.kind, .toggle):active { scale: .96; transform: none; transition: scale .1s ease; }
+}
+@media (max-width: 373px) { .kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kind { min-height: 74px; } }
+@container (height < 520px) { .panel { max-height: calc(100cqh - 9rem); overflow-y: auto; overscroll-behavior: contain; } .kind { min-height: 68px; } }
+
+@media (min-width: 760px) {
+  .trigger { display: none; }
+  .panel { display: flex; flex-wrap: wrap; gap: .5rem; max-width: calc(100cqw - 6rem); }
+  .kinds, .toggles { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; border: 0; }
+  .kind, .toggle {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 42px; padding: 0 .8rem 0 .5rem;
+    border: 1px solid var(--folio-edge); border-radius: 6px; background: var(--folio-sheet); box-shadow: var(--folio-shadow);
+    font-size: .86rem; transition: background-color .15s ease, color .15s ease, scale .15s var(--out);
+  }
+  .kind:active, .toggle:active { scale: .97; transform: none; }
+  .kindIcon { width: 22px; height: 22px; margin: 0; }
+  .kindLabel { white-space: nowrap; }
+}
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) {
+  .kind:not([aria-pressed="true"]):hover, .toggle:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--ua-ink) 8%, var(--folio-sheet)); }
+}
+/* Arriving at street level the row grows out from the left, once. */
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .kind, .toggle { animation: kind-in .32s var(--out) calc(var(--i) * 26ms) backwards; }
+}
+@keyframes kind-in { from { opacity: 0; translate: -8px 0; scale: .94; } }
+@media (prefers-reduced-motion: reduce) {
+  .panel, .kind, .toggle, .trigger, .chevron, .shell[data-open] .panel, .shell[data-open] :is(.kind, .toggle) { transition: none; }
+}

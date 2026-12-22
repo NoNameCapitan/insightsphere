@@ -5,18 +5,16 @@
 @media (prefers-reduced-motion: no-preference) {
   .icon :global(.glyph__cross),
   .icon :global(.glyph__capsule),
-  .icon :global(.glyph__kibble circle),
+  .icon :global(.glyph__kibble),
   .icon :global(.glyph__blade),
   .icon :global(.glyph__lamp),
   .icon :global(.glyph__moon) { transform-box: fill-box; transform-origin: center; }
-  .icon :global(.glyph__blade--a) { transform-origin: 38% 35%; }
-  .icon :global(.glyph__blade--b) { transform-origin: 38% 65%; }
+  .icon :global(.glyph__blade--a) { transform-origin: 46% 62%; }
+  .icon :global(.glyph__blade--b) { transform-origin: 54% 62%; }
 
   .icon[data-play][data-icon="clinic"] :global(.glyph__cross) { animation: glyph-beat 1s ease-out; }
   .icon[data-play][data-icon="pharmacy"] :global(.glyph__capsule) { animation: glyph-roll 1s var(--ease-out, cubic-bezier(.22,1,.36,1)); }
-  .icon[data-play][data-icon="store"] :global(.glyph__kibble circle) { animation: glyph-hop .62s var(--ease-out, cubic-bezier(.22,1,.36,1)) both; }
-  .icon[data-play][data-icon="store"] :global(.glyph__kibble circle:nth-child(2)) { animation-delay: 90ms; }
-  .icon[data-play][data-icon="store"] :global(.glyph__kibble circle:nth-child(3)) { animation-delay: 180ms; }
+  .icon[data-play][data-icon="store"] :global(.glyph__kibble) { animation: glyph-hop .62s var(--ease-out, cubic-bezier(.22,1,.36,1)) both; }
   .icon[data-play][data-icon="grooming"] :global(.glyph__blade--a) { animation: glyph-snip-a .42s ease-in-out 2; }
   .icon[data-play][data-icon="grooming"] :global(.glyph__blade--b) { animation: glyph-snip-b .42s ease-in-out 2; }
   .icon[data-play][data-icon="boarding"] :global(.glyph__lamp) { animation: glyph-lamp 1.5s ease-in-out; }

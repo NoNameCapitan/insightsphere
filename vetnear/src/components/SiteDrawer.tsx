@@ -12,49 +12,37 @@ import { KYIV } from "@/lib/cities";
 import { useSelectedCity } from "@/lib/cities/selection";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { URGENT_TRANSITION } from "@/lib/motion";
+import { AtlasGlyph, type GlyphName } from "@/components/icons/AtlasGlyphs";
 import { BrandMark, Wordmark } from "@/components/brand/Brand";
 import styles from "./SiteDrawer.module.css";
 
-type Item = { href: string; label: string; note?: string };
-
-const GROUPS: { title: string; items: Item[] }[] = [
-  {
-    // The chosen city's search, one service at a time.
-    title: "Знайти поруч",
-    items: [
-      { href: "/nearby?category=veterinary_clinic", label: "Ветклініки" },
-      { href: "/nearby?category=vet_pharmacy", label: "Ветаптеки" },
-      { href: "/nearby?category=grooming", label: "Грумінг" },
-      { href: "/nearby?category=pet_store", label: "Зоомагазини" },
-      { href: "/saved", label: "Збережені місця" },
-    ],
-  },
-  {
-    title: "Коли біда",
-    items: [
-      { href: "/help", label: "Підбір допомоги", note: "кілька питань — і зрозуміло, куди" },
-      { href: "/offline", label: "Телефони без мережі" },
-      { href: "/lost-found", label: "Загублені й знайдені" },
-      { href: "/kyiv-updates", label: "Актуальне в Києві" },
-    ],
-  },
-  {
-    title: "Мої тварини",
-    items: [
-      { href: "/my-pets", label: "Картки тварин", note: "медкартка, щеплення, контакти" },
-      { href: "/care", label: "Догляд і вибір тварини" },
-      { href: "/care/adoption", label: "Взяти з притулку" },
-    ],
-  },
-  {
-    title: "Про «Ветнір»",
-    items: [
-      { href: "/#how-we-check", label: "Як ми перевіряємо заклади" },
-      { href: "/add-place", label: "Додати заклад" },
-      { href: "/for-partners", label: "Партнерам" },
-      { href: "/privacy", label: "Конфіденційність" },
-    ],
-  },
+// 1.68: everything in one look. The services are tiles with the same icons as the map's pins,
+// the rest two short columns, the papers a small row at the bottom.
+const SERVICES: { href: string; label: string; glyph: GlyphName }[] = [
+  { href: "/nearby?category=veterinary_clinic", label: "Клініки", glyph: "clinic" },
+  { href: "/nearby?category=vet_pharmacy", label: "Аптеки", glyph: "pharmacy" },
+  { href: "/nearby?category=pet_store", label: "Зоомагазини", glyph: "store" },
+  { href: "/nearby?category=grooming", label: "Грумінг", glyph: "grooming" },
+  { href: "/nearby?category=pet_boarding", label: "Перетримка", glyph: "boarding" },
+  { href: "/nearby?category=shelter", label: "Притулки", glyph: "shelter" },
+];
+const LINKS: { href: string; label: string }[] = [
+  { href: "/map", label: "Мапа" },
+  { href: "/nearby", label: "Усі заклади" },
+  { href: "/saved", label: "Збережені" },
+  { href: "/my-pets", label: "Мої тварини" },
+  { href: "/help", label: "Підбір допомоги" },
+  { href: "/offline", label: "Без мережі" },
+  { href: "/lost-found", label: "Загублені" },
+  { href: "/care", label: "Догляд" },
+  { href: "/care/adoption", label: "З притулку" },
+  { href: "/kyiv-updates", label: "Новини Києва" },
+];
+const ABOUT: { href: string; label: string }[] = [
+  { href: "/#how-we-check", label: "Як перевіряємо" },
+  { href: "/add-place", label: "Додати заклад" },
+  { href: "/for-partners", label: "Партнерам" },
+  { href: "/privacy", label: "Конфіденційність" },
 ];
 
 const CLOSE_MS = 260;
@@ -141,7 +129,8 @@ export function SiteDrawer() {
     if (d.dx < -panel.offsetWidth * 0.3 || speed < -0.5) close();
   };
 
-  const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  // The deepest section that holds this page: /care/adoption lights its own row, not «Догляд» as well.
+  const current = LINKS.map((l) => l.href).filter((href) => pathname === href || pathname.startsWith(`${href}/`)).sort((a, b) => b.length - a.length)[0];
 
   return (
     <>
@@ -182,52 +171,41 @@ export function SiteDrawer() {
           <div className={styles.scroll}>
             <Link href={URGENT_RESULTS_HREF} className={styles.urgent} transitionTypes={URGENT_TRANSITION} onClick={close}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 8v8M8 12h8" /></svg>
-              <span><strong>Терміново</strong><small>Ветклініки, що відповіли вночі</small></span>
+              <span><strong>Терміново</strong><small>Кому дзвонити зараз</small></span>
             </Link>
 
-            <div className={styles.primary}>
-              <Link href="/map" className={styles.primaryLink} aria-current={isCurrent("/map") ? "page" : undefined} onClick={close}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5Z" /><path d="M9 4v13.5M15 6.5V20" /></svg>
-                <span><strong>Мапа закладів</strong><small>3D-мапа: місто, клініки, аптеки, грумінг</small></span>
-              </Link>
-              <Link href="/nearby" className={styles.primaryLink} aria-current={isCurrent("/nearby") ? "page" : undefined} onClick={close}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.4 6.5 11 6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></svg>
-                <span><strong>Знайти поруч</strong><small>Список із відстанню й фільтрами</small></span>
-              </Link>
-            </div>
+            <nav aria-label="Послуги">
+              <ul className={styles.services}>
+                {SERVICES.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} onClick={close}><AtlasGlyph name={item.glyph} />{item.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
             <Link href="/cities?next=/map" className={styles.city} onClick={close}>
-              <span className={styles.cityLabel}>Ваше місто</span>
-              <span className={styles.cityName}>{(city ?? KYIV).name}</span>
+              <span>Місто: <strong>{(city ?? KYIV).name}</strong></span>
               <span className={styles.cityChange}>Змінити</span>
             </Link>
 
-            {GROUPS.map((group) => (
-              <section key={group.title} className={styles.group} aria-label={group.title}>
-                <h2 className={styles.groupTitle}>{group.title}</h2>
-                <ul>
-                  {group.items.map((item) => (
-                    <li key={item.href}>
-                      <Link href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined} onClick={close}>
-                        {item.label}
-                        {item.note && <small>{item.note}</small>}
-                      </Link>
-                    </li>
-                  ))}
-                  {group.title === "Мої тварини" && session?.configured && (
-                    <li>
-                      <Link href={session.user ? "/account" : "/auth"} aria-current={isCurrent("/account") || isCurrent("/auth") ? "page" : undefined} onClick={close}>
-                        {session.user ? "Акаунт" : "Увійти"}
-                        <small>{session.user ? "доступ, синхронізація, план" : "щоб картки були на всіх пристроях"}</small>
-                      </Link>
-                    </li>
-                  )}
-                </ul>
-              </section>
-            ))}
+            <nav aria-label="Розділи">
+              <ul className={styles.links}>
+                {LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} aria-current={current === item.href ? "page" : undefined} onClick={close}>{item.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
 
-          <p className={styles.bottom}>Ветнір — довідник ветеринарної допомоги. Перевірені заклади позначено; решту телефонуйте перед виїздом.</p>
+          <ul className={styles.bottom} aria-label="Про «Ветнір»">
+            {session?.configured && (
+              <li><Link href={session.user ? "/account" : "/auth"} onClick={close}>{session.user ? "Акаунт" : "Увійти"}</Link></li>
+            )}
+            {ABOUT.map((item) => <li key={item.href}><Link href={item.href} onClick={close}>{item.label}</Link></li>)}
+          </ul>
         </div>
       </dialog>
     </>

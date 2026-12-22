@@ -100,6 +100,60 @@ export function clusterPoints(points: MapPoint[], radius: number): Cluster[] {
   return clusters;
 }
 
+/** How many records stand on the map as full pins; the rest of the city is quiet dots (1.68). */
+export const FEATURED_MAX = 8;
+/** Under «Усі»: this many clinics, then the nearest place of each everyday kind. */
+const FEATURED_CLINICS = 5;
+const EVERYDAY: PlaceCategory[] = ["vet_pharmacy", "pet_store", "grooming"];
+
+/**
+ * The records worth a full pin around a point (world units), nearest first.
+ * One kind chosen: its nearest records. Every kind: the nearest clinics, then
+ * the nearest pharmacy, shop and groomer, any room left again to clinics, so a city's many shops never push
+ * the clinics off the map. Two pins are never closer than `gap`; the nearest
+ * one wins, the other stays a dot. Distance decides alone — whether a record
+ * is checked shows in its pin and its card, never in its place in this list.
+ */
+export function featurePoints(points: MapPoint[], from: { x: number; z: number }, gap: number, mixed: boolean, limit = FEATURED_MAX): MapPoint[] {
+  const far = (p: MapPoint) => (p.x - from.x) ** 2 + (p.z - from.z) ** 2;
+  const near = points.map((p) => ({ p, d: far(p) })).sort((a, b) => a.d - b.d || a.p.id.localeCompare(b.p.id)).map(({ p }) => p);
+  const chosen: MapPoint[] = [];
+  const g2 = gap * gap;
+  const add = (pool: MapPoint[], count: number) => {
+    for (const p of pool) {
+      if (count <= 0 || chosen.length >= limit) return;
+      if (chosen.some((c) => c.id === p.id || (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < g2)) continue;
+      chosen.push(p);
+      count--;
+    }
+  };
+  if (mixed) {
+    const clinics = near.filter((p) => chipOf(p.place.category) === "veterinary_clinic");
+    add(clinics, FEATURED_CLINICS);
+    for (const kind of EVERYDAY) add(near.filter((p) => p.place.category === kind), 1);
+    add(clinics, limit);
+  }
+  add(near, limit);
+  return chosen.sort((a, b) => far(a) - far(b));
+}
+
+/** A marker on the map: a full pin, or a quiet dot for the records further away (1.68). */
+export type Marker = Cluster & { look: "pin" | "dot" };
+
+/** Full pins for the chosen ids (the open card too, even when a filter hides it), dots for the rest of what is shown. */
+export function markersOf(all: MapPoint[], shown: MapPoint[], pins: ReadonlySet<string>, radius: number): Marker[] {
+  const rest = clusterPoints(shown.filter((p) => !pins.has(p.id)), radius);
+  return [
+    ...rest.map((c): Marker => ({ ...c, look: "dot" })),
+    ...all.filter((p) => pins.has(p.id)).map((p): Marker => ({ id: p.id, x: p.x, z: p.z, points: [p], look: "pin" })),
+  ];
+}
+
+/** The largest round radius (km) whose ring still fits in `maxKm` around the reader. */
+export function ringKm(maxKm: number): number {
+  return [50, 20, 10, 5, 2, 1, 0.5, 0.3, 0.2, 0.1].find((r) => r <= maxKm) ?? 0.1;
+}
+
 /** The zoom step for clustering: one per doubling. */
 export function zoomStep(zoom: number): number {
   return Math.floor(Math.log2(Math.max(zoom, 1)));

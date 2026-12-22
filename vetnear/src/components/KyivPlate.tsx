@@ -6,6 +6,7 @@
 //
 // Server-rendered SVG; the draw-in, the sonar sweep and the dots appearing
 // outward from the centre are CSS only, and stand still for reduced motion.
+// 1.68: PlateModel then raises the print into a model that turns.
 import Link from "next/link";
 import { cityIdOf, KYIV_ID } from "@/lib/cities";
 import { PLACES } from "@/lib/data/places";
@@ -14,6 +15,7 @@ import { KYIV_CENTER } from "@/lib/geo/districts";
 import { DISTRICT_SHAPES, KYIV_MAP_VIEWBOX } from "@/lib/geo/kyivDistrictShapes";
 import { KYIV_DNIPRO_PATH, projectKyiv } from "@/lib/geo/kyivPlate";
 import { isCheckedRecord } from "@/components/ukraine/placeLayer";
+import { PlateModel } from "@/components/PlateModel";
 import { BrandMark } from "@/components/brand/Brand";
 import s from "./KyivPlate.module.css";
 
@@ -57,16 +59,17 @@ export function KyivPlate() {
             <span className={s.title}>Київ</span>
             <span className={s.sub}>10 районів · мапа закладів</span>
           </span>
+          <span className={s.stage}>
           <svg className={s.map} viewBox={`-6 -6 ${KYIV_MAP_VIEWBOX.width + 12} ${KYIV_MAP_VIEWBOX.height + 12}`} aria-hidden="true" focusable="false">
             <g className={s.graticule}>
               {PARALLELS.map((y) => <line key={`p${y}`} x1="-6" x2={KYIV_MAP_VIEWBOX.width + 6} y1={f(y)} y2={f(y)} />)}
               {MERIDIANS.map((x) => <line key={`m${x}`} y1="-6" y2={KYIV_MAP_VIEWBOX.height + 6} x1={f(x)} x2={f(x)} />)}
             </g>
-            <path className={s.river} d={KYIV_DNIPRO_PATH} pathLength={1} />
+            <path data-river="" className={s.river} d={KYIV_DNIPRO_PATH} pathLength={1} />
             <path className={s.riverFlow} d={KYIV_DNIPRO_PATH} />
             <g className={s.districts}>
               {Object.entries(DISTRICT_SHAPES).map(([id, shape], i) => (
-                <path key={id} d={shape.path} pathLength={1} style={{ "--i": i } as React.CSSProperties} />
+                <path key={id} data-district={id} d={shape.path} pathLength={1} style={{ "--i": i } as React.CSSProperties} />
               ))}
             </g>
             <circle className={s.radius} cx={f(centre.x)} cy={f(centre.y)} r={f(radius)} />
@@ -75,6 +78,7 @@ export function KyivPlate() {
               {dots.map((d) => (
                 <circle
                   key={d.id}
+                  data-place={d.checked ? "checked" : "open"}
                   className={d.checked ? s.checked : s.open}
                   cx={f(d.x)}
                   cy={f(d.y)}
@@ -91,11 +95,15 @@ export function KyivPlate() {
               <path d={`M0 0H${f(bar)}M0 -4V0M${f(bar / 2)} -2.5V0M${f(bar)} -4V0`} />
               <text x={f(bar + 6)} y="1">5 км</text>
             </g>
-            <g className={s.north} transform="translate(2 8)">
-              <BrandMark size={44} />
-              <text x="22" y="-1">Пн</text>
+            <g transform="translate(2 8)">
+              <g className={s.north} data-north="">
+                <BrandMark size={44} />
+                <text x="22" y="-1">Пн</text>
+              </g>
             </g>
           </svg>
+          <PlateModel />
+          </span>
           <span className={s.foot}>
             <span className={s.legend}>
               <span><i className={s.keyChecked} aria-hidden="true" />{checkedCount} з джерелом і датою перевірки</span>
@@ -105,7 +113,7 @@ export function KyivPlate() {
           </span>
         </span>
       </Link>
-      <figcaption className={s.caption}>50°27′ пн. ш. · 30°31′ сх. д. · межі районів © OpenStreetMap, ODbL</figcaption>
+      <figcaption className={s.caption}>50°27′ пн. ш. · 30°31′ сх. д. · висоти умовні · межі районів © OpenStreetMap, ODbL</figcaption>
     </figure>
   );
 }

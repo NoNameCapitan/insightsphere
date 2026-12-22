@@ -57,58 +57,49 @@
   will-change: translate;
   transition: scale .16s cubic-bezier(.2, .8, .2, 1), background-color .16s ease;
 }
-.marker svg { width: 17px; height: 17px; }
 .marker[data-hidden="true"] { visibility: hidden; }
-/* A place stands on its point like a pin: the head above, a stem, a shadow on the ground. */
-.marker[data-kind="place"] { margin: -45px 0 0 -15px; }
+/* A place stands on its point like a pin: the head above, a stem as tall as the plate is
+   tilted (--stem, set by the camera), a shadow on the ground. */
+.marker[data-kind="place"] { width: 34px; height: 34px; margin: calc(-34px - var(--stem, 14px)) 0 0 -17px; background: none; border: 0; box-shadow: none; }
+.head {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  /* Lit from the north-west like the relief under it. */
+  background: radial-gradient(circle at 32% 24%, color-mix(in srgb, var(--ua-paper) 60%, #fff) 0 20%, var(--ua-paper) 62%, color-mix(in srgb, var(--ua-paper) 84%, var(--ua-ink)));
+  border: 1.5px solid var(--ua-ink);
+  box-shadow: inset 0 -2px 3px -1px rgb(8 18 15 / .22);
+}
+.head svg { width: 21px; height: 21px; --glyph-cut-on: var(--ua-paper); }
 .marker[data-kind="place"]::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 2px;
-  height: 14px;
-  margin-left: -1px;
-  background: var(--ua-ink);
-  border-radius: 0 0 2px 2px;
+  content: ""; position: absolute; left: 50%; top: calc(100% - 1px); width: 3px; height: calc(var(--stem, 14px) + 1px); margin-left: -1.5px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--ua-ink) 62%, var(--ua-paper)), var(--ua-ink) 55%); border-radius: 0 0 2px 2px;
 }
 .marker[data-kind="place"]::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 11px);
-  width: 14px;
-  height: 6px;
-  margin-left: -7px;
-  border-radius: 50%;
-  background: rgb(8 18 15 / .32);
-  filter: blur(1px);
+  content: ""; position: absolute; left: 50%; top: calc(100% + var(--stem, 14px) - 4px); width: 20px; height: 7px; margin-left: -5px;
+  border-radius: 50%; background: radial-gradient(closest-side, rgb(8 18 15 / .42), transparent);
 }
 /* Checked by us: filled, with the atlas's ochre ring. Open data stays hollow. */
-.marker[data-checked] {
-  background: var(--ua-ink);
-  color: var(--ua-paper);
-  box-shadow: 0 0 0 2.5px var(--ua-ochre), 0 4px 10px -4px rgb(8 18 15 / .6);
+.marker[data-kind="place"][data-checked] .head {
+  background: radial-gradient(circle at 32% 24%, color-mix(in srgb, var(--ua-ink) 66%, var(--ua-paper)) 0 8%, var(--ua-ink) 58%);
+  color: var(--ua-paper); border-color: var(--ua-ink);
+  box-shadow: 0 0 0 2.5px var(--ua-ochre), inset 0 -2px 3px -1px rgb(0 0 0 / .5);
 }
-.marker[data-kind="group"] {
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  background: color-mix(in srgb, var(--ua-ink) 90%, transparent);
-  color: var(--ua-paper);
-  border: 2px solid var(--ua-paper);
-  font-size: .78rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 0 0 1px var(--ua-ink), 0 6px 14px -6px rgb(8 18 15 / .6);
+.marker[data-kind="place"][data-checked] .head svg { --glyph-cut-on: var(--ua-ink); --glyph-accent: var(--ua-ochre); }
+/* The rest of the city (1.68): quiet dots, larger where more places are. The button around
+   the dot keeps a finger-sized target; the count is said to screen readers and on hover. */
+.marker[data-kind="dot"] { width: 36px; height: 36px; margin: -18px 0 0 -18px; background: none; border: 0; box-shadow: none; }
+.marker[data-kind="dot"]::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ua-ink); opacity: .5;
+  box-shadow: 0 0 0 1.5px var(--ua-paper); transition: opacity .15s ease, scale .15s ease;
 }
-.marker[data-kind="group"][data-checked] { box-shadow: 0 0 0 2.5px var(--ua-ochre), 0 6px 14px -6px rgb(8 18 15 / .6); }
-.marker[data-size="m"] { width: 40px; height: 40px; margin: -20px 0 0 -20px; font-size: .84rem; }
-.marker[data-size="l"] { width: 48px; height: 48px; margin: -24px 0 0 -24px; font-size: .9rem; }
+.marker[data-kind="dot"][data-size="m"]::before { width: 11px; height: 11px; }
+.marker[data-kind="dot"][data-size="l"]::before { width: 15px; height: 15px; }
+.marker[data-kind="dot"]:is(:hover, :focus-visible)::before { opacity: 1; scale: 1.3; }
+.marker[data-kind="dot"] .markerName { bottom: calc(100% - 6px); }
 @media (hover: hover) { .marker:hover { scale: 1.12; } }
 .marker:active { scale: .95; }
 .marker:focus-visible { outline: 3px solid var(--ua-ochre); outline-offset: 2px; }
 .marker[data-selected] { scale: 1.28; z-index: 5000; }
+.marker[data-kind="dot"] { transition: none; }
 .markerName {
   display: none;
   position: absolute;
@@ -143,6 +134,8 @@
   pointer-events: none;
 }
 .top > * { pointer-events: auto; }
+/* The open panel of kinds lies over the zoom buttons and the bar below. */
+.top:has([aria-controls="map-kinds"][aria-expanded="true"]) { z-index: 8; }
 .cityPick {
   position: relative;
   display: inline-flex;
@@ -191,46 +184,7 @@
 .cityPick select:focus-visible { outline: 3px solid var(--ua-ochre); outline-offset: 2px; }
 .cityPick option { color: #142f28; background: #fff; }
 
-.chips {
-  display: flex;
-  gap: .4rem;
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  padding: 2px 2px 4px;
-  margin: -2px;
-}
-.chips::-webkit-scrollbar { display: none; }
-.chips button {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: .3rem;
-  min-height: 40px;
-  padding: 0 .85rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ua-paper) 94%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ua-ink) 28%, transparent);
-  color: var(--ua-ink);
-  font-size: .86rem;
-  font-weight: 680;
-  box-shadow: var(--pa-shadow);
-  backdrop-filter: blur(8px);
-  transition: background-color .15s ease, color .15s ease, scale .15s var(--ease-press, cubic-bezier(.3, .7, .4, 1));
-}
-.chips button:active { scale: .96; transform: none; }
-.chips button small { font-size: .76rem; font-weight: 650; opacity: .68; font-variant-numeric: tabular-nums; }
-.chips button[aria-pressed="true"] { background: var(--ua-ink); color: var(--ua-paper); border-color: var(--ua-ink); }
-/* 1.67: the quick toggles read as status (olive), the category chips as a choice (ink). */
-.chips[data-only] { margin-bottom: .35rem; }
-.chips[data-only] button[aria-pressed="true"] { background: var(--st-call-bg, #3f5a28); color: var(--st-call-fg, #f7f4e6); border-color: var(--st-call-bg, #3f5a28); }
 .inlineReset { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; min-height: 32px; }
-/* A phone at street level: the quick toggles take a row, so the zoom buttons start below both rows. */
-@media (max-width: 759px) {
-  .atlas:has(.chips[data-only]) .controls { top: 10.35rem; }
-}
-
 .controls {
   position: absolute;
   right: .75rem;
@@ -423,7 +377,8 @@
   border-radius: 50%;
   border: 1.5px solid var(--ua-ink);
 }
-.groupGlyph svg { width: 19px; height: 19px; }
+.groupGlyph svg { width: 21px; height: 21px; --glyph-cut-on: var(--ua-paper); }
+.groupList button[data-checked] .groupGlyph svg, .strip button[data-checked] .groupGlyph svg { --glyph-cut-on: var(--ua-ink); --glyph-accent: var(--ua-ochre); }
 .groupList button[data-checked] .groupGlyph { background: var(--ua-ink); color: var(--ua-paper); box-shadow: 0 0 0 2px var(--ua-ochre); }
 
 /* 1.62 · A marker says its name: always when chosen, on hover with a mouse, on keyboard focus. */
@@ -503,18 +458,54 @@
 }
 .listFoot a + a { font-weight: 600; color: color-mix(in srgb, var(--ua-ink) 76%, transparent); }
 
-/* After "Де я?": the nearest record, one tap away. */
-.nearest {
-  display: block;
-  min-height: 44px;
-  padding: .45rem 0 .3rem;
-  text-align: left;
-  font-size: .9rem;
-  line-height: 1.35;
-  color: var(--ua-ink);
+/* ── 1.68 · The bar at street level ──────────────────────────────────── */
+.bar.streetBar { flex-wrap: wrap; gap: .5rem .75rem; }
+.barActions { display: flex; gap: .45rem; }
+.barNotes { flex: 1 0 100%; display: grid; gap: .1rem; }
+.nearMe {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .95rem 0 .75rem; border-radius: 5px;
+  background: var(--ua-ink); color: var(--ua-paper); font-size: .92rem; font-weight: 750; white-space: nowrap;
 }
-.nearest span { color: color-mix(in srgb, var(--ua-ink) 74%, transparent); }
-.nearest b { font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
+.nearMe svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.nearMe:disabled { opacity: .7; cursor: progress; }
+.barActions .nearMe + .list { background: transparent; color: var(--ua-ink); box-shadow: inset 0 0 0 1.5px var(--ua-ink); }
+.rest { margin-left: .3rem; font-size: .82rem; color: color-mix(in srgb, var(--ua-ink) 72%, transparent); }
+.strip {
+  flex: 1 0 100%; display: flex; gap: .45rem; min-width: 0; width: 100%;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  margin: 0 -.8rem; padding: 3px .8rem 4px; box-sizing: content-box;
+}
+.strip::-webkit-scrollbar { display: none; }
+.strip li { flex: none; width: 13.2rem; }
+.strip button {
+  display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 58px; padding: .4rem .6rem; border-radius: 6px; text-align: left;
+  color: var(--ua-ink); background: color-mix(in srgb, var(--ua-ink) 5%, transparent);
+  transition: background-color .15s ease, scale .15s cubic-bezier(.22, 1, .36, 1);
+}
+.strip button:active { scale: .98; transform: none; }
+.strip button > span:last-child { min-width: 0; }
+.atlas .bar .strip strong { display: block; font-family: inherit; font-size: .9rem; font-weight: 700; line-height: 1.25; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip small { display: block; font-size: .78rem; color: color-mix(in srgb, var(--ua-ink) 74%, transparent); }
+.strip small b { margin-right: .3rem; font-weight: 750; color: var(--ua-ink); font-variant-numeric: tabular-nums; }
+.strip button[data-checked] .groupGlyph { background: var(--ua-ink); color: var(--ua-paper); box-shadow: 0 0 0 2px var(--ua-ochre); }
+@media (hover: hover) and (pointer: fine) { .strip button:hover { background: color-mix(in srgb, var(--ua-ink) 10%, transparent); } }
+@media (max-width: 759px) {
+  .barActions:has(.nearMe) { flex: 1 0 100%; }
+  .barActions .nearMe { flex: 1; justify-content: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .strip li { animation: strip-in .34s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .strip li:nth-child(2) { animation-delay: 45ms; } .strip li:nth-child(3) { animation-delay: 90ms; } .strip li:nth-child(n+4) { animation-delay: 130ms; }
+}
+@keyframes strip-in { from { opacity: 0; translate: 18px 0; } }
+
+/* The ring on the ground around the reader. */
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ring path { fill: color-mix(in srgb, var(--ua-ochre) 12%, transparent); stroke: var(--folio-brass, #a8741c); stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; }
+.ringLabel {
+  position: absolute; left: 0; top: 0; margin: -.62rem 0 0 -1.4rem; width: 2.8rem; text-align: center; pointer-events: none;
+  font-size: 11px; font-weight: 750; line-height: 1.24rem; color: var(--ua-ink); border-radius: 4px; background: var(--folio-sheet); font-variant-numeric: tabular-nums;
+}
 
 /* The whole country: the reader's city and the largest ones, one tap each. */
 .quickCities {
@@ -580,13 +571,13 @@
    the way a pin is pressed into a printed map. Places nearer the middle of
    the view come first (--enter-delay, set when the marker is placed). */
 .marker[data-enter] { animation: pa-settle 380ms cubic-bezier(.22, 1, .36, 1) var(--enter-delay, 0ms) both; }
-.marker[data-kind="group"][data-enter] { animation-name: pa-gather; }
+.marker[data-kind="dot"][data-enter] { animation-name: pa-gather; }
 @keyframes pa-settle {
-  from { opacity: 0; transform: translateY(-14px) scale(.82); }
+  from { opacity: 0; transform: translateY(-18px) scale(.86); }
   60% { opacity: 1; }
 }
 @keyframes pa-gather {
-  from { opacity: 0; transform: scale(.7); }
+  from { opacity: 0; }
 }
 /* The chosen place rises a little more than it rests, and sends out two rings. */
 .marker[data-selected] { animation: pa-choose 420ms cubic-bezier(.22, 1, .36, 1) both; }
@@ -651,7 +642,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marker, .chips button, .controls button, .quickCities button { transition: none; }
+  .marker, .strip button, .controls button, .quickCities button { transition: none; }
   .bar, .sheet { animation: none; }
   .marker[data-enter], .marker[data-selected], .marker[data-selected] .markerRing, .atlas .you::after { animation: none; }
 }
@@ -668,21 +659,20 @@
   border:1px solid color-mix(in srgb,var(--ua-ink) 34%,transparent); border-radius:6px;
   min-height:46px; padding:.3rem .8rem; box-shadow:var(--pa-shadow);
 }
-.atlas :is(.cityPick,.cityPick select,.controls button,.chips button,.bar,.list,.quickCities button) { border-radius:.4rem; }
-.atlas .controls { top:7.35rem; }
+.atlas :is(.cityPick,.cityPick select,.controls button,.bar,.list,.quickCities button) { border-radius:.4rem; }
+.atlas .controls { top:4.45rem; }
 .atlas[data-band="country"] .controls,.atlas[data-band="region"] .controls { top:4.45rem; }
 .atlas .marker { transform-origin:50% 100%; }
-.atlas .marker[data-kind="group"] { transform-origin:center; }
-.atlas .marker[data-kind="place"] { transform-origin:50% 150%; }
-.atlas .marker[data-selected] { box-shadow:0 0 0 2px var(--ua-paper),0 0 0 4px var(--ua-ink),0 6px 7px -3px #142c2355; }
+.atlas .marker[data-kind="dot"] { transform-origin:center; }
+.atlas .marker[data-kind="place"] { transform-origin:50% calc(100% + var(--stem, 14px)); }
+.atlas .marker[data-selected] .head { box-shadow:0 0 0 2px var(--ua-paper),0 0 0 4px var(--ua-ink),0 6px 7px -3px #142c2355; }
 .atlas .marker[data-selected] .markerName { display:block; }
 @media (hover:hover) and (pointer:fine) {
   .districts:hover { background:var(--ua-ink); color:var(--ua-paper); }
-  .marker[data-kind="place"]:hover .markerName { display:block; }
+  .marker:hover .markerName { display:block; }
 }
 @media (min-width:760px) {
   .atlas .top { right:1rem; }
-  .atlas .chips { max-width:calc(100% - 3.5rem); }
   .atlas .controls { top:4.6rem; }
 }
 @media (max-width:560px) {

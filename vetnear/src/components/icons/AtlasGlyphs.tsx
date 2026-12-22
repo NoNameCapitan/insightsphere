@@ -1,77 +1,110 @@
 // Atlas glyphs (1.66): one line-icon family, drawn on a 32-unit grid with the
 // same pen as the map — round ends, one weight, an object set on a short
 // ground rule, and a single ochre detail (--glyph-accent, the brand's north).
+// 1.68: the services are solid silhouettes, the tools and records stay lines.
 // They replace the raster engravings and the clay tiles: crisp at any size,
 // in both themes, and their parts can move (see ServiceIcon).
 import type { ReactNode } from "react";
 
 export type GlyphName =
   | "clinic" | "pharmacy" | "store" | "grooming" | "boarding" | "shelter" | "emergency"
+  | "training" | "walking" | "friendly" | "all"
   | "bomb-shelter" | "alert" | "location" | "phone" | "route" | "shield" | "verified"
   | "vaccine" | "treatment" | "visit" | "weight" | "document" | "reminder" | "microchip" | "pet";
 
 const ground = <path className="glyph__ground" d="M8.5 29.5h15" />;
 
+/** A paw print: cut out of a silhouette, or solid on its own. */
+function Paw({ x, y, s, solid = false }: { x: number; y: number; s: number; solid?: boolean }) {
+  return (
+    <g className={solid ? "glyph__solid" : "glyph__cut"} transform={`translate(${x} ${y}) scale(${s})`} stroke="none">
+      <path d="M0 .9c1.900 0 4 2 4 3.900 0 1.300-1 2-2.200 2C1 6.800.700 6.500 0 6.500s-1 .3-1.800.3C-3 6.800-4 6.100-4 4.800-4 2.900-1.900.9 0 .9z" />
+      <ellipse cx="-4.200" cy="-.3" rx="1.250" ry="1.650" transform="rotate(-24 -4.200 -.3)" />
+      <ellipse cx="-1.600" cy="-2.900" rx="1.300" ry="1.800" transform="rotate(-8 -1.600 -2.900)" />
+      <ellipse cx="1.600" cy="-2.900" rx="1.300" ry="1.800" transform="rotate(8 1.600 -2.900)" />
+      <ellipse cx="4.200" cy="-.3" rx="1.250" ry="1.650" transform="rotate(24 4.200 -.3)" />
+    </g>
+  );
+}
+
 const GLYPHS: Record<GlyphName, ReactNode> = {
+  // ── Services (1.68): one solid silhouette each, so a kind is told apart by
+  // its outline alone at 18 px on a map pin — a cross, a capsule, a bag,
+  // scissors, a kennel, a heart. Cut-outs take the colour behind the glyph.
   clinic: (
-    <>
-      <rect x="4.5" y="11" width="23" height="15.5" rx="3" />
-      <path d="M12 11V8.2c0-.94.76-1.7 1.7-1.7h4.6c.94 0 1.7.76 1.7 1.7V11" />
-      <path className="glyph__accent glyph__cross" d="M16 14.6v8M12 18.6h8" strokeWidth="2.3" />
-      {ground}
-    </>
+    <g className="glyph__cross">
+      <path className="glyph__solid" d="M12.6 3.5h6.8c1 0 1.8.8 1.8 1.8v5.5h5.5c1 0 1.8.8 1.8 1.8v6.8c0 1-.8 1.8-1.8 1.8h-5.5v5.5c0 1-.8 1.8-1.8 1.8h-6.8c-1 0-1.8-.8-1.8-1.8v-5.5H5.3c-1 0-1.8-.8-1.8-1.8v-6.8c0-1 .8-1.8 1.8-1.8h5.5V5.3c0-1 .8-1.8 1.8-1.8z" />
+      <Paw x={16} y={15.2} s={1.12} />
+    </g>
   ),
   pharmacy: (
     <>
-      <path d="M7.5 10.5h11v14.8c0 1.2-1 2.2-2.2 2.2H9.7c-1.2 0-2.2-1-2.2-2.2z" />
-      <rect x="6.5" y="5.5" width="13" height="5" rx="1.2" />
-      <path d="M13 15.2v6.4M9.8 18.4h6.4" />
       <g className="glyph__capsule">
-        <g transform="rotate(-45 24.5 21.5)">
-          <path className="glyph__fill" d="M24.5 18.6h2a2.9 2.9 0 0 1 0 5.8h-2z" />
-          <rect x="19.6" y="18.6" width="9.8" height="5.8" rx="2.9" />
-          <path d="M24.5 18.6v5.8" />
+        <g transform="rotate(-45 14.5 17.5)">
+          <path className="glyph__solid" d="M14.5 11.3H8.2a6.2 6.2 0 0 0 0 12.4h6.3z" />
+          <rect x="2" y="11.3" width="25" height="12.4" rx="6.2" strokeWidth="2.4" />
         </g>
       </g>
-      {ground}
+      <path className="glyph__accent" d="M25.6 19.8v8.4M21.4 24h8.4" strokeWidth="3" />
     </>
   ),
   store: (
     <>
-      <path d="M4.5 17.5h23" />
-      <path d="M6.5 17.5 8.6 24c.3 1.1 1.3 1.9 2.4 1.9h10c1.1 0 2.1-.8 2.4-1.9l2.1-6.5" />
+      <path d="M11 11.5V9a5 5 0 0 1 10 0v2.5" strokeWidth="2.4" />
+      <path className="glyph__solid" d="M6.9 10.2h18.2c.9 0 1.7.7 1.8 1.6l1.3 14c.1 1.2-.8 2.2-2 2.2H5.8c-1.2 0-2.1-1-2-2.2l1.3-14c.1-.9.9-1.6 1.8-1.6z" />
       <g className="glyph__kibble">
-        <circle className="glyph__fill" cx="11.6" cy="14.3" r="1.9" />
-        <circle className="glyph__fill" cx="16.2" cy="12.6" r="2" />
-        <circle className="glyph__fill" cx="20.8" cy="14.4" r="1.9" />
+        <path className="glyph__cut" d="M12.2 17.7h7.6a2 2 0 1 1 2.7 1.5 2 2 0 1 1-2.7 1.5h-7.6a2 2 0 1 1-2.7-1.5 2 2 0 1 1 2.7-1.5z" />
       </g>
-      {ground}
     </>
   ),
   grooming: (
     <>
-      <circle cx="7.8" cy="9.4" r="3.4" />
-      <circle cx="7.8" cy="22.6" r="3.4" />
-      <path className="glyph__blade glyph__blade--a" d="M10.6 11.4 27 24.6" />
-      <path className="glyph__blade glyph__blade--b" d="M10.6 20.6 27 7.4" />
-      <circle className="glyph__fill" cx="16.8" cy="16" r="1.5" />
+      <circle cx="8.6" cy="24" r="3.7" strokeWidth="2.6" />
+      <circle cx="23.4" cy="24" r="3.7" strokeWidth="2.6" />
+      <path className="glyph__blade glyph__blade--a glyph__solid" d="M10.2 21.6 21.2 4.4c.7-1.1 2.3-.5 2.2.8-.1 1.2-.4 2.2-1 3.1L12.5 23z" />
+      <path className="glyph__blade glyph__blade--b glyph__solid" d="M21.8 21.6 10.8 4.4c-.7-1.1-2.3-.5-2.2.8.1 1.2.4 2.2 1 3.1L19.5 23z" />
+      <circle className="glyph__fill" cx="16" cy="15.9" r="1.7" />
     </>
   ),
   boarding: (
     <>
-      <path d="M4.5 15 16 6l11.5 9" />
-      <path d="M7.5 13v13.5h17V13" />
-      <path className="glyph__lamp" d="M12.8 26.5v-5.3a3.2 3.2 0 0 1 6.4 0v5.3z" />
-      <path className="glyph__fill glyph__moon" d="M25.4 2.9a3.3 3.3 0 1 0 3.6 4.7 2.7 2.7 0 0 1-3.6-4.7z" stroke="none" />
-      {ground}
+      <path className="glyph__solid" d="M14.7 7.3 4 15.9c-1.1.9-.5 2.7 1 2.7h1.2v7.8c0 1 .8 1.8 1.8 1.8h16c1 0 1.8-.8 1.8-1.8v-7.8H27c1.5 0 2.1-1.8 1-2.7L17.3 7.3a2.1 2.1 0 0 0-2.6 0z" />
+      <path className="glyph__cut" d="M11.4 28.2v-5.6a4.6 4.6 0 0 1 9.2 0v5.6z" />
+      <path className="glyph__lamp" d="M11.4 28.2v-5.6a4.6 4.6 0 0 1 9.2 0v5.6z" stroke="none" />
+      <path className="glyph__fill glyph__moon" d="M26.3 1.9a3.9 3.9 0 1 0 4.2 5.5 3.2 3.2 0 0 1-4.2-5.5z" stroke="none" />
     </>
   ),
   shelter: (
     <>
-      <path d="M4.5 15 16 6l11.5 9" />
-      <path d="M7.5 13v13.5h17V13" />
-      <path className="glyph__fill" d="M16 24s-4.5-2.7-4.5-5.7a2.35 2.35 0 0 1 4.5-1 2.35 2.35 0 0 1 4.5 1c0 3-4.5 5.7-4.5 5.7z" />
-      {ground}
+      <path className="glyph__solid" d="M16 28.3S3.5 21.2 3.5 12.4a6.9 6.9 0 0 1 12.5-4 6.9 6.9 0 0 1 12.5 4C28.5 21.2 16 28.3 16 28.3z" />
+      <Paw x={16} y={14.6} s={1.05} />
+    </>
+  ),
+  training: (
+    <>
+      <path className="glyph__solid" d="M4.2 12.2a3.7 3.7 0 0 1 6.3-2.6 3.7 3.7 0 0 1 1 3.2h9a3.7 3.7 0 1 1 6.3 3.2 3.7 3.7 0 1 1-6.3 3.2h-9A3.7 3.7 0 1 1 5.2 16a3.7 3.7 0 0 1-1-3.8z" />
+    </>
+  ),
+  walking: (
+    <>
+      <Paw x={10.5} y={20} s={1.25} solid />
+      <Paw x={22} y={10} s={1.05} solid />
+    </>
+  ),
+  friendly: (
+    <>
+      <path d="M23.5 12h1.7a3.8 3.8 0 0 1 0 7.6h-2" strokeWidth="2.4" />
+      <path className="glyph__solid" d="M5 9.5h18.5v10.2a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6z" />
+      <Paw x={14.2} y={15.8} s={.95} />
+      <path d="M5.5 28.7h17.5" strokeWidth="2" />
+    </>
+  ),
+  all: (
+    <>
+      <rect className="glyph__solid" x="4.5" y="4.5" width="10" height="10" rx="3" />
+      <circle className="glyph__solid" cx="22.5" cy="9.5" r="5" />
+      <circle className="glyph__solid" cx="9.5" cy="22.5" r="5" />
+      <rect className="glyph__accent glyph__fill" x="18.5" y="18.5" width="8" height="8" rx="2.5" />
     </>
   ),
   emergency: (

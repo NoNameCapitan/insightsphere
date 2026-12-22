@@ -6,6 +6,8 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { clearDirectoryBookmark, directoryBookmark, directoryHref, rememberDirectory } from "@/lib/geo/directoryReturn";
+import { AtlasGlyph } from "@/components/icons/AtlasGlyphs";
+import { glyphOf } from "@/components/icons/ServiceIcons";
 import { useGeolocation as useGeo } from "@/hooks/useGeolocation";
 import { CallScript } from "@/components/CallScript";
 import { TravelModeSwitch } from "@/components/TravelModeSwitch";
@@ -33,7 +35,7 @@ import { ALL_ANIMALS, ALL_CATEGORIES, CATEGORY_LABELS, districtLabel, normalizeD
 import { getActivePet } from "@/lib/pets/store";
 import { mergePlaceLayers } from "@/lib/places/publish";
 import { getPlaces, hydratePublishedPlaces } from "@/lib/store";
-import { cityById, KYIV, KYIV_ID, nearestCity, STAGE_NOTES } from "@/lib/cities";
+import { cityById, distanceKm, KYIV, KYIV_ID, nearestCity, STAGE_NOTES } from "@/lib/cities";
 import { useCityPlaces, useSelectedCity } from "@/lib/cities/selection";
 import { OpenDataCredit } from "./OpenDataCredit";
 import { useMinuteClock } from "@/hooks/useMinuteClock";
@@ -116,6 +118,11 @@ function replaceParams(changes: Record<string, string | null>) {
   window.history.replaceState(null, "", url);
 }
 
+const NearMeMark = () => (
+  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /></svg>
+);
+const ServiceGlyph = ({ category }: { category: FilterState["category"] }) => <AtlasGlyph name={glyphOf(category)} />;
+
 export function NearbyClient({ googleEnabled = false, renderedAt }: {
   googleEnabled?: boolean;
   /** The server's clock at render: the first paint and hydration agree on "now". */
@@ -125,7 +132,8 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
   const geo = useGeo();
   // 1.60: the city comes from the link, else from the reader's earlier choice, else Kyiv.
   const [storedCity, chooseCity] = useSelectedCity();
-  const city = cityById(params.get("city")) ?? storedCity ?? KYIV;
+  // 1.68: before that choice, the city the reader stands in, when this device already knows the place.
+  const city = cityById(params.get("city")) ?? storedCity ?? (geo.coords ? nearestCity(geo.coords, 60)?.city : null) ?? KYIV;
   const isKyiv = city.id === KYIV_ID;
   // 1.61: every city's open-data records ship with the site; in Kyiv they stand beside the checked set.
   const cityFeed = useCityPlaces(city.id);
@@ -151,8 +159,27 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
   const focusList = useRef(false);
   const focusMap = useRef(false);
   const [chooseOrigin, setChooseOrigin] = useState(false);
-  const origin = params.get("area") === "city" ? null : geo.coords;
+  const wholeCity = params.get("area") === "city";
+  // A point far from the city on the page would leave its list empty: there the city's own list stays.
+  const inCity = geo.coords !== null && distanceKm(geo.coords, city.center) <= Math.max(25, city.radiusKm * 1.6);
+  const origin = wholeCity || !inCity ? null : geo.coords;
   const liveOrigin = origin && geo.status === "granted" ? origin : null;
+  // 1.68: with location already allowed for this site the list opens nearest-first by itself.
+  // Only while nobody has touched the page yet: rows never move from under a finger.
+  const resumeGeo = geo.resume;
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("area") === "city") return;
+    const opened = performance.now();
+    let touched = false;
+    const touch = () => { touched = true; };
+    const events = ["pointerdown", "keydown", "wheel", "touchmove"] as const;
+    for (const name of events) window.addEventListener(name, touch, { passive: true });
+    resumeGeo(() => !touched && performance.now() - opened < 3000);
+    return () => { for (const name of events) window.removeEventListener(name, touch); };
+  }, [resumeGeo]);
+  const locating = geo.status === "prompting";
+  const locationFailed = geo.status === "denied" || geo.status === "unavailable";
+  const nearMe = () => { replaceParams({ area: null }); if (!wholeCity || !inCity) geo.request(); };
   const [pet, setPet] = useState<PetProfile | null>(null);
   // A saved point or a district centre is useful for shops, not for a
   // "nearest shelter" recommendation. The manual button obtains fresh GPS.
@@ -177,7 +204,7 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
   const eligiblePlaces = useMemo(() => !isKyiv ? cityFeed.places : urgentIntent
     ? publicPlaces.filter((place) => availabilityDuringAlert(place, alertNow) !== "closed")
     : kyivAll, [kyivAll, publicPlaces, alertNow, urgentIntent, isKyiv, cityFeed.places]);
-  const here = liveOrigin ? nearestCity(liveOrigin) : null;
+  const here = geo.coords && geo.status === "granted" ? nearestCity(geo.coords) : null;
   const elsewhere = here && here.city.id !== city.id && !params.get("city") ? here.city : null;
   const filters = useMemo(() => {
     const seeded = seedFilters(params);
@@ -325,7 +352,8 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
           onClick={() => update({ category: c.id })}
           className={styles.categoryButton}
         >
-          {c.label}
+          <ServiceGlyph category={c.id} />
+          <span>{c.label}</span>
         </button>
       ))}
     </div>
@@ -445,9 +473,21 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
       <div className={styles.cityBar}>
         <p>
           <span className={styles.cityName}>{city.name}</span>
-          <span className={styles.cityNote}>{isKyiv ? "Джерело й дату звірки дивіться в картці. Частина даних із відкритої мапи ще не перевірена." : STAGE_NOTES[city.stage]}</span>
+          <span className={styles.cityNote}>{origin ? (liveOrigin ? "Спершу ближчі до вас" : "Спершу ближчі до вашої точки")
+            : locationFailed ? "Місце не визначено. Показуємо все місто."
+            : geo.status === "granted" && !inCity ? "Ви далеко від цього міста, тож показуємо його повністю."
+            : isKyiv ? "Частина даних ще не перевірена" : STAGE_NOTES[city.stage]}</span>
         </p>
-        <Link href={cityHref} className={styles.cityChange}>Інше місто</Link>
+        <span className={styles.cityActions}>
+          {origin ? (
+            <button type="button" className={styles.cityChange} onClick={() => replaceParams({ area: "city" })}>Усе місто</button>
+          ) : (
+            <button type="button" className={styles.nearMe} onClick={nearMe} disabled={locating}>
+              <NearMeMark />{locating ? "Визначаємо…" : "Поруч зі мною"}
+            </button>
+          )}
+          <Link href={cityHref} className={styles.cityChange}>Інше місто</Link>
+        </span>
       </div>
       {elsewhere && (
         <div className={styles.cityBar} role="status">
@@ -478,6 +518,11 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
               <Link href={cityHref} className={styles.triggerCity}>
                 <strong>{city.name}{compact && ` · ${grouped ? ordered.length : result.places.length}`}</strong> <span>Інше місто</span>
               </Link>
+            )}
+            {emergencyMode && !origin && (
+              <button type="button" className={styles.nearMeIcon} onClick={nearMe} disabled={locating} aria-label="Поруч зі мною: спершу ближчі клініки" title="Поруч зі мною">
+                <NearMeMark />
+              </button>
             )}
             <button ref={filterTrigger} type="button" aria-expanded={controlsOpen} aria-controls="atlas-filters"
               className={styles.filterTrigger} onClick={() => setControlsOpen(!controlsOpen)}>

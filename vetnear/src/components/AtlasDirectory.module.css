@@ -93,20 +93,29 @@
   mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
 }
 .categories::-webkit-scrollbar { display: none; }
-/* The same pill as the chips on the map: one vocabulary for "show only this kind". */
+/* 1.68: the same solid icon as on the map's pins, over its name: a kind is found by its shape. */
 .categoryButton {
+  --glyph-cut-on: var(--folio-sheet, var(--paper));
   flex: none;
-  min-height: 44px;
-  padding: .25rem .95rem;
-  font-size: .86rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .22rem;
+  min-width: 5.1rem;
+  min-height: 66px;
+  padding: .4rem .55rem;
+  font-size: .8rem;
   font-weight: 700;
-  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  line-height: 1.15;
+  border: 1px solid var(--folio-edge, color-mix(in srgb, var(--ink) 30%, transparent));
+  background: var(--folio-sheet, var(--paper));
   color: var(--ink);
-  border-radius: 999px;
+  border-radius: 6px;
   transition: background-color .15s ease, color .15s ease, border-color .15s ease, scale .15s var(--ease-press, cubic-bezier(.3, .7, .4, 1));
 }
+.categoryButton :global(.glyph) { width: 26px; height: 26px; }
 .categoryButton:active { scale: .96; transform: none; }
-.directory .categories > .categoryButton[aria-pressed="true"] { box-shadow: none; border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.directory .categories > .categoryButton[aria-pressed="true"] { box-shadow: none; border-color: var(--ink); background: var(--ink); color: var(--paper); --glyph-cut-on: var(--ink); --glyph-accent: var(--mark); }
 /* Search and kinds stay in sight on a phone; the rest waits behind "Ще фільтри". */
 .quickSearch { display: grid; grid-template-columns: minmax(0, 1fr); gap: .1rem; margin-bottom: .2rem; }
 .quickSearch .categories { margin-block: .45rem .35rem; }
@@ -240,7 +249,8 @@
   .searchRail { background: #ebe8d9; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 1.1rem; }
   .railTitle { display: block; font-size: clamp(1.65rem, 2.5vw, 2.15rem); font-weight: 580; line-height: 1.2; letter-spacing: -.045em; margin-bottom: 1rem; }
   .resultCount { border-top: 3px solid var(--ink); }
-  .categories { flex-wrap: wrap; overflow: visible; padding: 0; margin-bottom: 0; mask-image: none; }
+  .categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr)); overflow: visible; padding: 0; margin-bottom: 0; mask-image: none; }
+  .categoryButton { min-width: 0; padding-inline: .2rem; }
   .categoryButton { background: transparent; }
   .recordHeader { gap: 1rem; }
 }
@@ -349,6 +359,24 @@
   background: color-mix(in srgb, var(--paper) 88%, var(--atlas-ochre, #edc469));
 }
 .cityBar p { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .7rem; min-width: 0; }
+.cityActions { display: inline-flex; flex: none; flex-wrap: wrap; gap: .4rem; }
+.nearMe, .nearMeIcon {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: 0 .9rem 0 .65rem;
+  border-radius: 5px; background: var(--ink); color: var(--paper); font-size: .88rem; font-weight: 750; white-space: nowrap;
+  transition: scale .15s var(--ease-press, cubic-bezier(.3, .7, .4, 1));
+}
+.nearMe:active, .nearMeIcon:active { scale: .97; transform: none; }
+.nearMe:disabled, .nearMeIcon:disabled { opacity: .7; cursor: progress; }
+.nearMe svg, .nearMeIcon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.nearMeIcon { flex: none; align-self: center; width: 44px; padding: 0; background: none; color: var(--ink); }
+.nearMeIcon svg { width: 23px; height: 23px; }
+/* One bar on a phone: place and note in a line, the two actions under them. */
+@media (max-width: 679px) {
+  .directory .cityBar { flex-wrap: wrap; padding: .5rem .7rem .55rem; gap: .35rem .75rem; }
+  .directory .cityBar p { flex-direction: row; gap: 0 .6rem; }
+  .cityActions { width: 100%; }
+  .cityActions > * { flex: 1; justify-content: center; }
+}
 .cityName {
   font-family: var(--font-atlas-display, Georgia, serif);
   font-size: 1.15rem;
