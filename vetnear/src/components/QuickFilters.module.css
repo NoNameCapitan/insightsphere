@@ -1,0 +1,44 @@
+/* Sticky under the site header (57 px on phones, 65 px from 640 px), above the list it filters. */
+.quick {
+  position: sticky;
+  top: calc(57px + env(safe-area-inset-top));
+  z-index: 20;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: .4rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--quick-bleed, 0px)) .35rem;
+  padding: .45rem var(--quick-bleed, 0px);
+  background: var(--atlas-paper, #f6f2e7);
+  border-bottom: 1px solid color-mix(in srgb, var(--atlas-ink, #142f28) 18%, transparent);
+}
+.quick::-webkit-scrollbar { display: none; }
+.toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  min-height: 44px;
+  padding: .2rem .72rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-ink, #142f28) 45%, transparent);
+  border-radius: 999px;
+  color: var(--atlas-ink, #142f28);
+  font-size: .82rem;
+  font-weight: 700;
+  line-height: 1.15;
+  touch-action: manipulation;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, scale .12s var(--ease-out, ease-out);
+}
+.toggle:active { scale: .97; }
+.toggle[aria-pressed="true"] { border-color: var(--st-call-bg, #3f5a28); background: var(--st-call-bg, #3f5a28); color: var(--st-call-fg, #f7f4e6); }
+.toggle:focus-visible { outline: 2px solid var(--atlas-ink, #142f28); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover { border-color: var(--atlas-ink, #142f28); }
+}
+@media (min-width: 640px) { .quick { top: calc(65px + env(safe-area-inset-top)); } }
+/* Narrow phones: all three still fit on one row at 360 px. */
+@media (max-width: 389px) { .quick { gap: .3rem; } .toggle { gap: .2rem; padding-inline: .55rem; font-size: .78rem; } }
+@media (prefers-reduced-motion: reduce) { .toggle { transition: none; } }
+@media print { .quick { display: none; } }

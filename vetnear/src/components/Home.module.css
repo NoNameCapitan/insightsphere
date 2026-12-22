@@ -386,6 +386,10 @@
   .guided { font-size:.76rem; gap:.34rem; padding-inline:.35rem; }
 }
 
+/* 1.67: «Що сталося?» right under the two main actions. */
+.scenarioSlot { margin-top: .85rem; }
+.scenarioSlot > section { margin-bottom: .4rem; }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .wrap { --ink: #e0ecea; --paper: #1a2823; --secondary: #c7cdca; --rule: #4f6860; }
 :global(:where(html[data-theme="dark"])) .search { background: #16221e; }

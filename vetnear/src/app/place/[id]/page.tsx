@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PlaceActions } from "@/components/PlaceActions";
 import { PlaceDetailMap } from "@/components/PlaceDetailMap";
-import { PublicPlaceShare } from "@/components/PublicPlaceShare";
+import { PlaceSend } from "@/components/PlaceSend";
+import { PlaceSignals } from "@/components/PlaceSignals";
+import { PlaceBadges } from "@/components/PlaceBadges";
 import { Disclaimer, JsonLd } from "@/components/JsonLd";
 import { DataWarningNote } from "@/components/DataBadge";
 import { PlaceEvidence } from "@/components/PlaceEvidence";
@@ -19,7 +21,7 @@ import { cache } from "react";
 import { getPublicPlaces } from "@/lib/server/placesFeed";
 import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { CATEGORY_LABELS, ANIMAL_LABELS, ALL_DISTRICTS, districtLabel, normalizeDistrict } from "@/lib/labels";
-import { placeJsonLd, SITE } from "@/lib/seo";
+import { placeJsonLd, OG_BASE, SITE } from "@/lib/seo";
 import type { PlaceWithDistance } from "@/lib/types";
 import { RecentPlaceRecorder } from "@/components/RecentPlaces";
 import { DirectoryReturnLink } from "@/components/DirectoryReturnLink";
@@ -47,11 +49,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description: place.description,
     alternates: { canonical: `/place/${place.slug}` },
     openGraph: {
+      ...OG_BASE,
       title,
       description: place.description,
       url: `${SITE.url}/place/${place.slug}`,
-      type: "website",
     },
+    twitter: { card: "summary_large_image", title, description: place.description, images: ["/og.png"] },
   };
 }
 
@@ -98,9 +101,9 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
             {district && <span className={styles.profileDistrict}> · {districtLabel(district)}</span>}
           </p>
           <h1 className={styles.profileTitle}>{place.name}</h1>
-          {place.address && <p className={styles.profileStreet}>{place.address}</p>}
           <RecordEvidenceLine place={place} />
-          <PlaceEvidence place={place} />
+          {place.address && <p className={styles.profileStreet}>{place.address}</p>}
+          <PlaceBadges place={place} />
         </div>
         {district ? (
           <figure className={styles.locator}>
@@ -129,7 +132,10 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
       <div className={styles.profileColumns}>
         <div className={styles.contactPanel}>
           <PlaceActions place={place} />
-          <PublicPlaceShare slug={place.slug || place.id} name={place.name} />
+          <PlaceSend place={place} publicSlug={place.slug || place.id} source="page" layout="buttons" />
+          {/* 1.67: the status line above says how fresh the record is; the details sit below the call. */}
+          <PlaceEvidence place={place} />
+          {!isDemoPlace(place) && <PlaceSignals placeId={place.id} />}
           <PlaceDetailUtilityActions placeId={place.id} />
         </div>
         <div className={styles.profileSections}>

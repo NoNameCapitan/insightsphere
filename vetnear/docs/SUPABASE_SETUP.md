@@ -17,6 +17,8 @@ localStorage залишається offline-копією — без бекенд
    - `supabase/migrations/008_pet_sharing_passport.sql` (сімейний доступ до медкартки й публічний QR-паспорт, v1.43: `pet_members`, `pet_invites`, `pet_passports` з RLS; анонімно доступна лише функція `public_passport()`).
    - `supabase/migrations/009_passport_live_snapshot.sql` (v1.43.1: публічний паспорт збирається з актуальної картки під час кожного перегляду).
    - `supabase/migrations/010_pet_ownership_transfer.sql` (v1.44: передача картки члену сімʼї — `pet_transfers`, `accept_pet_transfer()`).
+   - `supabase/migrations/011_branch_requests.sql` (безкоштовна заявка від закладу: `place_id` у `partner_interest`).
+   - `supabase/migrations/012_place_signals.sql` (v1.67: сигнали відвідувачів про заклад, видимі лише після модерації).
    Це створює `partner_submissions`, `moderation_events`, `place_reports`
    з увімкненим RLS **без публічних політик** — таблиці доступні лише
    service-ролі (тобто лише нашим API-роутам).

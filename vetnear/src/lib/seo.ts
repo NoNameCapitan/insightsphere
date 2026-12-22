@@ -3,16 +3,39 @@ import { VERTICAL } from "@/config/verticals/pet-care-kyiv";
 import { confirmedAllDayHours } from "@/lib/distance";
 import type { Place, PlaceCategory } from "./types";
 
+/**
+ * The site's own address for canonical links, link previews, the sitemap and
+ * sign-in redirects. An explicit setting wins; on Vercel the project's
+ * production domain is used, so previews and shared links never point at the
+ * placeholder (1.67).
+ */
+export function siteUrl(env: Record<string, string | undefined>): string {
+  const own = env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
+  if (own) return own;
+  const vercel = env.VERCEL_PROJECT_PRODUCTION_URL?.trim().replace(/\/$/, "");
+  return vercel ? `https://${vercel}` : "https://vetnear.example.com";
+}
+
 export const SITE = {
   name: VERTICAL.productName,
-  url:
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "https://vetnear.example.com",
+  // Named one by one: Next inlines only literal process.env.NAME reads.
+  url: siteUrl({
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  }),
   locale: "uk_UA",
   /** No social handle is claimed until one is registered (set NEXT_PUBLIC_TWITTER_HANDLE). */
   twitter: process.env.NEXT_PUBLIC_TWITTER_HANDLE?.trim() || undefined,
   /** Public contact for privacy / data requests. Set before launch. */
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "",
+};
+
+/** The preview picture. A page's own `openGraph` replaces the layout's whole object, so each page spreads this in. */
+export const OG_BASE = {
+  type: "website" as const,
+  siteName: SITE.name,
+  locale: SITE.locale,
+  images: [{ url: "/og.png", width: 1200, height: 630, alt: SITE.name }],
 };
 
 const SCHEMA_TYPES: Record<PlaceCategory, string> = categoryMap(

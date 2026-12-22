@@ -453,8 +453,8 @@
 }
 @media(min-width:680px) and (max-width:879px) {
  .directory[data-urgent] .phoneHelp { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
- .directory[data-urgent] .phoneHelp > details:not([open]) small { display:none; }
- .directory[data-urgent] .phoneHelp > details > summary { padding:.25rem 0; min-height:44px; }
+ .directory[data-urgent] .phoneHelp details:not([open]) small { display:none; }
+ .directory[data-urgent] .phoneHelp details > summary { padding:.25rem 0; min-height:44px; }
  .directory[data-urgent] .triggerRow { justify-content:flex-end; }
  .directory[data-urgent] .filterTrigger { flex:0 1 auto; width:auto; gap:1rem; }
  .directory[data-urgent] .resultCount { border-block:1px solid var(--rule); }
@@ -468,11 +468,14 @@
 .showMore { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:3.4rem; font-weight:700; width:100%; border-bottom:3px double currentColor; }
 .showMore span { font-size:.86rem; font-weight:500; }
 .dialNumber { font-weight:780; white-space:nowrap; font-variant-numeric:tabular-nums; }
+/* 1.67: room under the list for the fixed call bar above the tab bar. */
+@media (max-width:639px) { .directory[data-callbar] { padding-bottom:calc(3rem + 4.6rem); } }
 .directory[data-urgent] .recordActions { order:initial; }
 .directory[data-urgent] .recordActions :global(.btn) { padding-inline:.5rem; min-height:3.05rem; }
 .directory[data-urgent] .urgentNote { color:var(--atlas-ink); border:0; background:transparent; padding:0; margin:0; }
 .phoneHelp { font-size:.82rem; }
-.phoneHelp > details[data-compact] { margin:0; background:none; border:0; }
+.phoneHelp > div { flex:1 1 auto; min-width:0; margin:0; }
+.phoneHelp details[data-compact] { margin:0; background:none; border:0; }
 .phoneHelp .offlineLink { min-height:44px; display:flex; align-items:center; }
 @media(max-width:679px) {
  .savedMobile { display:block; }
@@ -484,8 +487,8 @@
  .directory[data-urgent] .recordActions :global(.btn-brand) { font-size:clamp(.79rem,3.6vw,.98rem); }
  .phoneHelp { display:flex; align-items:center; justify-content:space-between; gap:.2rem; }
  .phoneHelp:has(details[open]) { display:block; }
- .phoneHelp > details[data-compact] > summary { padding-inline:0; }
- .phoneHelp > details[data-compact] > summary strong { font-size:clamp(.89rem,4vw,1rem); }
+ .phoneHelp details[data-compact] > summary { padding-inline:0; }
+ .phoneHelp details[data-compact] > summary strong { font-size:clamp(.89rem,4vw,1rem); }
  .directory[data-urgent] .triggerRow { flex-wrap:wrap; }
  .directory[data-urgent] .triggerRow > .filterTrigger { width:auto; flex:1 0 max-content; max-width:100%; flex-wrap:wrap; }
  .directory[data-urgent] .recordEngraving { border:0; background:none; padding:0; }
@@ -493,8 +496,8 @@
  .directory[data-urgent] .recordActions > a:first-child[href^="tel"] { flex:1 0 auto; }
  .directory[data-urgent] .recordActions > a:not([href^="tel"]) { flex:0 0 auto; }
  .directory[data-urgent] { padding-top:.78rem; }
- .phoneHelp > details[data-compact]:not([open]) > summary { padding-inline:0; gap:.35rem; }
- .phoneHelp > details[data-compact]:not([open]) > summary strong { font-size:clamp(.86rem,4vw,1rem); white-space:nowrap; }
+ .phoneHelp details[data-compact]:not([open]) > summary { padding-inline:0; gap:.35rem; }
+ .phoneHelp details[data-compact]:not([open]) > summary strong { font-size:clamp(.86rem,4vw,1rem); white-space:nowrap; }
  .directory[data-urgent] .urgentNote > p { display:block; }
 
  .directory[data-urgent] .triggerCity { max-width:100%; flex-wrap:wrap; }

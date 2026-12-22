@@ -73,6 +73,9 @@
   to { transform: rotate(360deg); }
 }
 
+/* 1.67: the freshness headline on its own line, the counts beneath it. */
+.detail { display: block; }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .seal { color: #cdd4cf; }
 :global(:where(html[data-theme="dark"])) .ring { color: #d8c2bc; }

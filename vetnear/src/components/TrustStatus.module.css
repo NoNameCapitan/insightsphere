@@ -1,0 +1,61 @@
+/*
+ * 1.67 status language. Fresh = calm olive, a call is the only solid fill;
+ * stale or unchecked = neutral grey with a mark; never an alarm red here.
+ * Colours come from the --st-* tokens in app/theme.css (light and dark).
+ */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .55rem;
+  margin: .5rem 0 .15rem;
+  font-size: .78rem;
+  line-height: 1.38;
+  color: var(--st-none-fg);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  min-height: 1.6rem;
+  padding: .12rem .55rem .12rem .42rem;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: .79rem;
+  font-weight: 760;
+  letter-spacing: .005em;
+  white-space: nowrap;
+}
+.chip svg { flex: none; width: 1rem; height: 1rem; }
+.line[data-tone="call"] .chip { background: var(--st-call-bg); color: var(--st-call-fg); }
+.line[data-tone="source"] .chip { background: var(--st-source-bg); border-color: var(--st-source-line); color: var(--st-source-fg); }
+.line[data-tone="due"] .chip { background: var(--st-due-bg); color: var(--st-due-fg); }
+.line[data-tone="due"] .chip svg { color: var(--st-due-mark); }
+.line[data-tone="unchecked"] .chip { border: 1px dashed var(--st-none-line); color: var(--st-none-fg); }
+.when { font-variant-numeric: tabular-nums; color: var(--st-due-fg); }
+.line[data-tone="call"] .when, .line[data-tone="source"] .when { color: var(--st-source-fg); }
+.reason { color: var(--st-none-fg); }
+.note { flex-basis: 100%; color: var(--st-none-fg); }
+
+/* Key badges: three weights, so 24/7 and «Комунальна» never outshout the status. */
+.badges { display: flex; flex-wrap: wrap; gap: .3rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  min-height: 1.55rem;
+  padding: .08rem .5rem;
+  border: 1px solid var(--st-badge-line);
+  border-radius: 3px;
+  font-size: .76rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--atlas-ink);
+}
+.badge svg { flex: none; width: .9rem; height: .9rem; }
+.badge[data-weight="strong"] { border-width: 1.5px; border-color: var(--atlas-ink); }
+.badge[data-weight="quiet"] { border-color: transparent; background: color-mix(in srgb, var(--atlas-ink) 6%, transparent); font-weight: 620; }
+
+@media print {
+  .line[data-tone] .chip { background: none; color: #000; border: 1px solid #000; }
+}

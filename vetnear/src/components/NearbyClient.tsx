@@ -36,12 +36,26 @@ import { getPlaces, hydratePublishedPlaces } from "@/lib/store";
 import { cityById, KYIV, KYIV_ID, nearestCity, STAGE_NOTES } from "@/lib/cities";
 import { useCityPlaces, useSelectedCity } from "@/lib/cities/selection";
 import { OpenDataCredit } from "./OpenDataCredit";
+import { useMinuteClock } from "@/hooks/useMinuteClock";
+import { useTravelMode } from "@/lib/route/travelMode";
+import { freshnessLines, freshnessSummary } from "@/lib/data/freshness";
+import { urgentGroups, type UrgentBasis, type UrgentEntry } from "@/lib/urgent/priority";
+import { scenarioById, type ScenarioId } from "@/lib/urgent/scenarios";
+import { ScenarioPicker } from "@/components/urgent/ScenarioPicker";
+import { ScenarioPanel } from "@/components/urgent/ScenarioPanel";
+import { UrgentList } from "@/components/urgent/UrgentList";
+import { NextCallBar } from "@/components/urgent/NextCallBar";
+import { QuickFilters } from "@/components/QuickFilters";
+import { ALL_DAY_NOT_FROM_OPEN_MAP } from "@/lib/places/quickToggles";
+import { buildCityBook, cityBookStale, readCityBooks, storeCityBook } from "@/lib/offline/cityBook";
+import urgentStyles from "@/components/urgent/Urgent.module.css";
 import type {
   AnimalType,
   FilterState,
   PetProfile,
   Place,
   PlaceCategory,
+  PlaceWithDistance,
   RadiusMeters,
 } from "@/lib/types";
 
@@ -85,6 +99,9 @@ function seedFilters(params: URLSearchParams): FilterState {
   if (params.get("emergency") === "1") f.emergency = true;
   f.verified = params.get("verified") === "1";
   f.openNow = params.get("openNow") === "1";
+  f.phone = params.get("phone") === "1";
+  f.allDay = params.get("allDay") === "1";
+  f.fresh = params.get("fresh") === "1";
   const sort = params.get("sort") as FilterState["sort"];
   if (SORT_KEYS.includes(sort)) f.sort = sort;
   return f;
@@ -99,7 +116,11 @@ function replaceParams(changes: Record<string, string | null>) {
   window.history.replaceState(null, "", url);
 }
 
-export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolean } = {}) {
+export function NearbyClient({ googleEnabled = false, renderedAt }: {
+  googleEnabled?: boolean;
+  /** The server's clock at render: the first paint and hydration agree on "now". */
+  renderedAt?: number;
+} = {}) {
   const params = useSearchParams();
   const geo = useGeo();
   // 1.60: the city comes from the link, else from the reader's earlier choice, else Kyiv.
@@ -110,6 +131,13 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
   const cityFeed = useCityPlaces(city.id);
   const urgentIntent = params.get("intent") === "urgent";
   const allUrgentClinics = urgentIntent && params.get("clinics") === "all";
+  // 1.67: «Що сталося?» opens first steps above the list; a whole-city search unless a radius was asked for.
+  const scenario = urgentIntent ? scenarioById(params.get("need")) : null;
+  const urgentWide = urgentIntent && !params.get("radius");
+  const explicitSort = SORT_KEYS.includes(params.get("sort") as FilterState["sort"]);
+  const clock = useMinuteClock();
+  const now = useMemo(() => clock ?? (renderedAt != null ? new Date(renderedAt) : null), [clock, renderedAt]);
+  const [travelMode] = useTravelMode();
   const query = params.get("q")?.trim() || "";
   const view = params.get("view") === "map" ? "map" : "list";
   const setView = (next: "list" | "map") => replaceParams({ view: next === "map" ? "map" : null });
@@ -159,6 +187,16 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
       ? { ...seeded, ...getUrgentSearchFilters(eligiblePlaces) } : seeded;
   }, [params, urgentIntent, allUrgentClinics, eligiblePlaces]);
 
+  // 1.67: the city's first 20 urgent numbers stay on the device for «Без мережі».
+  const cityBookReady = cityFeed.state === "ready" || (isKyiv && cityFeed.state === "error");
+  useEffect(() => {
+    if (!cityBookReady) return;
+    const now = new Date();
+    if (!cityBookStale(readCityBooks(), city.id, now)) return;
+    const book = buildCityBook(city, isKyiv ? kyivAll : cityFeed.places, now);
+    if (book) storeCityBook(book);
+  }, [cityBookReady, city, isKyiv, kyivAll, cityFeed.places]);
+
   useEffect(() => {
     if (window.location.hash === "#shelter") {
       const anchor = document.getElementById("shelter");
@@ -185,14 +223,23 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
         place.district && districtLabel(place.district), ...place.services].filter(Boolean).join(" "));
       return words.every((word) => text.includes(word));
     }) : eligiblePlaces;
-    return getRecommendedPlaces(matching, origin, { pet, filters, urgentIntent, exactRadius: true });
-  }, [query, eligiblePlaces, origin, pet, filters, urgentIntent]);
+    return getRecommendedPlaces(matching, origin, { pet, filters, urgentIntent, exactRadius: true, ignoreRadius: urgentWide });
+  }, [query, eligiblePlaces, origin, pet, filters, urgentIntent, urgentWide]);
+
+  // Urgent: who to call first, then every other clinic with a working number (lib/urgent/priority).
+  const grouped = useMemo(() => urgentIntent ? urgentGroups(result.places, {
+    now: now ?? new Date(), live: now !== null, mode: travelMode, keepOrder: explicitSort,
+  }) : null, [urgentIntent, result.places, now, travelMode, explicitSort]);
+  const ordered = useMemo<UrgentEntry[]>(() => grouped ? [...grouped.priority, ...grouped.others] : [], [grouped]);
+  const listed = useMemo(() => grouped ? ordered.map((entry) => entry.place) : result.places, [grouped, ordered, result.places]);
+  const freshness = useMemo(() => urgentIntent && isKyiv ? freshnessLines(freshnessSummary(kyivPublic, now ?? new Date())) : null,
+    [urgentIntent, isKyiv, kyivPublic, now]);
 
   const emergencyMode = urgentIntent || filters.emergency || filters.category === "emergency_vet";
   const selected = result.places.find((p) => p.id === selectedId);
   const batchKey = JSON.stringify([city.id, query, filters, urgentIntent, origin?.latitude, origin?.longitude]);
   const [batch, setBatch] = useState({key:"",size:24});
-  const visibleCount = Math.max(24, batch.key===batchKey ? batch.size : 0, selected ? result.places.indexOf(selected)+1 : 0);
+  const visibleCount = Math.max(24, batch.key===batchKey ? batch.size : 0, selected ? listed.indexOf(selected)+1 : 0);
   const compact = emergencyMode && !origin && filters.district==="all" && city.name.length<13;
   const showingMap = view === "map" && (result.places.length > 0 || safetyOn && safety.enabled);
   const nextRadius = origin ? VALID_RADII.find((r) => r > filters.radius) : undefined;
@@ -248,8 +295,10 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
   };
   const reset = () => {
     replaceParams({ category: null, type: null, animal: null, district: null, radius: null,
-      openNow: null, verified: null, emergency: null, sort: null, q: null, intent: null, clinics: null, place: null });
+      openNow: null, verified: null, emergency: null, phone: null, allDay: null, fresh: null,
+      sort: null, q: null, intent: null, clinics: null, place: null });
   };
+  const chooseScenario = (id: ScenarioId | null) => replaceParams({ need: id });
 
   const viewToggle = (
     <div role="group" aria-label="Вигляд результатів" className={styles.viewSwitch}>
@@ -342,7 +391,16 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
     </>
   );
 
-  const urgencyNote = emergencyMode && (
+  const urgencyNote = emergencyMode && (urgentIntent ? (
+    <>
+      <ScenarioPicker selected={scenario?.id ?? null} onSelect={chooseScenario} from="urgent" />
+      {scenario ? <ScenarioPanel scenario={scenario} pet={pet} onClose={() => chooseScenario(null)} /> : (
+        <div className={styles.urgentNote}>
+          <div className={styles.phoneHelp}><CallScript pet={pet} compact /></div>
+        </div>
+      )}
+    </>
+  ) : (
     <div className={styles.urgentNote}>
       <p className="text-sm font-semibold">Перед виїздом уточніть, чи приймає лікар зараз.</p>
       <div className={styles.phoneHelp}>
@@ -350,15 +408,36 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
         <a href="/offline" className={styles.offlineLink}>Офлайн-довідник</a>
       </div>
     </div>
+  ));
+  const listEmpty = grouped ? ordered.length === 0 : result.places.length === 0;
+  const allClinicsHref = `/nearby?category=veterinary_clinic&area=city${isKyiv ? "" : `&city=${city.id}`}`;
+  const renderRecord = (p: PlaceWithDistance, urgentBasis: UrgentBasis | null = null) => (
+    <li key={p.id} id={`record-${p.id}`} tabIndex={-1} className={styles.recordAnchor}
+      data-selected={p.id === selectedId || undefined} onClickCapture={(e) => markBeforeDetail(p.id, e.target)}>
+      <PlaceCard
+        place={p}
+        onLocate={() => selectOnMap(p.id)}
+        publicSlug={profileSlugs.get(p.id) ?? null}
+        origin={liveOrigin}
+        emergencyMode={emergencyMode}
+        petAnimal={pet?.animalType}
+        activePetId={pet?.id}
+        activePet={pet}
+        alert={alertNow}
+        urgentBasis={urgentBasis}
+      />
+    </li>
   );
   const cityHref = `/cities?next=${encodeURIComponent(urgentIntent ? "/nearby?intent=urgent" : "/nearby")}`;
   // In an emergency the trigger names only what narrows the list; the city has its own link beside it.
   const triggerLabel = filters.district !== "all" ? districtLabel(filters.district) : origin ? "Біля вас" : emergencyMode ? "" : "Тварина, район, сортування";
   // Category and text sit in sight; "Ще фільтри" counts only what is behind it.
-  const hiddenCount = emergencyMode ? filterCount - Number(urgentIntent && filters.category==="veterinary_clinic" && filters.category!==DEFAULT_FILTERS.category) : filterCount - Number(filters.category !== DEFAULT_FILTERS.category) - Number(Boolean(query));
+  const hiddenCount = emergencyMode ? filterCount - Number(urgentIntent && filters.category==="veterinary_clinic" && filters.category!==DEFAULT_FILTERS.category) : filterCount - Number(filters.category !== DEFAULT_FILTERS.category) - Number(Boolean(query))
+    // The quick toggles above the list show their own state.
+    - Number(filters.fresh) - Number(filters.phone) - Number(filters.allDay);
 
   return (
-    <div className={styles.directory} data-urgent={emergencyMode || undefined}>
+    <div className={styles.directory} data-urgent={emergencyMode || undefined} data-callbar={grouped && ordered.length ? "" : undefined}>
       <div className={styles.masthead}>
         <h1 className={styles.directoryTitle}>{urgentIntent ? "Термінова допомога" : "Місця поруч"}</h1>
         {viewToggle}
@@ -397,12 +476,12 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
             {/* Phones in an emergency: the city and its change share one row with the filters. */}
             {emergencyMode && (
               <Link href={cityHref} className={styles.triggerCity}>
-                <strong>{city.name}{compact && ` · ${result.places.length}`}</strong> <span>Інше місто</span>
+                <strong>{city.name}{compact && ` · ${grouped ? ordered.length : result.places.length}`}</strong> <span>Інше місто</span>
               </Link>
             )}
             <button ref={filterTrigger} type="button" aria-expanded={controlsOpen} aria-controls="atlas-filters"
               className={styles.filterTrigger} onClick={() => setControlsOpen(!controlsOpen)}>
-              <span>{triggerLabel}{origin && ` · ${filters.radius / 1000} км`}</span>
+              <span>{triggerLabel}{origin && (urgentWide ? " · усе місто" : ` · ${filters.radius / 1000} км`)}</span>
               <strong>{controlsOpen ? "Згорнути" : emergencyMode ? "Фільтри" : "Ще фільтри"}{hiddenCount > 0 && ` (${hiddenCount})`}</strong>
             </button>
           </div>
@@ -416,13 +495,15 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
           </div>
         </aside>
         <div className={styles.resultArea}>
-          {emergencyMode && <CallChain places={result.places} alert={alertNow} />}
-          <div className={styles.resultCount} data-compact={compact || undefined}>
+          {emergencyMode && <CallChain places={listed} alert={alertNow} />}
+          {!emergencyMode && <QuickFilters filters={filters} onChange={update} />}
+          <div className={styles.resultCount} data-compact={compact || undefined} data-grouped={grouped ? "" : undefined}>
             <p role="status" aria-live="polite" aria-atomic="true" className="font-semibold text-ink">
+              {grouped ? <>Ветклініки з телефоном: <span className="tabular-nums">{ordered.length}</span></> : <>
               Знайдено: <span className="tabular-nums">{result.places.length}</span>
-              {filters.category !== "all" && ` · ${CATEGORY_LABELS[filters.category]}`}
+              {filters.category !== "all" && ` · ${CATEGORY_LABELS[filters.category]}`}</>}
             </p>
-            {origin ? <span className="text-xs text-ink/70">Радіус {result.appliedRadius / 1000} км</span> : emergencyMode && <span className="text-xs text-ink/70">{city.name}</span>}
+            {origin ? <span className="text-xs text-ink/70">{urgentWide ? "Усе місто, ближчі — вище" : `Радіус ${result.appliedRadius / 1000} км`}</span> : emergencyMode && <span className="text-xs text-ink/70">{city.name}</span>}
             <SavedPlacesLink />
           </div>
 
@@ -478,13 +559,33 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
               />
             </div>
             </section>
-          ) : result.places.length === 0 ? (
+          ) : listEmpty ? (
             <div className={styles.emptyResults}>
-              {nextRadius ? (
+              {!emergencyMode && (filters.allDay || filters.phone || filters.fresh) ? (
+                <>
+                  <p className="font-display text-lg font-bold">{filters.allDay
+                    ? `Цілодобових місць ${origin ? `у межах ${filters.radius / 1000} км` : "тут"} поки немає`
+                    : `Під ${filters.phone && filters.fresh ? "ці перемикачі" : filters.phone ? "перемикач «Є телефон»" : "перемикач «Перевірені нещодавно»"} ${origin ? `у межах ${filters.radius / 1000} км ` : ""}нічого немає`}</p>
+                  <p className="mx-auto mt-1 max-w-sm text-sm">{filters.allDay
+                    ? `«24/7» — це підтверджений графік або слова самого закладу. ${ALL_DAY_NOT_FROM_OPEN_MAP}`
+                    : "Зніміть перемикач або шукайте далі."}</p>
+                  <div className="mt-3 flex flex-wrap justify-center gap-2">
+                    <button type="button" className="btn btn-brand" onClick={() => update(filters.allDay
+                      ? { allDay: false, phone: true } : { fresh: false, phone: false })}>
+                      {filters.allDay ? "Найближчі з телефоном" : "Зняти перемикачі"}</button>
+                    {nextRadius && <button type="button" className="btn btn-ghost" onClick={() => update({ radius: nextRadius })}>Шукати до {nextRadius / 1000} км</button>}
+                  </div>
+                </>
+              ) : nextRadius ? (
                 <>
                   <p className="font-display text-lg font-bold">У межах {filters.radius / 1000} км збігів немає</p>
                   <p className="mt-1 text-sm">Збільште відстань. Категорія й інші умови залишаться без змін.</p>
                   <button type="button" onClick={() => update({ radius: nextRadius })} className="btn btn-brand mt-3">Шукати до {nextRadius / 1000} км</button>
+                </>
+              ) : grouped && result.places.length > 0 ? (
+                <>
+                  <p className="text-ink/75">Ветклінік із робочим номером за цими умовами немає. Подивіться всі ветклініки {city.locative} — з адресами й сайтами.</p>
+                  <Link href={allClinicsHref} className="btn btn-brand mt-3">Усі ветклініки</Link>
                 </>
               ) : emergencyMode ? (
                 <>
@@ -529,30 +630,30 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
             </div>
           ) : (
             <>
-
-            <ul className={styles.records}>
-              {result.places.slice(0,visibleCount).map((p) => (
-                <li key={p.id} id={`record-${p.id}`} tabIndex={-1} className={styles.recordAnchor}
-                  data-selected={p.id === selectedId || undefined} onClickCapture={(e) => markBeforeDetail(p.id, e.target)}>
-                  <PlaceCard
-                    place={p}
-                    onLocate={() => selectOnMap(p.id)}
-                    publicSlug={profileSlugs.get(p.id) ?? null}
-                    origin={liveOrigin}
-                    emergencyMode={emergencyMode}
-                    petAnimal={pet?.animalType}
-                    activePetId={pet?.id}
-                    activePet={pet}
-                    alert={alertNow}
-                  />
-                </li>
-              ))}
-            </ul>
-            {visibleCount < result.places.length && <button type="button" className={styles.showMore} onClick={()=>{
-              const id=result.places[visibleCount]?.id;
+            {grouped ? (
+              <UrgentList
+                groups={grouped}
+                limit={visibleCount}
+                renderRecord={(entry) => renderRecord(entry.place, entry.standing.basis)}
+                listClassName={styles.records}
+                hasDistance={Boolean(origin)}
+                cityLocative={city.locative}
+                allClinicsHref={allClinicsHref}
+              />
+            ) : (
+              <ul className={styles.records}>{result.places.slice(0, visibleCount).map((p) => renderRecord(p))}</ul>
+            )}
+            {visibleCount < listed.length && <button type="button" className={styles.showMore} onClick={()=>{
+              const id=listed[visibleCount]?.id;
               setBatch({key:batchKey,size:visibleCount+24});
               requestAnimationFrame(()=>document.getElementById(`record-${id}`)?.focus());
-            }}>Показати ще {Math.min(24,result.places.length-visibleCount)} <span>{visibleCount} із {result.places.length}</span></button>}
+            }}>Показати ще {Math.min(24,listed.length-visibleCount)} <span>{visibleCount} із {listed.length}</span></button>}
+            {freshness && (
+              <p className={urgentStyles.freshness} data-recent={freshness.recent || undefined}>
+                <span><strong>{freshness.headline}</strong> · {freshness.detail}</span>
+              </p>
+            )}
+            {urgentIntent && <p className={urgentStyles.tail}>Без мережі телефони клінік є в <Link href="/offline">офлайн-довіднику</Link>.</p>}
             </>
           )}
 
@@ -582,6 +683,17 @@ export function NearbyClient({ googleEnabled = false }: { googleEnabled?: boolea
 
       {cityFeed.state === "ready" && <OpenDataCredit city={city} feed={cityFeed} kyiv={isKyiv} />}
       <Disclaimer text={t.disclaimer} className="mt-4" />
+      {grouped && ordered.length > 0 && (
+        <NextCallBar
+          groups={grouped}
+          alert={alertNow}
+          now={now ?? new Date()}
+          mode={travelMode}
+          hasDistance={Boolean(origin)}
+          reportable={(id) => profileSlugs.has(id)}
+          watchKey={`${showingMap ? "map" : "list"}|${visibleCount}|${ordered.map((entry) => entry.place.id).join(",")}`}
+        />
+      )}
 
     </div>
   );

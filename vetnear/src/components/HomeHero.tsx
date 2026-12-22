@@ -1,6 +1,7 @@
 import { HomeSearch } from "./HomeSearch";
 import { KyivPlate } from "@/components/KyivPlate";
 import { TrustSeal } from "@/components/TrustSeal";
+import { ScenarioPicker } from "@/components/urgent/ScenarioPicker";
 import { SavedPlacesLink } from "@/components/SavedPlacesLink";
 import type { ServiceIconName } from "@/components/ServiceIcon";
 import { HomeCityChip, ServiceTiles } from "@/components/HomeCity";
@@ -11,6 +12,7 @@ import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { isCheckedRecord } from "@/components/ukraine/placeLayer";
 import type { PlaceCategory } from "@/lib/types";
+import type { ReactNode } from "react";
 import styles from "./Home.module.css";
 
 const CATEGORIES: { category: PlaceCategory; label: string; icon: ServiceIconName }[] = [
@@ -22,11 +24,11 @@ const CATEGORIES: { category: PlaceCategory; label: string; icon: ServiceIconNam
 ];
 
 /** Second-line ways in, printed as plain links under the search. */
-const GUIDED: [string, string][] = [
-  ["/nearby?openNow=1", "Відкрито зараз"],
-  ["/help", "Не знаю, що обрати"],
-  ["/lost-found", "Загубилася тварина"],
-  ["/my-pets", "Медкартка"],
+// 1.67: a lost pet is one of the «Що сталося?» scenarios above, so it is not repeated here.
+const GUIDED: [string, string, GuideIconName][] = [
+  ["/nearby?openNow=1", "Відкрито зараз", "clock"],
+  ["/help", "Не знаю, що обрати", "ask"],
+  ["/my-pets", "Медкартка", "book"],
 ];
 
 /** Our own Kyiv records per kind, and how many of them are checked (the map's rule: a call or the sources).
@@ -52,14 +54,16 @@ const branches = PLACES
   .filter(place => isSearchablePublicPlace(place) && !isDemoPlace(place) && cityIdOf(place) === KYIV_ID)
   .map(({ slug, name, address }) => ({ slug, name, address }));
 
-function GuideIcon({ index }: { index: number }) {
+type GuideIconName = "clock" | "ask" | "book";
+const GUIDE_ICONS: Record<GuideIconName, ReactNode> = {
+  clock: <g><circle cx="14" cy="14" r="10.4" /><path d="M14 7v7l4.5 3M14 3v2m-11 9h2m18 0h2M14 23v2"/></g>,
+  ask: <g><path d="M6 20a10.4 10.4 0 1 1 5.3 3.3L5 25zM10.8 10a3.3 3.3 0 1 1 5 3c-1.4.7-1.8 1.4-1.8 2.7m0 3v.25"/></g>,
+  book: <g><path d="M5 21V5a2 2 0 0 1 2-2h15v17H7a2.4 2.4 0 1 0 0 5h15m-2-5v5M9 3v17m3.3-8.5h6.4m-3.2-3v6"/></g>,
+};
+
+function GuideIcon({ name }: { name: GuideIconName }) {
   return <svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
-    {[
-      <g key="clock"><circle cx="14" cy="14" r="10.4" /><path d="M14 7v7l4.5 3M14 3v2m-11 9h2m18 0h2M14 23v2"/></g>,
-      <g key="ask"><path d="M6 20a10.4 10.4 0 1 1 5.3 3.3L5 25zM10.8 10a3.3 3.3 0 1 1 5 3c-1.4.7-1.8 1.4-1.8 2.7m0 3v.25"/></g>,
-      <g key="find"><circle cx="11.7" cy="11.7" r="9.3"/><path d="m18.6 18.6 6.2 6.2M9 13q2.7-4.9 5.4 0c2.1 3.6-.7 3.5-2.7 2.7-2 .8-4.8.9-2.7-2.7zM7.1 10l.2.6m2.7-3v.6m3.5-.6v.6m2.8 1.8-.2.6" strokeWidth="2"/></g>,
-      <g key="book"><path d="M5 21V5a2 2 0 0 1 2-2h15v17H7a2.4 2.4 0 1 0 0 5h15m-2-5v5M9 3v17m3.3-8.5h6.4m-3.2-3v6"/></g>,
-    ][index]}
+    {GUIDE_ICONS[name]}
   </svg>;
 }
 
@@ -88,10 +92,12 @@ export function HomeHero() {
               Знайти поруч
             </Link>
           </div>
+          {/* 1.67: five plain scenarios, one tap from the first screen. */}
+          <div className={styles.scenarioSlot}><ScenarioPicker from="home" /></div>
           <HomeSearch entries={branches} />
         </div>
         <nav className={styles.guidedRow} aria-label="Швидкі сценарії">
-            {GUIDED.map(([href, label], index) => <Link key={href} href={href} className={styles.guided}><GuideIcon index={index} /><span>{label}</span> <Arrow diagonal /></Link>)}
+            {GUIDED.map(([href, label, icon]) => <Link key={href} href={href} className={styles.guided}><GuideIcon name={icon} /><span>{label}</span> <Arrow diagonal /></Link>)}
         </nav>
         <KyivPlate />
       </section>

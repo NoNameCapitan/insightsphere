@@ -32,6 +32,7 @@ import styles from "./PlaceAtlas.module.css";
 import { CameraControls } from "./CameraControls";
 import { DistrictSpread } from "../DistrictSpread";
 import { DEFAULT_TILT, DEGREE, MAX_TILT, bearingOf, nearestNorth, pitchAt, reliefAt } from "./atlasCamera";
+import { ALL_DAY_NOT_FROM_OPEN_MAP, MAP_TOGGLES, NO_MAP_TOGGLES, passesQuickToggles } from "@/lib/places/quickToggles";
 import { easeFlight, planFlight, type Flight } from "./flight";
 
 const FLAT_PITCH = pitchAt(0);
@@ -164,6 +165,10 @@ export function PlaceAtlas() {
   const [size, setSize] = useState({ width: 1, height: 1 });
   const [center, setCenter] = useState<{ latitude: number; longitude: number; viewKm: number } | null>(null);
   const [category, setCategory] = useState<PlaceCategory | "all">("all");
+  // 1.67: quick toggles over the map; what each one admits is decided in lib/places/quickToggles.
+  const [only, setOnly] = useState(NO_MAP_TOGGLES);
+  const anyOnly = only.checked || only.phone || only.allDay;
+  const passes = useCallback((p: Place) => (!only.checked || isCheckedRecord(p)) && passesQuickToggles(p, only), [only]);
   const [selected, setSelected] = useState<Place | null>(null);
   const [group, setGroup] = useState<Cluster | null>(null);
   const [turned, setTurned] = useState(false);
@@ -184,7 +189,7 @@ export function PlaceAtlas() {
   const open = useOpenPlaces(loadIds);
   const places = useMemo(() => [...(loadIds.includes(KYIV_ID) ? KYIV_CHECKED : []), ...open.places], [loadIds, open.places]);
   const points = useMemo(() => toPoints(places, UA_DEPTH), [places]);
-  const shown = useMemo(() => (category === "all" ? points : points.filter((p) => chipOf(p.place.category) === category)), [points, category]);
+  const shown = useMemo(() => points.filter((p) => (category === "all" || chipOf(p.place.category) === category) && passes(p.place)), [points, category, passes]);
   const clusters = useMemo(() => {
     const radius = (step >= 10 ? ADDRESS_PX : CLUSTER_PX) * worldPerPixel({ zoom: 2 ** step, ...size });
     const rest = clusterPoints(shown.filter((p) => p.id !== selected?.id), radius);
@@ -196,7 +201,7 @@ export function PlaceAtlas() {
   // The city in view: the open card's own, else the one under the middle of the map.
   const here = selected ? cityById(cityIdOf(selected)) ?? null : center && band !== "country" ? nearestCity(center, 25)?.city ?? null : null;
   // Counted from the city's own file, as on its pin; a record near two towns counts in both.
-  const hereAll = useMemo(() => (here ? [...(here.id === KYIV_ID ? KYIV_CHECKED : []), ...(open.byCity[here.id] ?? [])] : []), [here, open.byCity]);
+  const hereAll = useMemo(() => (here ? [...(here.id === KYIV_ID ? KYIV_CHECKED : []), ...(open.byCity[here.id] ?? [])].filter(passes) : []), [here, open.byCity, passes]);
   const hereList = useMemo(() => (category === "all" ? hereAll : hereAll.filter((p) => chipOf(p.category) === category)), [hereAll, category]);
   const hereCount = hereList.length;
   const hereChecked = useMemo(() => hereList.filter(isCheckedRecord).length, [hereList]);
@@ -204,10 +209,10 @@ export function PlaceAtlas() {
   // (1.62; they used to count every town loaded around it, so the numbers disagreed).
   const counts = useMemo(() => {
     const out = new Map<PlaceCategory, number>();
-    for (const p of here ? hereAll : points.map((pt) => pt.place)) out.set(chipOf(p.category), (out.get(chipOf(p.category)) ?? 0) + 1);
+    for (const p of here ? hereAll : points.map((pt) => pt.place).filter(passes)) out.set(chipOf(p.category), (out.get(chipOf(p.category)) ?? 0) + 1);
     return out;
-  }, [here, hereAll, points]);
-  const countAll = here ? hereAll.length : points.length;
+  }, [here, hereAll, points, passes]);
+  const countAll = here ? hereAll.length : points.filter((pt) => passes(pt.place)).length;
 
   // The list on the map: the city's records nearest the reader (or the middle of the map), or the cities.
   const listMode: "places" | "cities" = band === "streets" && here ? "places" : "cities";
@@ -918,6 +923,15 @@ export function PlaceAtlas() {
         )}
         </div>
         {streets && (
+          <div className={styles.chips} data-only role="group" aria-label="Показати лише">
+            {MAP_TOGGLES.map(({ key, label }) => (
+              <button key={key} type="button" aria-pressed={only[key]} onClick={() => setOnly((was) => ({ ...was, [key]: !was[key] }))}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        {streets && (
           <div className={styles.chips} role="group" aria-label="Що показати">
             <button type="button" aria-pressed={category === "all"} onClick={() => setCategory("all")}>Усі <small>{countAll}</small></button>
             {MAP_CATEGORIES.filter((c) => counts.get(c.id)).map((c) => (
@@ -1079,8 +1093,13 @@ export function PlaceAtlas() {
             {/* The "checked" key only where checked records are: elsewhere it would suggest some are. */}
             <p className={styles.legend}>
               {hereChecked > 0 && <><span className={styles.key} data-checked="true" aria-hidden="true" /> перевірені </>}
-              <span className={styles.key} aria-hidden="true" /> {hereChecked > 0 ? "" : "усі "}з відкритих даних — телефонуйте перед виїздом
+              {only.checked ? "— однаково телефонуйте перед виїздом"
+                : <><span className={styles.key} aria-hidden="true" /> {hereChecked > 0 ? "" : "усі "}з відкритих даних — телефонуйте перед виїздом</>}
             </p>
+            {anyOnly && here && hereCount === 0 && !open.loading && <p className={styles.legend}>
+              Під ці перемикачі тут нічого немає.{only.allDay && ` ${ALL_DAY_NOT_FROM_OPEN_MAP}`}
+              {" "}<button type="button" className={styles.inlineReset} onClick={() => setOnly(NO_MAP_TOGGLES)}>Показати все</button>
+            </p>}
             {noStreets && <p className={styles.legend}>Бракує даних про вулиці. Адреси є у списку.</p>}
             {failedHere && <p className={styles.legend}>Частина закладів не завантажилась. Перевірте зв’язок і посуньте мапу.</p>}
           </div>

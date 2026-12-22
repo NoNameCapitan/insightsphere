@@ -1,0 +1,260 @@
+/* 1.67 — the urgent screen: «Що сталося?», the two call groups, the call bar.
+   Calm atlas ink on paper. Brick is kept for one thing: what not to do. */
+
+/* ── «Що сталося?» ─────────────────────────────────────────────────────── */
+.scenarios { margin: 0 0 .55rem; }
+.scenarioHeading {
+  margin-bottom: .35rem;
+  font-size: .72rem;
+  font-weight: 780;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #3d5146;
+}
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .25rem .95rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-ink, #142f28) 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--atlas-ink, #142f28);
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.15;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, scale .12s var(--ease-out, ease-out);
+}
+.chip:active { scale: .97; }
+.chip[aria-pressed="true"] { border-color: var(--atlas-ink); background: var(--atlas-ink); color: var(--atlas-on-ink); }
+.chip:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover { border-color: var(--atlas-ink); background: #e9e4d1; }
+  .chip[aria-pressed="true"]:hover { background: var(--atlas-ink-hover); }
+}
+
+/* ── The chosen scenario: an index card with numbered steps ─────────────── */
+.panel {
+  margin: 0 0 .9rem;
+  padding: .85rem 1rem 1rem;
+  border: 1px solid var(--atlas-ink, #142f28);
+  background: #fffaf0;
+  color: var(--atlas-ink, #142f28);
+}
+.panelHead { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.panelTitle {
+  font: 640 1.32rem/1.15 var(--font-atlas-display, Georgia, serif);
+  letter-spacing: -.025em;
+  color: var(--atlas-ink, #142f28);
+  text-wrap: balance;
+}
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -.55rem -.65rem 0 0;
+  color: var(--atlas-ink, #142f28);
+}
+.close:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: -2px; }
+.lead { margin-top: .3rem; font-size: .97rem; font-weight: 620; line-height: 1.45; text-wrap: pretty; }
+.steps { display: grid; gap: .45rem; margin: .7rem 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li {
+  position: relative;
+  padding-left: 2.05rem;
+  font-size: .94rem;
+  line-height: 1.45;
+  color: #2c4238;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: .02rem;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 1px solid var(--atlas-ink, #142f28);
+  border-radius: 50%;
+  font-size: .76rem;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  color: var(--atlas-ink, #142f28);
+}
+.avoid {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  margin-top: .8rem;
+  padding: .6rem .7rem;
+  background: var(--st-urgent-wash, #f6e9de);
+  color: var(--st-urgent-fg, #8f2b22);
+  font-size: .93rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.avoid svg { flex: none; margin-top: .12rem; }
+.panelLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  margin-top: .45rem;
+  font-weight: 720;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  color: var(--atlas-ink, #142f28);
+}
+.panelFine { margin-top: .55rem; font-size: .76rem; line-height: 1.4; color: #56635a; }
+
+/* ── Groups: who to call first, then everyone else with a phone ────────── */
+.group + .group { margin-top: 1.5rem; }
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-top: .55rem;
+  border-top: 3px solid var(--atlas-ink, #142f28);
+}
+.group[data-kind="priority"] > .groupHead { border-top-color: var(--st-call-bg, #3f5a28); }
+.groupTitle {
+  font: 650 1.28rem/1.15 var(--font-atlas-display, Georgia, serif);
+  letter-spacing: -.03em;
+  color: var(--atlas-ink, #142f28);
+  text-wrap: balance;
+}
+.groupCount { flex: none; font-size: .9rem; font-weight: 720; font-variant-numeric: tabular-nums; color: #4b5e52; }
+.groupNote { margin: .25rem 0 .1rem; font-size: .86rem; line-height: 1.42; color: #3f5247; text-wrap: pretty; }
+.why { margin: .25rem 0 .1rem; font-size: .86rem; line-height: 1.42; color: #3f5247; }
+.why > summary { padding-block: .1rem .45rem; cursor: pointer; list-style: none; text-wrap: pretty; }
+.why > summary > span {
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--atlas-ink, #142f28);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: .22em;
+}
+.why[open] > summary > span { text-decoration-style: solid; }
+.why > summary:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+.why > summary::-webkit-details-marker { display: none; }
+.why > p { max-width: 38rem; padding: 0 0 .5rem .8rem; border-left: 2px solid var(--st-call-bg, #3f5a28); line-height: 1.45; }
+.fallback {
+  margin: 0 0 .9rem;
+  padding: .75rem .9rem .8rem;
+  border: 1px dashed var(--st-none-line, #9aa29b);
+  color: var(--atlas-ink, #142f28);
+}
+.fallback strong { display: block; font: 650 1.08rem/1.25 var(--font-atlas-display, Georgia, serif); letter-spacing: -.015em; text-wrap: balance; }
+.fallback span { display: block; margin-top: .25rem; font-size: .88rem; line-height: 1.42; color: #3f5247; text-wrap: pretty; }
+.tail { margin-top: 1rem; font-size: .84rem; line-height: 1.45; color: #4b5e52; text-wrap: pretty; }
+.tail + .tail { margin-top: .35rem; }
+.tail a { font-weight: 700; color: var(--atlas-ink, #142f28); text-decoration: underline; text-underline-offset: .2em; }
+
+/* The freshness line: one sentence about the whole book, never about a record. */
+.freshness { display: flex; align-items: baseline; gap: .45rem; margin: 0 0 .7rem; font-size: .8rem; line-height: 1.4; color: #4b5e52; }
+.freshness::before {
+  content: "";
+  flex: none;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--st-none-line, #9aa29b);
+  transform: translateY(-.05rem);
+}
+.freshness[data-recent]::before { background: var(--st-call-bg, #3f5a28); }
+.freshness strong { font-weight: 720; color: var(--atlas-ink, #142f28); }
+
+/* ── The call bar: the next number in the thumb zone, above the tab bar ── */
+.bar {
+  position: fixed;
+  z-index: 35;
+  left: 0;
+  right: 0;
+  bottom: var(--mobile-nav-height, calc(57px + env(safe-area-inset-bottom)));
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .5rem max(.75rem, env(safe-area-inset-right)) .55rem max(.75rem, env(safe-area-inset-left));
+  background: var(--atlas-paper, #f6f2e7);
+  border-top: 1px solid var(--atlas-ink, #142f28);
+  box-shadow: 0 -10px 24px rgb(10 20 17 / .1);
+  transform: translateY(calc(100% + 2px));
+  visibility: hidden;
+  transition: transform .18s var(--ease-out, ease-out), visibility 0s linear .18s;
+}
+.bar[data-shown] { transform: none; visibility: visible; transition: transform .22s var(--ease-out, ease-out), visibility 0s; }
+.barText { flex: 1 1 auto; min-width: 0; }
+.barKicker {
+  overflow: hidden;
+  font-size: .68rem;
+  font-weight: 780;
+  letter-spacing: .05em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #3d5146;
+}
+.bar[data-after] .barKicker { color: var(--st-urgent-fg, #8f2b22); }
+.barEta { font-size: .8rem; font-weight: 650; line-height: 1.3; color: #3d5146; font-variant-numeric: tabular-nums; }
+.barName {
+  overflow: hidden;
+  font: 650 1.05rem/1.25 var(--font-atlas-display, Georgia, serif);
+  letter-spacing: -.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--atlas-ink, #142f28);
+}
+.barCall {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--atlas-ink, #142f28);
+  border-radius: 3px;
+  background: var(--atlas-ink, #142f28);
+  color: var(--atlas-on-ink, #fffbed);
+  font-size: 1rem;
+  font-weight: 760;
+  transition: scale .12s var(--ease-out, ease-out), background-color .15s ease;
+}
+.barCall:active { scale: .97; }
+.barCall:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .barCall:hover { background: var(--atlas-ink-hover); } }
+@media (max-width: 379px) {
+  .bar { gap: .6rem; }
+  .barName { font-size: 1rem; }
+  .barCall { padding: 0 .85rem; }
+}
+@media (min-width: 640px), print { .bar { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bar, .bar[data-shown] { transition: none; }
+  .chip, .barCall { transition: none; }
+}
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+:global(:where(html[data-theme="dark"])) .scenarioHeading { color: #cdd4d0; }
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .chip:hover { background: #2f2c23; }
+}
+:global(:where(html[data-theme="dark"])) .panel { background: #17231f; }
+:global(:where(html[data-theme="dark"])) .steps li { color: #d5ddd9; }
+:global(:where(html[data-theme="dark"])) .panelFine { color: #c2c7c4; }
+:global(:where(html[data-theme="dark"])) .groupCount { color: #c6ccc8; }
+:global(:where(html[data-theme="dark"])) .groupNote { color: #ccd3cf; }
+:global(:where(html[data-theme="dark"])) .why { color: #ccd3cf; }
+:global(:where(html[data-theme="dark"])) .fallback span { color: #ccd3cf; }
+:global(:where(html[data-theme="dark"])) .tail { color: #c6ccc8; }
+:global(:where(html[data-theme="dark"])) .freshness { color: #c6ccc8; }
+:global(:where(html[data-theme="dark"])) .barKicker { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .barEta { color: #cdd4d0; }
+/* @generated dark-theme:end */

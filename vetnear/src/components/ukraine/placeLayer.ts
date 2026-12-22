@@ -7,6 +7,7 @@
 import { BY_SIZE, CITIES, distanceKm, KYIV_ID, type City } from "@/lib/cities";
 import { isOpenMapRecord } from "@/lib/cities/osm";
 import { uvOf } from "@/lib/geo/ukraine";
+import { plural } from "@/lib/text/plural";
 import type { Place, PlaceCategory } from "@/lib/types";
 
 export interface MapPoint {
@@ -126,11 +127,7 @@ export function markerLabel(cluster: Cluster, categoryShort: (c: PlaceCategory) 
   return `${place.name}, ${categoryShort(place.category).toLowerCase()}, ${checked ? "перевірений запис" : "запис із відкритих даних, не перевірений"}`;
 }
 
-const rules = new Intl.PluralRules("uk");
-export function plural(n: number, one: string, few: string, many: string): string {
-  const form = rules.select(n);
-  return form === "one" ? one : form === "few" ? few : many;
-}
+export { plural };
 
 // ── The list on the map (1.62) ─────────────────────────────────────────
 

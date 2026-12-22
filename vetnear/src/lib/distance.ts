@@ -27,7 +27,7 @@ export function formatDistance(
 ): string {
   if (meters == null) return "—";
   if (meters < 1000) return `${Math.round(meters)} ${units.m}`;
-  return `${(meters / 1000).toFixed(1)} ${units.km}`;
+  return `${(meters / 1000).toFixed(1).replace(".", ",")} ${units.km}`;
 }
 
 const kyivClock = new Intl.DateTimeFormat("en-GB", {

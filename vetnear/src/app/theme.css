@@ -43,6 +43,23 @@
      (the --c-emergency-700 channel is a TEXT red at night, not a fill). */
   --atlas-urgent: #8f2b22;
   --atlas-urgent-hover: #7c271d;
+
+  /* 1.67 status language. Fresh evidence is olive, stale is warm grey with an
+     ochre clock, unchecked is plain grey on a dashed rule. Urgent stays brick
+     and is used for the urgent kicker only, never for a record's status. */
+  --st-call-bg: #3f5a28;
+  --st-call-fg: #f7f4e6;
+  --st-source-fg: #3f5a28;
+  --st-source-line: #7d9461;
+  --st-source-bg: #eaeddb;
+  --st-due-fg: #5d5848;
+  --st-due-mark: #8a6414;
+  --st-due-bg: #ebe7da;
+  --st-none-fg: #555d57;
+  --st-none-line: #9aa29b;
+  --st-badge-line: #7f8c80;
+  --st-urgent-fg: #8f2b22;
+  --st-urgent-wash: #f6e9de;
 }
 
 html[data-theme="dark"] {
@@ -57,6 +74,20 @@ html[data-theme="dark"] {
   --atlas-plate: #08110e;
   --atlas-urgent: #b3473a;
   --atlas-urgent-hover: #c25446;
+
+  --st-call-bg: #9fb878;
+  --st-call-fg: #111a0b;
+  --st-source-fg: #b5ca8f;
+  --st-source-line: #6f8556;
+  --st-source-bg: #1b2a1d;
+  --st-due-fg: #d3c9a8;
+  --st-due-mark: #e0b35a;
+  --st-due-bg: #29271f;
+  --st-none-fg: #aab3ac;
+  --st-none-line: #56615a;
+  --st-badge-line: #5f6e63;
+  --st-urgent-fg: #f0a493;
+  --st-urgent-wash: #2a1a15;
 
   --c-ink: 236 228 207;
   --c-canvas: 14 27 23;

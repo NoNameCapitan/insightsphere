@@ -20,8 +20,13 @@ describe("Atlas home entrances", () => {
     const links = [...section.querySelectorAll("a")];
     const routes = links.filter(a => !a.getAttribute("href")!.startsWith("#"));
     expect(routes.slice(0, 2).map(a => a.getAttribute("href"))).toEqual([URGENT_RESULTS_HREF, "/nearby"]);
-    // Then the plain ways in, under the search (1.62).
-    expect(routes.slice(2).map(a => a.getAttribute("href"))).toEqual(["/nearby?openNow=1", "/help", "/lost-found", "/my-pets", "/map?city=kyiv"]);
+    // 1.67: «Що сталося?» — five plain scenarios right under the two main actions.
+    expect(routes.slice(2, 7).map(a => a.getAttribute("href"))).toEqual([
+      "/nearby?intent=urgent&need=poisoning", "/nearby?intent=urgent&need=trauma", "/nearby?intent=urgent&need=seizure",
+      "/lost-found", "/nearby?intent=urgent&need=rabies",
+    ]);
+    // Then the plain ways in, under the search (1.62); a lost pet is no longer repeated there.
+    expect(routes.slice(7).map(a => a.getAttribute("href"))).toEqual(["/nearby?openNow=1", "/help", "/my-pets", "/map?city=kyiv"]);
     expect(routes[0].textContent).toContain("Терміново до ветклініки");
     expect(routes[1].textContent).toContain("Знайти поруч");
     expect(links.some(a => a.getAttribute("href") === "/lost-found")).toBe(true);

@@ -19,6 +19,8 @@ import { ANIMAL_LABELS, CATEGORY_LABELS, districtLabel } from "@/lib/labels";
 import { googleMapsRoute } from "@/lib/maps";
 import { feedback } from "@/lib/feedback";
 import { useTravelMode } from "@/lib/route/travelMode";
+import { formatTravel, travelMinutes } from "@/lib/route/eta";
+import { useMinuteClock } from "@/hooks/useMinuteClock";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
 import { availabilityDuringAlert } from "@/lib/safety/placeAvailability";
 import type { KyivAlertStatus } from "@/lib/safety/types";
@@ -26,6 +28,9 @@ import type { AnimalType, Coordinates, PetProfile, PlaceWithDistance } from "@/l
 import { SocialRow } from "@/components/SocialRow";
 import { FavoritePlaceButton } from "@/components/FavoritePlaceButton";
 import { isOpenMapRecord } from "@/lib/cities/osm";
+import { BASIS_LABEL, type UrgentBasis } from "@/lib/urgent/priority";
+import { PlaceBadges } from "./PlaceBadges";
+import { PlaceSend } from "./PlaceSend";
 
 // Re-export for older imports.
 export { googleMapsRoute };
@@ -43,6 +48,7 @@ export function PlaceCard({
   activePet,
   onLocate,
   alert,
+  urgentBasis = null,
 }: {
   place: PlaceWithDistance;
   /** Null for browser-only places, which have no canonical public profile. */
@@ -54,6 +60,8 @@ export function PlaceCard({
   activePet?: PetProfile | null;
   onLocate?: () => void;
   alert?: KyivAlertStatus | null;
+  /** In the urgent priority group: why this clinic is first (lib/urgent/priority). */
+  urgentBasis?: UrgentBasis | null;
 }) {
   const suitsPet = petAnimal ? place.animalTypes.includes(petAnimal) : false;
   const showCallPocket = activePet && place.phone && ["veterinary_clinic", "emergency_vet"].includes(place.category);
@@ -61,6 +69,7 @@ export function PlaceCard({
   // (where the boost is switched off anyway — see lib/places/tier.ts).
   const promoted = shouldLabelAsPromoted(place, { emergency: emergencyMode });
   const [travelMode] = useTravelMode();
+  const clock = useMinuteClock();
   const website = safeUrl(place.website);
   const isEmergency = isPhoneConfirmedEmergency(place);
   const meta = [
@@ -73,6 +82,8 @@ export function PlaceCard({
   const badAddress = !supportsPublicRoute(place);
   const routeBlocked = alertAvailability === "closed" || badAddress;
   const openMap = isOpenMapRecord(place);
+  // 1.67: time on the road beside the distance — an estimate, said as one (lib/route/eta).
+  const eta = place.distanceMeters != null && !badAddress ? formatTravel(travelMinutes(place.distanceMeters, travelMode, clock), travelMode) : null;
 
   return (
     <article
@@ -94,6 +105,7 @@ export function PlaceCard({
               </Link>
             ) : place.name}
           </h2>
+          <RecordEvidenceLine place={place} now={clock ?? undefined} />
           {place.address && <p className={styles.street}>{place.address}</p>}
         </div>
         {!openMap && <FavoritePlaceButton placeId={place.id} />}
@@ -102,12 +114,17 @@ export function PlaceCard({
       {/* One scannable row: distance first, then live status and data trust. */}
       <div className={styles.statusRow}>
         {place.distanceMeters != null && !badAddress && (
-          <span className="distance-pill">{formatDistance(place.distanceMeters)}</span>
+          <span className="distance-pill">{formatDistance(place.distanceMeters)}{eta && <span className="font-medium"> · {eta}</span>}</span>
         )}
-        <PlaceVerdict place={place} availability={alertAvailability} urgent={emergencyMode} />
+        {/* The reason a clinic heads the urgent list, in its own words; an alert's rule still speaks first. */}
+        {urgentBasis && urgentBasis !== "call_confirmed" && alertAvailability === "normal"
+          ? urgentBasis === "open_by_schedule"
+            ? <PlaceVerdict place={place} availability={alertAvailability} />
+            : <span className="text-sm font-semibold text-ink">{BASIS_LABEL[urgentBasis]}</span>
+          : <PlaceVerdict place={place} availability={alertAvailability} urgent={emergencyMode} />}
       </div>
 
-      <RecordEvidenceLine place={place} />
+      <PlaceBadges place={place} now={clock ?? undefined} urgentBasis={urgentBasis} suitsPet={suitsPet} />
       <CallMark placeId={place.id} />
       <div className={styles.recordActions}>
         {place.phone && <a
@@ -149,13 +166,7 @@ export function PlaceCard({
         )}
       </div>
 
-      <div className={styles.statusRow}>
-        {suitsPet && (
-          <span className="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-            Для вашого виду тварини
-          </span>
-        )}
-      </div>
+      <PlaceSend place={place} publicSlug={publicSlug} source="card" />
       <PlaceEvidence place={place} />
       {!emergencyMode && place.services.length > 0 && (
         <p className="mt-2 text-sm leading-5 text-ink/70">
@@ -214,7 +225,8 @@ export function PlaceCard({
           aria-label={`На карті: ${place.name}`} onClick={onLocate}>
           <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2"/><path d="M10 1v4m0 10v4M1 10h4m10 0h4"/></svg>
           На карті
-        </button>}        {website && (
+        </button>}
+        {website && !emergencyMode && (
           <a
             href={website}
             {...EXTERNAL_LINK_PROPS}

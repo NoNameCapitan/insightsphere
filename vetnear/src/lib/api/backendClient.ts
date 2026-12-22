@@ -2,6 +2,7 @@
 // Client → server sync (Phase 2). Offline-first: localStorage stays the local
 // copy; when the backend is enabled we ALSO push to the API. Failures never
 // break the local flow — they're logged and the local copy remains.
+import type { PlaceSignal, SignalKind } from "@/lib/signals/model";
 import type {
   LeadSummary,
   PartnerSubmission,
@@ -51,6 +52,31 @@ export async function syncReportToServer(
   }
 }
 
+/** 1.67: a visitor signal goes to moderation. "device" when there is no server to send it to. */
+export async function syncSignalToServer(placeId: string, kind: SignalKind): Promise<"pending" | "device"> {
+  if (!isBackendEnabled()) return "device";
+  try {
+    const res = await post("/api/signals", { placeId, kind });
+    return res.ok ? "pending" : "device";
+  } catch (e) {
+    console.warn("[backend] signal sync failed, kept on this device:", e);
+    return "device";
+  }
+}
+
+/** Approved signals of the last 12 hours for one place; empty without a server. */
+export async function fetchPublicSignals(placeId: string): Promise<PlaceSignal[]> {
+  if (!isBackendEnabled()) return [];
+  try {
+    const res = await fetch(`/api/signals?place=${encodeURIComponent(placeId)}`, { cache: "no-store" });
+    if (!res.ok) return [];
+    const data = (await res.json()) as { signals?: PlaceSignal[] };
+    return Array.isArray(data.signals) ? data.signals : [];
+  } catch {
+    return [];
+  }
+}
+
 // ── Admin client (moderation page) ─────────────────────────────────────────
 const TOKEN_KEY = "vetnear:admin-token"; // sessionStorage only, never localStorage
 
@@ -97,6 +123,15 @@ export async function setServerSubmissionStatus(
 export async function fetchServerReports(): Promise<ReportIssue[]> {
   const data = await adminFetch<{ reports: ReportIssue[] }>("/api/admin/reports");
   return data.reports;
+}
+
+export async function fetchServerSignals(): Promise<PlaceSignal[]> {
+  const data = await adminFetch<{ signals: PlaceSignal[] }>("/api/admin/signals");
+  return data.signals;
+}
+
+export async function setServerSignalStatus(id: string, status: "approved" | "rejected"): Promise<void> {
+  await adminFetch("/api/admin/signals", { method: "PATCH", body: JSON.stringify({ id, status }) });
 }
 
 // ── Leads & tiers (v1.9) ───────────────────────────────────────────────────

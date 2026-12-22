@@ -42,7 +42,7 @@ describe("formatDistance", () => {
     expect(formatDistance(450)).toBe("450 м");
   });
   it("shows km with one decimal from 1 km", () => {
-    expect(formatDistance(1500)).toBe("1.5 км");
+    expect(formatDistance(1500)).toBe("1,5 км");
   });
   it("handles null", () => {
     expect(formatDistance(null)).toBe("—");

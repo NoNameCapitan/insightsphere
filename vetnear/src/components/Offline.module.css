@@ -29,7 +29,8 @@
   background: var(--atlas-ink); color: var(--atlas-on-ink); border: 1px solid var(--atlas-ink); text-align: center;
 }
 .call > span:first-child { font-size: .86rem; font-weight: 750; }
-.number { font-size: .76rem; font-variant-numeric: tabular-nums; opacity: .9; }
+/* 1.67: the number itself is what a stressed reader looks for — legible, not a footnote. */
+.number { font-size: .92rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .footnote { margin-top: 1.6rem; font-size: .86rem; color: #47584c; }
 .footnote a { font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
 .wrap :is(a, button, summary):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
@@ -39,6 +40,13 @@
   .call { min-width: 0; width: 100%; grid-auto-flow: column; justify-content: center; gap: .6rem; align-items: baseline; }
 }
 @media print { .call { background: transparent; color: #142f28; border: 0; padding: 0; min-height: 0; justify-items: end; } }
+
+/* 1.67 · the first numbers of each city opened with the network, kept on this device */
+.book { margin-top: 1.4rem; }
+.bookList { margin-top: .3rem; padding: 0; list-style: none; }
+.bookNote { margin-top: .15rem; font-size: .8rem; font-weight: 650; color: #56635a; }
+.bookNote[data-priority] { color: var(--st-source-fg, #3f5a28); }
+.bookHint { margin-top: 1.2rem; padding: .7rem .85rem; border: 1px dashed color-mix(in srgb, var(--atlas-ink) 40%, transparent); font-size: .88rem; line-height: 1.45; color: #47584c; }
 
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }
@@ -53,4 +61,6 @@
 :global(:where(html[data-theme="dark"])) .address { color: #c2c7c4; }
 :global(:where(html[data-theme="dark"])) .reviewMark { color: #c2c7c4; }
 :global(:where(html[data-theme="dark"])) .footnote { color: #c9cfca; }
+:global(:where(html[data-theme="dark"])) .bookNote { color: #c2c7c4; }
+:global(:where(html[data-theme="dark"])) .bookHint { color: #c9cfca; }
 /* @generated dark-theme:end */

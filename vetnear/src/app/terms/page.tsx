@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalContact, LegalPage, type LegalSection } from "@/components/LegalPage";
-import { SITE } from "@/lib/seo";
+import { OG_BASE, SITE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Умови користування",
   description: "Правила користування «Ветнір»: що робить сервіс, чого не робить і як ми перевіряємо дані закладів.",
   alternates: { canonical: "/terms" },
-  openGraph: { title: "Умови користування", url: `${SITE.url}/terms`, type: "website" },
+  openGraph: { ...OG_BASE, title: "Умови користування", url: `${SITE.url}/terms` },
 };
 
 const SECTIONS: LegalSection[] = [

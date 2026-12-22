@@ -5,6 +5,7 @@ import { CallScript } from "@/components/CallScript";
 import { getFavoritePlaceIds } from "@/lib/favorites/store";
 import { personalOfflinePlaces, type OfflinePlace } from "@/lib/offline/directory";
 import { getActivePet } from "@/lib/pets/store";
+import { displayPhone } from "@/lib/places/phone";
 import { getRecentPlaces } from "@/lib/recent/store";
 import type { PetProfile } from "@/lib/types";
 import styles from "./Offline.module.css";
@@ -35,9 +36,9 @@ export function OfflineYourPlaces({ book }: { book: OfflinePlace[] }) {
                 <p className={styles.address}>{place.lastVerifiedAt ? "Остання перевірка: " + place.lastVerifiedAt : "Дата перевірки невідома"}</p>
                 {place.underReview && <p className={styles.reviewMark}>Дані ще на перевірці</p>}
               </div>
-              <a href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name} className={styles.call} aria-label={`Зателефонувати у ${place.name}: ${place.phone}`}>
+              <a href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name} className={styles.call} aria-label={`Зателефонувати у ${place.name}: ${displayPhone(place.phone)}`}>
                 <span>Зателефонувати</span>
-                <span className={styles.number}>{place.phone}</span>
+                <span className={styles.number}>{displayPhone(place.phone)}</span>
               </a>
             </li>
           ))}

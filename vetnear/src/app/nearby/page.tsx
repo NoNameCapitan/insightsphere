@@ -7,6 +7,14 @@ import { t } from "@/lib/i18n";
 // Live geolocation + query params + Leaflet map — render on demand, not at build.
 export const dynamic = "force-dynamic";
 
+/**
+ * The moment this request is served. The page renders once per request (force-dynamic),
+ * so the server's urgent list and the first client render share one "now" and agree.
+ */
+function requestTime(): number {
+  return Date.now();
+}
+
 export const metadata: Metadata = {
   title: t.nearby.title,
   description: t.hero.subtitle,
@@ -53,7 +61,7 @@ export default async function NearbyPage({ searchParams }: { searchParams: Promi
   // useSearchParams inside NearbyClient requires a Suspense boundary.
   return (
     <Suspense fallback={query.intent === "urgent" ? <UrgentGuestContacts query={query} /> : <NearbyFallback />}>
-      <NearbyClient googleEnabled={googleEnabled} />
+      <NearbyClient googleEnabled={googleEnabled} renderedAt={requestTime()} />
     </Suspense>
   );
 }

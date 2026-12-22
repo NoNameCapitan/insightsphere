@@ -3,7 +3,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { MapEmbed } from "@/components/MapEmbed";
 import { PLACES } from "@/lib/data/places";
-import { itemListJsonLd, SITE } from "@/lib/seo";
+import { itemListJsonLd, OG_BASE, SITE } from "@/lib/seo";
 
 const PATH = "/pet-map-kyiv";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "Інтерактивна карта ветклінік, зоомагазинів, аптек, грумінгу та притулків Києва. Маркери згруповано за категоріями.",
   alternates: { canonical: PATH },
-  openGraph: { title: "Карта «Ветнір» — Київ", url: `${SITE.url}${PATH}`, type: "website" },
+  openGraph: { ...OG_BASE, title: "Карта «Ветнір» — Київ", url: `${SITE.url}${PATH}` },
 };
 
 export default function PetMapKyivPage() {

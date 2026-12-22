@@ -406,6 +406,12 @@ export interface FilterState {
   openNow: boolean;
   emergency: boolean;
   verified: boolean;
+  /** 1.67 quick toggle: only records with a callable Ukrainian number. */
+  phone: boolean;
+  /** 1.67 quick toggle: a confirmed 24/7 schedule or the place's own 24/7 claim (labelled as such). */
+  allDay: boolean;
+  /** 1.67 quick toggle: checked (by call or against a source) within the last 14 days. */
+  fresh: boolean;
   sort: SortKey;
 }
 
@@ -645,7 +651,12 @@ export type AnalyticsEventName =
   | "lead_reported"
   | "promoted_place_shown"
   | "place_saved"
-  | "lost_poster_used";
+  | "lost_poster_used"
+  | "place_signal_sent"
+  | "contact_saved"
+  | "place_shared"
+  | "urgent_scenario_opened"
+  | "vet_view_opened";
 
 export interface AnalyticsEvent {
   name: AnalyticsEventName;

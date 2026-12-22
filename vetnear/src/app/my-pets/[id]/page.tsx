@@ -19,6 +19,7 @@ import { useSession } from "@/lib/auth/client";
 import { ROLE_LABEL, canEdit } from "@/lib/pets/sharing";
 import { PETS_CHANGED_EVENT } from "@/lib/pets/sync";
 import { getPet, toggleReminder } from "@/lib/pets/store";
+import { formatDay, petAgeText } from "@/lib/pets/vetView";
 import type { PetProfile } from "@/lib/types";
 
 const TABS = ["Огляд", "Вакцинації", "Обробки", "Візити", "Вага", "Документи", "Нагадування"] as const;
@@ -112,6 +113,8 @@ export default function PetDetailPage() {
     { tab: "Нагадування", note: openReminders ? `${openReminders} активн.` : editable ? "Додати" : "Порожньо" },
   ];
 
+  const age = petAgeText(pet);
+  const lastShot = [...(pet.vaccinations ?? [])].sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
   const recordCount = (pet.vaccinations?.length ?? 0) + (pet.treatments?.length ?? 0) + (pet.visits?.length ?? 0) + (pet.documents?.length ?? 0);
 
   return (
@@ -130,12 +133,14 @@ export default function PetDetailPage() {
           </ViewTransition>
           <div className="min-w-0 flex-1">
             <h1 className={styles.recordName}>{pet.name}</h1>
-            <p className="mt-1 text-sm text-ink/55">{ANIMAL_LABELS[pet.animalType]}{pet.breed ? ` · ${pet.breed}` : ""}{pet.ageYears != null ? ` · ${pet.ageYears} р.` : ""}</p>
-            <div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-700">{pet.weightKg ? `${pet.weightKg} кг` : "Вага не вказана"}</span>{pet.microchipNumber && <span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">Чип {pet.microchipNumber}</span>}<span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">{recordCount} записів</span></div>
+            <p className="mt-1 text-sm text-ink/55">{ANIMAL_LABELS[pet.animalType]}{pet.breed ? ` · ${pet.breed}` : ""}{age ? ` · ${age}` : ""}</p>
+            <div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-700">{pet.weightKg ? `${new Intl.NumberFormat("uk-UA").format(pet.weightKg)} кг` : "Вага не вказана"}</span><span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">{lastShot ? `Останнє щеплення ${formatDay(lastShot.date)}` : "Щеплень не внесено"}</span>{pet.microchipNumber && <span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">Чип {pet.microchipNumber}</span>}<span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">{recordCount} записів</span></div>
           </div>
         </div>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-2.5 print:hidden">
+        {/* 1.67: the doctor's view is the first action on the card. */}
+        <Link href={`/my-pets/${pet.id}/vet`} className={`${styles.vetButton} print:hidden`} data-press>Показати лікарю<span>великий шрифт, без зайвого</span></Link>
+        <div className="mt-2.5 grid grid-cols-2 gap-2.5 print:hidden">
           <button type="button" onClick={() => { void shareRecord(); }} className="btn btn-ghost py-2.5 text-sm">{shared ? "Скопійовано" : "Поділитися"}</button>
           <button type="button" onClick={() => window.print()} className="btn btn-ghost py-2.5 text-sm">Експорт PDF</button>
         </div>

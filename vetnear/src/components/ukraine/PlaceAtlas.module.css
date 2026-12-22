@@ -222,6 +222,14 @@
 .chips button:active { scale: .96; transform: none; }
 .chips button small { font-size: .76rem; font-weight: 650; opacity: .68; font-variant-numeric: tabular-nums; }
 .chips button[aria-pressed="true"] { background: var(--ua-ink); color: var(--ua-paper); border-color: var(--ua-ink); }
+/* 1.67: the quick toggles read as status (olive), the category chips as a choice (ink). */
+.chips[data-only] { margin-bottom: .35rem; }
+.chips[data-only] button[aria-pressed="true"] { background: var(--st-call-bg, #3f5a28); color: var(--st-call-fg, #f7f4e6); border-color: var(--st-call-bg, #3f5a28); }
+.inlineReset { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; min-height: 32px; }
+/* A phone at street level: the quick toggles take a row, so the zoom buttons start below both rows. */
+@media (max-width: 759px) {
+  .atlas:has(.chips[data-only]) .controls { top: 10.35rem; }
+}
 
 .controls {
   position: absolute;

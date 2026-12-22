@@ -39,8 +39,13 @@ def matrix(w,h,dark):
  for path,key in [('/','home'),('/nearby?intent=urgent','urgent'),('/for-partners','partners'),('/add-place','add'),('/nearby','normal'),('/map','map')]:
   go(p,path)
   if key=='urgent':
-   a=p.locator(tel).first;expect(a).to_be_visible();q=a.bounding_box();print('layout',engine,w,key,round(q['y']),round(q['y']+q['height']))
+   # 1.67: on a phone the call bar («Спершу сюди») takes over whenever the first card's button is below the fold.
+   card=p.locator(tel).first;expect(card).to_be_attached();c=card.bounding_box()
+   bar=p.locator('aside[data-shown] a[data-callbar][data-call-place]')
+   a=bar.first if bar.count() else card;expect(a).to_be_visible();q=a.bounding_box()
+   print('layout',engine,w,key,'card',round(c['y']),round(c['y']+c['height']),'call',round(q['y']),round(q['y']+q['height']),'bar' if bar.count() else 'card')
    assert q['y']+q['height']<=h-(58 if w<640 else 0)
+   if bar.count():assert bar.first.get_attribute('data-call-place')==card.get_attribute('data-call-place')
   if key in ('partners','add'):expect(p.locator('#lookup')).to_be_visible()
   fits(p)
   if engine=='chromium' and w in (320,390,820,1440):snap(p,key+str(w))

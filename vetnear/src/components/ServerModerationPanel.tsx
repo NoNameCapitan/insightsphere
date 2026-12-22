@@ -6,12 +6,15 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   fetchServerReports,
+  fetchServerSignals,
   fetchServerSubmissions,
   getAdminToken,
   isBackendEnabled,
   setAdminToken,
+  setServerSignalStatus,
   setServerSubmissionStatus,
 } from "@/lib/api/backendClient";
+import { formatSignalTime, SIGNAL_LABELS, type PlaceSignal } from "@/lib/signals/model";
 import { CATEGORY_LABELS, DISTRICT_LABELS, STATUS_LABELS } from "@/lib/labels";
 import type { PartnerSubmission, ReportIssue } from "@/lib/types";
 
@@ -20,6 +23,7 @@ export function ServerModerationPanel() {
   const [authed, setAuthed] = useState(false);
   const [subs, setSubs] = useState<PartnerSubmission[]>([]);
   const [reports, setReports] = useState<ReportIssue[]>([]);
+  const [signals, setSignals] = useState<PlaceSignal[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -27,9 +31,10 @@ export function ServerModerationPanel() {
     setLoading(true);
     setError(null);
     try {
-      const [s, r] = await Promise.all([fetchServerSubmissions(), fetchServerReports()]);
+      const [s, r, g] = await Promise.all([fetchServerSubmissions(), fetchServerReports(), fetchServerSignals().catch(() => [])]);
       setSubs(s);
       setReports(r);
+      setSignals(g);
       setAuthed(true);
     } catch (e) {
       setAuthed(false);
@@ -46,6 +51,15 @@ export function ServerModerationPanel() {
   }, [load]);
 
   if (!isBackendEnabled()) return null;
+
+  const moderateSignal = async (id: string, status: "approved" | "rejected") => {
+    try {
+      await setServerSignalStatus(id, status);
+      await load();
+    } catch {
+      setError("Не вдалося змінити статус сигналу.");
+    }
+  };
 
   const decide = async (id: string, status: PartnerSubmission["status"]) => {
     try {
@@ -147,12 +161,31 @@ export function ServerModerationPanel() {
             ))}
           </div>
 
+          <div className="pt-2 border-t border-emerald-200">
+            <h3 className="text-sm font-semibold text-emerald-900 mb-1">
+              Сигнали відвідувачів ({signals.filter((g) => g.status === "pending").length} на розгляді)
+            </h3>
+            <p className="text-xs text-slate-600 mb-1">Схвалений сигнал видно 12 годин як слова відвідувача. Статус і порядок закладу він не змінює.</p>
+            {signals.slice(0, 30).map((g) => (
+              <div key={g.id} className="flex flex-wrap items-center gap-2 text-xs text-slate-700 py-0.5">
+                <span>{formatSignalTime(g.createdAt)} · {g.placeId} — {SIGNAL_LABELS[g.kind] ?? g.kind}</span>
+                {g.status === "pending" ? (
+                  <>
+                    <button onClick={() => void moderateSignal(g.id, "approved")} className="rounded bg-emerald-600 px-2 py-0.5 text-white">Показати</button>
+                    <button onClick={() => void moderateSignal(g.id, "rejected")} className="rounded bg-slate-500 px-2 py-0.5 text-white">Відхилити</button>
+                  </>
+                ) : <span className="rounded-full bg-slate-100 px-2">{g.status === "approved" ? "показано" : "відхилено"}</span>}
+              </div>
+            ))}
+          </div>
+
           <button
             onClick={() => {
               setAdminToken("");
               setAuthed(false);
               setSubs([]);
               setReports([]);
+              setSignals([]);
             }}
             className="text-xs underline text-slate-500"
           >

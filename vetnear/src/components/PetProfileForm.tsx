@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { ALL_ANIMALS, ALL_DISTRICTS, ANIMAL_LABELS, DISTRICT_LABELS, normalizeDistrict } from "@/lib/labels";
 import { PLACES } from "@/lib/data/places";
-import { createPet, deletePet, updatePet } from "@/lib/pets/store";
+import { addVaccination, createPet, deletePet, updatePet } from "@/lib/pets/store";
 import styles from "@/components/PetAtlas.module.css";
 import { commitPetChanges } from "@/lib/pets/sync";
 import type { AnimalType, KyivDistrict, PetProfile, Sex } from "@/lib/types";
@@ -32,6 +32,9 @@ export function PetProfileForm({ existing }: { existing?: PetProfile }) {
   const [preferredDistrict, setPreferredDistrict] = useState<KyivDistrict | "">(normalizeDistrict(existing?.preferredDistrict) ?? "");
   const [favoriteClinicId, setFavoriteClinicId] = useState(existing?.favoriteClinicId ?? "");
   const [emergencyNote, setEmergencyNote] = useState(existing?.emergencyNote ?? "");
+  // 1.67: a new card can start with the last vaccination; later ones go to «Вакцинації».
+  const [shotDate, setShotDate] = useState("");
+  const [shotName, setShotName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -80,6 +83,7 @@ export function PetProfileForm({ existing }: { existing?: PetProfile }) {
     };
     const pet = existing ? updatePet(existing.id, payload) : createPet(payload);
     if (!pet) return;
+    if (!existing && shotDate) addVaccination(pet.id, { date: shotDate, name: shotName.trim() || "Щеплення" });
     // In account mode, wait for the save so a failure is visible right here.
     setSaving(true);
     const failure = await commitPetChanges();
@@ -136,6 +140,7 @@ export function PetProfileForm({ existing }: { existing?: PetProfile }) {
           <div className="flex items-end gap-3"><div className="flex-1"><label htmlFor="pet-chip" className={labelCls}>Номер мікрочипа</label><input id="pet-chip" className={field} value={microchipNumber} onChange={(event) => setMicrochip(event.target.value)} /></div></div>
           <div><label htmlFor="pet-allergies" className={labelCls}>Алергії</label><input id="pet-allergies" className={field} value={allergies} onChange={(event) => setAllergies(event.target.value)} placeholder="Якщо відомі" /></div>
           <div><label htmlFor="pet-notes" className={labelCls}>Хронічні стани й важливі особливості</label><textarea id="pet-notes" rows={3} className={field} value={notes} onChange={(event) => setNotes(event.target.value)} /></div>
+          {!existing && <fieldset className="grid gap-3 sm:grid-cols-2"><legend className={labelCls}>Останнє щеплення, якщо пам’ятаєте</legend><div><label htmlFor="pet-shot-date" className={labelCls}>Дата</label><input id="pet-shot-date" type="date" className={field} value={shotDate} onChange={(event) => setShotDate(event.target.value)} /></div><div><label htmlFor="pet-shot-name" className={labelCls}>Від чого</label><input id="pet-shot-name" className={field} value={shotName} onChange={(event) => setShotName(event.target.value)} placeholder="Наприклад: сказ, комплексна…" /></div></fieldset>}
           <div><label htmlFor="pet-emergency" className={labelCls}>Нотатка для невідкладної ситуації</label><input id="pet-emergency" className={field} value={emergencyNote} onChange={(event) => setEmergencyNote(event.target.value)} placeholder="Наприклад: реакція на анестезію" /></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label htmlFor="pet-district" className={labelCls}>Зручний район</label><select id="pet-district" className={field} value={preferredDistrict} onChange={(event) => setPreferredDistrict(event.target.value as KyivDistrict | "")}><option value="">Не вказано</option>{ALL_DISTRICTS.map((item) => <option key={item} value={item}>{DISTRICT_LABELS[item]}</option>)}</select></div>

@@ -5,6 +5,8 @@ import { recordEvidence } from "@/lib/data/recordEvidence";
 import { isPhoneConfirmedEmergency, isPublicEmergencyVisible } from "@/lib/data/verification";
 import { promotionBoost } from "@/lib/places/tier";
 import { isOpenMapRecord } from "@/lib/cities/osm";
+import { FRESH_WINDOW_DAYS, checkedWithin } from "@/lib/data/freshness";
+import { passesQuickToggles } from "@/lib/places/quickToggles";
 import type {
   Coordinates,
   FilterState,
@@ -26,6 +28,8 @@ export interface RankContext {
   urgentIntent?: boolean;
   /** In interactive search, broadening the radius is a user's decision. */
   exactRadius?: boolean;
+  /** 1.67 urgent mode: the whole city, ordered by time on the road, unless the reader picked a radius. */
+  ignoreRadius?: boolean;
   now?: Date;
 }
 
@@ -143,6 +147,9 @@ export function getRecommendedPlaces(
     if (filters.openNow && !getOpenNowStatus(p, now)) return false;
     if ((filters.emergency || filters.category === "emergency_vet") && !isPublicEmergencyVisible(p, now)) return false;
     if (filters.verified && recordEvidence(p, now).state !== "verified") return false;
+    // One rule for the list and the map (lib/places/quickToggles): open-map tags never count as 24/7.
+    if (!passesQuickToggles(p, filters, now)) return false;
+    if (filters.fresh && !checkedWithin(p, FRESH_WINDOW_DAYS, now)) return false;
     return true;
   });
 
@@ -151,9 +158,9 @@ export function getRecommendedPlaces(
   // Radius with auto-expand
   let appliedRadius = filters.radius;
   let expandedFrom: RadiusMeters | null = null;
-  let inRadius = filterPlacesByRadius(withDist, appliedRadius, origin);
+  let inRadius = ctx.ignoreRadius ? withDist : filterPlacesByRadius(withDist, appliedRadius, origin);
 
-  if (origin && !ctx.exactRadius && inRadius.length === 0) {
+  if (origin && !ctx.exactRadius && !ctx.ignoreRadius && inRadius.length === 0) {
     const startIdx = EXPAND_LADDER.indexOf(filters.radius);
     for (let i = startIdx + 1; i < EXPAND_LADDER.length; i++) {
       const r = EXPAND_LADDER[i];
@@ -180,5 +187,8 @@ export const DEFAULT_FILTERS: FilterState = {
   openNow: false,
   emergency: false,
   verified: false,
+  phone: false,
+  allDay: false,
+  fresh: false,
   sort: "distance",
 };

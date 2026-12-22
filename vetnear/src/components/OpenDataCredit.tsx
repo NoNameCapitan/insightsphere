@@ -17,7 +17,7 @@ export function OpenDataCredit({ city, feed, kyiv = false, className = "mt-4" }:
     <p className={`${className} text-xs leading-5 text-ink/70`}>
       {kyiv ? "Окрім перевірених закладів, у пошуку є записи з відкритих даних" : `Заклади ${city.locative} — з відкритих даних`}:{" "}
       <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-2" target="_blank" rel="noopener noreferrer">{OSM_ATTRIBUTION}</a>, станом на {day(feed.osmAt)};{" "}
-      <a href="https://docs.overturemaps.org/attribution/" className="underline underline-offset-2" target="_blank" rel="noopener noreferrer">{OVERTURE_ATTRIBUTION}</a> ({OVERTURE_SOURCES_NOTE}), випуск {day(`${feed.overtureRelease.slice(0, 10)}T00:00:00Z`)}.{" "}
+      <a href="https://docs.overturemaps.org/attribution/" className="underline underline-offset-2" target="_blank" rel="noopener noreferrer">{OVERTURE_ATTRIBUTION}</a> ({OVERTURE_SOURCES_NOTE}), випуск {day(`${feed.overtureRelease.slice(0, 10)}T00:00:00Z`)}{" "}
       Ми їх ще не перевіряли: телефонуйте перед виїздом. Знайшли помилку чи закритий заклад? <Link href="/add-place" className="underline underline-offset-2">Повідомте нам</Link>.
     </p>
   );

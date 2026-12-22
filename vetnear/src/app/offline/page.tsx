@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OfflineCityBooks } from "@/components/OfflineCityBooks";
 import { OfflineYourPlaces } from "@/components/OfflineYourPlaces";
 import styles from "@/components/Offline.module.css";
 import { PLACES } from "@/lib/data/places";
+import { displayPhone } from "@/lib/places/phone";
 import { offlineClinicsByDistrict, offlineDataDate, offlinePhoneBook } from "@/lib/offline/directory";
 import { AtlasPlate } from "@/components/AtlasScenes";
 
@@ -42,6 +44,7 @@ export default function OfflinePage() {
         <p className={styles.callFirst}><strong>Спочатку зателефонуйте.</strong> Графік у довіднику не гарантує, що лікар приймає зараз. Під час тривоги комунальні клініки можуть не приймати.</p>
       </header>
 
+      <OfflineCityBooks />
       <OfflineYourPlaces book={BOOK} />
 
       <section className={styles.directory} aria-labelledby="offline-clinics">
@@ -64,9 +67,9 @@ export default function OfflinePage() {
                     <p className={styles.address}>{clinic.lastVerifiedAt ? "Остання перевірка: " + formatDate(clinic.lastVerifiedAt) : "Дата перевірки невідома"}</p>
                     {clinic.underReview && <p className={styles.reviewMark}>Дані ще на перевірці — уточніть адресу телефоном</p>}
                   </div>
-                  <a href={`tel:${clinic.phone}`} className={styles.call} aria-label={`Зателефонувати у ${clinic.name}: ${clinic.phone}`}>
+                  <a href={`tel:${clinic.phone}`} className={styles.call} aria-label={`Зателефонувати у ${clinic.name}: ${displayPhone(clinic.phone)}`}>
                     <span>Зателефонувати</span>
-                    <span className={styles.number}>{clinic.phone}</span>
+                    <span className={styles.number}>{displayPhone(clinic.phone)}</span>
                   </a>
                 </li>
               ))}

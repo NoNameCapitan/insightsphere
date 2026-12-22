@@ -1,10 +1,22 @@
 /* Phone crib sheet: a folded index card with ink rules. */
-.sheet { margin-top: .8rem; border: 1px solid var(--atlas-ink); background: #fffaf0; color: var(--atlas-ink); }
+.wrap { position: relative; margin-top: .8rem; }
+.sheet { border: 1px solid var(--atlas-ink); background: #fffaf0; color: var(--atlas-ink); }
 .summary {
   display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 3.2rem; padding: .7rem .9rem;
   cursor: pointer; list-style: none;
 }
 .summary::-webkit-details-marker { display: none; }
+/* «Скопіювати» rides on the folded row: one tap without opening the card. */
+.summary[data-copy] { padding-right: 9.6rem; }
+.quickCopy {
+  position: absolute; top: .45rem; right: .5rem;
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.3rem; padding: 0 .75rem;
+  border: 1px solid var(--atlas-ink); background: transparent; color: var(--atlas-ink);
+  font-size: .84rem; font-weight: 720;
+  transition: scale .12s var(--ease-out, ease-out), background-color .15s ease;
+}
+.quickCopy:active { scale: .97; }
+.quickCopy:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
 .summary::after { content: "+"; flex: none; font-size: 1.3rem; line-height: 1; }
 .sheet[open] > .summary::after { content: "–"; }
 .summary strong { display: block; font-family: var(--font-atlas-display); font-size: 1.12rem; font-weight: 640; letter-spacing: -.02em; }
@@ -18,20 +30,18 @@
 .list { margin: 0 .9rem; display: grid; gap: .3rem; font-size: .86rem; line-height: 1.45; color: #33463b; }
 .list li { position: relative; padding-left: 1rem; }
 .list li::before { content: "—"; position: absolute; left: 0; }
-.copy {
-  margin: 1rem .9rem 0; min-height: 44px; width: calc(100% - 1.8rem); border: 1px solid var(--atlas-ink);
-  background: var(--atlas-ink); color: var(--atlas-on-ink); font-size: .9rem; font-weight: 750;
-}
 .fine { margin: .6rem .9rem .9rem; font-size: .76rem; color: #56635a; }
 .sheet :is(summary, button):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .copy:hover { background: var(--atlas-ink-hover); } }
+@media (hover: hover) and (pointer: fine) { .quickCopy:hover { background: #ece6d2; } }
 @media (max-width: 420px) { .lines > div { grid-template-columns: 1fr; gap: .1rem; } }
 
 /* Compact: in urgent mode on phones the sheet folds into one quiet row so the
    first clinic's call button stays above the tab bar. */
 @media (max-width: 679px) {
-  .sheet[data-compact] { margin-top: .5rem; }
+  .wrap[data-compact] { margin-top: .5rem; }
   .sheet[data-compact] > .summary { min-height: 2.75rem; padding: .4rem .7rem; }
+  .sheet[data-compact] > .summary[data-copy] { padding-right: 9.2rem; }
+  .wrap[data-compact] > .quickCopy { top: .2rem; right: .35rem; }
   .sheet[data-compact] > .summary strong { font-size: .98rem; }
   .sheet[data-compact]:not([open]) > .summary small { display: none; }
 }
@@ -44,4 +54,7 @@
 :global(:where(html[data-theme="dark"])) .subhead { color: #cdd4d0; }
 :global(:where(html[data-theme="dark"])) .list { color: #d3dad6; }
 :global(:where(html[data-theme="dark"])) .fine { color: #c2c7c4; }
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html[data-theme="dark"])) .quickCopy:hover { background: #2e2b21; }
+}
 /* @generated dark-theme:end */

@@ -5,6 +5,7 @@
 
 import { ANIMAL_LABELS, districtLabel } from "@/lib/labels";
 import { formatCheckDate } from "@/lib/data/quality";
+import type { UrgentScenario } from "@/lib/urgent/scenarios";
 import type { PetProfile } from "@/lib/types";
 
 export interface CallScriptLine {
@@ -56,7 +57,11 @@ export function recordedWeight(pet: PetProfile, today = new Date()): string {
   return !pet.weightHistory?.length && pet.weightKg && Number.isFinite(pet.weightKg) && pet.weightKg > 0 ? `${kg(pet.weightKg)} · дату не вказано` : "";
 }
 
-export function buildCallScript(pet: PetProfile | null, today = new Date()): CallScriptLine[] {
+export function buildCallScript(
+  pet: PetProfile | null,
+  today = new Date(),
+  scenario: Pick<UrgentScenario, "id" | "happened" | "ask"> | null = null,
+): CallScriptLine[] {
   const who = pet
     ? [ANIMAL_LABELS[pet.animalType], pet.name, pet.breed, petAgeLabel(pet, today)].filter(Boolean).join(", ")
     : "";
@@ -66,8 +71,10 @@ export function buildCallScript(pet: PetProfile | null, today = new Date()): Cal
   const lines: CallScriptLine[] = [
     { label: "Хто", value: who || "Вид, вік і порода тварини", known: Boolean(who) },
     { label: "Вага", value: weight || "Остання відома вага", known: Boolean(weight) },
-    { label: "Що сталося", value: "Що саме бачите і коли це почалося", known: false },
-    { label: "Що зʼїла чи ковтнула", value: "Назва і скільки — візьміть упаковку з собою", known: false },
+    { label: "Що сталося", value: scenario?.happened || "Що саме бачите і коли це почалося", known: false },
+    // A scenario names its own questions; without one the swallowed-object line stays, it is the commonest.
+    ...(scenario ? (scenario.ask ?? []).map((line) => ({ ...line, known: false }))
+      : [{ label: "Що зʼїла чи ковтнула", value: "Назва і скільки — візьміть упаковку з собою", known: false }]),
     { label: "Нотатка власника", value: health || "Що лікарю варто знати", known: Boolean(health) },
     { label: "Алергії", value: pet?.allergies?.trim() || "Чи є алергії на ліки", known: Boolean(pet?.allergies?.trim()) },
   ];

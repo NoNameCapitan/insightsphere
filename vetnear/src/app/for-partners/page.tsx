@@ -4,7 +4,7 @@ import { PartnerIntake } from "@/components/PartnerIntake";
 import { SocialImpact } from "@/components/SocialImpact";
 import { branchDirectory } from "@/lib/partners/branches";
 import { getPublicPlaces } from "@/lib/server/placesFeed";
-import { SITE } from "@/lib/seo";
+import { OG_BASE, SITE } from "@/lib/seo";
 import s from "@/components/PartnerDesk.module.css";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "Для партнерів: заклад в атласі",
   description: "Знайдіть свою філію або подайте заявку на безкоштовне розміщення в атласі Києва.",
   alternates: { canonical: "/for-partners" },
-  openGraph: { title: "«Ветнір» для партнерів", url: SITE.url + "/for-partners", type: "website" },
+  openGraph: { ...OG_BASE, title: "«Ветнір» для партнерів", url: SITE.url + "/for-partners" },
 };
 
 export default async function ForPartnersPage() {

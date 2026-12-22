@@ -10,7 +10,7 @@ import type { KyivShelter, KyivSheltersResponse } from "@/lib/safety/types";
 const PREF_KEY = "vetnear:shelter-overlay-enabled";
 
 function formatDistance(meters: number): string {
-  return meters < 1000 ? `${meters} м` : `${(meters / 1000).toFixed(1)} км`;
+  return meters < 1000 ? `${meters} м` : `${(meters / 1000).toFixed(1).replace(".", ",")} км`;
 }
 
 export function useSafetyOverlay(origin: Coordinates | null) {

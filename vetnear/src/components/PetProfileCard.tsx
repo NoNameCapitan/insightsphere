@@ -5,6 +5,7 @@ import { ANIMAL_LABELS } from "@/lib/labels";
 import styles from "./PetAtlas.module.css";
 import sharing from "./sharing/Sharing.module.css";
 import { ROLE_LABEL } from "@/lib/pets/sharing";
+import { petAgeText } from "@/lib/pets/vetView";
 import type { PetProfile } from "@/lib/types";
 
 function formatDate(value: string) {
@@ -28,7 +29,8 @@ function completeness(pet: PetProfile) {
 
 export function PetProfileCard({ pet, active }: { pet: PetProfile; active?: boolean }) {
   const event = nextEvent(pet);
-  const age = pet.ageYears != null ? `${pet.ageYears} р${pet.ageMonths ? ` ${pet.ageMonths} міс` : ""}` : null;
+  // 1.67: from the birth date when known, the same wording as «Показати лікарю».
+  const age = petAgeText(pet);
   const progress = completeness(pet);
 
   return (
@@ -54,6 +56,8 @@ export function PetProfileCard({ pet, active }: { pet: PetProfile; active?: bool
         <div className={styles.progress}><progress value={progress} max={100} aria-label="Заповнення картки" /><span>Картка {progress}%</span></div>
         <Link href={`/my-pets/${pet.id}`} className={styles.textLink} data-press>Відкрити медкартку <span aria-hidden="true">→</span></Link>
       </div>
+      {/* 1.67: one tap from the list to the large-type card for the doctor. */}
+      <Link href={`/my-pets/${pet.id}/vet`} className={styles.vetLink} data-press>Показати лікарю</Link>
     </article>
   );
 }

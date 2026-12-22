@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { LegalContact, LegalPage, type LegalSection } from "@/components/LegalPage";
-import { SITE } from "@/lib/seo";
+import { OG_BASE, SITE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Політика конфіденційності",
   description: "Які дані «Ветнір» зберігає у вашому браузері, що передається на сервер і стороннім сервісам.",
   alternates: { canonical: "/privacy" },
-  openGraph: { title: "Політика конфіденційності", url: `${SITE.url}/privacy`, type: "website" },
+  openGraph: { ...OG_BASE, title: "Політика конфіденційності", url: `${SITE.url}/privacy` },
 };
 
 const SECTIONS: LegalSection[] = [

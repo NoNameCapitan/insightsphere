@@ -1,0 +1,42 @@
+/* Secondary actions: smaller than «Подзвонити» and «Маршрут», still a full thumb target. */
+.send { min-width: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.action, .target {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--atlas-ink, #142f28);
+  touch-action: manipulation;
+  transition: scale .12s var(--ease-out, ease-out);
+}
+.action svg { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.action:active, .target:active { scale: .97; }
+.action:focus-visible, .target:focus-visible { outline: 2px solid var(--atlas-ink, #142f28); outline-offset: 2px; }
+.send[data-layout="buttons"] .actions { gap: .45rem; }
+.send[data-layout="buttons"] .action {
+  padding: 0 .85rem;
+  border: 1px solid var(--st-badge-line, #7f8c80);
+  border-radius: 3px;
+}
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .15rem;
+  padding: .35rem;
+  border: 1px solid var(--st-badge-line, #7f8c80);
+  border-radius: 3px;
+}
+.target { padding: 0 .75rem; border-radius: 3px; background: color-mix(in srgb, var(--atlas-ink, #142f28) 7%, transparent); }
+.status { min-height: 0; font-size: .8rem; color: var(--st-source-fg, #3f5a28); }
+.status:empty { display: none; }
+.manual { width: 100%; margin-top: .3rem; padding: .5rem; border: 1px solid var(--st-badge-line, #7f8c80); border-radius: 3px; font-size: .85rem; background: transparent; color: inherit; }
+@media (hover: hover) and (pointer: fine) {
+  .action:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .target:hover { background: color-mix(in srgb, var(--atlas-ink, #142f28) 13%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .action, .target { transition: none; } }
+@media print { .send { display: none; } }
