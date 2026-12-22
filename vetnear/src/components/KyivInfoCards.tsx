@@ -38,7 +38,7 @@ export function useKyivDay(): string | null {
 
 export function BulletinAction({ item, className }: { item: KyivInfoItem; className?: string }) {
   const { href, label } = itemAction(item);
-  return href.startsWith("/") ? <Link className={className} href={href}>{label}</Link>
+  return href.startsWith("/") ? <Link className={className} href={href}>{label} →</Link>
     : <a className={className} href={href} {...EXTERNAL_LINK_PROPS}>{label} ↗</a>;
 }
 
@@ -48,7 +48,7 @@ function ShareCalendarItem({item}: {item: KyivInfoItem}) {
   const share = async () => {
     const url = item.sources[0].url;
     const title = item.title;
-    const text = `${item.dateLabel}, ${item.area}`;
+    const text = `${item.dateLabel} · ${item.area}`;
     try {
       if (navigator.share) { await navigator.share({title, text: `${title} — ${text}`, url}); return; }
       await navigator.clipboard.writeText(`${title} — ${text}\n${url}`);
@@ -59,7 +59,7 @@ function ShareCalendarItem({item}: {item: KyivInfoItem}) {
       setMessage("Скопіюйте посилання організатора нижче.");
     }
   };
-  return <div className="self-start text-sm">
+  return <div className="self-start text-xs">
     <button type="button" className="min-h-11 font-semibold underline" onClick={share}>Поділитися оголошенням</button>
     <span role="status" className="block">{message}</span>
     {manual && <input readOnly aria-label="Посилання організатора" value={item.sources[0].url} onFocus={event => event.target.select()} className="max-w-full" />}
@@ -78,7 +78,7 @@ export function CalendarArchive() {
       const phase = itemPhase(item, day);
       const status = phase === "postponed" ? "Перенесено" : phase === "cancelled" ? "Скасовано" : "Дата оголошення минула";
       return <li key={item.id} id={item.id} className="mb-4 scroll-mt-24">
-        <p className={styles.storyMeta}><span>{status}</span> <span>{item.dateLabel}</span> <span>{item.area}</span></p>
+        <p className="text-xs">{status} · {item.dateLabel} · {item.area}</p>
         <p className="font-semibold">{item.title}</p>
         <a href={item.sources[0].url} {...EXTERNAL_LINK_PROPS} className="inline-flex min-h-11 items-center text-sm underline">Перевірити повідомлення організатора ↗</a>
       </li>;
@@ -90,20 +90,19 @@ export function KyivInfoCards({ compact = false, kinds }: { compact?: boolean; k
   const day = useKyivDay();
   const items = activeKyivInfo(day, compact && !kinds).filter((item) => !kinds || kinds.includes(item.kind));
   return (
-    <div className={`${styles.digest} ${compact ? styles.compact : ""}`}>
+    <div className={`${styles.digest} ${compact ? styles.compact : ""}`} data-reveal-stagger>
       {items.map((item) => (
         <article key={item.id} id={item.id} className="scroll-mt-24">
           <div className={styles.storyMeta}>
             <span>{KYIV_INFO_LABELS[item.kind]}</span>
-            <span>{item.dateLabel}</span>
-            <span>{item.area}</span>
+            <span>{item.dateLabel} · {item.area}</span>
           </div>
           <h3>{item.title}</h3>
           <p>{item.summary}</p>
           <div className={styles.sources}>
             <BulletinAction item={item} />
           </div>
-          {!compact && <details className="text-sm"><summary className="cursor-pointer py-2">Джерела ({item.sources.length})</summary><div className={styles.sources}>{item.sources.map(({label, url}) => <a key={url} href={url} {...EXTERNAL_LINK_PROPS}>{label} ↗</a>)}</div></details>}
+          {!compact && <details className="text-xs"><summary className="cursor-pointer py-2">Джерела ({item.sources.length})</summary><div className={styles.sources}>{item.sources.map(({label, url}) => <a key={url} href={url} {...EXTERNAL_LINK_PROPS}>{label} ↗</a>)}</div></details>}
           {!compact && (item.kind === "event" || item.kind === "campaign") && <ShareCalendarItem item={item} />}
         </article>
       ))}

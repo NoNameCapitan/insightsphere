@@ -12,7 +12,7 @@ import type { KyivDistrict } from "@/lib/types";
 
 export const HEIGHT_SCALE = 0.21;
 /** How far a district rises off the plate while it is in focus (world units). */
-export const HOVER_RISE = 0.045;
+export const HOVER_RISE = 0.078;
 const DEPTH = (KYIV_MAP_VIEWBOX.height / KYIV_MAP_VIEWBOX.width);
 
 
@@ -125,14 +125,14 @@ export function worldOf(u: number, v: number, h: number, lift: number): Vec3 {
 
 export function cameraMatrix(view: View): Mat4 {
   const aspect = view.width / Math.max(view.height, 1);
-  const distance = 4.75 / Math.min(aspect, 1) / (view.zoom ?? 1);
+  const distance = (5.04 + Math.abs(Math.sin(view.yaw * 2)) * .94) / Math.min(aspect, 1) / (view.zoom ?? 1);
   const fx = view.fx ?? 0, fz = view.fz ?? 0;
   const eye: Vec3 = [
     fx + distance * Math.cos(view.pitch) * Math.sin(view.yaw),
     distance * Math.sin(view.pitch),
     fz + distance * Math.cos(view.pitch) * Math.cos(view.yaw),
   ];
-  return multiply(perspective((27 * Math.PI) / 180, aspect, 0.1, 20), lookAt(eye, [0.04 + fx, -0.04, 0.1 + fz], [0, 1, 0]));
+  return multiply(perspective((27 * Math.PI) / 180, aspect, 0.1, 20), lookAt(eye, [fx, 0.025, 0.06 + fz], [0, 1, 0]));
 }
 
 export class ReliefScene {
@@ -262,7 +262,7 @@ export class ReliefScene {
     this.palette = palette;
     const paper = rgb(palette.paper), ink = rgb(palette.ink), ochre = rgb(palette.ochre);
     const paperOut = mix(paper, ink, palette.dark ? 0.06 : 0.045);
-    const water = palette.dark ? mix(paper, [0.42, 0.62, 0.66], 0.38) : mix(paper, [0.27, 0.48, 0.53], 0.32);
+    const water = palette.dark ? mix(paper, [0.37, 0.69, 0.73], 0.54) : mix(paper, [0.21, 0.47, 0.53], 0.52);
     this.colors = { paper, paperOut, ink, water };
     const ctx = this.canvas2d.getContext("2d")!;
     const TEXTURE_SIZE = this.textureSize;
@@ -280,7 +280,8 @@ export class ReliefScene {
     for (const [, p] of paths) ctx.stroke(p);
     for (const [d, p] of paths) {
       const wash = d === selected ? 0.55 : d === hovered ? 0.38 : 0;
-      ctx.fillStyle = css(wash ? mix(paper, ochre, wash) : paper);
+      const tint = rgb(DISTRICT_SHAPES[d].color);
+      ctx.fillStyle = css(wash ? mix(paper, ochre, .82) : mix(paper, tint, palette.dark ? .2 : .4));
       ctx.fill(p, "evenodd");
     }
     ctx.strokeStyle = css(ink, 0.72); ctx.lineWidth = 1.4 / k;
@@ -362,7 +363,7 @@ export class ReliefScene {
 
   render(view: View): Mat4 {
     const { gl, canvas } = this;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     const w = Math.round(view.width * dpr), h = Math.round(view.height * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h);

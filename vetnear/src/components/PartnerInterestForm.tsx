@@ -11,10 +11,10 @@ const field = styles.field;
 const label = styles.label;
 
 /** "I want Verified / Promoted": leaves a contact; a person calls back. */
-export function PartnerInterestForm({ branch, onBack }: { branch: Branch; onBack: () => void }) {
+export function PartnerInterestForm({ branch, initialPlan="free", onBack }: { branch: Branch; initialPlan?: ConsultPlan; onBack: () => void }) {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [plan, setPlan] = useState<ConsultPlan>("free");
+  const [plan, setPlan] = useState<ConsultPlan>(initialPlan);
   const [consent, setConsent] = useState(false);
   const [receipt, setReceipt] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -22,6 +22,7 @@ export function PartnerInterestForm({ branch, onBack }: { branch: Branch; onBack
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (state === "sending") return;
     setError(null);
     setState("sending");
     const res = await fetch("/api/partner-interest", {
@@ -30,7 +31,7 @@ export function PartnerInterestForm({ branch, onBack }: { branch: Branch; onBack
       body: JSON.stringify({ placeName: branch.name, placeId: branch.id, phone, email, plan, representativeConfirmed: consent, consentModeration: consent }),
     }).catch(() => null);
     const data = await res?.json().catch(() => null);
-    if (res?.status === 201 && data?.ok === true && typeof data.id === "string") { setReceipt(data.id); setState("sent"); return; }
+    if (res?.status === 201 && data?.ok === true && typeof data.id === "string" && data.id.trim()) { setReceipt(data.id); setState("sent"); return; }
     setState("idle");
     setError(
       res?.status === 409 ? "Картка більше недоступна. Поверніться до пошуку філії." : res?.status === 422 ? "Перевірте підтвердження, телефон і пошту."
@@ -41,10 +42,10 @@ export function PartnerInterestForm({ branch, onBack }: { branch: Branch; onBack
 
   if (state === "sent") {
     return (
-      <div role="status" className={styles.sent}>
+      <div role="status" tabIndex={-1} ref={el=>{el?.focus();}} className={styles.sent}>
         <h1 className="font-display text-2xl">Запит отримано</h1>
         <p className="mt-3">Філія: {branch.name}, {branch.address}. Модератор перевірить ваш зв’язок із закладом і використає залишені контакти для відповіді.</p>
-        <p className="mt-3 break-all">Очікує перевірки. Номер: {receipt}</p>
+        <p className="mt-3 break-all">Очікує перевірки · Номер: {receipt}</p>
         <Link href="/nearby" className="btn btn-ghost mt-4">До каталогу</Link>
       </div>
     );
@@ -53,15 +54,15 @@ export function PartnerInterestForm({ branch, onBack }: { branch: Branch; onBack
   return (
     <form onSubmit={(event) => { void submit(event); }} className={styles.form}>
       <button type="button" disabled={state === "sending"} className="min-h-11 text-left text-sm font-semibold text-brand" onClick={onBack}>← Змінити філію</button>
-      <div><h1 className="font-display text-2xl font-bold">Ваша філія: {branch.name}</h1><p className="text-sm">{branch.address}</p></div>
-      <div>
-        <span className={label}>Який тариф цікавить</span>
+      <div><h1 className="font-display text-2xl font-bold">{branch.name}</h1><p className="text-sm">{branch.address}</p></div>
+      <details open={initialPlan !== "free"}>
+        <summary className="cursor-pointer py-2 text-sm font-semibold">{PLAN_NAMES[plan]} · Змінити план</summary>
         <div className={styles.plans} role="group" aria-label="Тариф">
           {PLANS.map((item) => (
             <button
               key={item.id}
               type="button"
-              aria-pressed={plan === item.id}
+              disabled={state==="sending"} aria-pressed={plan === item.id}
               onClick={() => setPlan(item.id)}
               className={styles.plan}
             >
@@ -69,23 +70,24 @@ export function PartnerInterestForm({ branch, onBack }: { branch: Branch; onBack
             </button>
           ))}
         </div>
-      </div>
+        <p className={styles.note}>{plan === "verified" ? "449 ₴ на місяць за розширені можливості. Перевірка прийому проводиться окремо." : plan === "promoted" ? "Просування діє лише у звичайному пошуку." : "Оплата на етапі заявки не потрібна."}</p>
+      </details>
       <div className={styles.pair}>
         <div>
           <label className={label} htmlFor="interest-phone">Телефон</label>
-          <input id="interest-phone" type="tel" inputMode="tel" autoComplete="tel" required className={field} placeholder="+380…" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <input id="interest-phone" disabled={state==="sending"} type="tel" inputMode="tel" autoComplete="tel" required className={field} placeholder="+380…" value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
         <div>
           <label className={label} htmlFor="interest-email">Пошта</label>
-          <input id="interest-email" type="email" autoComplete="email" required className={field} value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input id="interest-email" disabled={state==="sending"} type="email" autoComplete="email" required className={field} value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
       </div>
       {error && <p role="alert" className={styles.error}>{error}</p>}
-      <label className={label}><input type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)} /> Я представляю цю філію та погоджуюся на перевірку контактів.</label>
+      <label className={label}><input type="checkbox" disabled={state==="sending"} required checked={consent} onChange={e => setConsent(e.target.checked)} /> Я представляю цю філію та погоджуюся на перевірку контактів.</label>
       <button type="submit" disabled={state === "sending"} className={styles.submit}>
         {state === "sending" ? "Надсилаємо…" : "Надіслати запит"}
       </button>
-      <p className={styles.note}>Запит не змінює публічні дані, не надає доступу й не активує оплату.</p>
+      <p className={styles.note}>Ви отримаєте номер запиту. Модератор перевірить ваш зв’язок із філією до зміни профілю. Кошти не списуються.</p>
     </form>
   );
 }

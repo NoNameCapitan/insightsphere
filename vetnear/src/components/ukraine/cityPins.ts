@@ -51,6 +51,32 @@ export class CityPinLayout {
    * `hidden` pins are taken off the map (a city the reader has zoomed into).
    */
   place(mvp: Mat4, view: UaView, scene: UkraineScene, focusId: string | null, covers: Box[], hidden?: (c: City) => boolean) {
+    this.arrange(view, focusId, covers, hidden, (u, v) =>
+      screenOf(mvp, view, uaWorld(u, v, scene.height(u, v) + 0.03, view.lift)));
+  }
+
+  /** The static SVG already positions pins by percentage. Only lay out their labels. */
+  watchPrint(sheet: HTMLElement, focusId: string | null) {
+    const update = () => {
+      if (!sheet.isConnected || !sheet.clientWidth || !sheet.clientHeight) return;
+      this.measure();
+      this.arrange({ width: sheet.clientWidth, height: sheet.clientHeight, zoom: 1 }, focusId, [], undefined);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(sheet);
+    document.fonts?.addEventListener("loadingdone", update);
+    update();
+    return () => {
+      observer.disconnect();
+      document.fonts?.removeEventListener("loadingdone", update);
+    };
+  }
+
+  private arrange(
+    view: Pick<UaView, "width" | "height" | "zoom">, focusId: string | null, covers: Box[],
+    hidden: ((c: City) => boolean) | undefined,
+    project?: (u: number, v: number) => { x: number; y: number; behind: boolean },
+  ) {
     const { spots, labels, dots } = this;
     spots.clear(); labels.length = 0; dots.length = 0;
     const rank = (c: City) => (c.id === focusId ? 1e4 : PRIORITY[c.stage] * 100 - (SIZE_RANK.get(c.id) ?? 99));
@@ -58,10 +84,10 @@ export class CityPinLayout {
       const el = this.pins[c.id];
       if (!el) continue;
       const { u, v } = this.cityUv.get(c.id)!;
-      const p = screenOf(mvp, view, uaWorld(u, v, scene.height(u, v) + 0.03, view.lift));
+      const p = project ? project(u, v) : { x: u * view.width, y: v * view.height, behind: false };
       const inView = !p.behind && p.x > -20 && p.y > -20 && p.x < view.width + 20 && p.y < view.height + 20 && !hidden?.(c);
       const tiny = c.stage === "pilot_region" && view.zoom < 2.4;
-      el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+      if (project) el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
       el.dataset.hidden = inView ? "false" : "true";
       el.dataset.tiny = tiny ? "true" : "false";
       spots.set(c.id, { x: p.x, y: p.y, inView, tiny });

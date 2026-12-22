@@ -9,13 +9,13 @@ import { PAGE_TRANSITION, isCalmRoute } from "@/lib/motion";
 // Header, tab bar and footer stay put (named and frozen in motion.css).
 // Updates inside a page (filters, search params) never animate here.
 // Calm routes (search, urgent help, a clinic's page, a found pet's passport)
-// are a clean cut however you reach them: the number never waits for a page to rise.
+// get no decorative reveals: content there is shown at once.
 export default function PageTemplate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
-  const transition = isCalmRoute(pathname) ? "page-cut" : PAGE_TRANSITION;
+  const turn = isCalmRoute(pathname) ? "page-cut" : PAGE_TRANSITION;
   return (
-    <ViewTransition enter={transition} exit={transition} default="none">
-      <div className="page-sheet">{children}</div>
+    <ViewTransition enter={turn} exit={turn} default="none">
+      <div className="page-sheet" data-motion={isCalmRoute(pathname) ? "calm" : "full"}>{children}</div>
     </ViewTransition>
   );
 }

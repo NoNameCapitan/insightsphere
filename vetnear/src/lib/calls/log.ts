@@ -81,12 +81,16 @@ export function stillToTry(log: CallEntry[], placeId: string): boolean {
  */
 export function nextToTry<T extends { id: string; phone?: string | null }>(log: CallEntry[], places: T[]): T | undefined {
   if (!log.some((entry) => entry.outcome && entry.outcome !== "accepted")) return undefined;
-  return places.find((place) => place.phone && !lastCallTo(log, place.id));
+  const digits = (value:string) => value.replace(/\D/g,"").replace(/^380(?=\d{9}$)/,"0");
+  const tried = new Set(log.map(entry => digits(entry.phone)).filter(Boolean));
+  return places.find(p => p.phone && !lastCallTo(log, p.id) && !tried.has(digits(p.phone)));
 }
 
 // ── Browser storage (wrapped: private windows and full storage must not break a call) ──
 
+let volatileLog: CallEntry[] | undefined;
 export function readLog(now: number = Date.now()): CallEntry[] {
+  if (volatileLog) return parseLog(volatileLog, now);
   try {
     return parseLog(JSON.parse(window.localStorage.getItem(CALL_LOG_KEY) ?? "[]"), now);
   } catch {
@@ -98,8 +102,9 @@ export function writeLog(log: CallEntry[]): void {
   try {
     if (log.length) window.localStorage.setItem(CALL_LOG_KEY, JSON.stringify(log));
     else window.localStorage.removeItem(CALL_LOG_KEY);
+    volatileLog = undefined;
   } catch {
-    /* storage unavailable: the call itself still works */
+    volatileLog = log;
   }
   window.dispatchEvent(new Event(CALL_LOG_EVENT));
 }

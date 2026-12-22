@@ -9,6 +9,8 @@ import { WelcomeGuide } from "@/components/WelcomeGuide";
 import { UkraineCityMap } from "@/components/ukraine/UkraineCityMap";
 import styles from "@/components/Home.module.css";
 
+export const revalidate = 3600;
+
 export default function HomePage() {
   return (
     <>
@@ -32,6 +34,10 @@ export default function HomePage() {
             <FounderNote className="px-0 pt-1" />
           </div>
         </details>
+        <Link href="/for-partners" className={styles.partnerEntry}>
+          <span>Працюєте з тваринами?</span>
+          <strong>Додати заклад безкоштовно <span aria-hidden="true">→</span></strong>
+        </Link>
         <p className={styles.impact}>10% доходу від платних партнерських планів «Поруч» спрямує на реабілітацію постраждалих від війни. <Link href="/for-partners">Партнерська програма</Link></p>
       </section>
     </>

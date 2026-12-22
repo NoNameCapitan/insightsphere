@@ -186,7 +186,7 @@ export class TileCache {
       if (this.disposed || this.entries.get(id) !== entry) return;
       const gl = this.gl;
       const texture = gl.createTexture();
-      if (!texture) { entry.state = "failed"; entry.failedAt = performance.now(); return; }
+      if (!texture) { entry.state = "failed"; entry.failedAt = performance.now(); this.onReady(); return; }
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -207,6 +207,7 @@ export class TileCache {
       this.loading--;
       entry.state = "failed";
       entry.failedAt = performance.now();
+      if (!this.disposed) this.onReady();
     };
     image.src = tileUrl(key);
   }

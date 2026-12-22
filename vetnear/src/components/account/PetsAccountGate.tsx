@@ -68,7 +68,7 @@ export function PetsAccountGate({ children }: { children: React.ReactNode }) {
       <div className={styles.wrap}>
         <div className={styles.card}>
           <p className={styles.kicker}>Медкартки</p>
-          <h1 className={styles.title}>Картки ваших тварин</h1>
+          <h1 className={styles.title}>Картки ваших <em>тварин</em></h1>
           <p className={styles.lead}>
             Увійдіть, щоб зберігати медичні картки в акаунті й бачити їх на будь-якому пристрої.
             Пошук клінік працює й без входу.

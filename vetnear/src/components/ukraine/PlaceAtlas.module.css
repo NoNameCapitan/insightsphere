@@ -3,8 +3,7 @@
   --ua-ink: var(--atlas-ink, #142f28);
   --ua-paper: var(--atlas-paper, #f6f2e7);
   --ua-ochre: var(--atlas-ochre, #edc469);
-  /* A shadow is dark by day and by night. */
-  --pa-shadow: 0 10px 28px -16px rgb(8 18 15 / .8);
+  --pa-shadow: 0 10px 28px -16px color-mix(in srgb, var(--ua-ink) 85%, transparent);
   position: relative;
   height: 100%;
   overflow: hidden;
@@ -31,7 +30,7 @@
 /* City pins carry their count of records. */
 .pinCount {
   margin-left: .38em;
-  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-size: .74em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -123,7 +122,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   padding: .2rem .55rem;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--ua-ink);
   color: var(--ua-paper);
   font-size: 13px;
@@ -152,7 +151,7 @@
   max-width: 100%;
   min-height: 46px;
   padding-left: .85rem;
-  border-radius: 4px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--ua-paper) 95%, transparent);
   border: 1px solid color-mix(in srgb, var(--ua-ink) 30%, transparent);
   color: var(--ua-ink);
@@ -167,7 +166,7 @@
   max-width: min(64vw, 320px);
   padding: 0 2.1rem 0 .25rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: 999px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -238,7 +237,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 4px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--ua-paper) 94%, transparent);
   border: 1px solid color-mix(in srgb, var(--ua-ink) 40%, transparent);
   color: var(--ua-ink);
@@ -276,7 +275,7 @@
   align-self: center;
   max-width: 100%;
   padding: .45rem .85rem;
-  border-radius: 4px;
+  border-radius: 12px;
   background: var(--ua-ink);
   color: var(--ua-paper);
   font-size: .86rem;
@@ -291,18 +290,19 @@
   background: color-mix(in srgb, var(--ua-paper) 80%, transparent);
   color: color-mix(in srgb, var(--ua-ink) 78%, transparent);
   font-size: .7rem;
+  font-style: italic;
 }
 .credit a { text-decoration: underline; text-underline-offset: 2px; }
 .creditNear { display: none; }
 .atlas[data-tiles="on"] .creditFar { display: none; }
-.atlas[data-tiles="on"] .creditNear { display: inline; }
+.atlas[data-tiles="on"] .creditNear { display: inline; font-style: normal; }
 
 .bar {
   display: flex;
   align-items: center;
   gap: .9rem;
   padding: .7rem .8rem .7rem 1rem;
-  border-radius: 4px;
+  border-radius: 16px;
   background: color-mix(in srgb, var(--ua-paper) 96%, transparent);
   border: 1px solid color-mix(in srgb, var(--ua-ink) 22%, transparent);
   color: var(--ua-ink);
@@ -316,7 +316,7 @@
 /* The hint speaks of the wheel to a mouse and of fingers to a touch screen. */
 .forTouch { display: none; }
 @media (pointer: coarse) { .forMouse { display: none; } .forTouch { display: inline; } }
-.bar strong { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.12rem; letter-spacing: -.005em; }
+.bar strong { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.12rem; letter-spacing: -.02em; }
 .legend { font-size: .78rem; color: color-mix(in srgb, var(--ua-ink) 74%, transparent); }
 .key {
   display: inline-block;
@@ -335,7 +335,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0 1rem;
-  border-radius: 4px;
+  border-radius: 12px;
   background: var(--ua-ink);
   color: var(--ua-paper);
   font-weight: 750;
@@ -350,7 +350,7 @@
   touch-action: pan-y;
   max-height: min(62cqh, 560px);
   padding: .5rem .5rem .75rem;
-  border-radius: 4px;
+  border-radius: 20px;
   background: var(--ua-paper);
   border: 1px solid color-mix(in srgb, var(--ua-ink) 28%, transparent);
   box-shadow: 0 -10px 40px -18px rgb(8 18 15 / .55);
@@ -370,9 +370,11 @@
   border-bottom: 1px solid color-mix(in srgb, var(--ua-ink) 14%, transparent);
 }
 .sheetHead > p:not(.sheetTitle) {
-  font-size: .95rem;
+  font-size: .74rem;
   font-weight: 700;
-  color: var(--ua-ink);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ua-ink) 72%, transparent);
 }
 .close {
   flex: none;
@@ -388,7 +390,7 @@
 /* The search card inside: no rule under it, less air on top. */
 .sheet :global(article) { padding-top: .6rem; border-bottom: 0; }
 .close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.sheetTitle { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.12rem; font-weight: 750; line-height: 1.2; color: var(--ua-ink); }
+.sheetTitle { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.12rem; font-weight: 700; line-height: 1.2; color: var(--ua-ink); }
 .groupList { display: grid; gap: .3rem; padding: .4rem .1rem 0; }
 .groupList button {
   display: flex;
@@ -397,7 +399,7 @@
   width: 100%;
   min-height: 56px;
   padding: .45rem .6rem;
-  border-radius: 4px;
+  border-radius: 12px;
   text-align: left;
   color: var(--ua-ink);
 }
@@ -429,7 +431,7 @@
 .listHeadRow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .sheetTitle small {
   margin-left: .35rem;
-  font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-size: .78rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -442,7 +444,7 @@
   margin-right: .5rem;
   padding: 0 .75rem;
   min-height: 46px;
-  border-radius: 4px;
+  border-radius: 12px;
   border: 1.5px solid color-mix(in srgb, var(--ua-ink) 50%, transparent);
   background: var(--ua-paper);
   color: var(--ua-ink);
@@ -569,6 +571,77 @@
   .marker, .chips button, .controls button, .quickCities button { transition: none; }
   .bar, .sheet { animation: none; }
 }
+
+/* The map's heading and instruments share the top edge. Leave the second row
+   free for a horizontally scrollable category index even on a small phone. */
+.atlas .top { right:.75rem; grid-template-columns:minmax(0,1fr); }
+.placeRow { max-width:calc(100% - 9.75rem); display:flex; align-items:center; gap:.45rem; }
+.cityPick { min-width:0; }
+.atlas:has(.stage[data-mode="print"]) .placeRow { max-width:100%; }
+.atlas .cityPick select { min-width:0; width:100%; max-width:15rem; }
+.districts {
+  flex-shrink:0; font-size:.87rem; font-weight:750; color:var(--ua-ink); background:var(--ua-paper);
+  border:1px solid color-mix(in srgb,var(--ua-ink) 34%,transparent); border-radius:6px;
+  min-height:46px; padding:.3rem .8rem; box-shadow:var(--pa-shadow);
+}
+.atlas :is(.cityPick,.cityPick select,.controls button,.chips button,.bar,.list,.quickCities button) { border-radius:.4rem; }
+.atlas .controls { top:7.35rem; }
+.atlas[data-band="country"] .controls,.atlas[data-band="region"] .controls { top:4.45rem; }
+.atlas .marker { transform-origin:50% 100%; }
+.atlas .marker[data-kind="group"] { transform-origin:center; }
+.atlas .marker[data-kind="place"] { transform-origin:50% 150%; }
+.atlas .marker[data-selected] { box-shadow:0 0 0 2px var(--ua-paper),0 0 0 4px var(--ua-ink),0 6px 7px -3px #142c2355; }
+.atlas .marker[data-selected] .markerName { display:block; }
+@media (hover:hover) and (pointer:fine) {
+  .districts:hover { background:var(--ua-ink); color:var(--ua-paper); }
+  .marker[data-kind="place"]:hover .markerName { display:block; }
+}
+@media (min-width:760px) {
+  .atlas .top { right:1rem; }
+  .atlas .chips { max-width:calc(100% - 3.5rem); }
+  .atlas .controls { top:4.6rem; }
+}
+@media (max-width:560px) {
+  .placeRow { gap:.32rem; }
+  .districts { padding:.2rem .46rem; font-size:.78rem; }
+  .atlas .cityPick { padding-left:.6rem; }
+  .atlas .cityPick select { max-width:100%; padding-right:1.4rem; font-size:.9rem; }
+  .atlas .cityPick::after { right:.66rem; }
+  .placeRow:has(.districts) .cityPick svg { display:none; }
+}
+@media (max-width:365px) {
+  .atlas .top { left:.4rem; }
+  .placeRow { max-width:calc(100% - 9.45rem); }
+  .placeRow:has(.districts) .cityPick { padding-left:.25rem; }
+  .districts { padding:.2rem .32rem; }
+}
+@container (height < 465px) {
+  .atlas .controls { grid-template-columns:repeat(2,44px); gap:.22rem; }
+  .atlas .bar { padding:.42rem .64rem; font-size:.8rem; }
+}
+
+/* Edition 1.65 */
+.atlas .stage { background-color:var(--folio-wash); }
+.atlas[data-band=country] .stage::before {
+  content:""; position:absolute; inset:0; pointer-events:none; background:url('/contours.svg') center/cover no-repeat;
+  opacity:.24; mask-image:radial-gradient(ellipse closest-side,transparent 55%,black 140%);
+}
+.atlas .cityPick, .atlas .controls button, .atlas .bar, .atlas .sheet {
+  border-color:var(--folio-edge); box-shadow:var(--folio-shadow);
+}
+.atlas .bar, .atlas .sheet {
+  background:var(--folio-sheet); border-radius:6px;
+  border-top:3px solid var(--folio-brass);
+}
+.atlas .bar strong { font-size:1.21rem; font-weight:620; }
+.atlas .quickCities button, .atlas .list { border-radius:5px; }
+.atlas .quickCities button:not([data-all]):not([data-mine]) { border-color:var(--folio-edge); }
+.atlas .cityPick { background:var(--folio-sheet); border-radius:6px; }
+.atlas .controls { gap:0; border-radius:6px; box-shadow:var(--folio-shadow); }
+.atlas .controls button { border-radius:0; box-shadow:none; }
+.atlas .controls button:first-child { border-radius:6px 6px 0 0; }
+.atlas .controls button:last-child { border-radius:0 0 6px 6px; }
+.atlas .controls button + button { border-top:0; }
 
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .cityPick option { color: #dfebe8; background: #141f1b; }

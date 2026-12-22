@@ -14,7 +14,7 @@ function formatDate(value: string) {
 function nextEvent(pet: PetProfile) {
   const today = new Date().toISOString().slice(0, 10);
   const events = [
-    ...(pet.vaccinations ?? []).flatMap((item) => item.nextDate ? [{ date: item.nextDate, label: `Вакцинація: ${item.name}` }] : []),
+    ...(pet.vaccinations ?? []).flatMap((item) => item.nextDate ? [{ date: item.nextDate, label: `Вакцинація · ${item.name}` }] : []),
     ...(pet.treatments ?? []).flatMap((item) => item.nextDate ? [{ date: item.nextDate, label: item.kind === "deworming" ? "Протиглисна обробка" : "Захист від бліх і кліщів" }] : []),
     ...(pet.reminders ?? []).filter((item) => !item.completed).map((item) => ({ date: item.date, label: item.title })),
   ].filter((item) => item.date >= today).sort((a, b) => a.date.localeCompare(b.date));
@@ -40,19 +40,19 @@ export function PetProfileCard({ pet, active }: { pet: PetProfile; active?: bool
           </div>
         </ViewTransition>
         <div>
-          {pet.sharedRole ? <span className={sharing.seal}>Спільна: {ROLE_LABEL[pet.sharedRole]}</span> : active && <p className={styles.active}>Активна картка</p>}
+          {pet.sharedRole ? <span className={sharing.seal}>Спільна · {ROLE_LABEL[pet.sharedRole]}</span> : active && <p className={styles.active}>Активна картка</p>}
           <h2>{pet.name}</h2>
           {pet.transferOffer && <p className={sharing.offerLine}>Вам пропонують стати власником</p>}
-          <p>{ANIMAL_LABELS[pet.animalType]}{pet.breed ? `, ${pet.breed}` : ""}{age ? `, ${age}` : ""}</p>
+          <p>{ANIMAL_LABELS[pet.animalType]}{pet.breed ? ` · ${pet.breed}` : ""}{age ? ` · ${age}` : ""}</p>
         </div>
       </div>
       <div className={styles.entry}>
         <p>Наступна подія</p>
-        <strong>{event ? `${event.label}, ${formatDate(event.date)}` : "Запланованих подій немає"}</strong>
+        <strong>{event ? `${event.label} · ${formatDate(event.date)}` : "Запланованих подій немає"}</strong>
       </div>
       <div className={styles.cardFoot}>
         <div className={styles.progress}><progress value={progress} max={100} aria-label="Заповнення картки" /><span>Картка {progress}%</span></div>
-        <Link href={`/my-pets/${pet.id}`} className={styles.textLink} data-press>Відкрити медкартку</Link>
+        <Link href={`/my-pets/${pet.id}`} className={styles.textLink} data-press>Відкрити медкартку <span aria-hidden="true">→</span></Link>
       </div>
     </article>
   );

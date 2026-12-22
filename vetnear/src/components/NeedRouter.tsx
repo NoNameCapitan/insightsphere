@@ -51,7 +51,7 @@ function Action({
       href={href}
       className={variant === "primary" ? styles.action : styles.secondaryAction}
     >
-      {label}
+      {label} <span aria-hidden="true">→</span>
     </Link>
   );
 }
@@ -112,7 +112,7 @@ export function NeedRouter() {
       {step === "root" ? (
         <div ref={list} className={styles.needList}>
           <Link href={URGENT_RESULTS_HREF} className={styles.urgent} transitionTypes={URGENT_TRANSITION}>
-            <strong className="block text-lg">Термінова ситуація: знайти клініку</strong>
+            <strong className="block text-base">Термінова ситуація — знайти клініку <span aria-hidden>→</span></strong>
             <span className="mt-1 block text-sm leading-5">Якщо є загроза життю (кровотеча, утруднене дихання, отруєння, судоми, травма), телефонуйте у клініку зараз.</span>
           </Link>
           {NEEDS.map((n) => (
@@ -131,6 +131,7 @@ export function NeedRouter() {
                 />
               ) : <span aria-hidden="true" className={styles.question}>?</span>}
               <span>{n.label}</span>
+              <span aria-hidden="true" className={styles.arrow}>→</span>
             </button>
           ))}
         </div>
@@ -147,7 +148,7 @@ export function NeedRouter() {
                 <p>Оберіть клініку зі списку. Увімкніть геолокацію, щоб побачити відстань від вас. Перед візитом зателефонуйте.</p>
                 {exoticNote && <Note>{exoticNote}</Note>}
                 <Action href={link("veterinary_clinic")} label="Показати ветклініки" />
-                <Action href="/questionnaire" label="Оцінити, наскільки це терміново" variant="secondary" />
+                <Action href="/questionnaire" label="Не впевнені, наскільки терміново? Оцінка терміновості" variant="secondary" />
               </Block>
             )}
 
@@ -155,9 +156,9 @@ export function NeedRouter() {
               <Block title="Купити корм / ліки / товари">
                 <p>Корми й аксесуари — у зоомагазинах; ветпрепарати — у ветаптеках.</p>
                 {exoticNote && <Note>{exoticNote}</Note>}
-                <Action href={link("pet_store")} label="Зоомагазини з кормом і товарами" />
+                <Action href={link("pet_store")} label="Корм і товари — зоомагазини поруч" />
                 {PUBLIC_COUNT.vet_pharmacy ? (
-                  <Action href={link("vet_pharmacy")} label="Ветаптеки з ліками" variant="secondary" />
+                  <Action href={link("vet_pharmacy")} label="Ліки — ветаптеки поруч" variant="secondary" />
                 ) : null}
               </Block>
             )}
@@ -188,11 +189,11 @@ export function NeedRouter() {
               <Block title="Оберіть, що найближче до вашої ситуації">
                 <p>Це не діагноз — лише підкаже, який тип закладу шукати.</p>
                 {exoticNote && <Note>{exoticNote}</Note>}
-                <Action href="/questionnaire" label="Тварині нездужається: оцінити терміновість" />
-                <Action href={link("veterinary_clinic")} label="Здоровʼя чи поведінка: ветеринар" variant="secondary" />
-                <Action href={link("pet_store")} label="Потрібно щось купити: зоомагазини" variant="secondary" />
-                <Action href={link("grooming")} label="Шерсть чи кігті: грумінг" variant="secondary" />
-                <Action href={link("pet_boarding")} label="Немає з ким лишити: перетримка" variant="secondary" />
+                <Action href="/questionnaire" label="Тварині нездужається — оцінка терміновості" />
+                <Action href={link("veterinary_clinic")} label="Здоровʼя/поведінка — до ветеринара" variant="secondary" />
+                <Action href={link("pet_store")} label="Потрібно щось купити — зоомагазини" variant="secondary" />
+                <Action href={link("grooming")} label="Догляд за шерстю/кігтями — грумінг" variant="secondary" />
+                <Action href={link("pet_boarding")} label="Поїздка/немає з ким лишити — перетримка" variant="secondary" />
               </Block>
             )}
           </div>

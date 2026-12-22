@@ -16,28 +16,31 @@ export function LegalPage({
   sections: LegalSection[];
 }) {
   return (
-    <article className="mx-auto w-full max-w-[72rem] px-[clamp(1rem,3.5vw,2.5rem)] py-8 [&>*]:max-w-2xl">
-      <h1 className="text-[clamp(2.1rem,5vw,3.2rem)] font-extrabold leading-none text-ink">{title}</h1>
-      <p className="mt-2 text-sm text-ink/75">Оновлено: {updated}</p>
-      <div className="mt-4 leading-7 text-ink/85">{intro}</div>
+    <article className="container-px mx-auto max-w-2xl py-8">
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">{SITE.name}</p>
+      <h1 className="mt-1 font-display text-2xl font-extrabold text-ink sm:text-3xl">{title}</h1>
+      <p className="mt-1 text-xs text-ink/45">Оновлено: {updated}</p>
+      <div className="mt-4 text-sm leading-6 text-ink/75">{intro}</div>
 
       <div className="mt-6 space-y-6">
         {sections.map((s, i) => (
           <section key={s.title}>
-            <h2 className="text-xl font-bold text-ink">
+            <h2 className="font-display text-base font-bold text-ink">
               {i + 1}. {s.title}
             </h2>
-            <div className="mt-2 space-y-2 leading-7 text-ink/85 [&_a]:text-brand-700 [&_a]:underline [&_li]:ml-4 [&_li]:list-disc [&_ul]:space-y-1">
+            <div className="mt-2 space-y-2 text-sm leading-6 text-ink/75 [&_a]:text-brand-700 [&_a]:underline [&_li]:ml-4 [&_li]:list-disc [&_ul]:space-y-1">
               {s.body}
             </div>
           </section>
         ))}
       </div>
 
-      <p className="mt-8 flex flex-wrap gap-x-6 border-t border-brand-200 pt-2 text-sm font-semibold">
-        <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4">Конфіденційність</Link>
-        <Link href="/terms" className="inline-flex min-h-11 items-center underline underline-offset-4">Умови користування</Link>
-        <Link href="/" className="inline-flex min-h-11 items-center underline underline-offset-4">На головну</Link>
+      <p className="mt-8 border-t border-brand-100 pt-4 text-xs text-ink/50">
+        <Link href="/privacy" className="hover:text-brand">Конфіденційність</Link>
+        {" · "}
+        <Link href="/terms" className="hover:text-brand">Умови користування</Link>
+        {" · "}
+        <Link href="/" className="hover:text-brand">На головну</Link>
       </p>
     </article>
   );

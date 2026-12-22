@@ -88,7 +88,7 @@ export function CareMatcher() {
                   <div><p className={styles.listTitle}>Чому підходить</p><ul className={styles.plus}>{r.pros.slice(0, 4).map((t) => <li key={t}>{t}</li>)}</ul></div>
                   <div><p className={styles.listTitle}>Що зважити</p><ul className={styles.minus}>{(r.cautions.length ? r.cautions : ["Особливих застережень за вашими відповідями немає."]).slice(0, 4).map((t) => <li key={t}>{t}</li>)}</ul></div>
                 </div>
-                <Link href={`/care/${r.species.id}`} className={styles.textLink}>Посібник із догляду: {r.species.short}</Link>
+                <Link href={`/care/${r.species.id}`} className={styles.textLink}>Посібник із догляду: {r.species.short} →</Link>
               </article>
             ))}
             <details className={styles.others}>

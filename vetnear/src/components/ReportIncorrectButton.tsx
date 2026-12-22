@@ -34,7 +34,7 @@ export function ReportIncorrectButton({
 
   if (done) {
     return (
-      <p role="status" className="py-2 font-semibold">
+      <p role="status" className="mt-4 rounded-2xl bg-brand-50 px-3 py-2 text-sm text-brand-700">
         Дякуємо! Повідомлення про неточність збережено на цьому пристрої.
       </p>
     );
@@ -44,8 +44,7 @@ export function ReportIncorrectButton({
     return (
       <button
         onClick={() => setOpen(true)}
-        type="button"
-        className="min-h-11 text-[.95rem] font-semibold underline decoration-1 underline-offset-4"
+        className="mt-3 min-h-11 text-sm font-semibold text-brand underline hover:text-ink"
       >
         Повідомити про неточність
       </button>
@@ -53,7 +52,7 @@ export function ReportIncorrectButton({
   }
 
   return (
-    <div className="w-full rounded border border-brand-200 p-4">
+    <div className="mt-4 rounded-2xl border border-brand-100 p-4">
       <p className="text-sm font-medium text-ink">Повідомити про неточність</p>
       <select name="reason" aria-label="Яка інформація потребує виправлення?"
         className="mt-2 w-full rounded-xl border border-brand-100 bg-surface px-3 py-2 text-base text-ink"

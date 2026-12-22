@@ -111,7 +111,8 @@ function PosterEditor({ petId, cardId }: { petId: string | null; cardId: string 
     <div className={styles.wrap}>
       <header className={styles.intro} data-print-hide>
         <Link href="/lost-found" className={styles.back}>← Загублені та знайдені</Link>
-        <h1>Листівка для пошуку</h1>
+        <p className={styles.kicker}>Довідка атласу</p>
+        <h1>Листівка <em>для пошуку</em></h1>
         <p>Заповніть кілька полів — праворуч одразу видно аркуш A4 з відривними смужками телефону. Його можна надрукувати, а текст — вставити в групи свого району.</p>
       </header>
 

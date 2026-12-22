@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { hasFreshActiveAlert, hasFreshAlertStatus, OFFICIAL_ALERT_MAP, OFFICIAL_SHELTER_MAP } from "@/lib/safety/client";
 import { resolveNearestShelterRoute, ShelterRouteError, type ShelterRoutePhase } from "@/lib/safety/nearestShelter";
 import type { KyivAlertStatus } from "@/lib/safety/types";
-import { AtlasActionIcon } from "@/components/AtlasRecordArt";
+import { BombShelterIcon } from "@/components/icons/ServiceIcons";
 
 const PHASE_TEXT: Record<ShelterRoutePhase, string> = {
   checking: "Перевіряємо тривогу…", locating: "Визначаємо місце…", searching: "Шукаємо укриття…",
@@ -63,7 +63,7 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
       : freshClear ? "За останньою перевіркою тривоги в Києві немає."
         : "Не вдалося перевірити тривогу. Звіртеся з офіційними сповіщеннями.";
   if (shelterId !== undefined) {
-    return <div className="mt-2 text-sm">
+    return <div className="mt-2 text-xs">
       <button type="button" disabled={!active || phase !== null} aria-busy={phase !== null}
         onClick={() => { void navigate(); }} className="min-h-11 font-semibold text-brand underline disabled:opacity-50">
         {phase ? PHASE_TEXT[phase] : "Піший маршрут сюди"}
@@ -78,33 +78,29 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
   }
   if (!active) {
     return (
-      <div className="border-y border-brand-200 py-3 text-[.95rem] text-ink">
-        <div className="flex items-center gap-x-4">
-          <button
-            type="button"
-            aria-label="Укриття"
-            disabled
-            aria-describedby={hintId}
-            className="inline-flex shrink-0 items-center gap-2 font-bold text-ink/75 disabled:cursor-not-allowed"
-          >
-            <AtlasActionIcon name="shelter" /> Укриття
-          </button>
-          <p id={hintId} role="status" aria-live="polite" className="min-w-0 flex-1 leading-snug">{hint}</p>
-        </div>
-        {unknown && (
-          <div className="mt-1 flex flex-wrap gap-x-5">
-            <a href={OFFICIAL_ALERT_MAP} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Карта тривог ↗</a>
-            <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Карта укриттів ↗</a>
-            {onRefresh && <button type="button" onClick={onRefresh} className="min-h-11 font-semibold underline underline-offset-4">Перевірити ще раз</button>}
-          </div>
+      <div className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-2xl border border-brand-100/80 bg-white px-2.5 py-1.5">
+        <button
+          type="button"
+          aria-label="Укриття"
+          disabled
+          aria-describedby={hintId}
+          className="inline-flex items-center gap-2 rounded-xl px-2 py-1 text-xs font-semibold text-ink/45 disabled:cursor-not-allowed"
+        >
+          <BombShelterIcon className="h-7 w-7" /> Укриття
+        </button>
+        <p id={hintId} role="status" aria-live="polite" className="min-w-0 flex-1 text-xs text-ink/75">{hint}</p>
+        {unknown && <a href={OFFICIAL_ALERT_MAP} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs font-semibold text-brand underline underline-offset-2">Карта тривог ↗</a>}
+        {unknown && <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs font-semibold text-brand underline underline-offset-2">Офіційна карта укриттів ↗</a>}
+        {onRefresh && unknown && (
+          <button type="button" onClick={onRefresh} className="min-h-11 shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-brand">Оновити</button>
         )}
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="rounded-2xl border border-brand-100 bg-white p-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           aria-label="Маршрут до укриття: найближчий запис міста"
@@ -112,28 +108,28 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
           aria-busy={phase !== null}
           disabled={!active || phase !== null}
           onClick={() => { void navigate(); }}
-          className="btn btn-emergency min-h-14 text-lg max-sm:w-full"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emergency px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emergency-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emergency disabled:cursor-not-allowed disabled:bg-ink/10 disabled:text-ink/45 motion-reduce:transition-none"
         >
-          <AtlasActionIcon name="shelter" />
+          <BombShelterIcon className="h-7 w-7" />
           Маршрут до укриття
         </button>
-        <p id={hintId} role="status" aria-live="polite" className="min-w-[12rem] flex-1 text-[.95rem] leading-snug text-ink">
+        <p id={hintId} role="status" aria-live="polite" className="min-w-0 flex-1 text-xs text-ink/75">
           {phase ? PHASE_TEXT[phase] : hint}
         </p>
-        {phase && <button type="button" className="btn btn-ghost" onClick={() => {
+        {phase && <button type="button" className="btn btn-ghost min-h-11 py-2 text-xs" onClick={() => {
           request.current?.abort(); request.current = null; setPhase(null);
         }}>Скасувати</button>}
       </div>
-      <p className="mt-2 text-sm text-ink/85">Найближче по прямій серед цілодобових записів міста в межах 10 км. Вхід і вільні місця наживо не перевіряються.</p>
-      {error && <p role="alert" className="mt-2 font-semibold text-emergency-700">{error}</p>}
+      <p className="mt-2 text-xs text-ink/75">Найближче по прямій серед цілодобових записів міста в межах 10 км. Вхід і вільні місця наживо не перевіряються.</p>
+      {error && <p role="alert" className="mt-2 text-sm text-emergency-700">{error}</p>}
       {error && (
-        <div className="mt-1 flex flex-wrap items-center gap-x-5 text-[.95rem]">
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
           {onRefresh && (
-            <button type="button" onClick={onRefresh} className="min-h-11 font-semibold underline underline-offset-4">
+            <button type="button" onClick={onRefresh} className="min-h-11 font-semibold text-brand underline underline-offset-2">
               Оновити статус
             </button>
           )}
-          <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Карта укриттів ↗</a>
+          <a href={OFFICIAL_SHELTER_MAP} target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-2">Офіційна карта укриттів ↗</a>
         </div>
       )}
     </div>

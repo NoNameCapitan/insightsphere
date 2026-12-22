@@ -10,8 +10,8 @@ export const WELCOME_KEY = "vetnear:welcome-dismissed";
 
 const STEPS = [
   {
-    title: "Терміново? Телефонуйте",
-    text: "«Терміново до ветклініки» відкриває номери клінік і підказку, що сказати.",
+    title: "Терміново — телефонуйте",
+    text: "«Терміново до ветклініки» відкриває клініки та підказку для дзвінка.",
     href: URGENT_RESULTS_HREF,
     action: "Відкрити термінове",
   },
@@ -23,7 +23,7 @@ const STEPS = [
   },
   {
     title: "Заведіть медкартку",
-    text: "Щеплення, вага й нагадування в календар. Без реєстрації, дані лишаються в цьому браузері.",
+    text: "Щеплення, вага й нагадування в календар. Без реєстрації — дані в цьому браузері.",
     href: "/my-pets/new",
     action: "Створити картку",
   },
@@ -50,10 +50,11 @@ export function WelcomeGuide() {
       <summary className={styles.head}>Вперше тут? Як користуватися «Поруч» <span aria-hidden="true">+</span></summary>
       <ol className={styles.steps}>
         {STEPS.map((step, index) => (
-          <li key={step.href}>
+          <li key={step.href} data-urgent={index === 0 || undefined}>
+            <span className={styles.number} aria-hidden="true">{index + 1}</span>
             <h3>{step.title}</h3>
             <p>{step.text}</p>
-            <Link href={step.href} className={styles.link} onClick={dismiss} transitionTypes={index === 0 ? URGENT_TRANSITION : undefined}>{step.action}</Link>
+            <Link href={step.href} className={styles.link} onClick={dismiss} transitionTypes={index === 0 ? URGENT_TRANSITION : undefined}>{step.action} <span aria-hidden="true">→</span></Link>
           </li>
         ))}
       </ol>

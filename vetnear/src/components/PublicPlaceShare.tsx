@@ -25,8 +25,8 @@ export function PublicPlaceShare({ slug, name }: { slug: string; name: string })
       setMessage("Виділіть і скопіюйте посилання.");
     }
   }
-  return <div className="print:hidden">
-    <button type="button" onClick={share} className="min-h-11 text-[.95rem] font-semibold underline decoration-1 underline-offset-4">Поділитися закладом</button>
+  return <div className="mt-2 print:hidden">
+    <button type="button" onClick={share} className="min-h-11 rounded-lg px-2 text-sm font-semibold text-brand underline decoration-dotted underline-offset-4">Поділитися закладом</button>
     <p role="status" className="text-sm text-ink/75">{message}</p>
     {manual && <input aria-label="Публічне посилання на заклад" readOnly value={manual} onFocus={e => e.currentTarget.select()} className="w-full rounded-lg border p-2 text-sm" />}
   </div>;

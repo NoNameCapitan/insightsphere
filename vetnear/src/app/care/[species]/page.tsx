@@ -36,6 +36,7 @@ export default async function SpeciesPage({ params }: { params: Promise<{ specie
     <div className={styles.wrap}>
       <Link href="/care" className={styles.back}>← Догляд і вибір</Link>
       <header className={styles.intro}>
+        <p className={styles.kicker}>Посібник атласу · {s.group}</p>
         <h1>{s.name}</h1>
         <p className={styles.lead}>{s.lead}</p>
         <div className={`${styles.tags} mt-3`}>{speciesTags(s).map((tag) => <span key={tag} className={styles.tag}>{tag}</span>)}</div>

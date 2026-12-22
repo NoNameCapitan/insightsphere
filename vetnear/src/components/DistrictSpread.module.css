@@ -1,0 +1,85 @@
+:global(html):has(.dialog[open]) { overflow: hidden; }
+.dialog {
+  --ink: var(--atlas-ink); --paper: var(--atlas-paper); --stroke: color-mix(in srgb,var(--ink) 29%,transparent);
+  position: fixed; inset: 0; width: min(calc(100vw - 2rem), 67rem); max-width:none; max-height: 92dvh;
+  padding: 0; margin: auto; border: none; border-radius: .45rem; color: var(--ink); background: var(--paper);
+  overscroll-behavior: contain;
+  box-shadow: 0 2px 0 #aa8f60, 0 4px 0 #dcc392, 0 8px 0 #10362b, 0 26px 65px #030e0bab;
+}
+.dialog::backdrop { background: rgb(7 24 20 / .66); }
+.spread {
+  display:grid; grid-template-columns:minmax(0, 1.16fr) minmax(0,1fr); gap:0 clamp(1rem,4vw,3.5rem);
+  grid-template-areas: "stage head" "stage status" "stage names" "adjust adjustRight" "credit foot";
+  grid-template-rows:auto auto 1fr auto auto; align-items:center;
+  padding:clamp(1rem,2.5vw,2rem);
+  background: linear-gradient(90deg,transparent 48%,#51310e09 51%,#54351026 53%,#4f310e4a 53.45%,#fffeef36 53.6%,#60432117 54.2%,transparent 58%);
+}
+.heading, .foot { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.heading { grid-area:head; }
+.heading h2 { font: 640 clamp(1.8rem,3.8vw,2.9rem)/1.12 var(--font-atlas-display),serif; letter-spacing:-.04em; }
+.heading small { display:block; font:700 .92rem/1.4 "Manrope Variable", "Manrope Fallback", system-ui, sans-serif; letter-spacing:0; margin-top:.24rem; }
+.close { width:44px; height:44px; display:grid; place-items:center; border:1px solid var(--stroke); border-radius:50%; flex-shrink:0; }
+.close svg { width:22px; }
+.loading { grid-column:1/-1; padding:4rem 0; text-align:center; }
+.spread :global(.district-map) { display: contents; }
+.spread :global(.district-map__stage) { grid-area:stage; align-self:center; width:100%; margin:auto; max-width:min(35rem, 66dvh); border:0; box-shadow:none; background: transparent; }
+.spread :global(.district-map__status) { grid-area:status; margin: .75rem 0; line-height:1.48; min-height:3em; font-size:.91rem; color:var(--ink); }
+.spread :global(.district-map__legend) { grid-area:names; align-self:start; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 1rem; margin:0; }
+.spread :global(.district-map__chip) {
+  width:100%; display:flex; justify-content:flex-start; gap:.5rem; min-height:48px; background:none;
+  padding: .45rem .2rem; font-size:clamp(.8rem,1.4vw,.96rem); text-align:left; border:0; border-top:1px solid var(--stroke);
+  border-radius:0; color:var(--ink); overflow-wrap:anywhere;
+}
+.spread :global(.district-map__tag-dot) { background:var(--c); width:9px; height:9px; border:1px solid var(--ink); flex-shrink:0; }
+.spread :global(.district-map__chip) small { margin-left:auto; font-variant-numeric:tabular-nums; opacity:.8; }
+.spread :global(.district-map__tag-count) { display:none; }
+.spread :global(.district-map__credit) { grid-area:credit; margin:0; color:var(--ink); opacity:.8; font-size:.75rem; text-align:center; }
+.foot { grid-area:foot; flex-wrap:wrap; border-top:1px solid var(--stroke); margin-top:.65rem; }
+.foot :is(a,button) { min-height:44px; display:flex; align-items:center; font-size:.83rem; font-weight:750; text-decoration:underline; text-underline-offset:.21em; }
+.foot a:last-child { color:rgb(var(--c-emergency-700)); }
+.dialog :is(a,button):focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
+@media (hover:hover) and (pointer:fine) {
+  .spread :global(.district-map__chip):hover, .close:hover { background:color-mix(in srgb,var(--ink) 9%,transparent); color:var(--ink); }
+}
+@media (max-width: 839px) {
+  .dialog { width:min(36rem, calc(100vw - 1rem)); max-height:94dvh; }
+  .spread { grid-template-columns: minmax(0,1fr); grid-template-areas:"head" "stage" "adjust" "status" "names" "foot" "credit"; grid-template-rows:auto; padding:0 .9rem .8rem; background:none; }
+  .heading { background:var(--paper); position:sticky; z-index:5; top:0; padding-block:.4rem; border-bottom:1px solid var(--stroke); }
+  .spread :global(.district-map__stage) { max-width:min(100%, 35dvh); }
+  .spread :global(.district-map__legend) { gap:0 .4rem; }
+  .spread :global(.district-map__chip) { min-height:44px; gap:.28rem; padding:.25rem .06rem; font-size:clamp(.72rem,3.3vw,.93rem); white-space:normal; }
+  .spread :global(.district-map__status) { margin:.24rem 0 .65rem; font-size:.84rem; }
+  .foot { gap:0 .6rem; margin-top:.3rem; }
+  .foot :is(a,button) { font-size:.76rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .dialog[open] { animation: unfold .34s cubic-bezier(.18,.75,.16,1); }
+  .dialog[open]::backdrop { animation: dim .22s ease-out; }
+}
+@keyframes unfold {
+  from { transform:perspective(1300px) translate3d(6%,3%,-180px) rotateY(-22deg); opacity:.68; }
+  to { transform:perspective(1300px) translateZ(0) rotateY(0); }
+}
+@keyframes dim { from {opacity:0;} }
+
+@media (max-width:359px) {
+  .spread :global(.district-map__chip) small, .spread :global(.district-map__tag-dot) { display: none; }
+}
+@media (min-width:840px) and (min-height:750px) {
+  .spread { grid-template-areas:"stage head" "stage status" "stage names" "adjust names" "credit foot"; }
+  .spread :global(.district-map__legend) { grid-template-columns:1fr; }
+  .spread :global(.district-map__chip) { min-height:44px; padding:.3rem .4rem; }
+}
+@media (min-width:840px) and (prefers-reduced-motion:no-preference) {
+  .spread::after {
+    content:""; position:absolute; inset:0 0 0 53.5%; pointer-events:none; z-index:8;
+    border-radius:0 6px 6px 0; transform-origin:left center; backface-visibility:hidden;
+    background:var(--atlas-plate) url(/atlas/kyiv-companions.webp) center / cover no-repeat;
+    border:8px solid #12392e; box-shadow:inset 0 0 0 2px #f4ce7b;
+    animation:openLeaf .43s cubic-bezier(.29,.64,.26,1) both;
+  }
+}
+@keyframes openLeaf {
+  from {transform:perspective(1350px) rotateY(-4deg);}
+  to {transform:perspective(1350px) rotateY(-103deg);visibility:hidden;}
+}

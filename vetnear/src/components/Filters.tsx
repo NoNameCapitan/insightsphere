@@ -45,7 +45,7 @@ export function FiltersBar({
 }) {
   const [open, setOpen] = useState(false);
   const sel =
-    "min-h-11 min-w-0 w-full rounded-xl border border-brand-200 bg-surface px-2 py-2 text-base text-ink";
+    "min-h-11 min-w-0 w-full rounded-xl border border-brand-100 bg-surface px-2 py-2 text-base text-ink";
   return (
     <div id="nearby-advanced-filters" className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
@@ -117,7 +117,7 @@ export function FiltersBar({
         </Toggle>
         <button
           onClick={onReset}
-          className="min-h-11 px-2 text-sm font-semibold text-ink underline underline-offset-4"
+          className="min-h-11 rounded-full px-3 py-1.5 text-sm text-ink/70 hover:text-ink"
         >
           Скинути
         </button>
@@ -139,7 +139,11 @@ function Toggle({
     <button
       aria-pressed={on}
       onClick={onClick}
-      className={`min-h-11 px-4 ${on ? "chip-on" : "chip-off"}`}
+      className={`min-h-11 rounded-full border px-3 py-1.5 text-sm transition ${
+        on
+          ? "border-brand bg-brand text-white"
+          : "border-brand-100 bg-surface text-ink/70 hover:border-brand"
+      }`}
     >
       {children}
     </button>

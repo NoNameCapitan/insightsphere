@@ -30,11 +30,6 @@ function webpSize(file: string): [number, number] {
 
 describe("living engravings", () => {
   it("ship clean plates and flow maps registered with the engraving", () => {
-    // The day and the night edition of the same block (scripts/atlas-prints.py).
-    for (const plate of ["bg-day", "bg-night", "animals-day", "animals-night", "print", "print-night"]) {
-      expect(webpSize(`public/atlas/hero/${plate}.webp`), plate).toEqual([1100, 880]);
-      expect(webpSize(`public/atlas/hero/${plate}-sm.webp`), plate).toEqual([620, 496]);
-    }
     for (const plate of ["bg", "dial", "animals"]) {
       expect(webpSize(`public/atlas/hero/${plate}.webp`), plate).toEqual([1100, 880]);
       expect(webpSize(`public/atlas/hero/${plate}-sm.webp`), plate).toEqual([620, 496]);
@@ -52,12 +47,11 @@ describe("living engravings", () => {
 
   it("paint the engraving itself first, and move nothing at rest", () => {
     const html = renderToStaticMarkup(createElement(HeroScene));
-    expect(html).toContain("hero/print.webp");
-    expect(html).toContain("hero/print-night.webp");
+    expect(html).toContain("kyiv-companions.webp");
     expect(html).toContain('data-live="false"');
     const shader = read("src/components/living/heroPlate.ts");
     // Every displacement is scaled by uLive, so the first frame is the picture.
-    for (const term of ["* uLive / SIZE", "uBreath * uLive", "FUR_PX * uLive", "uSniff * uLive"]) expect(shader, term).toContain(term);
+    for (const term of ["* uLive / SIZE", "uDialAngle * uLive", "uBreath * uLive", "FUR_PX * uLive", "uSniff * uLive"]) expect(shader, term).toContain(term);
     expect(shader).toMatch(/depthShift\(float depth\) \{ return uTilt \* \(depth - 0\.6\) \* DEPTH_PX \/ SIZE \* uLive; \}/);
   });
 

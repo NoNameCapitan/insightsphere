@@ -87,14 +87,14 @@ export function cityIdOf(place: { city?: string }): string {
 }
 
 export const STAGE_LABELS: Record<CityStage, string> = {
-  pilot: "Пілот: дані перевірені",
+  pilot: "Пілот у Києві",
   pilot_region: "Пілот: перевіряємо",
   next: "Наступний етап",
 };
 
 /** What we can honestly say about the records of a city, before anyone opens one. */
 export const STAGE_NOTES: Record<CityStage, string> = {
-  pilot: "Заклади звірені з джерелами, частина — дзвінком у філію. Дата перевірки — у кожній картці.",
+  pilot: "У картці видно спосіб і дату перевірки, якщо вони відомі. Частина даних з відкритої мапи ще не перевірена.",
   pilot_region: "Заклади з відкритих даних (OpenStreetMap, Overture Maps). Ми саме обдзвонюємо їх; поки що телефонуйте перед виїздом.",
   next: "Заклади з відкритих даних (OpenStreetMap, Overture Maps). Ми їх ще не перевіряли: телефонуйте перед виїздом.",
 };

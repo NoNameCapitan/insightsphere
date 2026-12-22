@@ -19,8 +19,10 @@ export function AtlasFeedback() {
       setMessage({ ...detail, key: Date.now() });
       timer.current = window.setTimeout(() => setMessage(null), VISIBLE_MS);
     };
+    const clear = () => { window.clearTimeout(timer.current); setMessage(null); };
+    window.addEventListener("poruch:call-prompt", clear);
     window.addEventListener(FEEDBACK_EVENT, onMessage);
-    return () => { window.removeEventListener(FEEDBACK_EVENT, onMessage); window.clearTimeout(timer.current); };
+    return () => { window.removeEventListener("poruch:call-prompt", clear); window.removeEventListener(FEEDBACK_EVENT, onMessage); window.clearTimeout(timer.current); };
   }, []);
 
   return (

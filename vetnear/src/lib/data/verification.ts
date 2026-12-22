@@ -43,7 +43,7 @@ export function isPublicEmergencyVisible(p: Place, now = new Date()): boolean {
 }
 
 export const EMERGENCY_EMPTY_STATE =
-  "Жодна клініка ще не підтвердила невідкладний прийом дзвінком. Подзвоніть у найближчу й запитайте, чи приймуть зараз.";
+  "Списки невідкладної допомоги потребують ручної перевірки перед публічним запуском. Телефонуйте у клініку напряму.";
 
 /**
  * A place counts as a real, phone-confirmed emergency option only when

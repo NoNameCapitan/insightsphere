@@ -17,8 +17,8 @@ export function CareTipsForPet({ pet }: { pet: PetProfile }) {
             <li>{main.routine.points[0]}</li>
             <li>{main.feeding.points[0]}</li>
           </ul>
-          <p className={styles.small}>Чи знали ви? {main.facts[0]}</p>
-          <Link href={`/care/${main.id}`} className={`${styles.textLink} mt-2 inline-block text-sm`}>Посібник: {main.name}</Link>
+          <p className={`${styles.small} italic`}>Чи знали ви? {main.facts[0]}</p>
+          <Link href={`/care/${main.id}`} className={`${styles.textLink} mt-2 inline-block text-sm`}>Посібник: {main.name} →</Link>
         </>
       ) : (
         <>

@@ -1,0 +1,84 @@
+/* Shared materials. The drawer is a sheet of paper, so the fixed colours of
+   the binding apply only to the visible controls on the strip itself. */
+:root {
+  --folio-foil: #e7c484;
+  --folio-brass: #87521e;
+  --folio-edge: #bcab89;
+  --folio-sheet: #fffcf4;
+  --folio-wash: #f0eadb;
+  --folio-shadow: 0 2px 4px #3d2c1309, 0 10px 24px -16px #3f32123d;
+}
+html[data-theme="dark"] {
+  --folio-brass: #e5be7b;
+  --folio-edge: #675d46;
+  --folio-sheet: #172c25;
+  --folio-wash: #13251f;
+  --folio-shadow: 0 8px 24px -12px #020a06cc;
+}
+@media screen {
+  html body .site-header {
+    background-color: #0d3029;
+    background-image: repeating-linear-gradient(108deg, #0002 0 1px, transparent 1px 3px), repeating-linear-gradient(18deg, #fff1 0 .5px, transparent .5px 3px);
+    border-color: #97743f;
+    box-shadow: inset 0 -3px 0 #103329, inset 0 -4px 0 #dbb97475, 0 2px 8px #231a0c14;
+  }
+  .site-header .site-header__brand, .site-header button[aria-controls="site-drawer"],
+  .site-header .theme-toggle, .site-header .site-nav__link, .site-header__bar > div:last-child a {
+    color: #fff6e3;
+    outline-color: var(--folio-foil);
+  }
+  .site-header .site-header__brand { gap: .34rem; letter-spacing: -.045em; font-weight: 650; }
+  .site-header__brand img { mix-blend-mode: lighten; width: 36px; height: 36px; }
+  .site-header__brand small {
+    display: none; margin-left: .65rem; padding-left: .95rem; border-left: 1px solid #caaa7280;
+    color: var(--folio-foil); font: 640 .62rem/1.45 'Manrope Variable', 'Manrope Fallback', sans-serif;
+    text-transform: uppercase; letter-spacing: .14em;
+  }
+  .site-header .site-nav__link { position: relative; text-decoration: none; font-weight: 600; }
+  .site-header .site-nav__link::after {
+    content: ''; position: absolute; inset: auto .85rem .3rem; height: 1px;
+    background: var(--folio-foil); transform: scaleX(0);
+  }
+  .site-header .site-nav__link[aria-current="page"]::after,
+  .site-header .site-nav__link:hover::after { transform: scaleX(1); }
+  .site-header .site-nav__link[aria-current="page"] { color: var(--folio-foil); }
+  .site-header .site-nav__link--urgent { color: #ffccbb; font-weight: 770; }
+  .site-header .site-nav__link--urgent::before {
+    content:""; display:inline-block; width:.8rem; height:.8rem; vertical-align:-.05rem;
+    margin-right:.4rem; background:currentColor;
+    clip-path:polygon(36% 0,64% 0,64% 36%,100% 36%,100% 64%,64% 64%,64% 100%,36% 100%,36% 64%,0 64%,0 36%,36% 36%);
+  }
+  .site-header button[aria-controls="site-drawer"]:hover, .site-header .theme-toggle:hover { background-color: #ffffff14; }
+  .site-header .theme-toggle { color: var(--folio-foil); }
+  html body .tabbar {
+    background: var(--folio-sheet); border-color: var(--folio-edge);
+    box-shadow: 0 -6px 18px #1a27100b;
+  }
+  html body .tabbar a[aria-current="page"] {
+    position: relative; color: var(--atlas-ink); font-weight: 800; background: transparent;
+  }
+  html body .tabbar a.tabbar__urgent[aria-current="page"] { color: rgb(var(--c-emergency-700)); }
+  .tabbar a[aria-current="page"]::before {
+    content: ""; position:absolute; top:-4px; height:3px; width:56%; background:var(--folio-brass);
+  }
+  .tabbar a.tabbar__urgent[aria-current="page"]::before { background: currentColor; }
+  .tabbar a[aria-current="page"] svg { fill: color-mix(in srgb,var(--folio-foil) 45%,transparent); }
+}
+@media (max-width:639px) {
+  .site-header__bar { position:relative; }
+  .site-header__brand { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; }
+}
+@media (min-width:1024px) {
+  .site-header__brand { margin-left: .9rem; }
+  .site-header__brand small { display:block; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .site-header .site-nav__link::after { transition: transform .22s ease-out; }
+}
+@media (forced-colors: active) {
+  .site-header .site-nav__link[aria-current="page"], .tabbar [aria-current="page"] { text-decoration: underline; }
+}
+@media (max-width:359px) {
+  .tabbar a { font-size:.64rem; line-height:1.05; white-space:nowrap; letter-spacing:-.03em; }
+  .tabbar { padding-inline:2px; }
+}

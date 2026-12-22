@@ -9,7 +9,7 @@ export default function HelpPage() {
       <Link href="/" className={styles.back}>← Головна</Link>
       <div className={styles.helpLayout}>
         <header className={styles.helpIntro}>
-          <h1>Що потрібно вашому улюбленцю?</h1>
+          <h1>Що потрібно вашому <em>улюбленцю?</em></h1>
           <p>Оберіть, яка допомога потрібна, щоб знайти відповідний заклад у Києві.</p>
           <div className={styles.hand}><NightCallScene /></div>
         </header>

@@ -7,6 +7,7 @@ import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 
 // Test navigation, not the layered Next image. No browser image work is needed here.
 vi.mock("@/components/HeroScene", () => ({ HeroScene: () => null }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 function cover() {
   const root = document.createElement("div");
@@ -19,17 +20,24 @@ describe("Atlas home entrances", () => {
     const section = cover();
     const links = [...section.querySelectorAll("a")];
     const routes = links.filter(a => !a.getAttribute("href")!.startsWith("#"));
-    expect(routes[0].getAttribute("href")).toBe(URGENT_RESULTS_HREF);
+    expect(routes.slice(0, 2).map(a => a.getAttribute("href"))).toEqual([URGENT_RESULTS_HREF, "/nearby"]);
+    // Then the plain ways in, under the search (1.62).
+    expect(routes.slice(2).map(a => a.getAttribute("href"))).toEqual(["/nearby?openNow=1", "/help", "/lost-found", "/my-pets"]);
     expect(routes[0].textContent).toContain("Терміново до ветклініки");
-    // The second action is the search itself (1.63): submitted empty, it lists everything nearby.
-    const submit = section.querySelector('form[role="search"] button[type="submit"]')!;
-    expect(submit.textContent).toBe("Знайти поруч");
-    expect(routes[0].compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // Then the plain ways in, under the search. The medical card lives in the navigation.
-    expect(routes.slice(1).map(a => a.getAttribute("href"))).toEqual(["/nearby?openNow=1", "/help", "/lost-found"]);
+    expect(routes[1].textContent).toContain("Знайти поруч");
+    expect(links.some(a => a.getAttribute("href") === "/lost-found")).toBe(true);
     // The city is changed on the map further down the page; before the choice is read, the pilot city is shown.
     expect(links.filter(a => a.hash === "#city").length).toBeGreaterThanOrEqual(1);
     expect(section.textContent).toContain("Ваше місто: Київ");
+  });
+
+  it("keeps the cover optional and links it to city selection before hydration", () => {
+    const section = cover();
+    const book = section.querySelector('a[aria-haspopup="dialog"]');
+    expect(book?.getAttribute("href")).toBe("#city");
+    expect(book?.getAttribute("aria-label")).toContain("районів Києва");
+    expect(section.querySelector("dialog")).toBeNull();
+    expect(section.querySelector(`a[href="${URGENT_RESULTS_HREF}"]`)).toBeTruthy();
   });
 
   it("shows the named search at once, on the normal GET path, with nothing folded away (1.62)", () => {
@@ -42,10 +50,10 @@ describe("Atlas home entrances", () => {
     expect(section.querySelector(`label[for="${input.id}"]`)?.textContent).toContain("Пошук закладу");
   });
 
-  it("opens on the heading itself, read as one sentence however its lines break", () => {
+  it("opens on the heading itself, and its dash never starts a line", () => {
     const section = cover();
     const heading = section.querySelector("h1")!;
     expect(heading.previousElementSibling).toBeNull();
-    expect(heading.textContent).toBe("Допомога для тварини. Поруч.");
+    expect(heading.textContent).toContain("тварини\u00a0—");
   });
 });

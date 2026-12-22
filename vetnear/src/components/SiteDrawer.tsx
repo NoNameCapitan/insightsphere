@@ -32,7 +32,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: "Коли біда",
     items: [
-      { href: "/help", label: "Підбір допомоги", note: "кілька питань, і зрозуміло, куди" },
+      { href: "/help", label: "Підбір допомоги", note: "кілька питань — і зрозуміло, куди" },
       { href: "/offline", label: "Телефони без мережі" },
       { href: "/lost-found", label: "Загублені й знайдені" },
       { href: "/kyiv-updates", label: "Актуальне в Києві" },
@@ -182,13 +182,13 @@ export function SiteDrawer() {
           <div className={styles.scroll}>
             <Link href={URGENT_RESULTS_HREF} className={styles.urgent} transitionTypes={URGENT_TRANSITION} onClick={close}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 8v8M8 12h8" /></svg>
-              <span><strong>Терміново</strong><small>Телефони ветклінік</small></span>
+              <span><strong>Терміново</strong><small>Ветклініки, що відповіли вночі</small></span>
             </Link>
 
             <div className={styles.primary}>
               <Link href="/map" className={styles.primaryLink} aria-current={isCurrent("/map") ? "page" : undefined} onClick={close}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5Z" /><path d="M9 4v13.5M15 6.5V20" /></svg>
-                <span><strong>Мапа закладів</strong><small>Клініки, аптеки й грумінг на мапі міста</small></span>
+                <span><strong>Мапа закладів</strong><small>3D-мапа: місто, клініки, аптеки, грумінг</small></span>
               </Link>
               <Link href="/nearby" className={styles.primaryLink} aria-current={isCurrent("/nearby") ? "page" : undefined} onClick={close}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.4 6.5 11 6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></svg>
@@ -227,7 +227,7 @@ export function SiteDrawer() {
             ))}
           </div>
 
-          <p className={styles.bottom}>Перевірені заклади позначено. В усі інші телефонуйте перед виїздом.</p>
+          <p className={styles.bottom}>Поруч — довідник ветеринарної допомоги. Перевірені заклади позначено; решту телефонуйте перед виїздом.</p>
         </div>
       </dialog>
     </>

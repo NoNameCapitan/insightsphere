@@ -4,8 +4,6 @@ import { isValidUaPhone } from "@/lib/data/quality";
 import { recordEvidence } from "@/lib/data/recordEvidence";
 import { districtLabel } from "@/lib/labels";
 import type { Place } from "@/lib/types";
-import { CallTicket } from "./CallTicket";
-import styles from "./UrgentGuest.module.css";
 
 export type NearbyQuery = Record<string, string | string[] | undefined>;
 
@@ -31,22 +29,23 @@ export function guestContacts(query: NearbyQuery, places: Place[] = PLACES, now 
 }
 
 /** Actual server HTML, not a noscript tag: also works during a partial JS download. */
-export function UrgentGuestContacts({ query, title = "Термінова допомога" }: { query: NearbyQuery; title?: string }) {
+export function UrgentGuestContacts({ query, heading = "h1" }: { query: NearbyQuery; heading?: "h1" | "h2" }) {
   const now = new Date(), contacts = guestContacts(query, PLACES, now);
-  return <section className={styles.guest} aria-labelledby="urgent-guest">
-    <h1 id="urgent-guest">{title}</h1>
-    <p className={styles.lead}>Перед виїздом зателефонуйте. Це номери клінік, а не підтвердження прийому зараз.</p>
-    {contacts.length > 0 ? <ul className={styles.list}>{contacts.map(p => {
+  const Heading = heading;
+  return <section className="container-px mx-auto max-w-2xl py-4" aria-labelledby="urgent-guest">
+    <Heading id="urgent-guest" className="font-display text-2xl font-semibold">{heading === "h1" ? "Термінова допомога" : "Подзвонити зараз"}</Heading>
+    <p className="mt-2 text-sm">Перед виїздом зателефонуйте. Це номери клінік, а не підтвердження прийому зараз.</p>
+    {contacts.length > 0 ? <ul className="mt-3 divide-y divide-brand-100">{contacts.map(p => {
       const proof = recordEvidence(p, now);
-      return <li key={p.id}>
-        <CallTicket place={{ id: p.id, name: p.name, phone: p.phone! }} />
-        <p className={styles.where}>{[p.address, districtLabel(p.district)].filter(Boolean).join(", ")}</p>
-        <p className={styles.proof}>Прийом не підтверджено. {proof.label} {proof.checked}.</p>
+      return <li key={p.id} className="py-2">
+        <a className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" href={`tel:${p.phone}`} data-call-place={p.id} data-call-name={p.name}>{p.name} · {p.phone}</a>
+        <p className="text-sm text-ink/75">{[districtLabel(p.district), p.address].filter(Boolean).join(" · ")}</p>
+        <p className="text-xs text-ink/70">{proof.label} · {proof.checked}</p>
       </li>;
-    })}</ul> : <p className={styles.lead}>Без інтерактивного пошуку не можемо підтвердити збіги за цими умовами.</p>}
-    <details className={styles.script}><summary>Що сказати клініці</summary>
+    })}</ul> : <p className="mt-2 text-sm">Без інтерактивного пошуку не можемо підтвердити збіги за цими умовами.</p>}
+    <details className="my-2 text-sm"><summary className="cursor-pointer py-3 font-bold">Що сказати клініці</summary>
       <p>«У мене [вид тварини]. Я помітив(-ла) [що змінилося] близько [коли]. Чи є лікар, який може прийняти нас зараз? За якою адресою?»</p>
     </details>
-    <a href="/offline" className={styles.all}>Усі телефони за районами</a>
+    <a href="/offline" className="inline-flex min-h-11 items-center font-semibold text-brand underline">Усі телефони за районами</a>
   </section>;
 }

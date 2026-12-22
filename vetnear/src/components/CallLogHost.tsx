@@ -7,7 +7,7 @@ import styles from "./CallLog.module.css";
 /** Ask only about a call made in the last half hour. */
 const ASK_WITHIN_MS = 30 * 60 * 1000;
 /** Where no dialer took over the screen (desktop), ask after a moment. */
-const ASK_AFTER_MS = 7000;
+const ASK_AFTER_MS = 1100;
 
 const CHOICES: { outcome: CallOutcome; label: string }[] = [
   { outcome: "accepted", label: "Кажуть, приймуть" },
@@ -41,6 +41,7 @@ export function CallLogHost() {
     window.clearTimeout(timer.current);
     if (Date.now() - Date.parse(entry.at) > ASK_WITHIN_MS) return;
     setAnswered(null);
+    window.dispatchEvent(new Event("poruch:call-prompt"));
     setAsking(entry);
   }, []);
 
@@ -53,6 +54,8 @@ export function CallLogHost() {
         name: link.dataset.callName ?? "",
         phone: link.getAttribute("href")!.slice(4),
       });
+      setAnswered(null);
+      setAsking(null);
       writeLog(log);
       pending.current = entry;
       window.clearTimeout(timer.current);
@@ -73,6 +76,20 @@ export function CallLogHost() {
   const choose = (outcome: CallOutcome) => {
     if (!asking) return;
     writeLog(setOutcome(readLog(), asking.id, outcome));
+    if ((outcome === "no_answer" || outcome === "declined") && document.getElementById("urgent-chain")) {
+      setAsking(null);
+      requestAnimationFrame(() => {
+        const target = document.getElementById("next-urgent-call");
+        if (target) {
+          target.focus({preventScroll:true});
+          target.scrollIntoView({block:"start", behavior:"instant"});
+        } else {
+          setAnswered({ entry: asking, outcome });
+          window.setTimeout(() => setAnswered(v => v?.entry.id === asking.id ? null : v), 5500);
+        }
+      });
+      return;
+    }
     setAnswered({ entry: asking, outcome });
     setAsking(null);
     window.setTimeout(() => setAnswered((current) => (current?.entry.id === asking.id ? null : current)), 6500);
@@ -82,7 +99,7 @@ export function CallLogHost() {
   return (
     <div className={styles.host}>
       {asking ? (
-        <section className={styles.ask} role="dialog" aria-labelledby="call-ask-title" aria-describedby="call-ask-note">
+        <section tabIndex={-1} ref={el=>{ if(el && !el.contains(document.activeElement)) el.focus({preventScroll:true}); }} onKeyDown={e=>{if(e.key==="Escape") setAsking(null);}} className={styles.ask} role="dialog" aria-labelledby="call-ask-title" aria-describedby="call-ask-note">
           <p id="call-ask-title" className={styles.askTitle}>Як пройшов дзвінок у «{asking.name || "клініку"}»?</p>
           <div className={styles.choices}>
             {CHOICES.map(({ outcome, label }) => (

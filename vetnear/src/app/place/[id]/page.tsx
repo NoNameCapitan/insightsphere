@@ -19,7 +19,6 @@ import { cache } from "react";
 import { getPublicPlaces } from "@/lib/server/placesFeed";
 import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { CATEGORY_LABELS, ANIMAL_LABELS, ALL_DISTRICTS, districtLabel, normalizeDistrict } from "@/lib/labels";
-import { localPhone } from "@/lib/phone";
 import { placeJsonLd, SITE } from "@/lib/seo";
 import type { PlaceWithDistance } from "@/lib/types";
 import { RecentPlaceRecorder } from "@/components/RecentPlaces";
@@ -94,7 +93,10 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
 
       <header className={styles.profileHeader}>
         <div className={styles.profileTitleBlock}>
-          <p className={styles.profileCategory}>{CATEGORY_LABELS[place.category]}{district && `, ${districtLabel(district)}`}</p>
+          <p className={styles.profileCategory}>
+            {CATEGORY_LABELS[place.category]}
+            {district && <span className={styles.profileDistrict}> · {districtLabel(district)}</span>}
+          </p>
           <h1 className={styles.profileTitle}>{place.name}</h1>
           {place.address && <p className={styles.profileStreet}>{place.address}</p>}
           <RecordEvidenceLine place={place} />
@@ -117,9 +119,9 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
         ) : <div className={styles.profileArt}><ServiceEngraving category={place.category} /></div>}
       </header>
 
-      <DataWarningNote place={place} className="mt-4" />
+      <DataWarningNote place={place} className={styles.profileWarning} />
       {isEmergency && (
-        <div className="mt-3 rounded border-2 border-emergency px-4 py-3 font-semibold text-emergency-700">
+        <div className="mt-3 rounded-2xl border border-emergency/30 bg-emergency-50 px-4 py-3 text-sm text-emergency-700">
           Заклад підтвердив невідкладний прийом телефоном. Перед виїздом зателефонуйте, щоб уточнити, чи приймуть саме зараз.
         </div>
       )}
@@ -142,7 +144,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
               <h2>Послуги</h2>
               <div className={styles.inlineList}>
                 {place.services.map((s) => (
-                  <span key={s}>{s}</span>
+                  <span key={s} className="rounded-full bg-ink/5 px-3 py-1 text-sm text-ink/70">{s}</span>
                 ))}
               </div>
             </section>
@@ -152,7 +154,9 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
             <h2>Які тварини</h2>
             <div className={styles.inlineList}>
               {place.animalTypes.map((a) => (
-                <span key={a}>{ANIMAL_LABELS[a]}</span>
+                <span key={a} className="rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700">
+                  {ANIMAL_LABELS[a]}
+                </span>
               ))}
             </div>
           </section>}
@@ -160,7 +164,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
           <section>
             <h2>Контакти</h2>
             <div className="space-y-1 text-sm text-ink/80">
-              <p><span className="font-semibold">Телефон: </span>{place.phone ? localPhone(place.phone) : "Немає підтвердженого номера"}</p>
+              <p><span className="font-semibold">Телефон: </span>{place.phone || "Немає підтвердженого номера"}</p>
               {place.email && <p><span className="font-semibold">Email: </span>{place.email}</p>}
               {place.website && <p className="truncate"><span className="font-semibold">Сайт: </span>{place.website}</p>}
             </div>
@@ -178,10 +182,8 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
         </div>
       </div>
       <div className="mt-6">
-        <div className={styles.profileNotes}>
-          <ReportIncorrectButton placeId={place.id} placeName={place.name} />
-          {!isDemoPlace(place) && <Link href={`/add-place?branch=${encodeURIComponent(place.id)}`}>Представляєте цей заклад?</Link>}
-        </div>
+        <ReportIncorrectButton placeId={place.id} placeName={place.name} />
+        {!isDemoPlace(place) && <Link href={`/add-place?branch=${encodeURIComponent(place.id)}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">Представляєте цей заклад?</Link>}
         <Disclaimer text="«Поруч» — інформаційний сервіс. Ми не ставимо діагнози та не призначаємо лікування. У невідкладних випадках звертайтесь до ветеринара." />
       </div>
     </article>

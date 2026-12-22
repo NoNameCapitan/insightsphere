@@ -4,7 +4,7 @@ import type { Place } from "@/lib/types";
 export type Branch = Pick<Place, "id" | "name" | "address" | "district">;
 export const CONSULT_PLANS = ["free", "verified", "promoted", "network"] as const;
 export type ConsultPlan = (typeof CONSULT_PLANS)[number];
-export const PLAN_NAMES: Record<ConsultPlan, string> = { free: "Безкоштовний профіль", verified: "Verified", promoted: "Promoted", network: "Для мережі" };
+export const PLAN_NAMES: Record<ConsultPlan, string> = { free: "Безкоштовний профіль", verified: "Розширений · Verified", promoted: "Просування · Promoted", network: "Для мережі" };
 export function isConsultPlan(value: unknown): value is ConsultPlan {
   return CONSULT_PLANS.includes(value as ConsultPlan);
 }

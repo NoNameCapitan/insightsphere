@@ -18,7 +18,7 @@ const order: IssueCode[] = (Object.keys(ISSUE_META) as IssueCode[]).filter((code
 
 console.log(`Poruch data audit · ${day}`);
 console.log(`Записів: ${audit.total}, публічних: ${audit.publicCount}`);
-console.log(`Критичні: ${audit.counts.critical} · Попередження: ${audit.counts.warning} · Черга: ${audit.counts.notice}`);
+console.log(`Критичні: ${audit.counts.critical} · Попередження: ${audit.counts.warning} · Нотатки: ${audit.counts.notice} · У черзі: ${audit.queue.length}`);
 console.log(`Свіжість публічних: ${Object.entries(audit.freshness).map(([k, v]) => `${FRESH[k as keyof typeof FRESH]} ${v}`).join(" · ")}`);
 console.log(`Без дати — усі категорії: ${audit.freshness.unknown}; із них клініки: ${undatedClinics}.`);
 for (const code of order) console.log(`  [${ISSUE_META[code].severity}] ${ISSUE_META[code].label}: ${audit.byCode[code]}`);
@@ -40,7 +40,7 @@ if (args.has("--write")) {
     `Повторна перевірка: ветклініки й аптеки щонайменше кожні ${REVERIFY_DAYS_STANDARD} днів, записи з 24/7 чи невідкладною допомогою — кожні ${REVERIFY_DAYS_URGENT} днів. Після ${OUTDATED_DAYS} днів інтерфейс показує, що дані можуть бути застарілі.`,
     "",
     `- Записів: **${audit.total}**, публічних: **${audit.publicCount}**`,
-    `- Критичні: **${audit.counts.critical}** · Попередження: **${audit.counts.warning}** · Черга повторної перевірки: **${audit.counts.notice}**`,
+    `- Критичні: **${audit.counts.critical}** · Попередження: **${audit.counts.warning}** · Нотатки: **${audit.counts.notice}** · У черзі: **${audit.queue.length}**`,
     `- Свіжість публічних записів: ${Object.entries(audit.freshness).map(([k, v]) => `${FRESH[k as keyof typeof FRESH]} — ${v}`).join("; ")}`,
     "",
     ...table("Критичні — блокують реліз", "critical"),

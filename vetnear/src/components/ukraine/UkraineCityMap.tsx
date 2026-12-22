@@ -1,5 +1,6 @@
 "use client";
 
+import { preferLightAtlas } from "@/components/atlasDevice";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
@@ -10,8 +11,10 @@ import { CityPinLayout, overlayBoxes } from "./cityPins";
 import { groundAt, readPalette, screenOf, uaWorld, UkraineScene, UA_DEPTH, type UaView } from "./ukraineScene";
 import styles from "./UkraineCityMap.module.css";
 
-const REST_PITCH = 1.1;
-const FLAT_PITCH = 1.5;
+import { pitchAt } from "./atlasCamera";
+
+const REST_PITCH = pitchAt(35);
+const FLAT_PITCH = pitchAt(0);
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 9;
 /** From this zoom on, the city nearest the middle of the view is offered for choosing. */
@@ -53,6 +56,7 @@ const RIVER_PATHS = UA_RIVERS.map((r) => ({
 export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: string; compact?: boolean }) {
   const router = useRouter();
   const [stored] = useSelectedCity();
+  const sheetRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pinRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
@@ -72,7 +76,21 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
   const focusRef = useRef<string | null>(null);
   const [geo, setGeo] = useState<{ state: "idle" | "asking" | "done" | "error"; message?: string }>({ state: "idle" });
   const [zoomed, setZoomed] = useState(false);
-  const relief = useMemo(() => (typeof window === "undefined" ? null : buildUkraineRelief(compact ? 84 : 104)), [compact]);
+  const [near, setNear] = useState(false);
+  const [flat, setFlat] = useState(false);
+  const flatRef = useRef(false);
+  const [failed, setFailed] = useState(false);
+  // Avoid building a second terrain mesh while the user is reading the cover.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || !window.WebGL2RenderingContext || preferLightAtlas(navigator)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setNear(true); observer.disconnect(); }
+    }, { rootMargin: "260px" });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+  const relief = useMemo(() => (!near || failed ? null : buildUkraineRelief(compact ? 84 : 104)), [near, compact, failed]);
   const cityUv = useMemo(() => new Map(CITIES.map((c) => [c.id, uvOf(c.center.latitude, c.center.longitude)])), []);
 
   const choose = useCallback((city: City) => {
@@ -154,11 +172,22 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
   useEffect(() => {
     const canvas = canvasRef.current, stage = stageRef.current;
     if (!canvas || !stage || !relief) return;
-    reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motionChange = () => { reducedRef.current = motion.matches; };
+    motionChange();
     let scene: UkraineScene;
     // No WebGL2 (old phone, blocked GPU): the printed map and the city list keep working.
     try { scene = new UkraineScene(canvas, relief); } catch { return; }
     sceneRef.current = scene;
+    const loss = () => {
+      setMode("print"); setFailed(true);
+      for (const pin of Object.values(pinRefs.current)) {
+        if (!pin) continue;
+        for (const name of ["hidden", "label", "tiny", "side"]) pin.removeAttribute("data-" + name);
+      }
+    };
+    canvas.addEventListener("webglcontextlost", loss);
+    motion.addEventListener("change", motionChange);
     const pilot = { ...KYIV.center, radiusKm: PILOT_RADIUS_KM };
     scene.paint(readPalette(), pilot);
     const view = viewRef.current;
@@ -172,7 +201,11 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
     const started = performance.now();
     let last = started;
     let running = false;
-    let shown = false;
+    let shown = false, lastDraw = 0, lastStatic = "";
+    let layer = 0;
+    const invalidate = () => { lastStatic = ""; };
+    const refresh = new MutationObserver(invalidate);
+    refresh.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const layout = new CityPinLayout(pinRefs.current, cityUv);
     layout.measure();
     document.fonts?.ready.then(() => layout.measure(), () => {});
@@ -193,21 +226,27 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
       const dt = Math.min((now - last) / 1000, 0.25);
       last = now;
       const t = targetRef.current;
-      if (reducedRef.current) {
-        // Reduced motion: the plate is simply there, the camera jumps, the water and clouds stand still.
-        view.lift = 1; view.pitch = REST_PITCH; view.yaw = 0;
-        Object.assign(view, t);
-      } else {
-        const intro = ease(Math.min((now - started) / 1500, 1));
-        view.lift = intro;
-        view.pitch = FLAT_PITCH + (REST_PITCH + 0.04 * Math.log(view.zoom) - FLAT_PITCH) * intro;
-        view.fx = approach(view.fx, t.fx, dt, 0.28);
-        view.fz = approach(view.fz, t.fz, dt, 0.28);
-        view.zoom = approach(view.zoom, t.zoom, dt, 0.3);
-        view.yaw = Math.sin(now / 9000) * 0.035 * (1 - Math.min(1, (view.zoom - 1) / 2));
+      const reduced = reducedRef.current;
+      const targetLift = flatRef.current ? 0 : 1;
+      layer = reduced ? targetLift : approach(layer, targetLift, dt, .13);
+      if (Math.abs(layer - targetLift) < .001) layer = targetLift;
+      const intro = reduced ? 1 : ease(Math.min((now - started) / 740, 1));
+      view.lift = layer * intro;
+      view.pitch = FLAT_PITCH + (REST_PITCH + 0.04 * Math.log(view.zoom) - FLAT_PITCH) * view.lift;
+      view.yaw = 0;
+      if (reduced) Object.assign(view, t);
+      else {
+        view.fx = approach(view.fx, t.fx, dt, .21);
+        view.fz = approach(view.fz, t.fz, dt, .21);
+        view.zoom = approach(view.zoom, t.zoom, dt, .23);
       }
-      const mvp = scene.render(view, reducedRef.current ? 0 : now / 1000);
-      placePins(mvp);
+      const key = [view.fx, view.fz, view.zoom, view.lift, view.width, view.height, focusRef.current, youPointRef.current?.u].join("|");
+      const idle = Math.abs(view.zoom - t.zoom) < .001 && Math.abs(view.fx - t.fx) + Math.abs(view.fz - t.fz) < .0001 && layer === targetLift;
+      if (!shown || (!reduced && (!idle || now - lastDraw > 85)) || (reduced && key !== lastStatic)) {
+        lastDraw = now; lastStatic = key;
+        const mvp = scene.render(view, reduced ? 0 : now / 1000);
+        placePins(mvp);
+      }
       if (!shown) { shown = true; setMode("relief"); }
       if (visibleRef.current && !document.hidden) frameRef.current = requestAnimationFrame(frame);
       else running = false;
@@ -223,7 +262,9 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
     start();
     return () => {
       cancelAnimationFrame(frameRef.current);
-      ro.disconnect(); io.disconnect(); themeObserver.disconnect();
+      ro.disconnect(); io.disconnect(); themeObserver.disconnect(); refresh.disconnect();
+      motion.removeEventListener("change", motionChange);
+      canvas.removeEventListener("webglcontextlost", loss);
       document.removeEventListener("visibilitychange", onVisibility);
       scene.dispose();
       sceneRef.current = null;
@@ -270,7 +311,7 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
     const wasTap = g && !g.moved && pointers.current.size === 1;
     pointers.current.delete(e.pointerId);
     if (pointers.current.size === 0) gesture.current = null;
-    if (wasTap && mode === "relief") {
+    if (wasTap && mode === "relief" && e.type !== "pointercancel") {
       // A tap on the land picks the nearest city around that point.
       const p = point(e);
       const ground = groundAt({ ...viewRef.current, ...targetRef.current }, p.x, p.y);
@@ -303,6 +344,11 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
     return () => stage.removeEventListener("wheel", onWheel);
   }, [mode, zoomAt, compact]);
 
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet || mode === "relief") return;
+    return new CityPinLayout(pinRefs.current, cityUv).watchPrint(sheet, focused?.id ?? null);
+  }, [mode, cityUv, focused?.id]);
   useEffect(() => { focusRef.current = focused?.id ?? null; }, [focused]);
 
   const groups = citiesByStage();
@@ -317,7 +363,7 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
           <p className={styles.stageLine}>
             Київ — перевірені заклади. Київщина — обдзвонюємо. Ще {citiesCount(groups.find((g) => g.stage === "next")?.cities.length ?? 0)} — відкриті дані.
           </p>
-          {compact && <Link href="/map" className={styles.mapLink}>Усі заклади на мапі</Link>}
+          {compact && <Link href="/map" className={styles.mapLink}>Усі заклади на мапі <span aria-hidden="true">→</span></Link>}
         </div>
         <button type="button" className={styles.locate} onClick={locate} disabled={geo.state === "asking"}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" /></svg>
@@ -340,7 +386,7 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
         >
           <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
           {/* The sheet: in print it keeps the map's proportions (pins sit on the drawing); in relief it fills the stage. */}
-          <div className={styles.sheet} style={{ aspectRatio: mode === "print" ? `${UA_ASPECT}` : undefined }}>
+          <div ref={sheetRef} className={styles.sheet} style={{ aspectRatio: mode === "print" ? `${UA_ASPECT}` : undefined }}>
             <svg className={styles.print} viewBox={`0 0 ${SVG_W} ${SVG_H}`} aria-hidden="true" focusable="false">
               <rect x="6" y="6" width={SVG_W - 12} height={SVG_H - 12} className={styles.frame} />
               <path d={RING_PATH} className={styles.land} />
@@ -375,11 +421,13 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
             <div className={styles.controls} data-map-overlay>
               <button type="button" aria-label="Наблизити" onClick={() => zoomAt(1.7)}>+</button>
               <button type="button" aria-label="Віддалити" onClick={() => zoomAt(1 / 1.7)}>−</button>
+              <button type="button" className={styles.reliefToggle} aria-label={flat ? "Показати рельєф у 3D" : "Показати мапу у 2D"}
+                onClick={() => { flatRef.current = !flat; setFlat(!flat); }}>{flat ? "3D" : "2D"}</button>
               {zoomed && <button type="button" aria-label="Уся Україна" onClick={reset}>⤢</button>}
             </div>
           )}
           {mode === "relief" && !current && <p className={styles.hint} aria-hidden="true" data-map-overlay>Наблизьте мапу або торкніться міста</p>}
-          <p className={styles.legend} data-map-overlay>Схема рельєфу, межа © OpenStreetMap</p>
+          <p className={styles.legend} data-map-overlay>Схема рельєфу · межа © OpenStreetMap</p>
         </div>
 
         <div className={styles.choice} aria-live="polite" data-float={current || stored ? "" : undefined} data-map-overlay>

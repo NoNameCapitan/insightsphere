@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Disclaimer } from "@/components/JsonLd";
+import { PawIcon } from "@/components/icons/ServiceIcons";
 import { track } from "@/lib/analytics";
 import { guidedAnswer, type GuidedAction, type GuidedReply } from "@/lib/assistant";
 import { getActivePet } from "@/lib/pets/store";
@@ -66,11 +67,24 @@ export default function AssistantPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[72rem] px-[clamp(1rem,3.5vw,2.5rem)] py-6 [&>*]:max-w-2xl">
-      <h1 className="text-[clamp(2.3rem,6vw,3.6rem)] font-extrabold leading-none text-ink">Помічник</h1>
-      <p className="mt-3 leading-7 text-ink/85">
+    <div className="container-px mx-auto max-w-2xl py-6">
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-brand-100 bg-brand-50"
+        >
+          <PawIcon className="h-8 w-8" />
+        </span>
+        <div>
+          <h1 className="font-display text-2xl font-extrabold text-ink">Помічник</h1>
+          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
+            Підказки за правилами, без ШІ
+          </span>
+        </div>
+      </div>
+      <p className="mt-2 text-ink/60">
         Підказує, куди звернутися, і показує заклади поруч, але не ставить діагнозів.
-        Відповіді складаються за правилами у вашому браузері, без ШІ: запити нікуди не надсилаються.
+        Відповіді складаються за правилами у вашому браузері: запити нікуди не надсилаються.
       </p>
 
       <div className="mt-4">
@@ -82,12 +96,13 @@ export default function AssistantPage() {
         className="mt-3 flex items-center justify-between rounded-2xl border border-brand-100 bg-brand-50/50 px-4 py-3 text-sm text-ink hover:border-brand"
       >
         <span><b>Тварині нездужається?</b> Пройдіть оцінку терміновості</span>
+        <span aria-hidden className="text-brand">→</span>
       </Link>
 
       {pet ? (
         <p className="mt-3 text-sm text-brand">Активний улюбленець: {pet.name}</p>
       ) : (
-        <p className="mt-3 text-sm text-ink/75">
+        <p className="mt-3 text-sm text-ink/60">
           <Link href="/my-pets/new" className="text-brand hover:underline">Додайте улюбленця</Link>{" "}
           для точніших підказок.
         </p>
@@ -97,8 +112,8 @@ export default function AssistantPage() {
         {/* Greeting — always the first assistant bubble. */}
         <div className="w-fit max-w-[90%] rounded-2xl border border-brand-100 bg-surface px-4 py-3 text-sm text-ink/80">
           <p>
-            Вітаю! Я помічник «Поруч». Підкажу, куди звернутися: ветклініка,
-            ветаптека, зоомагазин, грумінг чи перетримка, і покажу заклади поруч.
+            Вітаю! Я помічник «Поруч» 🐾 Підкажу, куди звернутися: ветклініка,
+            ветаптека, зоомагазин, грумінг чи перетримка — і покажу заклади поруч.
             Опишіть, що потрібно, або оберіть підказку нижче.
           </p>
         </div>
@@ -133,13 +148,13 @@ export default function AssistantPage() {
                       href={a.href}
                       className={`inline-block rounded-full px-3.5 py-2 text-xs font-semibold transition ${ACTION_TONE[a.tone]}`}
                     >
-                      {a.label}
+                      {a.label} →
                     </Link>
                   ))}
                 </div>
               )}
               {t.reply.note && (
-                <p className={`mt-2 text-[11px] ${t.reply.urgent ? "text-emergency-700/80" : "text-ink/75"}`}>
+                <p className={`mt-2 text-[11px] ${t.reply.urgent ? "text-emergency-700/80" : "text-ink/45"}`}>
                   {t.reply.note}
                 </p>
               )}
@@ -148,7 +163,7 @@ export default function AssistantPage() {
         ))}
 
         {typing && (
-          <div className="w-fit rounded-2xl border border-brand-100 bg-surface px-4 py-3 text-sm text-ink/75">
+          <div className="w-fit rounded-2xl border border-brand-100 bg-surface px-4 py-3 text-sm text-ink/50">
             Асистент друкує…
           </div>
         )}

@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import "@fontsource-variable/manrope";
-import "@fontsource-variable/alegreya/wght.css";
+import "@fontsource-variable/source-serif-4/standard.css";
+import "@fontsource-variable/source-serif-4/standard-italic.css";
 import "./globals.css";
 import "./theme-dark.generated.css";
 import "./theme.css";
 import "./motion.css";
+import "./binding.css";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { THEME_BOOTSTRAP_SCRIPT, THEME_COLOR } from "@/lib/theme/theme";
 import { t } from "@/lib/i18n";
@@ -83,6 +85,7 @@ function Header() {
           <Link href="/" aria-label="Поруч — головна" className="site-header__brand" translate="no">
             <Image src="/icon-192.png" width={36} height={36} alt="" unoptimized />
             <span>Поруч</span>
+            <small aria-hidden="true">Ветеринарний<br />атлас</small>
           </Link>
         </div>
         <HeaderNav />
@@ -135,7 +138,7 @@ function Footer() {
   return (
     <footer className="site-footer mt-16">
       <div className="site-footer__inner py-8 text-sm">
-        <nav aria-label="Розділи сайту" className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
+        <nav aria-label="Розділи сайту" className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3" data-reveal-stagger>
           {FOOTER_GROUPS.map((g) => (
             <div key={g.title}>
               <p className="site-footer__heading">{g.title}</p>

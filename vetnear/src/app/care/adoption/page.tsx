@@ -16,7 +16,8 @@ export default function AdoptionPage() {
     <div className={styles.wrap}>
       <Link href="/care" className={styles.back}>← Догляд і вибір</Link>
       <header className={styles.intro}>
-        <h1>Взяти тварину з притулку</h1>
+        <p className={styles.kicker}>Довідка атласу · адопція</p>
+        <h1>Взяти тварину <em>з притулку</em></h1>
         <p className={styles.lead}>Адопція — це не порятунок за один день, а нова сімʼя на роки. Ось як підготуватися, де шукати в Києві й що робити, коли тварина вже вдома.</p>
       </header>
 

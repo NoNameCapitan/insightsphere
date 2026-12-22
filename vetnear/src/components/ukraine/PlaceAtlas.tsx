@@ -10,7 +10,9 @@
 // Wheel, pinch or the buttons zoom; a drag moves the plate; shift-drag, the
 // right button or a two-finger twist turns and tilts it. The keyboard works on
 // the focused map (arrows, + and −), and every marker is a button.
+import { preferLightAtlas } from "@/components/atlasDevice";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { PlaceCard } from "@/components/PlaceCard";
 import { CITIES, cityById, cityIdOf, citiesByStage, KYIV, KYIV_ID, nearestCity, STAGE_LABELS, STAGE_NOTES, type City } from "@/lib/cities";
@@ -27,8 +29,11 @@ import { groundAt, readPalette, screenOf, uaWorld, UkraineScene, UA_DEPTH, world
 import pin from "./UkraineCityMap.module.css";
 import styles from "./PlaceAtlas.module.css";
 
-const REST_PITCH = 1.1;
-const FLAT_PITCH = 1.5;
+import { CameraControls } from "./CameraControls";
+import { DistrictSpread } from "../DistrictSpread";
+import { DEFAULT_TILT, DEGREE, MAX_TILT, bearingOf, nearestNorth, pitchAt, reliefAt } from "./atlasCamera";
+
+const FLAT_PITCH = pitchAt(0);
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 1400;
 /** From here the records of the cities in view are on the map, and the city pins step aside. */
@@ -36,8 +41,7 @@ const PLACES_ZOOM = 14;
 /** Street tiles fade in over this range; the relief flattens a little earlier, so markers sit on the streets. */
 const TILES_FROM = 9;
 const TILES_FULL = 15;
-const FLAT_FROM = 5;
-const FLAT_FULL = 13;
+
 /** Markers closer than this on screen gather into one (at the start of a zoom step; up to twice as far by its end). */
 const CLUSTER_PX = 52;
 /** Close to the street, only records a few metres apart still gather: those at one address. */
@@ -67,7 +71,7 @@ const KYIV_CHECKED_COUNT = KYIV_CHECKED.filter(isCheckedRecord).length;
 /** What a city row in the list can honestly say about its records. */
 function cityRowNote(city: City): string {
   if (city.stage === "pilot") return `${KYIV_CHECKED_COUNT} перевірених`;
-  return city.stage === "pilot_region" ? "відкриті дані, обдзвонюємо" : "відкриті дані";
+  return city.stage === "pilot_region" ? "відкриті дані · обдзвонюємо" : "відкриті дані";
 }
 const SHORT = new Map(MAP_CATEGORIES.map((c) => [c.id, c.short]));
 const shortOf = (c: PlaceCategory) => SHORT.get(chipOf(c)) ?? "Заклад";
@@ -118,8 +122,10 @@ function Glyph({ category }: { category: PlaceCategory }) {
 }
 
 export function PlaceAtlas() {
+  const router = useRouter();
   const [stored] = useSelectedCity();
   const atlasRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pinRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
@@ -128,7 +134,13 @@ export function PlaceAtlas() {
   const sceneRef = useRef<UkraineScene | null>(null);
   const viewRef = useRef<UaView>({ pitch: FLAT_PITCH, yaw: 0, fx: 0, fz: 0, zoom: 1, lift: 0, width: 1, height: 1 });
   const targetRef = useRef<Target>({ fx: 0, fz: 0, zoom: 1, yaw: 0 });
-  const tiltRef = useRef(0);
+  const tiltRef = useRef(DEFAULT_TILT);
+  const [tilt, setTilt] = useState(DEFAULT_TILT);
+  const [districts, setDistricts] = useState(false);
+  const dial = useRef<HTMLButtonElement>(null);
+  const [noStreets, setNoStreets] = useState(false);
+  const [lost, setLost] = useState(false);
+  const [linkedCity, setLinkedCity] = useState<City | null>(null);
   const flightRef = useRef<Target | null>(null);
   const reducedRef = useRef(false);
   const dirtyRef = useRef(true);
@@ -143,7 +155,6 @@ export function PlaceAtlas() {
   const pendingCity = useRef<City | null>(null);
   const pendingPlace = useRef<string | null>(null);
   const cityUv = useMemo(() => new Map(CITIES.map((c) => [c.id, uvOf(c.center.latitude, c.center.longitude)])), []);
-  const relief = useMemo(() => (typeof window === "undefined" ? null : buildUkraineRelief(104)), []);
 
   const [mode, setMode] = useState<"print" | "relief" | "flat">("print");
   const [step, setStep] = useState(0);
@@ -295,15 +306,33 @@ export function PlaceAtlas() {
     scheduleSettle();
   }, [scheduleSettle]);
 
+  const changeTilt = useCallback((degrees: number) => {
+    const value = Math.round(clamp(degrees, 0, MAX_TILT));
+    tiltRef.current = value;
+    setTilt(value);
+    dirtyRef.current = true;
+  }, []);
+
+  const rotate = useCallback((degrees: number) => {
+    const t = targetRef.current;
+    t.yaw += degrees * DEGREE;
+    if (flightRef.current) flightRef.current.yaw = t.yaw;
+    if (reducedRef.current) viewRef.current.yaw = t.yaw;
+    setTurned(bearingOf(t.yaw) !== 0);
+    dirtyRef.current = true;
+  }, []);
+
   const reset = useCallback(() => {
-    tiltRef.current = 0;
+    changeTilt(DEFAULT_TILT);
     flyTo({ fx: 0, fz: 0, zoom: 1, yaw: 0 });
     setSelected(null); setGroup(null); setTurned(false);
-  }, [flyTo]);
+  }, [flyTo, changeTilt]);
 
   const north = useCallback(() => {
-    targetRef.current.yaw = 0; tiltRef.current = 0;
-    if (reducedRef.current) viewRef.current.yaw = 0;
+    const yaw = nearestNorth(targetRef.current.yaw);
+    targetRef.current.yaw = yaw;
+    if (flightRef.current) flightRef.current.yaw = yaw;
+    if (reducedRef.current) viewRef.current.yaw = yaw;
     setTurned(false); dirtyRef.current = true;
   }, []);
 
@@ -360,6 +389,7 @@ export function PlaceAtlas() {
     const params = new URLSearchParams(window.location.search);
     const fromLink = cityById(params.get("city"));
     pendingCity.current = fromLink ?? null;
+    setLinkedCity(fromLink ?? null);
     pendingPlace.current = params.get("place");
     const cat = params.get("category") as PlaceCategory | null;
     if (cat && MAP_CATEGORIES.some((c) => c.id === cat)) setCategory(cat);
@@ -377,24 +407,52 @@ export function PlaceAtlas() {
   }, [places, select]);
   // Keep the link in step with what is open, so it can be shared or reloaded.
   useEffect(() => {
-    if (!introDone.current) return;
+    if (!introDone.current || mode === "flat") return;
     const url = new URL(window.location.href);
     const set = (k: string, v: string | null | undefined) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
     set("city", here?.id);
     set("place", selected?.id);
     set("category", category === "all" ? null : category);
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [here, selected, category]);
+  }, [here, selected, category, mode]);
 
   // ── The scene ───────────────────────────────────────────────────────
   useEffect(() => {
     const canvas = canvasRef.current, stage = stageRef.current, atlas = atlasRef.current;
-    if (!canvas || !stage || !atlas || !relief) return;
-    reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!canvas || !stage || !atlas || lost) return;
+    if (preferLightAtlas(navigator) || !window.WebGL2RenderingContext) {
+      setMode("flat");
+      return;
+    }
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedRef.current = motion.matches;
     let scene: UkraineScene;
     // No WebGL2 (old phone, blocked GPU): the printed plate, the city list and search keep working.
-    try { scene = new UkraineScene(canvas, relief); } catch { setMode("flat"); return; }
+    try { scene = new UkraineScene(canvas, buildUkraineRelief(104)); } catch { setMode("flat"); return; }
     sceneRef.current = scene;
+    const onLoss = () => {
+      setMode("flat");
+      setLost(true);
+      setSelected(null); setListOpen(false); setGroup(null);
+      for (const pin of Object.values(pinRefs.current)) {
+        if (!pin) continue;
+        pin.removeAttribute("data-hidden");
+        pin.removeAttribute("data-side");
+        pin.removeAttribute("data-label");
+        pin.removeAttribute("data-tiny");
+      }
+    };
+    const updateMotion = () => {
+      reducedRef.current = motion.matches;
+      if (motion.matches && flightRef.current) {
+        targetRef.current = flightRef.current;
+        flightRef.current = null;
+        settle();
+      }
+      dirtyRef.current = true;
+    };
+    canvas.addEventListener("webglcontextlost", onLoss);
+    motion.addEventListener("change", updateMotion);
     const tiles = new TileCache(scene.context, () => { dirtyRef.current = true; });
     const pilot = { ...KYIV.center, radiusKm: PILOT_RADIUS_KM };
     scene.paint(readPalette(), pilot);
@@ -414,7 +472,7 @@ export function PlaceAtlas() {
     document.fonts?.ready.then(() => layout.measure(), () => {});
     const started = performance.now();
     let last = started, frameNo = 0, raf = 0, shownOnce = false;
-    let lastKey = "", lastBand = "", lastStep = -1;
+    let lastKey = "", lastBand = "", lastStep = -1, missing = false, lastWater = 0, lastRetry = 0;
 
     const tileDraws = (alpha: number, now: number): TileDraw[] => {
       const w = view.width, h = view.height;
@@ -430,15 +488,17 @@ export function PlaceAtlas() {
       const standIns: TileDraw[] = [], own: TileDraw[] = [];
       for (const key of keys) {
         const ready = tiles.ready(key, frameNo);
-        const fade = ready ? Math.min(1, (now - ready.readyAt) / 240) : 0;
+        const fade = ready ? (reducedRef.current ? 1 : Math.min(1, (now - ready.readyAt) / 240)) : 0;
         if (ready) own.push({ texture: ready.texture, box: tileWorldBox(key), rect: [0, 0, 1], alpha: alpha * fade });
         // While a tile loads or fades in, a coarser one already here stands in under it.
         if (fade < 1) {
           const standIn = tiles.standIn(key, frameNo);
           if (standIn) standIns.push({ texture: standIn.texture, box: tileWorldBox(key), rect: subRect(key, standIn.key), alpha });
         }
-        if (fade < 1) dirtyRef.current = true;
+        if (ready && fade < 1) dirtyRef.current = true;
       }
+      const nextMissing = keys.length > 0 && tiles.pending === 0 && own.length < keys.length;
+      if (missing !== nextMissing) { missing = nextMissing; setNoStreets(missing); }
       return [...standIns, ...own];
     };
 
@@ -463,11 +523,15 @@ export function PlaceAtlas() {
 
     const frame = (now: number) => {
       raf = 0;
+      if (atlas.querySelector("dialog[open]")) {
+        if (!document.hidden) raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = Math.min((now - last) / 1000, 0.25);
       last = now;
       frameNo++;
       const t = targetRef.current;
-      const intro = reducedRef.current ? 1 : ease(Math.min((now - started) / 1400, 1));
+      const intro = reducedRef.current ? 1 : ease(Math.min((now - started) / 740, 1));
       if (reducedRef.current) {
         Object.assign(view, { fx: t.fx, fz: t.fz, zoom: t.zoom, yaw: t.yaw });
       } else {
@@ -478,14 +542,15 @@ export function PlaceAtlas() {
         // The second leg of a long flight starts once the first has nearly arrived.
         const flight = flightRef.current;
         if (flight && Math.abs(Math.log(view.zoom / t.zoom)) < 0.12 && Math.hypot(view.fx - t.fx, view.fz - t.fz) < worldPerPixel(view) * 40) {
-          targetRef.current = flight; flightRef.current = null;
+          targetRef.current = flight; flightRef.current = null; settle();
         }
       }
-      const flat = 1 - smooth(FLAT_FROM, FLAT_FULL, view.zoom);
-      view.lift = intro * flat;
-      const pitch = clamp(REST_PITCH - 0.05 * Math.log(view.zoom), 0.8, REST_PITCH) + tiltRef.current;
-      view.pitch = FLAT_PITCH + (clamp(pitch, 0.62, 1.45) - FLAT_PITCH) * intro;
-      if (!introDone.current && now - started > (reducedRef.current ? 0 : 900)) {
+      const goal = pitchAt(tiltRef.current);
+      view.pitch = reducedRef.current ? goal : approach(view.pitch, goal, dt, .105);
+      if (Math.abs(goal - view.pitch) < .0003) view.pitch = goal;
+      const degrees = (Math.PI / 2 - view.pitch) / DEGREE;
+      view.lift = intro * reliefAt(view.zoom, degrees < .01 ? 0 : degrees);
+      if (!introDone.current && (pendingCity.current || reducedRef.current || now - started > 600)) {
         introDone.current = true;
         const city = pendingCity.current;
         pendingCity.current = null;
@@ -496,9 +561,14 @@ export function PlaceAtlas() {
       const tileAlpha = smooth(TILES_FROM, TILES_FULL, view.zoom);
       const key = [view.fx, view.fz, view.zoom, view.pitch, view.yaw, view.lift, view.width, view.height].map((n) => n.toFixed(6)).join("|");
       // Still and fully covered by tiles: nothing on screen changes, so nothing is drawn.
-      const idle = key === lastKey && !dirtyRef.current && tileAlpha >= 1 && tiles.pending === 0;
-      if (!idle) {
+      const idle = key === lastKey && !dirtyRef.current &&
+        (tileAlpha >= 1 || reducedRef.current || now - lastWater < 66);
+      const retry = missing && tileAlpha > .05 && now - lastRetry > 31000;
+      if (retry) lastRetry = now;
+      if (!idle || retry) {
         lastKey = key;
+        lastWater = now;
+        dial.current?.style.setProperty("--bearing", `${view.yaw}rad`);
         dirtyRef.current = false;
         const mvp = scene.render(view, reducedRef.current ? 0 : now / 1000);
         if (tileAlpha > 0.004) scene.renderTiles(mvp, tileDraws(tileAlpha, now));
@@ -527,11 +597,14 @@ export function PlaceAtlas() {
       cancelAnimationFrame(raf);
       ro.disconnect(); themeObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
+      canvas.removeEventListener("webglcontextlost", onLoss);
+      motion.removeEventListener("change", updateMotion);
+      window.clearTimeout(settleTimer.current);
       tiles.dispose();
       scene.dispose();
       sceneRef.current = null;
     };
-  }, [relief, cityUv, flyToCity, settle]);
+  }, [cityUv, flyToCity, settle, lost]);
 
   // ── Gestures ────────────────────────────────────────────────────────
   const point = (e: { clientX: number; clientY: number }) => {
@@ -576,7 +649,8 @@ export function PlaceAtlas() {
       if (reducedRef.current) Object.assign(v, t); else { v.fx = t.fx; v.fz = t.fz; }
     } else if (g.mode === "orbit" && pts.length === 1) {
       t.yaw += (p.x - g.last.x) * 0.006;
-      tiltRef.current = clamp(tiltRef.current + (p.y - g.last.y) * 0.004, -0.45, 0.35);
+      tiltRef.current = clamp(tiltRef.current - (p.y - g.last.y) * .24, 0, MAX_TILT);
+      setTilt(Math.round(tiltRef.current));
       if (reducedRef.current) v.yaw = t.yaw;
       setTurned(true);
     } else if (g.mode === "pinch" && pts.length === 2 && g.dist > 0) {
@@ -601,7 +675,7 @@ export function PlaceAtlas() {
     // The finger left after a pinch carries on as a drag, never as a tap.
     if (pointers.current.size === 0) gesture.current = null;
     else startGesture(false, false, true);
-    if (!wasTap || mode !== "relief") return;
+    if (!wasTap || mode !== "relief" || e.type === "pointercancel") return;
     const p = point(e);
     if (viewRef.current.zoom >= PLACES_ZOOM) { setSelected(null); setGroup(null); return; }
     // Far out, a tap on the land flies to the nearest city around that point.
@@ -638,6 +712,10 @@ export function PlaceAtlas() {
       ArrowLeft: () => panBy(-px, 0), ArrowRight: () => panBy(px, 0), ArrowUp: () => panBy(0, -px), ArrowDown: () => panBy(0, px),
       "+": () => zoomAt(2), "=": () => zoomAt(2), "-": () => zoomAt(0.5), "_": () => zoomAt(0.5),
     };
+    if (e.altKey) {
+      keys.ArrowLeft = () => rotate(-15); keys.ArrowRight = () => rotate(15);
+      keys.ArrowUp = () => changeTilt(tilt - 5); keys.ArrowDown = () => changeTilt(tilt + 5);
+    }
     const run = keys[e.key];
     if (run) { e.preventDefault(); run(); }
   };
@@ -665,11 +743,25 @@ export function PlaceAtlas() {
   const closeList = () => { refocusList.current = true; setListOpen(false); };
 
   const groups = citiesByStage();
-  const streets = band === "streets";
+  const streets = mode === "relief" && band === "streets";
   const failedHere = open.failed.length > 0;
+  const fallbackCity = here ?? linkedCity ?? stored;
+  const categoryName = MAP_CATEGORIES.find(c => c.id === category)?.label;
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet || mode === "relief") return;
+    return new CityPinLayout(pinRefs.current, cityUv).watchPrint(sheet, fallbackCity?.id ?? null);
+  }, [mode, cityUv, fallbackCity?.id]);
+  const cityListHref = (city: City) => `/nearby?city=${city.id}${category === "all" ? "" : "&category=" + category}`;
+  const changeCity = (id: string) => {
+    const city = cityById(id);
+    if (!city) { reset(); return; }
+    if (mode === "flat") { saveSelectedCity(id); router.push(cityListHref(city)); }
+    else flyToCity(city, true);
+  };
 
   return (
-    <div ref={atlasRef} className={styles.atlas} data-tiles="off" data-band={band} data-card={selected || group || listOpen ? "open" : undefined}>
+    <div ref={atlasRef} className={styles.atlas} data-tiles="off" data-band={band} data-tilt={tilt} data-card={selected || group || listOpen ? "open" : undefined}>
       <div
         ref={stageRef}
         className={`${pin.stage} ${styles.stage}`}
@@ -677,7 +769,7 @@ export function PlaceAtlas() {
         tabIndex={mode === "relief" ? 0 : -1}
         role="region"
         aria-roledescription="мапа"
-        aria-label="Мапа закладів. Стрілки рухають мапу, плюс і мінус змінюють масштаб."
+        aria-label="Мапа закладів. Стрілки рухають мапу, плюс і мінус змінюють масштаб. Alt зі стрілками змінює поворот і нахил."
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -688,6 +780,7 @@ export function PlaceAtlas() {
       >
         <canvas ref={canvasRef} className={pin.canvas} aria-hidden="true" />
         <div
+          ref={sheetRef}
           className={`${pin.sheet} ${styles.plate}`}
           // The printed plate (before WebGL starts, or without it) keeps its proportions inside the screen.
           style={mode !== "relief" ? { aspectRatio: `${UA_ASPECT}`, width: `min(100%, calc(100cqh * ${UA_ASPECT.toFixed(4)}))`, height: "auto" } : undefined}
@@ -706,7 +799,7 @@ export function PlaceAtlas() {
                 <a
                   key={c.id}
                   ref={(el) => { pinRefs.current[c.id] = el; }}
-                  href={`/nearby?city=${c.id}`}
+                  href={cityListHref(c)}
                   className={pin.pin}
                   data-stage={c.stage}
                   data-mine={stored?.id === c.id || undefined}
@@ -723,7 +816,7 @@ export function PlaceAtlas() {
                 </a>
               );
             })}
-            {clusters.map((c) => {
+            {mode === "relief" && clusters.map((c) => {
               const one = c.points.length === 1 ? c.points[0] : null;
               return (
                 <button
@@ -753,21 +846,26 @@ export function PlaceAtlas() {
 
       {/* What floats over the map. */}
       <div className={styles.top} data-map-overlay>
+        <div className={styles.placeRow}>
         <label className={styles.cityPick}>
           <span className="sr-only">Місто</span>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></svg>
-          <select
-            value={here?.id ?? ""}
-            onChange={(e) => { const c = cityById(e.target.value); if (c) flyToCity(c, true); else reset(); }}
+          <select aria-label="Місто"
+            value={mode === "flat" ? fallbackCity?.id ?? "" : here?.id ?? ""}
+            onChange={(e) => changeCity(e.target.value)}
           >
             <option value="">{streets ? "Оберіть місто" : "Уся Україна"}</option>
             {groups.map(({ stage, cities }) => (
               <optgroup key={stage} label={STAGE_LABELS[stage]}>
-                {cities.map((c) => <option key={c.id} value={c.id}>{c.name} ({cityTotal(c.id)})</option>)}
+                {cities.map((c) => <option key={c.id} value={c.id}>{c.name}{c.id !== here?.id && ` · ${cityTotal(c.id)}`}</option>)}
               </optgroup>
             ))}
           </select>
         </label>
+        {((streets && here?.id === KYIV_ID) || (mode === "flat" && fallbackCity?.id === KYIV_ID)) && (
+          <button type="button" className={styles.districts} aria-haspopup="dialog" onClick={() => setDistricts(true)}>Райони</button>
+        )}
+        </div>
         {streets && (
           <div className={styles.chips} role="group" aria-label="Що показати">
             <button type="button" aria-pressed={category === "all"} onClick={() => setCategory("all")}>Усі <small>{countAll}</small></button>
@@ -780,6 +878,10 @@ export function PlaceAtlas() {
         )}
       </div>
 
+      {districts && <DistrictSpread onDismiss={() => setDistricts(false)} category={category} categoryName={categoryName} fromMap />}
+      {mode === "relief" && (
+        <CameraControls tilt={tilt} onTilt={changeTilt} onRotate={rotate} onNorth={north} dial={dial} />
+      )}
       {mode === "relief" && (
         <div className={styles.controls} data-map-overlay>
           <button type="button" aria-label="Наблизити" onClick={() => zoomAt(2)}>+</button>
@@ -787,11 +889,6 @@ export function PlaceAtlas() {
           <button type="button" aria-label="Де я? Визначити місце" onClick={locate} disabled={geo.state === "asking"}>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /></svg>
           </button>
-          {turned && (
-            <button type="button" aria-label="Повернути північ угору" onClick={north}>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="m12 3 4 9h-8Z" fill="currentColor" /><path d="m8 12 4 9 4-9" /></svg>
-            </button>
-          )}
           {band !== "country" && (
             <button type="button" aria-label="Уся Україна" onClick={reset}>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
@@ -806,7 +903,7 @@ export function PlaceAtlas() {
       {selected ? (
         <aside className={styles.sheet} aria-label={`Заклад: ${selected.name}`} data-map-overlay>
           <div className={styles.sheetHead}>
-            <p>{shortOf(selected.category)}{cityById(cityIdOf(selected)) ? `, ${cityById(cityIdOf(selected))!.name}` : ""}</p>
+            <p>{shortOf(selected.category)}{cityById(cityIdOf(selected)) ? ` · ${cityById(cityIdOf(selected))!.name}` : ""}</p>
             <button type="button" className={styles.close} onClick={() => setSelected(null)} aria-label="Закрити картку">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
@@ -826,7 +923,7 @@ export function PlaceAtlas() {
               <li key={p.id}>
                 <button type="button" onClick={() => select(p.place)} data-checked={p.checked || undefined}>
                   <span className={styles.groupGlyph}><Glyph category={p.place.category} /></span>
-                  <span><strong>{p.place.name}</strong><small>{shortOf(p.place.category)}, {p.checked ? "перевірений" : "не перевірений"}</small></span>
+                  <span><strong>{p.place.name}</strong><small>{shortOf(p.place.category)} · {p.checked ? "перевірений" : "не перевірений"}</small></span>
                 </button>
               </li>
             ))}
@@ -864,7 +961,7 @@ export function PlaceAtlas() {
             <>
               <p className={styles.listNote} aria-live="polite">
                 {you ? "Найближчі до вас" : "Найближчі до середини мапи"}
-                {nearby.matched > nearby.items.length ? `, показано ${nearby.items.length} із ${nearby.matched}` : nearby.matched ? `, ${nearby.matched}` : ""}
+                {nearby.matched > nearby.items.length ? ` · показано ${nearby.items.length} із ${nearby.matched}` : nearby.matched ? ` · ${nearby.matched}` : ""}
               </p>
               {nearby.items.length > 0 ? (
                 <ul className={styles.groupList}>
@@ -872,7 +969,7 @@ export function PlaceAtlas() {
                     <li key={place.id}>
                       <button type="button" onClick={() => select(place)} data-checked={checked || undefined}>
                         <span className={styles.groupGlyph}><Glyph category={place.category} /></span>
-                        <span className={styles.rowText}><strong>{place.name}</strong><small>{shortOf(place.category)}, {checked ? "перевірений" : "відкриті дані"}</small></span>
+                        <span className={styles.rowText}><strong>{place.name}</strong><small>{shortOf(place.category)} · {checked ? "перевірений" : "відкриті дані"}</small></span>
                         <span className={styles.km}>{formatDistance(km)}</span>
                       </button>
                     </li>
@@ -902,7 +999,7 @@ export function PlaceAtlas() {
                     <button type="button" onClick={() => { setListOpen(false); flyToCity(city, true); }} data-mine={stored?.id === city.id || undefined}>
                       <span className={styles.rowText}>
                         <strong>{city.name}</strong>
-                        <small>{stored?.id === city.id ? "Ваше місто, " : ""}{total} {plural(total, "заклад", "заклади", "закладів")}, {cityRowNote(city)}</small>
+                        <small>{stored?.id === city.id ? "Ваше місто · " : ""}{total} {plural(total, "заклад", "заклади", "закладів")} · {cityRowNote(city)}</small>
                       </span>
                       {km !== null && <span className={styles.km}>{formatDistance(km)}</span>}
                     </button>
@@ -918,14 +1015,14 @@ export function PlaceAtlas() {
           <div className={styles.barText}>
             {here ? (
               <p>
-                <strong>{here.name}</strong>: {hereCount} {plural(hereCount, "заклад", "заклади", "закладів")}
-                {hereChecked > 0 && <>, {hereChecked} перевірених</>}
-                {open.loading && <>, завантажуємо…</>}
+                <strong>{here.name}</strong> · {hereCount} {plural(hereCount, "заклад", "заклади", "закладів")}
+                {hereChecked > 0 && <> · {hereChecked} перевірених</>}
+                {open.loading && <> · завантажуємо…</>}
               </p>
             ) : <p>{open.loading ? "Завантажуємо заклади…" : "Тут поки немає закладів із нашого списку міст."}</p>}
             {nearestToYou && (
               <button type="button" className={styles.nearest} onClick={() => select(nearestToYou.place)}>
-                <span>Найближчий до вас:</span> <b>{nearestToYou.place.name}</b>, {formatDistance(nearestToYou.km)}
+                <span>Найближчий до вас:</span> <b>{nearestToYou.place.name}</b> · {formatDistance(nearestToYou.km)}
               </button>
             )}
             {/* The "checked" key only where checked records are: elsewhere it would suggest some are. */}
@@ -933,6 +1030,7 @@ export function PlaceAtlas() {
               {hereChecked > 0 && <><span className={styles.key} data-checked="true" aria-hidden="true" /> перевірені </>}
               <span className={styles.key} aria-hidden="true" /> {hereChecked > 0 ? "" : "усі "}з відкритих даних — телефонуйте перед виїздом
             </p>
+            {noStreets && <p className={styles.legend}>Бракує даних про вулиці. Адреси є у списку.</p>}
             {failedHere && <p className={styles.legend}>Частина закладів не завантажилась. Перевірте зв’язок і посуньте мапу.</p>}
           </div>
           {here && <button ref={listButton} type="button" className={styles.list} onClick={() => setListOpen(true)}>Список</button>}
@@ -941,9 +1039,9 @@ export function PlaceAtlas() {
         <div className={styles.bar} data-map-overlay>
           <div className={styles.barText}>
             <p>{mode === "flat"
-              ? "Тривимірна мапа не працює в цьому браузері. Оберіть місто — заклади відкриються списком."
-              : here ? <><strong>{here.name}</strong>: наблизьте ще, щоб побачити заклади</>
-              : <>Оберіть місто: торкніться його на мапі або нижче. <span className={styles.forMouse}>Коліщатко наближає, перетягування рухає мапу.</span><span className={styles.forTouch}>Двома пальцями — наблизити.</span></>}</p>
+              ? fallbackCity ? `${fallbackCity.name}${categoryName ? " · " + categoryName : ""}. Відкрита спрощена мапа. Адреси є у списку.` : "Відкрита спрощена мапа. Оберіть місто, щоб переглянути заклади."
+              : here ? <><strong>{here.name}</strong> · наблизьте ще, щоб побачити заклади</>
+              : <><strong>Оберіть місто</strong> на мапі або зі списку. <span className={styles.forMouse}>Коліщатко наближає, перетягування рухає мапу.</span><span className={styles.forTouch}>Розведіть два пальці, щоб наблизити.</span></>}</p>
             {here && mode !== "flat" && <p className={styles.legend}>{STAGE_NOTES[here.stage]}</p>}
             {!here && mode !== "flat" && (
               <div className={styles.quickCities} role="group" aria-label="Швидкий вибір міста">
@@ -955,13 +1053,13 @@ export function PlaceAtlas() {
             )}
           </div>
           {mode === "flat"
-            ? <Link className={styles.list} href="/cities?next=/nearby">Обрати місто</Link>
+            ? <Link className={styles.list} href={fallbackCity ? cityListHref(fallbackCity) : "/cities?next=/nearby"}>{fallbackCity ? "Список" : "Обрати місто"}</Link>
             : here && <button type="button" className={styles.list} onClick={() => flyToCity(here, true)}>Наблизити</button>}
         </div>
       )}
 
       <p className={styles.credit} data-map-overlay>
-        <span className={styles.creditFar}>Схема рельєфу, межа © OpenStreetMap</span>
+        <span className={styles.creditFar}>Схема рельєфу · межа © OpenStreetMap</span>
         <a className={styles.creditNear} href={TILE_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
       </p>
       </div>

@@ -88,8 +88,8 @@
   min-height: 44px;
   font-family: var(--font-atlas-display, Georgia, serif);
   font-size: 1.6rem;
-  font-weight: 750;
-  letter-spacing: -.01em;
+  font-weight: 700;
+  letter-spacing: -.035em;
 }
 .close {
   display: grid;
@@ -120,35 +120,48 @@
   gap: .8rem;
   min-height: 60px;
   padding: .7rem .9rem;
-  border-radius: 4px;
+  border-radius: 14px;
   transition: transform var(--dur-press, 140ms) var(--ease-press, cubic-bezier(.3, .7, .4, 1)), background-color .16s ease;
 }
 .urgent:active, .primaryLink:active { transform: scale(.98); }
 .urgent svg, .primaryLink svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .urgent span, .primaryLink span { display: grid; gap: .1rem; line-height: 1.2; }
 .urgent strong, .primaryLink strong { font-size: 1.02rem; }
-.urgent small, .primaryLink small { font-size: .86rem; opacity: .86; }
+.urgent small, .primaryLink small { font-size: .8rem; opacity: .8; }
 .urgent { background: var(--atlas-urgent, #8f2b22); color: #fff; }
 @media (hover: hover) and (pointer: fine) { .urgent:hover { background: var(--atlas-urgent-hover, #7c271d); } }
 
 .primary { display: grid; gap: .5rem; }
-.primaryLink { box-shadow: inset 0 0 0 1.5px var(--atlas-ink); }
-@media (hover: hover) and (pointer: fine) { .primaryLink:hover { background: color-mix(in srgb, var(--atlas-ink) 7%, transparent); } }
-.primaryLink[aria-current="page"] { background: color-mix(in srgb, var(--atlas-ochre) 46%, var(--atlas-paper)); }
+.primaryLink {
+  background: color-mix(in srgb, var(--atlas-ochre) 32%, var(--atlas-paper));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--atlas-ink) 16%, transparent);
+}
+@media (hover: hover) and (pointer: fine) { .primaryLink:hover { background: color-mix(in srgb, var(--atlas-ochre) 46%, var(--atlas-paper)); } }
+.primaryLink[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--atlas-ink); }
 
 .city {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 0 .75rem;
-  min-height: 48px;
+  min-height: 56px;
+  padding: .55rem .9rem;
+  border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--atlas-ink) 40%, transparent);
 }
-.cityLabel { grid-column: 1; font-size: .86rem; font-weight: 700; opacity: .7; }
+.cityLabel { grid-column: 1; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 .cityName { grid-column: 1; font-weight: 700; }
 .cityChange { grid-column: 2; grid-row: 1 / span 2; font-size: .85rem; font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
 
 .group { display: grid; gap: .2rem; }
-.groupTitle { margin: .2rem 0 .1rem; padding-top: .9rem; border-top: 1px solid color-mix(in srgb, var(--atlas-ink) 22%, transparent); font-size: 1.3rem; font-weight: 750; line-height: 1.1; }
+.groupTitle {
+  margin: .2rem 0 .1rem;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--atlas-ink) 66%, transparent);
+}
 .group ul { display: grid; }
 .group a {
   display: grid;
@@ -156,18 +169,18 @@
   align-content: center;
   padding: .45rem .55rem;
   margin: 0 -.55rem;
-  border-radius: 4px;
+  border-radius: 10px;
   font-weight: 650;
   transition: background-color .14s ease;
 }
 @media (hover: hover) and (pointer: fine) { .group a:hover { background: color-mix(in srgb, var(--atlas-ink) 6%, transparent); } }
 .group a[aria-current="page"] { background: color-mix(in srgb, var(--atlas-ochre) 40%, transparent); }
-.group a small { font-size: .86rem; font-weight: 500; opacity: .72; }
+.group a small { font-size: .78rem; font-weight: 500; opacity: .72; }
 
 .bottom {
   padding: .8rem 1.1rem 1rem;
   border-top: 1px solid color-mix(in srgb, var(--atlas-ink) 16%, transparent);
-  font-size: .86rem;
+  font-size: .76rem;
   line-height: 1.45;
   color: color-mix(in srgb, var(--atlas-ink) 70%, transparent);
 }

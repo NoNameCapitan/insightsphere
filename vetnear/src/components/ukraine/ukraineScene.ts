@@ -71,6 +71,18 @@ float hatch(vec2 dir, float w) {
   return mix(lines(c * d0, w), lines(c * d0 * 2.0, w), smoothstep(0.15, 0.85, f));
 }
 void main() {
+  // At street scale the coarse national engraving is no longer meaningful.
+  // Unavailable raster tiles leave only the projected graticule, never fake streets.
+  if (uZoom >= 14.0) {
+    vec2 ground = (vUv - .5) * vec2(1.0, ${UA_DEPTH.toFixed(4)});
+    float octave = exp2(floor(log2(uZoom)));
+    vec2 cell = ground * octave * 12.0;
+    vec2 delta = abs(fract(cell + .5) - .5) / max(fwidth(cell), vec2(.00001));
+    float line = 1.0 - smoothstep(.0, 1.05, min(delta.x, delta.y));
+    float dotMark = 1.0 - smoothstep(.65, 2., length(delta));
+    outColor = vec4(mix(uPaper, uInk, .035 + line * .095 + dotMark * .2), 1.);
+    return;
+  }
   vec4 map = texture(uMap, vUv);
   if (vSide > 0.5) {
     float edge = lines((vUv.x + vUv.y) * 180.0, 0.16);
@@ -93,6 +105,9 @@ void main() {
   float cloud = smoothstep(0.58, 0.88, noise(vUv * vec2(3.2, 2.2) + vec2(uTime * 0.008, uTime * 0.004)) * 0.7 + noise(vUv * 7.0 - vec2(uTime * 0.012, 0.0)) * 0.3);
   ink = max(ink, hatch(vec2(0.8, 0.6 * ${UA_DEPTH.toFixed(4)}), cloud * 0.1 * uLift) * 0.35 * land);
   base *= 1.0 - cloud * 0.04 * land;
+  // Model the terrain with soft side-light under the finer engraved strokes.
+  base = mix(base, uInk, land * uLift * (shade * .135 + .03));
+  base = mix(base, uWater, (1.0 - land) * .12);
   float w = texture(uWaterMap, vUv).r * land;
   if (w > 0.01) {
     base = mix(base, uWater, w * 0.85);
@@ -431,7 +446,8 @@ export class UkraineScene {
   render(view: UaView, time: number): Mat4 {
     this.time = time;
     const { gl, canvas } = this;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const low = (navigator.hardwareConcurrency || 4) <= 4 || (navigator as Navigator & { deviceMemory?: number }).deviceMemory === 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 1.8, Math.sqrt(2100000 / Math.max(1, view.width * view.height)));
     const w = Math.round(view.width * dpr), h = Math.round(view.height * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h);

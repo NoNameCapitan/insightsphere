@@ -16,9 +16,9 @@
   color: #faf2da;
   font-family: var(--font-atlas-display);
   font-size: clamp(1.65rem, 4.4vw, 3.7rem);
-  font-weight: 750;
+  font-weight: 565;
   line-height: 1.03;
-  letter-spacing: -.015em;
+  letter-spacing: -.045em;
   max-width: 9em;
 }
 .print { position: relative; display: block; width: 37%; aspect-ratio: 770 / 305; } /* transparent engraving (care-hands-cut): no plate edge on the panel */
@@ -69,13 +69,18 @@
 .list { align-self: center; }
 .list li { border-top: 1px solid #758576; }
 .list li:last-child { border-bottom: 1px solid #758576; }
-.link { display: grid; align-content: center; min-height: 4rem; padding: .7rem 0; }
-.link strong { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
-.link small { margin-top: .15rem; color: #dbe4d9; font-size: .92rem; line-height: 1.4; }
+.link { display: flex; justify-content: space-between; align-items: center; gap: .55rem; min-height: 3.7rem; padding: .6rem .2rem; }
+.link strong { display: block; font-size: clamp(.96rem,1.3vw,1.08rem); font-weight: 670; }
+.link small { display: block; margin-top: .18rem; color: #cfdbce; font-size: .82rem; line-height: 1.45; }
+.arrow { color: #f2c973; font-size: 1.2rem; line-height: 1; }
 .link:focus-visible { outline-color: #f2c973; outline-offset: 2px; }
 @media (min-width: 780px) {
   .panel { grid-template-columns: minmax(0,.85fr) minmax(0,1fr); }
   .spread { flex-direction: column; align-items: flex-start; justify-content: center; }
   .print { width: min(100%, 20rem); }
 }
-@media (hover: hover) and (pointer: fine) { .link:hover strong { text-decoration: underline; text-underline-offset: .25em; } }
+@media (hover: hover) { .link:hover strong { text-decoration: underline; text-underline-offset: .25em; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .arrow { transition: transform 160ms ease-out; }
+  .link:hover .arrow { transform: translate(2px,-2px); }
+}

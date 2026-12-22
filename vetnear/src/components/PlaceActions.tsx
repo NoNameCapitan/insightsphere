@@ -5,7 +5,6 @@ import { SocialRow } from "@/components/SocialRow";
 import { track } from "@/lib/analytics";
 import { reportLead } from "@/lib/leads/report";
 import { googleMapsRoute } from "@/lib/maps";
-import { localPhone } from "@/lib/phone";
 import { feedback } from "@/lib/feedback";
 import { useTravelMode } from "@/lib/route/travelMode";
 import { TravelModeSwitch } from "@/components/TravelModeSwitch";
@@ -15,6 +14,7 @@ import { PlaceVerdict } from "./PlaceVerdict";
 import { createRequest } from "@/lib/requests/store";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
 import type { PetProfile, Place } from "@/lib/types";
+import { displayPhone } from "@/lib/places/phone";
 import { AtlasActionIcon } from "./AtlasRecordArt";
 import styles from "./AtlasDirectory.module.css";
 import { useKyivAlert } from "@/hooks/useKyivAlert";
@@ -87,25 +87,24 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
     <div className={`${styles.profileActions} space-y-4`}>
       {/* Quick actions */}
       {!note && <PlaceVerdict place={place} availability={availability} />}
-      {note && <p id={noteId} role="status" className="text-[.95rem] leading-6 text-ink">
-        {note} {unavailable && <a href={OFFICIAL_ALERT_MAP} {...EXTERNAL_LINK_PROPS} className="font-semibold underline underline-offset-4">Офіційна карта тривог</a>}
+      {note && <p id={noteId} role="status" className="rounded-2xl border border-brand-100 bg-brand-50 p-3 text-sm text-ink">
+        {note} {unavailable && <a href={OFFICIAL_ALERT_MAP} {...EXTERNAL_LINK_PROPS} className="font-semibold text-brand underline">Офіційна карта тривог</a>}
       </p>}
       <div ref={quickActions} className={styles.quickActions}>
         {place.phone && <a
           href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
-          aria-label={`Зателефонувати: ${localPhone(place.phone)}`}
           onClick={onCall}
-          className={`btn btn-brand ${styles.callMain}`}
+          className="btn btn-brand min-w-0 px-2 text-sm sm:text-base"
         >
           <AtlasActionIcon name="phone" />
-          <span className={styles.dial}>{localPhone(place.phone)}</span>
+          <span className="sr-only">Зателефонувати </span><span className={styles.dialNumber}>{displayPhone(place.phone)}</span>
         </a>}
         {blocked ? <span aria-disabled="true" aria-describedby={noteId} className="btn bg-ink/5 text-ink/75">Маршрут недоступний</span> : <a
           href={googleMapsRoute(place, null, travelMode)}
           aria-describedby={note ? noteId : undefined}
           {...EXTERNAL_LINK_PROPS}
           onClick={onRoute}
-          className={place.phone ? "btn btn-ghost" : "btn btn-brand"}
+          className={place.phone ? "btn btn-ghost min-w-0 px-2 text-sm sm:text-base" : "btn btn-brand"}
         >
           <AtlasActionIcon name="route" />
           Маршрут
@@ -115,7 +114,7 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
       {isClinic && place.phone && <CallScript pet={pet} />}
 
       {(website || email) && (
-        <div className={styles.profileLinks}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           {website && (
             <a
               href={website}
@@ -124,21 +123,22 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
                 track("website_clicked", { placeId: place.id });
                 reportLead(place.id, "website");
               }}
+              className="font-medium text-brand hover:underline"
             >
-              Сайт закладу
+              Відкрити сайт
             </a>
           )}
-          {email && <a href={`mailto:${email}`}>Написати email</a>}
+          {email && <a href={`mailto:${email}`} className="text-ink/75 hover:text-brand hover:underline">Написати email</a>}
         </div>
       )}
 
       <SocialRow links={place.socialLinks} placeId={place.id} />
 
-      <div className={styles.profileLinks}>
+      <div className="border-t border-brand-100 pt-2">
         {reqDone ? (
-          <p role="status">Нотатку збережено на вашому пристрої.</p>
+          <p role="status" className="text-sm text-brand">Нотатку збережено на вашому пристрої.</p>
         ) : reqOpen ? (
-          <form className="w-full space-y-2" onSubmit={(event) => { event.preventDefault(); submitRequest(); }}>
+          <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); submitRequest(); }}>
             <label className="block text-sm font-semibold text-ink">
               Нотатка перед дзвінком
               <textarea name="request" maxLength={2000}
@@ -148,12 +148,12 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
             </label>
             <p className="text-xs text-ink/75">Зберігається на цьому пристрої. Для запису зверніться до закладу.</p>
             <div className="flex gap-2">
-              <button type="submit" className="btn btn-brand flex-1">Зберегти нотатку</button>
-              <button type="button" className="btn btn-ghost" onClick={() => setReqOpen(false)}>Скасувати</button>
+              <button type="submit" className="btn btn-brand flex-1 py-2 text-sm">Зберегти нотатку</button>
+              <button type="button" className="btn btn-ghost py-2 text-sm" onClick={() => setReqOpen(false)}>Скасувати</button>
             </div>
           </form>
         ) : (
-          <button type="button" className={styles.profileLink} onClick={() => setReqOpen(true)}>
+          <button type="button" className="min-h-11 text-sm font-semibold text-brand hover:underline" onClick={() => setReqOpen(true)}>
             Додати нотатку перед дзвінком
           </button>
         )}
@@ -165,12 +165,11 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
         <div className="mx-auto flex max-w-3xl gap-2">
           {place.phone && <a
             href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
-            aria-label={`Зателефонувати: ${localPhone(place.phone)}`}
             onClick={onCall}
-            className="btn btn-brand min-w-0 flex-[1.4] px-2"
+            className="btn btn-brand min-h-11 min-w-0 flex-1 px-2 py-2.5 text-sm"
           >
             <AtlasActionIcon name="phone" />
-            <span className={styles.dial}>{localPhone(place.phone)}</span>
+            Зателефонувати
           </a>}
           {blocked ? <span aria-disabled="true" aria-describedby={noteId} className="btn flex-1 bg-ink/5 py-2.5 text-ink/75">Маршрут недоступний</span> : <a
             href={googleMapsRoute(place, null, travelMode)}

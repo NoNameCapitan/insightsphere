@@ -59,7 +59,7 @@ describe("night call log", () => {
   });
 
   it("every clinic phone link is tagged for the log", () => {
-    for (const file of ["src/components/PlaceCard.tsx", "src/components/PlaceActions.tsx", "src/components/YourClinics.tsx", "src/components/OfflineYourPlaces.tsx", "src/components/PlaceCardStatic.tsx", "src/components/UrgentGuestContacts.tsx", "src/components/CallTicket.tsx", "src/components/UrgentRecord.tsx"]) {
+    for (const file of ["src/components/PlaceCard.tsx", "src/components/PlaceActions.tsx", "src/components/YourClinics.tsx", "src/components/OfflineYourPlaces.tsx", "src/components/PlaceCardStatic.tsx", "src/components/UrgentGuestContacts.tsx"]) {
       const source = readFileSync(join(process.cwd(), file), "utf8");
       const tel = source.match(/href=\{`tel:/g)?.length ?? 0;
       const tagged = source.match(/data-call-place=/g)?.length ?? 0;

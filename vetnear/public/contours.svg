@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 980 710" fill="none" stroke="#ab844a" stroke-width=".8">
+ <defs>
+  <path id="bank" d="M-390 45 C-322 -72 -290 100 -231 20 S-180 -152 -81 -151 S-8 -218 125 -164 S148 -65 277 -32 S311 57 226 122 S130 80 85 175 S-44 264 -114 156 S-219 182 -296 134 S-410 83 -390 45Z" vector-effect="non-scaling-stroke"/>
+  <g id="terrace">
+   <use xlink:href="#bank"/><use xlink:href="#bank" transform="scale(.958)"/>
+   <use xlink:href="#bank" transform="scale(.915)"/><use xlink:href="#bank" transform="scale(.88)"/>
+   <use xlink:href="#bank" transform="scale(.84)" stroke-width="1.4"/>
+  </g>
+  <g id="hill">
+   <use xlink:href="#terrace"/><use xlink:href="#terrace" transform="scale(.80) rotate(1)"/>
+   <use xlink:href="#terrace" transform="scale(.64) rotate(2)"/><use xlink:href="#terrace" transform="scale(.5) rotate(3)"/>
+   <use xlink:href="#terrace" transform="scale(.37) rotate(4)"/><use xlink:href="#terrace" transform="scale(.27) rotate(5)"/>
+  </g>
+ </defs>
+ <use xlink:href="#hill" transform="translate(595 370) rotate(-32) scale(1.6 1.78)"/>
+ <use xlink:href="#hill" transform="translate(157 2) rotate(-29) scale(1 .84)"/>
+</svg>

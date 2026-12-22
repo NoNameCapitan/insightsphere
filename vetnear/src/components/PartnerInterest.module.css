@@ -9,9 +9,9 @@
 .field::placeholder { color: #6a7468; }
 .field:focus-visible, .plan:focus-visible, .submit:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
 .error { padding: .75rem .9rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: #f2e4d8; color: #713428; font-size: .9rem; }
-.submit { justify-self: start; min-height: 3rem; padding: .6rem 1.2rem; border: 1px solid var(--atlas-ink); background: var(--atlas-ink); color: var(--atlas-on-ink); font-weight: 750; }
+.submit { justify-self: start; min-height: 3rem; padding: .6rem 1.2rem; border: 1px solid var(--atlas-ink); background: var(--atlas-ink); color: var(--atlas-on-ink); font-weight: 750; box-shadow: 2px 2px 0 #c9952c; }
 .submit:disabled { opacity: .7; }
-.note { font-size: .86rem; line-height: 1.5; color: #4f5d52; }
+.note { font-size: .8rem; line-height: 1.5; color: #4f5d52; }
 .sent { padding: 1rem 1.1rem; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); background: #f3ebd2; color: #3e4a40; line-height: 1.6; }
 @media (hover: hover) and (pointer: fine) {
   .plan:not([aria-pressed="true"]):hover { border-color: var(--atlas-ink); background: #efe9d3; }

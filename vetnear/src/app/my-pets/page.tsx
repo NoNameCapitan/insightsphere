@@ -76,10 +76,10 @@ export default function MyPetsPage() {
         </section>
       ) : (
         <>
-          <ul className={styles.cards}>
+          <ul className={styles.cards} data-reveal-stagger>
             {pets.map((pet) => <li key={pet.id}><PetProfileCard pet={pet} active={pet.id === activeId} /></li>)}
           </ul>
-          <Link href="/nearby" className={styles.textLink}>Знайти допомогу поруч</Link>
+          <Link href="/nearby" className={styles.textLink}>Знайти допомогу поруч <span aria-hidden="true">→</span></Link>
         </>
       )}
 
@@ -88,14 +88,14 @@ export default function MyPetsPage() {
           <h2>Медкартки в акаунті</h2>
           <div>
             <p>Картки зберігаються у вашому акаунті ({account}) і доступні на будь-якому пристрої.</p>
-            <div className={styles.links}><Link href="/account" className={styles.textLink}>Акаунт</Link></div>
+            <div className={styles.links}><Link href="/account" className={styles.textLink}>Акаунт <span aria-hidden="true">→</span></Link></div>
           </div>
         </aside>
       ) : (
       <aside className={styles.backup} aria-label="Резервна копія медкарток">
         <h2>Копія медкарток</h2>
         <div>
-          <p>Медкартки зберігаються на цьому пристрої. Якщо очистити дані браузера, вони зникнуть. Збережіть копію у файл або <Link href="/auth" className="font-bold underline underline-offset-4">увійдіть</Link>, щоб картки були доступні на інших пристроях.</p>
+          <p>Медкартки зберігаються на цьому пристрої. Якщо очистити дані браузера, вони зникнуть. Збережіть копію у файл або <Link href="/auth" className={styles.textLink}>увійдіть</Link>, щоб картки були доступні на інших пристроях.</p>
           <div className={styles.links}>
             {pets.length > 0 && <button type="button" onClick={saveBackup} className={styles.textLink}>Зберегти копію</button>}
             <label className={styles.textLink}>

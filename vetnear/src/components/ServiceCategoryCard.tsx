@@ -95,7 +95,7 @@ export function ServiceCategoryCard({
         {label}
       </span>
       {description && (
-        <span className="text-xs font-normal leading-snug text-ink/75">
+        <span className="text-xs font-normal leading-snug text-ink/55">
           {description}
         </span>
       )}

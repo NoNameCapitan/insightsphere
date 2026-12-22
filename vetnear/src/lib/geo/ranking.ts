@@ -65,11 +65,9 @@ export function rankPlacesForPet(
     if (!verified) score += 1.5;
     if (!p.claimed) score += 0.5;
 
-    // 7. recently updated. With no place to measure from, this decides most of the
-    //    order, and an open-map record carries the date of our import, not of a
-    //    change to the record: it must not push our own checked places off the first page (1.63).
-    const ageDays = p.distanceMeters == null && isOpenMapRecord(p) ? Infinity
-      : (now.getTime() - new Date(p.updatedAt).getTime()) / 86_400_000;
+    // 7. recently updated
+    const ageDays =
+      (now.getTime() - new Date(p.updatedAt).getTime()) / 86_400_000;
     score += Math.min(ageDays / 90, 2);
 
     // 8. paid promotion (v1.9) — a bounded tie-breaker, never an override.

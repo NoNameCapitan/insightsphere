@@ -5,7 +5,7 @@ import { PLACES } from "@/lib/data/places";
 import { isSearchablePublicPlace } from "@/lib/data/provenance";
 import { DISTRICT_SHAPES, KYIV_MAP_VIEWBOX } from "@/lib/geo/kyivDistrictShapes";
 import { ALL_DISTRICTS, DISTRICT_LABELS } from "@/lib/labels";
-import type { KyivDistrict } from "@/lib/types";
+import type { KyivDistrict, PlaceCategory } from "@/lib/types";
 
 const { width: W, height: H } = KYIV_MAP_VIEWBOX;
 const VIEWBOX = `0 0 ${W} ${H}`;
@@ -31,6 +31,7 @@ export function DistrictMap3D({
   allowAll = true,
   className = "",
   showBearing = false,
+  countCategory,
 }: {
   value: KyivDistrict | "all" | null;
   onChange: (district: KyivDistrict | "all") => void;
@@ -38,6 +39,7 @@ export function DistrictMap3D({
   allowAll?: boolean;
   className?: string;
   showBearing?: boolean;
+  countCategory?: PlaceCategory | "all";
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
@@ -51,9 +53,9 @@ export function DistrictMap3D({
   const counts = useMemo(() => {
     const map = {} as Record<KyivDistrict, number>;
     for (const d of ALL_DISTRICTS) map[d] = 0;
-    for (const p of PLACES) if (isSearchablePublicPlace(p) && p.district && p.district in map) map[p.district] += 1;
+    for (const p of PLACES) if ((!countCategory || countCategory === "all" || p.category === countCategory) && isSearchablePublicPlace(p) && p.district && p.district in map) map[p.district] += 1;
     return map;
-  }, []);
+  }, [countCategory]);
 
   const choose = (d: KyivDistrict) => onChange(allowAll && d === selected ? "all" : d);
   const onKey = (event: KeyboardEvent, d: KyivDistrict) => {
@@ -180,12 +182,12 @@ export function DistrictMap3D({
             <span className="district-map__tag-dot" style={{ ["--c" as string]: DISTRICT_SHAPES[shown].color }} />
             <strong>{DISTRICT_LABELS[shown]}</strong>
             <span>
-              {counts[shown]} {placesWord(counts[shown])}
-              {selected === shown ? ", обрано" : ""}
+              · {counts[shown]} {placesWord(counts[shown])}
+              {selected === shown ? " · обрано" : ""}
             </span>
           </>
         ) : (
-          <span>Наведіть на район або торкніться його</span>
+          <span>{countCategory ? "Оберіть район на схемі або у списку. Тут лише заклади, для яких відомий район." : "Наведіть на район або торкніться його"}</span>
         )}
       </p>
 
@@ -207,11 +209,13 @@ export function DistrictMap3D({
               onBlur={() => setHovered(null)}
               onPointerEnter={(event) => event.pointerType !== "touch" && setHovered(d)}
               onPointerLeave={() => setHovered((current) => (current === d ? null : current))}
+              aria-label={countCategory ? `${DISTRICT_LABELS[d]}: ${counts[d]} ${placesWord(counts[d])}` : undefined}
               className="district-map__chip"
               style={{ ["--c" as string]: DISTRICT_SHAPES[d].color }}
             >
               <span className="district-map__tag-dot" />
               {shortName(d)}
+              {countCategory && <small>{counts[d]}</small>}
             </button>
           </li>
         ))}

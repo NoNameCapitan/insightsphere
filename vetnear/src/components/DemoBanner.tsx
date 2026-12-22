@@ -6,7 +6,7 @@ export function DemoAdminBanner() {
     <details className="group w-fit max-w-full">
       <summary className="inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border border-amber/30 bg-amber/10 px-3 py-1.5 text-xs font-semibold text-amber transition hover:border-amber/50 hover:bg-amber/15 [&::-webkit-details-marker]:hidden">
         <span aria-hidden>ⓘ</span>
-        Локальний режим: дані лише у браузері
+        Локальний режим · дані лише у браузері
         <span aria-hidden className="text-amber/70 transition-transform group-open:rotate-180">
           ▾
         </span>

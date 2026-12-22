@@ -40,16 +40,19 @@ export default function LostFoundPage() {
   return (
     <div className={styles.wrap}>
       <header className={styles.intro}>
-        <h1>Загублені та знайдені</h1>
+        <p className={styles.kicker}>Довідка атласу</p>
+        <h1>Загублені <em>та знайдені</em></h1>
         <p>Перевірте міський реєстр, а за потреби створіть локальну картку для поширення.</p>
       </header>
 
       <Link href="/lost-found/poster" className={styles.posterLink}>
         <span><strong>Створити листівку для пошуку</strong><small>Без реєстрації: A4 з вісьмома відривними телефонами та текст для районної групи.</small></span>
+        <span aria-hidden="true">→</span>
       </Link>
 
       <section className={styles.registry}>
         <div>
+          <p className={styles.kicker}>Офіційний реєстр Києва</p>
           <h2>Спочатку перевірте міську базу</h2>
           <p>
             «Поруч» не копіює персональні контакти з міського сервісу. Відкрийте актуальні записи безпосередньо в першоджерелі.
@@ -134,11 +137,11 @@ export default function LostFoundPage() {
           <li key={c.id} className={styles.card} data-mode={c.mode}>
             <div className={styles.cardHead}>
               <p><span className={styles.badge}>{c.mode === "lost" ? "Загубився" : "Знайдено"}</span> {c.petName}</p>
-              <span className={styles.meta}>{ANIMAL_LABELS[c.animalType]}, {districtLabel(c.district)}</span>
+              <span className={styles.meta}>{ANIMAL_LABELS[c.animalType]} · {districtLabel(c.district)}</span>
             </div>
             {c.note && <p className={styles.cardText}>{c.note}</p>}
             <p className={styles.cardText}>Телефон: {c.contact}</p>
-            <Link href={`/lost-found/poster?card=${encodeURIComponent(c.id)}`} className={styles.cardPoster}>Зробити листівку для друку</Link>
+            <Link href={`/lost-found/poster?card=${encodeURIComponent(c.id)}`} className={styles.cardPoster}>Зробити листівку для друку →</Link>
             <div className={styles.share}>
               <ShareRow text={posterPostText(posterFromCard(c))} />
             </div>

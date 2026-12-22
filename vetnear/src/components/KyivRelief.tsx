@@ -1,17 +1,19 @@
 "use client";
 
+import { preferLightAtlas } from "@/components/atlasDevice";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { AtlasCompass } from "./AtlasCompass";
 import { DistrictMap3D } from "@/components/DistrictMap3D";
 import { PLACES } from "@/lib/data/places";
 import { isSearchablePublicPlace } from "@/lib/data/provenance";
 import { DISTRICT_SHAPES, KYIV_MAP_VIEWBOX } from "@/lib/geo/kyivDistrictShapes";
 import { buildKyivRelief, RELIEF_DISTRICTS } from "@/lib/geo/kyivRelief";
 import { ALL_DISTRICTS, DISTRICT_LABELS } from "@/lib/labels";
-import type { KyivDistrict } from "@/lib/types";
+import type { KyivDistrict, PlaceCategory } from "@/lib/types";
 import { ReliefScene, worldOf, type Palette, type View } from "./relief/reliefScene";
 import styles from "./KyivRelief.module.css";
 
-const REST = { yaw: -0.2, pitch: 0.93 };
+const REST = { yaw: -0.16, pitch: 0.86 };
 const FLAT = { yaw: 0, pitch: 1.5 };
 const YAW_LIMIT = 0.75;
 const PITCH_RANGE: [number, number] = [0.62, 1.22];
@@ -58,7 +60,9 @@ function rubber(yaw: number): number {
  * The flat print is the first paint and the no-WebGL / no-JS view; browsers
  * without WebGL2 (or saving data) get the CSS district map instead.
  */
-export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) => void }) {
+export function KyivRelief({ onChange, category = "all" }: { onChange: (district: KyivDistrict) => void; category?: PlaceCategory | "all" }) {
+  const compass = useRef<HTMLButtonElement>(null);
+  const [angle, setAngle] = useState(41);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRefs = useRef<Partial<Record<KyivDistrict, HTMLSpanElement | null>>>({});
@@ -92,9 +96,9 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
   const counts = useMemo(() => {
     const map = {} as Record<KyivDistrict, number>;
     for (const d of ALL_DISTRICTS) map[d] = 0;
-    for (const p of PLACES) if (isSearchablePublicPlace(p) && p.district && p.district in map) map[p.district] += 1;
+    for (const p of PLACES) if ((category === "all" || p.category === category) && isSearchablePublicPlace(p) && p.district && p.district in map) map[p.district] += 1;
     return map;
-  }, []);
+  }, [category]);
   useEffect(() => { countsRef.current = counts; }, [counts]);
 
   const draw = useCallback(() => {
@@ -110,6 +114,7 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
       fx: focus.fx, fz: focus.fz, zoom: focus.zoom,
     };
     renderedRef.current = view;
+    compass.current?.style.setProperty("--bearing", `${view.yaw}rad`);
     const mvp = scene.render(view);
     const anchors = scene.anchors(mvp, view);
     // Declutter: the busiest districts (and the one in focus) get the first
@@ -134,13 +139,14 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
       for (const candidate of [base, base + h + 4, base + 2 * (h + 4)]) {
         const box = { x: x - w / 2 - 3, y: y - candidate - h - 2, w: w + 6, h: h + 4 };
         const clash = placed.some((p) => box.x < p.x + p.w && box.x + box.w > p.x && box.y < p.y + p.h && box.y + box.h > p.y);
-        if (!clash) { rise = candidate; placed.push(box); break; }
+        if (!clash && box.x > 0 && box.x + box.w < view.width && box.y > 1) { rise = candidate; placed.push(box); break; }
       }
       const active = d === hoveredRef.current;
       if (rise < 0 && active) rise = base;
       label.toggleAttribute("data-hidden", rise < 0);
       label.style.setProperty("--rise", `${Math.max(rise, base)}px`);
-      label.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      const lx = Math.max(w / 2 + 1, Math.min(view.width - w / 2 - 1, x));
+      label.style.transform = `translate3d(${lx.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     }
     stage.toggleAttribute("data-lifted", view.lift > 0.7);
   }, []);
@@ -174,15 +180,14 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     const stage = stageRef.current, canvas = canvasRef.current;
     if (!stage || !canvas) return;
     reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    if (saveData || typeof WebGL2RenderingContext === "undefined") { setMode("fallback"); return; }
+    if (preferLightAtlas(navigator) || typeof WebGL2RenderingContext === "undefined") { setMode("fallback"); return; }
 
     let disposed = false;
     let lifted = false;
     const lift = () => {
       if (lifted || !sceneRef.current) return;
       lifted = true;
-      animateTo({ ...REST, lift: 1 }, 1500);
+      animateTo({ ...REST, lift: 1 }, 680);
     };
     // Two short steps between frames instead of one long task: geometry first,
     // then the GPU scene, so scrolling never stalls on the way past this section.
@@ -234,6 +239,7 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     const loop = (now: number) => {
       const scene = sceneRef.current;
       if (!scene) { loopingRef.current = false; return; }
+      if (!dragRef.current && now - last < 32) { loopFrame = requestAnimationFrame(loop); return; }
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       timeRef.current = now / 1000;
@@ -266,6 +272,20 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     const onVisibility = () => (document.hidden ? stopLoop() : startLoop());
     document.addEventListener("visibilitychange", onVisibility);
     startLoopRef.current = startLoop;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motionChange = () => {
+      reducedRef.current = motion.matches;
+      if (motion.matches) {
+        stopLoop();
+        cancelAnimationFrame(animRef.current);
+        viewRef.current.lift = 1;
+        focusRef.current = { fx: 0, fz: 0, zoom: 1 };
+        focusTargetRef.current = { ...focusRef.current };
+        swayRef.current = 0;
+        requestDraw();
+      } else startLoop();
+    };
+    motion.addEventListener("change", motionChange);
     const theme = new MutationObserver(() => {
       const scene = sceneRef.current;
       if (!scene) return;
@@ -278,6 +298,7 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
 
     return () => {
       disposed = true;
+      motion.removeEventListener("change", motionChange);
       near.disconnect(); seen.disconnect(); resize.disconnect(); theme.disconnect(); screen.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       stopLoop();
@@ -313,9 +334,10 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!sceneRef.current || dragRef.current) return;
+    if (!sceneRef.current || dragRef.current || !event.isPrimary || event.button !== 0 || (event.target as Element).closest("button")) return;
     cancelAnimationFrame(animRef.current);
     const view = viewRef.current;
+    view.lift = 1;
     dragRef.current = { x: event.clientX, y: event.clientY, yaw: view.yaw, pitch: view.pitch, moved: false, last: performance.now(), vx: 0, mouse: event.pointerType === "mouse" };
   };
 
@@ -335,7 +357,10 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
       drag.vx = (nextYaw - view.yaw) / Math.max(now - drag.last, 1);
       drag.last = now;
       view.yaw = nextYaw;
-      if (drag.mouse) view.pitch = Math.min(PITCH_RANGE[1], Math.max(PITCH_RANGE[0], drag.pitch - dy * 0.004));
+      if (drag.mouse) {
+        view.pitch = Math.min(PITCH_RANGE[1], Math.max(PITCH_RANGE[0], drag.pitch - dy * 0.004));
+        setAngle(Math.round(90 - view.pitch * 180 / Math.PI));
+      }
       setTurned(true);
       requestDraw();
       return;
@@ -343,7 +368,8 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     if (event.pointerType !== "mouse") return;
     const { x, y } = pointAt(event);
     pointerRef.current = { x, y, inside: true, looked: false };
-    const district = scene.pick(renderedRef.current, x, y);
+    const tag = (event.target as HTMLElement).closest<HTMLElement>("[data-district]")?.dataset.district as KyivDistrict | undefined;
+    const district = tag ?? scene.pick(renderedRef.current, x, y);
     if (district !== hoveredRef.current) setHovered(district);
   };
 
@@ -368,16 +394,26 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
     if (drag.moved) settle();
     else if (sceneRef.current) {
       const { x, y } = pointAt(event);
-      const district = sceneRef.current.pick(renderedRef.current, x, y);
+      const tag = (event.target as HTMLElement).closest<HTMLElement>("[data-district]")?.dataset.district as KyivDistrict | undefined;
+      const district = tag ?? sceneRef.current.pick(renderedRef.current, x, y);
       if (district) onChange(district);
     }
     dragRef.current = null;
   };
 
-  const resetView = () => { setTurned(false); focusTargetRef.current = { fx: 0, fz: 0, zoom: 1 }; animateTo({ ...REST }, 700); };
+  const resetView = () => {
+    setTurned(false); setAngle(41); setHovered(null);
+    focusTargetRef.current = { fx: 0, fz: 0, zoom: 1 };
+    animateTo({ ...REST, yaw: 0, lift: 1 }, 320);
+  };
+  const adjust = (yaw: number, degrees: number) => {
+    setTurned(true);
+    setAngle(degrees);
+    animateTo({ yaw: Math.max(-YAW_LIMIT, Math.min(YAW_LIMIT, yaw)), lift: 1, pitch: (90 - degrees) * Math.PI / 180 }, 140);
+  };
 
   if (mode === "fallback") {
-    return <DistrictMap3D value={null} allowAll={false} showBearing onChange={(d) => { if (d !== "all") onChange(d); }} />;
+    return <DistrictMap3D value={null} allowAll={false} countCategory={category} onChange={(d) => { if (d !== "all") onChange(d); }} />;
   }
 
   const { width: W, height: H } = KYIV_MAP_VIEWBOX;
@@ -402,28 +438,37 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
         <div className={styles.labels} aria-hidden="true">
           {RELIEF_DISTRICTS.map((d) => (
             <span key={d} ref={(node) => { labelRefs.current[d] = node; }} className={styles.label} data-active={shown === d || undefined}>
-              <span className={styles.labelPlate}>{shortName(d)}<small>{counts[d]}</small></span>
+              <span data-district={d} className={styles.labelPlate}>{shortName(d)}</span>
             </span>
           ))}
         </div>
         {mode === "relief" && (
-          <button type="button" className={styles.compass} onClick={resetView} aria-label="Повернути карту північчю догори" data-turned={turned || undefined}>
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <circle cx="24" cy="24" r="21" stroke="currentColor" />
-              <circle cx="24" cy="24" r="17" stroke="currentColor" strokeDasharray="1 4.45" />
-              <path d="m24 8 4 16-4 1-4-1z" fill="currentColor" />
-              <path d="m24 40-4-16 4 1 4-1z" fill="currentColor" opacity=".35" />
-              <text x="24" y="6.4" textAnchor="middle" fontSize="6" fill="currentColor">Пн</text>
-            </svg>
+          <button type="button" ref={compass} className={styles.compass} onClick={resetView} aria-label="Повернути карту північчю догори" data-turned={turned || undefined}>
+            <AtlasCompass />
           </button>
         )}
       </div>
 
+      {mode === "relief" && (
+        <div className={styles.adjust} role="group" aria-label="Поворот і нахил рельєфу" data-adjust>
+          <button type="button" aria-label="Повернути рельєф ліворуч" onClick={() => adjust(viewRef.current.yaw - .24, angle)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 6" /></svg>
+          </button>
+          <label>Нахил
+            <input type="range" aria-label="Нахил рельєфу" min="20" max="54" value={angle} aria-valuetext={`${angle}°`}
+              onChange={e => adjust(viewRef.current.yaw, Number(e.target.value))} />
+            <span>{angle}°</span>
+          </label>
+          <button type="button" aria-label="Повернути рельєф праворуч" onClick={() => adjust(viewRef.current.yaw + .24, angle)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6m6 0a8 8 0 1 0-2 6" /></svg>
+          </button>
+        </div>
+      )}
       <p className="district-map__status" role="status">
         {shown ? (
-          <><strong>{DISTRICT_LABELS[shown]}</strong><span> {counts[shown]} {placesWord(counts[shown])}</span></>
+          <><strong>{DISTRICT_LABELS[shown]}</strong><span> · {counts[shown]} {placesWord(counts[shown])}</span></>
         ) : (
-          <span>{mode === "relief" ? "Поверніть рельєф пальцем або мишею. Торкніться району, щоб побачити заклади." : "Оберіть район на схемі або у списку"}</span>
+          <span>{mode === "relief" ? "Оберіть район на рельєфі або у списку. Тут лише заклади, для яких відомий район." : "Оберіть район на схемі або у списку"}</span>
         )}
       </p>
 
@@ -442,12 +487,12 @@ export function KyivRelief({ onChange }: { onChange: (district: KyivDistrict) =>
               onPointerLeave={() => setHovered((current) => (current === d ? null : current))}
             >
               <span className="district-map__tag-dot" />
-              {shortName(d)}
+              {shortName(d)} <small className={styles.total}>{counts[d]}</small>
             </button>
           </li>
         ))}
       </ul>
-      <p className="district-map__credit">Схема рельєфу: висоти умовні, не топографія. Межі районів © OpenStreetMap contributors</p>
+      <p className="district-map__credit">Висоти умовні. Межі районів © OpenStreetMap contributors</p>
     </div>
   );
 }

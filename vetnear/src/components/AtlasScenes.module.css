@@ -5,6 +5,7 @@
   position: relative;
   overflow: hidden;
   border: 1px solid var(--atlas-ink);
+  box-shadow: 4px 4px 0 #d9cfa9;
   background: #e8bd55;
   aspect-ratio: 2272 / 1824;
 }
@@ -17,7 +18,7 @@
 .picture img { object-fit: cover; }
 .caption {
   margin-top: 0.6rem;
-  font-size: .86rem;
+  font-size: 0.8rem;
   line-height: 1.5;
   color: #4f5d52;
 }

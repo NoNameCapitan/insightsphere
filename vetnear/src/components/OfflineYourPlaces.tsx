@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { CallScript } from "@/components/CallScript";
-import { CallTicket } from "@/components/CallTicket";
 import { getFavoritePlaceIds } from "@/lib/favorites/store";
 import { personalOfflinePlaces, type OfflinePlace } from "@/lib/offline/directory";
 import { getActivePet } from "@/lib/pets/store";
@@ -29,12 +28,17 @@ export function OfflineYourPlaces({ book }: { book: OfflinePlace[] }) {
         <ul>
           {rows.map((place) => (
             <li key={place.id} className={styles.entry}>
-              <CallTicket place={place} />
               <div>
-                {place.address && <p className={styles.where}>{place.address}</p>}
-                <p className={styles.proof}>{place.tag}. {place.lastVerifiedAt ? `Остання перевірка: ${place.lastVerifiedAt.split("-").reverse().join(".")}.` : "Дата перевірки невідома."}</p>
+                <p className={styles.tag}>{place.tag}</p>
+                <p className={styles.name}>{place.name}</p>
+                {place.address && <p className={styles.address}>{place.address}</p>}
+                <p className={styles.address}>{place.lastVerifiedAt ? "Остання перевірка: " + place.lastVerifiedAt : "Дата перевірки невідома"}</p>
                 {place.underReview && <p className={styles.reviewMark}>Дані ще на перевірці</p>}
               </div>
+              <a href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name} className={styles.call} aria-label={`Зателефонувати у ${place.name}: ${place.phone}`}>
+                <span>Зателефонувати</span>
+                <span className={styles.number}>{place.phone}</span>
+              </a>
             </li>
           ))}
         </ul>

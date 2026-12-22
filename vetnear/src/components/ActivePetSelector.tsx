@@ -58,7 +58,7 @@ export function ActivePetSelector({
       >
         {pets.map((p) => (
           <option key={p.id} value={p.id}>
-            {p.name}, {ANIMAL_LABELS[p.animalType]}
+            {p.name} · {ANIMAL_LABELS[p.animalType]}
           </option>
         ))}
       </select>

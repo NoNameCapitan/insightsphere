@@ -10,6 +10,7 @@ const LINKS: { href: string; label: string; urgent?: boolean; match: (p: string)
   { href: "/map", label: "Мапа", match: (p) => p === "/map" },
   { href: "/nearby", label: "Знайти", match: (p) => p === "/nearby" || p.startsWith("/place") },
   { href: "/my-pets", label: "Мої тварини", match: (p) => p.startsWith("/my-pets") },
+  { href: "/for-partners", label: "Партнерам", match: p => p === "/for-partners" || p === "/add-place" },
 ];
 
 /** Desktop header links with a current-page indicator. The rest is in the menu (SiteDrawer). */
@@ -27,7 +28,7 @@ function HeaderLinks({ location }: { location: string }) {
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
-            className={`site-nav__link ${link.urgent ? "site-nav__link--urgent" : ""}`}
+            className={`site-nav__link ${link.href === "/for-partners" ? "max-lg:!hidden" : ""} ${link.urgent ? "site-nav__link--urgent" : ""}`}
             transitionTypes={link.urgent ? URGENT_TRANSITION : undefined}
           >
             {link.label}

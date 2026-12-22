@@ -16,7 +16,7 @@ export function FactPlates({ facts, count = 3, label = true }: { facts: Fact[]; 
       <div className={styles.facts} aria-live="polite">
         {shown.map((fact) => (
           <figure key={fact.text} className={styles.fact}>
-            {label && <small>Чи знали ви? {fact.short}</small>}
+            {label && <small>Чи знали ви? · {fact.short}</small>}
             {!label && <small>Чи знали ви?</small>}
             <p>{fact.text}</p>
           </figure>

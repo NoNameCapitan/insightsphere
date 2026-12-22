@@ -6,10 +6,6 @@ import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
 import type { AlertAvailability } from "@/lib/safety/placeAvailability";
 import type { Place } from "@/lib/types";
 
-/** What every clinic we have not called says in urgent mode; the call sheet states it once in full and briefly in each row. */
-export const URGENT_UNCONFIRMED = "Невідкладний прийом не підтверджено дзвінком";
-export const URGENT_UNCONFIRMED_BRIEF = "Прийом не підтверджено.";
-
 /** Never infer patient intake from paid tier, all-day hours or a night ward. */
 export function placeVerdict(place: Place, alert: AlertAvailability, urgent: boolean, now: Date | null): string {
   if (alert === "closed") return "Зачинено через червону загрозу";
@@ -20,7 +16,7 @@ export function placeVerdict(place: Place, alert: AlertAvailability, urgent: boo
   const clinic = ["veterinary_clinic", "emergency_vet"].includes(place.category);
   if (clinic && (urgent || place.emergencyAvailable) && isPhoneConfirmedEmergency(place, now ?? new Date()))
     return `Невідкладний прийом підтверджено дзвінком · ${formatCheckDate(place.phoneConfirmedAt)}`;
-  if (urgent && clinic) return URGENT_UNCONFIRMED;
+  if (urgent && clinic) return "Невідкладний прийом не підтверджено дзвінком";
   if (place.isOpen24_7 || place.reportedHours24 || (clinic && place.nightDoctorOnSite)) {
     if (clinic) return "Нічний прийом уточніть перед виїздом";
     // A volunteer's tag on the open map is not the place's own word (1.60.1).

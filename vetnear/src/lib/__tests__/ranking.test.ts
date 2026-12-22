@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { rankPlacesForPet, getRecommendedPlaces } from "@/lib/geo/ranking";
-import { isOpenMapRecord } from "@/lib/cities/osm";
 import { withDistances } from "@/lib/distance";
 import { makePlace, makePet, makeFilters, KYIV_CENTER, NOON } from "./fixtures";
 
@@ -39,14 +38,6 @@ describe("rankPlacesForPet", () => {
       { filters: makeFilters(), now: NOON },
     );
     expect(ranked[0].name).toBe("Open");
-  });
-
-  it("with no place to measure from, a fresh import of open data does not outrank our own checked place", () => {
-    const ours = makePlace({ name: "Ours", updatedAt: "2026-01-10T00:00:00Z" });
-    const open = makePlace({ name: "Open map", updatedAt: NOON.toISOString(), dataSource: "osm_external" });
-    expect(isOpenMapRecord(open)).toBe(true);
-    const names = (origin: typeof KYIV_CENTER | null) => rankPlacesForPet(withDistances([open, ours], origin), { filters: makeFilters(), now: NOON }).map((p) => p.name);
-    expect(names(null)).toEqual(["Ours", "Open map"]);
   });
 
   it("sort=rating overrides the score", () => {

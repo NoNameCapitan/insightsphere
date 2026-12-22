@@ -16,7 +16,17 @@ import {
   LEVEL_META,
   resolveTriage,
 } from "@/lib/triage/engine";
-import styles from "./Questionnaire.module.css";
+
+const TONE_CLASSES: Record<string, string> = {
+  red: "border-red-300 bg-red-50",
+  amber: "border-amber-300 bg-amber-50",
+  green: "border-emerald-300 bg-emerald-50",
+};
+const TONE_TITLE: Record<string, string> = {
+  red: "text-red-800",
+  amber: "text-amber-800",
+  green: "text-emerald-800",
+};
 
 interface AiState {
   status: "idle" | "loading" | "done" | "error";
@@ -28,13 +38,10 @@ export function TriageResultCard({
   answers,
   freeText,
   onFreeTextChange,
-  children,
 }: {
   answers: QuestionnaireAnswers;
   freeText: string;
   onFreeTextChange: (value: string) => void;
-  /** The way to a clinic: right under the verdict, above any advice. */
-  children: React.ReactNode;
 }) {
   const [ai, setAi] = useState<AiState>({ status: "idle" });
   // Поточний текст — для відсіювання відповідей на застарілі запити.
@@ -83,33 +90,67 @@ export function TriageResultCard({
   };
 
   return (
-    <section className={styles.result} data-level={triage.level} aria-label="Оцінка терміновості">
-      <h2 className={styles.level}>{meta.title}</h2>
-      <p className={styles.lead}>{meta.subtitle}</p>
-      <div className={styles.way}>{children}</div>
-      <ul>{triage.reasons.slice(0, 4).map((r) => <li key={r}>{r}</li>)}</ul>
+    <div className={`rounded-3xl border p-5 ${TONE_CLASSES[meta.tone]}`}>
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">
+        Оцінка терміновості
+      </p>
+      <p className={`mt-1 text-lg font-extrabold ${TONE_TITLE[meta.tone]}`}>{meta.title}</p>
+      <p className="mt-1 text-sm text-ink/70">{meta.subtitle}</p>
 
-      <h3>Поради до візиту</h3>
-      {ai.status === "done" && ai.explanation && <p className={styles.lead}>{ai.explanation}</p>}
-      {ai.status === "error" && <p className={styles.small} role="status">Пояснення від ШІ зараз не ввімкнене. Базові поради нижче.</p>}
-      <ul>{advice.map((a) => <li key={a}>{a}</li>)}</ul>
+      <ul className="mt-3 space-y-1 text-sm text-ink/80">
+        {triage.reasons.slice(0, 4).map((r) => (
+          <li key={r}>• {r}</li>
+        ))}
+      </ul>
 
-      <label htmlFor="triage-details">Що сталося? Опис може підвищити терміновість (необовʼязково)</label>
-      <textarea
-        id="triage-details"
-        value={freeText}
-        onChange={(e) => handleTextChange(e.target.value)}
-        rows={2}
-        maxLength={1000}
-        placeholder="Напр.: зʼїв щось на вулиці годину тому, тепер млявий…"
-      />
-      <button type="button" onClick={() => void askAi()} disabled={ai.status === "loading"} className={styles.ask}>
-        {ai.status === "loading" ? "Готуємо пояснення…" : ai.status === "done" ? "Оновити пояснення" : "Пояснення від ШІ (Claude)"}
-      </button>
-      {ai.status === "idle" && (
-        <p className={styles.small}>Кнопка надсилає відповіді й ваш опис до сервісу ШІ Anthropic. Не вказуйте імен, адрес і телефонів.</p>
-      )}
-      <p className={styles.small}>Це не діагноз і не заміна огляду лікаря. За сумнівів телефонуйте до клініки.</p>
-    </section>
+      <div className="mt-4">
+        <label className="text-xs font-semibold text-ink/60">
+          Опишіть, що сталося (необовʼязково) — це може підвищити терміновість
+        </label>
+        <textarea
+          value={freeText}
+          onChange={(e) => handleTextChange(e.target.value)}
+          rows={2}
+          maxLength={1000}
+          placeholder="Напр.: зʼїв щось на вулиці годину тому, тепер млявий…"
+          className="mt-1 w-full rounded-xl border border-ink/15 bg-white p-2 text-sm"
+        />
+      </div>
+
+      <div className="mt-3 rounded-2xl bg-white/70 p-3 text-sm">
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-semibold text-ink/80">Поради до візиту</p>
+          <button
+            onClick={() => void askAi()}
+            disabled={ai.status === "loading"}
+            className="text-xs font-semibold text-brand hover:underline disabled:opacity-50"
+          >
+            {ai.status === "loading"
+              ? "Готуємо пояснення…"
+              : ai.status === "done"
+                ? "Оновити пояснення"
+                : "Пояснення від ШІ (Claude)"}
+          </button>
+        </div>
+        {ai.status === "idle" && (
+          <p className="mt-1 text-xs text-ink/55">Кнопка надсилає відповіді й ваш опис до сервісу ШІ Anthropic. Не вказуйте імен, адрес і телефонів.</p>
+        )}
+        {ai.status === "done" && ai.explanation && (
+          <p className="mt-2 text-ink/80">{ai.explanation}</p>
+        )}
+        {ai.status === "error" && (
+          <p className="mt-2 text-ink/50">Пояснення від ШІ зараз не ввімкнене — нижче базові поради.</p>
+        )}
+        <ul className="mt-2 space-y-1 text-ink/70">
+          {advice.map((a) => (
+            <li key={a}>• {a}</li>
+          ))}
+        </ul>
+      </div>
+
+      <p className="mt-3 text-xs text-ink/50">
+        Це не діагноз і не заміна огляду лікаря. За сумнівів — телефонуйте до клініки.
+      </p>
+    </div>
   );
 }

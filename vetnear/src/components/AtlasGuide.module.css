@@ -9,8 +9,8 @@
   max-width: 17ch;
   font-size: clamp(2.4rem, 5vw, 4.9rem);
   line-height: .99;
-  letter-spacing: -.015em;
-  font-weight: 750;
+  letter-spacing: -.055em;
+  font-weight: 620;
 }
 .wrap h1 em { font-weight: 500; }
 .helpLayout, .partnerHero { border-block: 1px solid var(--atlas-ink); }
@@ -29,7 +29,7 @@
 }
 .need img { width: 2.75rem; height: 2.75rem; object-fit: contain; }
 .need img.careStamp { object-fit: cover; background-color: #112e29; border-radius: 50%; }
-.question { justify-self: center; font-size: 2.25rem; }
+.question { justify-self: center; font-size: 2.25rem; font-style: italic; }
 .arrow { padding-right: .35rem; font-family: system-ui, sans-serif; font-size: 1.05rem; }
 .urgent {
   display: block; margin-bottom: .4rem; padding: .9rem 1rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
@@ -37,7 +37,7 @@
 }
 .answer { padding: 1.35rem; background: #fffaf0; border: 1px solid #a9b0a0; line-height: 1.6; }
 .answer > * + * { margin-top: .85rem; }
-.answerTitle, .sectionTitle { font-weight: 750; font-size: clamp(1.65rem,3vw,2.75rem); line-height: 1.12; letter-spacing: -.015em; }
+.answerTitle, .sectionTitle { font-weight: 610; font-size: clamp(1.65rem,3vw,2.75rem); line-height: 1.12; letter-spacing: -.04em; }
 .note { padding: .5rem .7rem; background: #ede6d3; font-size: .88rem; }
 .result { margin-top: .6rem; }
 .action, .secondaryAction, .joinAction {
@@ -49,7 +49,7 @@
 .secondaryAction { color: var(--atlas-ink); background: transparent; }
 .answer .action, .answer .secondaryAction { width: 100%; }
 .partnerHero { display: grid; grid-template-columns: minmax(0,1fr); padding-block: 1.4rem; }
-.kicker { font-size: .86rem; font-weight: 700; color: #385440; }
+.kicker { font-size: .72rem; font-weight: 820; text-transform: uppercase; letter-spacing: .11em; color: #385440; }
 .partnerHero h1 { max-width: 19ch; margin-top: 1rem; font-size: clamp(2.32rem, 4.25vw, 4.45rem); }
 .partnerHero .action { margin-top: 1.3rem; }
 .heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1.3rem; }
@@ -62,8 +62,8 @@
 .urgentRule { margin-top: 1rem; padding: .85rem 1rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: #f2e4d8; color: #713428; font-size: .9rem; line-height: 1.55; }
 .paidSteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); margin-top: 1.1rem; }
 .paidSteps li { padding-top: .9rem; border-top: 1px solid var(--atlas-ink); }
-.paidSteps span { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--atlas-ink); font-family: var(--font-atlas-display); font-weight: 750; background: #f3dfa6; color: var(--atlas-plate, #142f28); }
-.paidSteps h3 { margin-top: .6rem; font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 750; letter-spacing: -.005em; }
+.paidSteps span { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--atlas-ink); font-family: var(--font-atlas-display); font-weight: 650; background: #f3dfa6; color: var(--atlas-plate, #142f28); }
+.paidSteps h3 { margin-top: .6rem; font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; }
 .paidSteps p { margin-top: .35rem; color: #47584c; font-size: .9rem; line-height: 1.55; }
 @media (max-width: 760px) { .paid { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .paidSteps { grid-template-columns: 1fr; } }
@@ -72,7 +72,7 @@
 .values, .plans, .verification { display: grid; }
 .values { margin-top: 1.15rem; }
 .value { border-bottom: 1px solid #a4b0a0; padding: 1.1rem 0; }
-.valueTitle { font-size: 1.4rem; line-height: 1.22; font-weight: 750; letter-spacing: -.01em; }
+.valueTitle { font-size: 1.4rem; line-height: 1.22; font-weight: 620; letter-spacing: -.025em; }
 .bodyCopy { margin-top: .55rem; }
 .section { margin-top: clamp(2.75rem, 6vw, 5rem); }
 .plans { border: 1px solid var(--atlas-ink); margin-top: 1.35rem; }
@@ -81,8 +81,8 @@
 .plan[data-available] { background: #f2d997; }
 .planHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
 .planName { font-size: 1.22rem; font-weight: 600; }
-.badge { font-size: .86rem; font-weight: 750; border-bottom: 1px solid #6f673a; }
-.price { margin-top: 1.2rem; font-weight: 750; font-size: clamp(1.6rem, 2.8vw, 2.2rem); line-height: 1.15; letter-spacing: -.015em; }
+.badge { font-size: .69rem; font-weight: 750; border-bottom: 1px solid #6f673a; }
+.price { margin-top: 1.2rem; font-weight: 640; font-size: clamp(1.6rem, 2.8vw, 2.2rem); line-height: 1.15; letter-spacing: -.04em; }
 .features { display: grid; gap: .5rem; margin-top: 1rem; padding-top: .85rem; border-top: 1px solid #a2a68d; font-size: .91rem; }
 .verification { gap: 1rem; padding-block: 1.6rem; margin-top: clamp(2.5rem, 5vw, 4.8rem); border-block: 1px solid var(--atlas-ink); }
 .verification .sectionTitle { margin-top: .7rem; }

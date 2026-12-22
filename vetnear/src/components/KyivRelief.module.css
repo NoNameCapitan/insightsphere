@@ -33,7 +33,7 @@
   position: absolute; left: 0; bottom: var(--rise, 1.05rem); transform: translateX(-50%);
   display: inline-flex; align-items: baseline; gap: .3rem; padding: .12rem .4rem;
   border: 1px solid var(--relief-ink); background: var(--atlas-paper, #f6f2e7); color: var(--relief-ink);
-  font-family: var(--font-atlas-display); font-size: .74rem; font-weight: 750; letter-spacing: -.005em; white-space: nowrap;
+  font-family: var(--font-atlas-display); font-size: .74rem; font-weight: 620; letter-spacing: -.005em; white-space: nowrap;
   box-shadow: 0 1px 0 color-mix(in srgb, var(--relief-ink) 25%, transparent);
   transition: background-color .18s ease, color .18s ease, transform .2s cubic-bezier(.16, 1, .3, 1);
 }
@@ -59,4 +59,23 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .print, .canvas, .label, .labelPlate { transition-duration: .01ms; }
+}
+
+/* The printed index is the keyboard equivalent of each touch target. */
+.stage[data-lifted] .label:not([data-hidden]) .labelPlate { pointer-events:auto; cursor:pointer; }
+.stage .compass { padding:0; opacity:1; width:46px; height:46px; background:none; filter:drop-shadow(0 2px 2px rgb(20 15 10 / .22)); }
+.compass svg { width:100%; height:100%; }
+.compass svg g[style] { transform-origin:0 0; }
+.total { font-size:.8rem; font-weight:650; font-variant-numeric:tabular-nums; margin-left:auto; opacity:.78; }
+.adjust {
+  grid-area:adjust; display:flex; align-items:center; gap:.6rem; justify-self:center;
+  width:min(100%, 24rem); padding:.3rem 0;
+}
+.adjust label { display:flex; gap:.6rem; align-items:center; font-size:.84rem; font-weight:720; min-width:0; flex:1; }
+.adjust span { font-variant-numeric:tabular-nums; min-width:2.1rem; }
+.adjust input { min-width:0; width:100%; height:44px; padding:0; accent-color:var(--relief-ink); cursor: ew-resize; }
+.adjust button { width:44px; height:44px; display:grid; place-items:center; flex-shrink:0; border-radius:50%; border:1px solid color-mix(in srgb,var(--relief-ink) 32%,transparent); }
+.adjust button svg { width:20px; stroke-width:1.7; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; }
+@media (hover:hover) and (pointer:fine) {
+  .adjust button:hover { color:var(--atlas-paper); background:var(--relief-ink); }
 }
