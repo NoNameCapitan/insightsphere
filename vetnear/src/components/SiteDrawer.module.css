@@ -84,13 +84,12 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
+  gap: .55rem;
   min-height: 44px;
-  font-family: var(--font-atlas-display, Georgia, serif);
+  color: var(--atlas-ink);
   font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: -.035em;
 }
+.brand :global(.wordmark) { height: 1.02em; }
 .close {
   display: grid;
   place-items: center;

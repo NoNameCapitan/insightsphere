@@ -21,51 +21,7 @@
   letter-spacing: -.045em;
   max-width: 9em;
 }
-.print { position: relative; display: block; width: 37%; aspect-ratio: 770 / 305; } /* transparent engraving (care-hands-cut): no plate edge on the panel */
-.held, .layer { position: absolute; inset: 0; display: block; }
-.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hand { transform-origin: 0 72%; }
-.paw { transform-origin: 100% 18%; }
-.fingers { transform-origin: 61% 66%; } /* the knuckles, where the fingers bend */
-.warmth { position: absolute; inset: -20% 10% -20% 20%; border-radius: 50%; background: radial-gradient(closest-side, rgb(237 196 105 / .5), transparent); }
-.print { transform-style: flat; will-change: transform; }
-
-/* The meeting. Server HTML waits apart; without scripts, or with reduced
-   motion, the hand and the paw are simply together (the default pose). */
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .print[data-meet="waiting"] .hand { transform: translate(-20%, 9%) rotate(-7deg); opacity: 0; }
-  .print[data-meet="waiting"] .paw { transform: translate(17%, -17%) rotate(9deg); opacity: 0; }
-  .print[data-meet="waiting"] .shadow, .print[data-meet="waiting"] .warmth { opacity: 0; }
-  /* The hand reaches in with its palm open: the arm lifts first, then glides and slows. */
-  .print[data-meet="met"] .hand { animation: hand-reach 3.2s cubic-bezier(.32, 0, .16, 1) both; }
-  /* The paw answers a beat later, comes down into the palm, presses lightly, rests;
-     every few breaths it leans into the palm and the fingers close round it. */
-  .print[data-meet="met"] .paw { animation: paw-reach 2.9s cubic-bezier(.3, 0, .18, 1) .9s both, paw-nuzzle 8s ease-in-out 4s infinite; }
-  /* Its shadow gathers in the palm as it lands. */
-  .print[data-meet="met"] .shadow { animation: shadow-gather 1.3s cubic-bezier(.22, 1, .36, 1) 2.55s both; }
-  .print[data-meet="met"] .fingers { animation: fingers-close 8s ease-in-out 4s infinite; }
-  .print[data-meet="met"] .warmth { animation: warmth-in 1.8s ease-out 3s both, warmth-breathe 7s ease-in-out 4.8s infinite; }
-  /* Held: the pair sways together, slowly. */
-  .print[data-meet="met"] .held { transform-origin: 30% 75%; animation: held 8s ease-in-out 4s infinite; }
-}
-@keyframes hand-reach {
-  0% { transform: translate(-20%, 9%) rotate(-7deg); opacity: 0; }
-  22% { opacity: 1; }
-  55% { transform: translate(-5%, 2.5%) rotate(-2deg); }
-  100% { transform: none; opacity: 1; }
-}
-@keyframes paw-reach {
-  0% { transform: translate(17%, -17%) rotate(9deg); opacity: 0; }
-  20% { opacity: 1; }
-  72% { transform: translate(-.9%, 1.3%) rotate(-.8deg); }
-  100% { transform: none; opacity: 1; }
-}
-@keyframes shadow-gather { from { opacity: 0; scale: 1.06; } to { opacity: 1; scale: 1; } }
-@keyframes paw-nuzzle { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: -.7% .6%; rotate: -.6deg; } }
-@keyframes fingers-close { 0%, 100% { rotate: 0deg; } 50% { rotate: -1.6deg; } }
-@keyframes held { 0%, 100% { rotate: 0deg; translate: 0 0; } 50% { rotate: -1.5deg; translate: 0 -3%; } }
-@keyframes warmth-in { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
-@keyframes warmth-breathe { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: .72; scale: 1.06; } }
+.print { position: relative; display: block; width: 37%; aspect-ratio: 770 / 305; } /* the route motif sits straight on the panel */
 .list { align-self: center; }
 .list li { border-top: 1px solid #758576; }
 .list li:last-child { border-bottom: 1px solid #758576; }
@@ -84,3 +40,18 @@
   .arrow { transition: transform 160ms ease-out; }
   .link:hover .arrow { transform: translate(2px,-2px); }
 }
+
+/* 1.66 · The safe way, drawn as a route (HandAndPaw.tsx). */
+.route { display: block; width: 100%; height: 100%; overflow: visible; color: var(--atlas-ink); }
+.routeLine { fill: none; stroke: var(--brand-north); stroke-width: 4; stroke-linecap: round; stroke-dasharray: .012 .022; }
+.stopDisc { fill: var(--folio-sheet, #fffcf4); stroke: currentColor; stroke-opacity: .55; stroke-width: 2; }
+.stopLabel { fill: currentColor; fill-opacity: .7; text-anchor: middle; font: 650 22px/1 "Manrope Variable", "Manrope Fallback", sans-serif; letter-spacing: .04em; }
+.you :global(.brand-mark) { color: var(--atlas-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .routeLine { animation: route-walk 14s linear infinite; animation-iteration-count: 2; }
+  .stop { animation: route-stop .6s var(--ease-out, cubic-bezier(.22,1,.36,1)) both; }
+  .you :global(.brand-mark__rose) { transform-box: view-box; transform-origin: 50% 50%; animation: route-north 1.6s var(--ease-out, cubic-bezier(.22,1,.36,1)) .2s both; }
+}
+@keyframes route-walk { to { stroke-dashoffset: -1; } }
+@keyframes route-stop { from { opacity: 0; transform: translateY(8px); } }
+@keyframes route-north { 0% { transform: rotate(-60deg); } 70% { transform: rotate(6deg); } 100% { transform: rotate(0); } }

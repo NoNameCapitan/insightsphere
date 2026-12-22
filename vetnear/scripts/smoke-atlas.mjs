@@ -50,7 +50,7 @@ try {
     ["/for-partners",200,"Verified"], ["/add-place",200,"Знайдіть свою філію"],
     ["/add-place?branch=pukhnasti-spravy-desna-sky",200,"Ваша філія:"],
     ["/add-place?branch=no-such-public-branch",200,"Знайдіть свою філію"],
-    ["/kyiv-updates",200,"Київ"], ["/offline",200,""], ["/sw.js",200,"poruch-v"+release],
+    ["/kyiv-updates",200,"Київ"], ["/offline",200,""], ["/sw.js",200,"vetnear-v"+release],
     ["/place/unknown-vetnear-smoke-id",404,""],
   ]) {
     const r = await fetch(base+path, {signal:AbortSignal.timeout(15000)});

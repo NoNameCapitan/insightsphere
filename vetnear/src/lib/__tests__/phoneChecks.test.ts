@@ -34,7 +34,7 @@ describe("phone checks", () => {
     const p = apply([`${clinic.id},2026-12-03,Іван,yes,yes,yes,unknown,unknown,,`]);
     expect(p.verificationStatus).toBe("verified");
     expect(p.lastVerifiedAt).toBe("2026-12-03");
-    expect(p.verifiedBy).toBe("Poruch phone call (Іван)");
+    expect(p.verifiedBy).toBe("VetNear phone call (Іван)");
     expect(p.emergencyAvailable).toBe(false);
     expect(p.isOpen24_7).toBe(clinic.isOpen24_7);
   });

@@ -127,18 +127,11 @@
 .channel a { font-weight: 720; font-size: .86rem; text-decoration: underline; text-underline-offset: .18em; }
 .note { margin-top: 1rem; padding: .9rem 1rem; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); background: #f1e6c6; color: #3e4a40; font-size: .92rem; line-height: 1.55; }
 
-/* Entry strip (home, medical card) */
-.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 1rem; border-block: 1px solid var(--atlas-ink); }
-.stripItem { display: grid; gap: .25rem; padding: 1rem 1rem 1rem 0; min-height: 44px; }
-.stripItem + .stripItem { padding-left: 1rem; border-left: 1px solid #c6c2a8; }
-.stripItem strong { font-family: var(--font-atlas-display); font-size: 1.15rem; font-weight: 640; letter-spacing: -.015em; }
-.stripItem span { font-size: .86rem; line-height: 1.45; color: #47584c; }
-
-.wrap :is(a, button, summary):focus-visible, .strip a:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+.wrap :is(a, button, summary):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
   .option span:hover { border-color: var(--atlas-ink); }
   .primary:hover { background: var(--atlas-ink-hover); }
-  .secondary:hover, .stripItem:hover { background: #efe9d3; }
+  .secondary:hover { background: #efe9d3; }
   .entry:hover strong, .back:hover { text-decoration: underline; text-underline-offset: .18em; }
 }
 @media (max-width: 860px) {
@@ -150,8 +143,7 @@
   .trait:nth-child(n + 3) { border-top: 1px solid #c6c2a8; }
 }
 @media (max-width: 620px) {
-  .index, .twoCols, .strip { grid-template-columns: 1fr; }
-  .stripItem + .stripItem { padding-left: 0; border-left: 0; border-top: 1px solid #c6c2a8; }
+  .index, .twoCols { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .primary, .secondary { transition: none; } }
 
@@ -202,15 +194,10 @@
 :global(:where(html[data-theme="dark"])) .channel { background: #17231f; }
 :global(:where(html[data-theme="dark"])) .channel p { color: #c9cfca; }
 :global(:where(html[data-theme="dark"])) .note { background: #312d22; color: #d0d4d0; }
-:global(:where(html[data-theme="dark"])) .stripItem + .stripItem { border-left: 1px solid #555345; }
-:global(:where(html[data-theme="dark"])) .stripItem span { color: #c9cfca; }
 @media (hover: hover) and (pointer: fine) {
-  :global(:where(html[data-theme="dark"])) .secondary:hover, :global(:where(html[data-theme="dark"])) .stripItem:hover { background: #2e2b20; }
+  :global(:where(html[data-theme="dark"])) .secondary:hover { background: #2e2b20; }
 }
 @media (max-width: 860px) {
   :global(:where(html[data-theme="dark"])) .trait:nth-child(n + 3) { border-top: 1px solid #555345; }
-}
-@media (max-width: 620px) {
-  :global(:where(html[data-theme="dark"])) .stripItem + .stripItem { border-top: 1px solid #555345; }
 }
 /* @generated dark-theme:end */

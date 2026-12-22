@@ -9,10 +9,10 @@ import s from "@/components/PartnerDesk.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "«Поруч» для партнерів",
+  title: "Для партнерів: заклад в атласі",
   description: "Знайдіть свою філію або подайте заявку на безкоштовне розміщення в атласі Києва.",
   alternates: { canonical: "/for-partners" },
-  openGraph: { title: "«Поруч» для партнерів", url: SITE.url + "/for-partners", type: "website" },
+  openGraph: { title: "«Ветнір» для партнерів", url: SITE.url + "/for-partners", type: "website" },
 };
 
 export default async function ForPartnersPage() {

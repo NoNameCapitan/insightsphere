@@ -1,4 +1,4 @@
-"""Local production regression tests. Both submission APIs are intercepted. See docs/RELEASE_NOTES_V1_65_UK.md."""
+"""Local production regression tests. Both submission APIs are intercepted. See docs/RELEASE_NOTES_V1_66_UK.md."""
 from playwright.sync_api import sync_playwright,expect
 import traceback,os,re,sys
 url=('https://127.0.0.1:' if os.getenv('TLS') else 'http://127.0.0.1:')+str(int(os.getenv('PORT','3200'))+(1000 if os.getenv('TLS') else 0))
@@ -117,9 +117,10 @@ def denied():
  expect(p.get_by_text(re.compile('Геолокація недоступна'))).to_be_visible();fits(p)
  p.locator(tel).first.click();btn(p,'Не відповіли').click();nt=p.locator('#next-urgent-call a');expect(nt).to_be_in_viewport();fits(p);p.wait_for_timeout(280);snap(p,'slow')
 def book():
+ # 1.66: the home page draws Kyiv as a plate from the data and links to the map; the district relief opens there with «Райони».
  p=page(1280,832,False);go(p,'/')
- expect(p.locator('[data-live=true]')).to_have_count(1,timeout=15000)
- a=p.get_by_label('Відкрити атлас районів Києва');a.focus();a.press('Enter');expect(p.locator('dialog .district-map__chip')).to_have_count(10)
+ expect(p.locator('main a[href="/map?city=kyiv"][aria-label*="мапу Києва"]')).to_have_count(1);expect(p.locator('main img')).to_have_count(0)
+ go(p,'/map?city=kyiv');d=btn(p,'Райони');expect(d).to_be_visible(timeout=15000);d.click();expect(p.locator('dialog .district-map__chip')).to_have_count(10)
  s=p.get_by_label('Нахил рельєфу',exact=True);s.press('End');expect(s).to_have_value('54');btn(p,'Повернути карту північчю догори').click()
  p.keyboard.press("Escape");expect(p.locator('dialog[open]')).to_have_count(0);fits(p)
 def offline():

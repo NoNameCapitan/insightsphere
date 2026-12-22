@@ -1135,7 +1135,7 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   Poruch visual adaptation — appended presentation overrides. They preserve
+   VetNear visual adaptation — appended presentation overrides. They preserve
    existing markup, data, routes and event handling while sharpening the visual
    route from an urgent moment to a safe next action.
 --------------------------------------------------------------------------- */
@@ -2482,8 +2482,6 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
   line-height: 1;
   letter-spacing: -.035em;
 }
-.site-header__brand img { width: 32px; height: 32px; }
-.site-header__brand i, .site-footer__wordmark i { font-weight: 550; letter-spacing: -.08em; }
 .site-nav__link {
   white-space: nowrap;
   padding: .84rem clamp(.45rem, 1.1vw, .9rem);
@@ -3462,3 +3460,54 @@ html:has(#site-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 /* "Closed by schedule" is information, not a warning: quiet, but readable. */
 .status-pill--closed { color: rgb(20 43 40 / 0.78); }
 
+
+/* ===========================================================================
+   1.66 · Ветнір brand: the compass-cross mark and the wordmark.
+   Ink is currentColor; the ochre north point and the "you are here" dot read
+   --brand-north, which each surface tunes to its own paper.
+=========================================================================== */
+:root { --brand-north: #a8741c; }
+html[data-theme="dark"] { --brand-north: #e8bf62; }
+.brand-mark { flex: none; overflow: visible; }
+.brand-mark__point { fill: currentColor; }
+.brand-mark__north { fill: var(--brand-north); }
+.brand-mark__lit { fill-opacity: .4; }
+.brand-mark__north .brand-mark__lit { fill-opacity: .58; }
+.brand-mark__ring { fill: none; stroke: var(--brand-north); }
+.brand-mark__dot { fill: var(--brand-north); }
+.wordmark { display: block; height: 1em; width: auto; overflow: visible; }
+.wordmark__letters { fill: currentColor; }
+.wordmark__ring { fill: none; stroke: var(--brand-north); }
+.wordmark__dot { fill: var(--brand-north); }
+.site-header__brand .wordmark { height: 1.04em; }
+.site-header { --brand-north: var(--folio-foil, #e7c484); }
+.site-footer__wordmark { color: inherit; }
+.site-footer__wordmark .wordmark { height: 1.02em; }
+/* The compass settles when a mouse finds it: a short swing, then north. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .brand-mark__rose { transform-box: view-box; transform-origin: 50% 50%; }
+  .site-header__brand:hover .brand-mark__rose { animation: brand-settle 720ms var(--ease-out, cubic-bezier(.22,1,.36,1)); }
+}
+@keyframes brand-settle {
+  0% { transform: rotate(0); }
+  28% { transform: rotate(-14deg); }
+  58% { transform: rotate(6deg); }
+  80% { transform: rotate(-2deg); }
+  100% { transform: rotate(0); }
+}
+@media (forced-colors: active) {
+  .brand-mark__north, .brand-mark__dot, .wordmark__dot { fill: CanvasText; }
+  .brand-mark__ring, .wordmark__ring { stroke: CanvasText; }
+}
+
+/* 1.66 · Atlas glyphs: one pen, one ochre detail. */
+.glyph { --glyph-accent: var(--brand-north); overflow: visible; }
+.glyph__accent { stroke: var(--glyph-accent); }
+.glyph__fill { fill: var(--glyph-accent); stroke: var(--glyph-accent); }
+.glyph__lamp { fill: var(--glyph-accent); fill-opacity: .22; }
+.glyph__ground { stroke-opacity: .32; }
+.glyph__urgent { stroke: rgb(var(--c-emergency-700)); }
+@media (forced-colors: active) {
+  .glyph__accent, .glyph__urgent { stroke: CanvasText; }
+  .glyph__fill, .glyph__lamp { fill: CanvasText; stroke: CanvasText; }
+}

@@ -84,10 +84,10 @@ describe("offline emergency path", () => {
     expect(pageAssets(html)).toEqual(["/_next/static/chunks/a1.css", "/_next/static/chunks/b2.js", "/_next/static/media/font.woff2"]);
   });
 
-  it("also keeps the offline page's engraving (phone size only), nothing else from /atlas", () => {
+  it("stores no images: the offline page's picture is inline SVG (1.66)", () => {
     const { context } = load({});
     const pageAssets = context.pageAssets as (html: string) => string[];
-    const html = `<img src="/atlas/scenes/offline-sm.webp"/><img src="/atlas/scenes/offline.webp"/><img src="/atlas/hero/bg.webp"/>`;
-    expect(pageAssets(html)).toEqual(["/atlas/scenes/offline-sm.webp"]);
+    const html = `<img src="/atlas/scenes/offline-sm.webp"/><img src="/visuals/x.webp"/>`;
+    expect(pageAssets(html)).toEqual([]);
   });
 });

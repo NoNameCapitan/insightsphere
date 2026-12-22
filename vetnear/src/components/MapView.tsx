@@ -13,7 +13,7 @@ import {
   useMap,
 } from "react-leaflet";
 import { CATEGORY_COLOR, CATEGORY_LABELS } from "@/lib/labels";
-import { serviceArtPath } from "@/components/AtlasRecordArt";
+import { serviceGlyphMarkup } from "@/components/AtlasRecordArt";
 import { isDemoPlace } from "@/lib/data/provenance";
 import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
 import type { KyivAlertStatus, KyivShelter } from "@/lib/safety/types";
@@ -30,10 +30,8 @@ function placeIcon(place: PlaceWithDistance, active: boolean): L.DivIcon {
   const key = [place.category, emergency, active].join(":");
   const cached = placeIcons.get(key);
   if (cached) return cached;
-  // Artwork URLs are closed over the local atlas, never provider-controlled.
-  const art = serviceArtPath(place.category);
-  const imageSize = active ? 30 : 23;
-  const glyph = art ? `<img src="${art}" alt="" width="${imageSize}" height="${imageSize}" style="object-fit:contain;max-width:none">` : "◆";
+  // The glyph markup is a closed set of constants, never provider-controlled.
+  const glyph = serviceGlyphMarkup(place.category, active ? 26 : 20) ?? "◆";
   const icon = L.divIcon({
     className: "vetnear-pin",
     html: `<div class="vn-pin${active ? " vn-pin--selected" : ""}" style="--ring:${ring};width:${size}px;height:${size}px;">

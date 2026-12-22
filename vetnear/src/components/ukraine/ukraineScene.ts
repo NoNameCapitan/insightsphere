@@ -29,6 +29,7 @@ precision highp float;
 in vec2 vUv; in vec2 vGrad; in float vLand; in float vH; in float vSide;
 uniform sampler2D uMap; uniform sampler2D uWaterMap; uniform vec3 uPaper; uniform vec3 uPaperOut; uniform vec3 uInk; uniform vec3 uWater;
 uniform vec3 uLight; uniform float uLift; uniform float uTime; uniform float uZoom;
+uniform float uReveal; uniform vec2 uRevealAt; uniform float uRevealMax;
 out vec4 outColor;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -83,10 +84,22 @@ void main() {
     outColor = vec4(mix(uPaper, uInk, .035 + line * .095 + dotMark * .2), 1.);
     return;
   }
+  // 1.66: when the atlas opens, the sheet is printed from the reader's city
+  // outwards. The engraved line work comes first, on bare paper, and the tone
+  // follows a little behind it, as a proof is inked and then washed.
+  float printed = 1.0, toned = 1.0, burin = 0.0;
+  if (uReveal < 1.0) {
+    float r = length((vUv - uRevealAt) * vec2(1.0, ${UA_DEPTH.toFixed(4)}));
+    float front = uReveal * uRevealMax;
+    printed = 1.0 - smoothstep(front - 0.045, front, r);
+    toned = 1.0 - smoothstep(front - 0.15, front - 0.05, r);
+    float px = max(fwidth(r), 1e-5);
+    burin = (1.0 - smoothstep(0.0, px * 1.2, abs(r - front + px))) * (1.0 - smoothstep(0.7, 0.95, uReveal));
+  }
   vec4 map = texture(uMap, vUv);
   if (vSide > 0.5) {
-    float edge = lines((vUv.x + vUv.y) * 180.0, 0.16);
-    outColor = vec4(mix(mix(uPaperOut, uInk, 0.18), uInk, edge * 0.45), 1.0);
+    float edge = lines((vUv.x + vUv.y) * 180.0, 0.16) * printed;
+    outColor = vec4(mix(mix(uPaperOut, uInk, 0.18 * toned), uInk, edge * 0.45), 1.0);
     return;
   }
   vec3 base = mix(uPaperOut, map.rgb, map.a);
@@ -115,6 +128,8 @@ void main() {
     ink = mix(ink, ripple * 0.4, w);
   }
   float grain = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+  base = mix(uPaperOut, base, toned);
+  ink = max(ink * printed, burin * 0.32);
   base *= 0.984 + grain * 0.03;
   outColor = vec4(mix(base, uInk, clamp(ink, 0.0, 1.0)), 1.0);
 }`;
@@ -256,6 +271,21 @@ export class UkraineScene {
   private tileVao: WebGLVertexArrayObject | null = null;
   private tileUniforms: Record<string, WebGLUniformLocation | null> = {};
   private dark = false;
+  /** How much of the sheet is printed (0..1) and from where (sheet u, v): the opening reveal. */
+  reveal = 1;
+  revealAt: [number, number] = [0.5, 0.5];
+
+  /** Start the opening print from a point of the sheet (u, v). */
+  printFrom(u: number, v: number) {
+    this.revealAt = [u, v];
+    this.reveal = 0;
+  }
+
+  /** How far the print has to travel from its origin to the furthest corner, plus the soft edge. */
+  get revealMax(): number {
+    const [u, v] = this.revealAt;
+    return Math.max(...[[0, 0], [1, 0], [0, 1], [1, 1]].map(([cu, cv]) => Math.hypot(cu - u, (cv - v) * UA_DEPTH))) + 0.16;
+  }
 
   constructor(private canvas: HTMLCanvasElement, private relief: UkraineRelief) {
     const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true });
@@ -267,7 +297,7 @@ export class UkraineScene {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "link");
     this.program = program;
-    for (const name of ["uMvp", "uLift", "uScale", "uMap", "uWaterMap", "uPaper", "uPaperOut", "uInk", "uWater", "uLight", "uTime", "uZoom"]) {
+    for (const name of ["uMvp", "uLift", "uScale", "uMap", "uWaterMap", "uPaper", "uPaperOut", "uInk", "uWater", "uLight", "uTime", "uZoom", "uReveal", "uRevealAt", "uRevealMax"]) {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
     this.buildMesh();
@@ -469,6 +499,9 @@ export class UkraineScene {
     gl.uniform3fv(u.uWater, this.colors.water);
     gl.uniform3fv(u.uLight, [-0.55, 0.75, -0.45]);
     gl.uniform1f(u.uTime, this.time);
+    gl.uniform1f(u.uReveal, this.reveal);
+    gl.uniform2f(u.uRevealAt, this.revealAt[0], this.revealAt[1]);
+    gl.uniform1f(u.uRevealMax, this.revealMax);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
     gl.uniform1i(u.uMap, 0);

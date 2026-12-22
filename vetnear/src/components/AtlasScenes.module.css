@@ -1,44 +1,46 @@
-/* Engraving plates of 1.48; the scenes of /help, /care and the 404 page are
-   alive since 1.51 (living/LivingSceneView.tsx). */
+/* 1.66 · Inset plates drawn in code (see AtlasScenes.tsx). */
 .plate { margin: clamp(1.5rem, 4vw, 2.5rem) 0 0; }
 .frame {
   position: relative;
-  overflow: hidden;
-  border: 1px solid var(--atlas-ink);
-  box-shadow: 4px 4px 0 #d9cfa9;
-  background: #e8bd55;
-  aspect-ratio: 2272 / 1824;
+  color: var(--atlas-ink);
+  background: var(--folio-sheet, #fffcf4);
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 6px;
+  box-shadow: var(--folio-shadow);
 }
-.picture,
-.picture img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.picture img { object-fit: cover; }
+.sheet { display: block; width: 100%; height: auto; aspect-ratio: 400 / 280; overflow: visible; }
+.rule { fill: none; stroke: currentColor; stroke-opacity: .14; }
+.graticule line { stroke: currentColor; stroke-opacity: .09; stroke-dasharray: 1 4; }
+.label { fill: currentColor; fill-opacity: .62; font: 650 11px/1 "Manrope Variable", "Manrope Fallback", sans-serif; letter-spacing: .03em; }
+.rings circle { fill: none; stroke: currentColor; stroke-opacity: .28; stroke-dasharray: 2 6; stroke-linecap: round; }
+.dot { fill: currentColor; }
+.dotOpen { fill: var(--folio-sheet, #fffcf4); stroke: currentColor; stroke-width: 1.6; }
+.disc { fill: var(--folio-sheet, #fffcf4); stroke: var(--brand-north); stroke-width: 2; }
+.moon { fill: var(--brand-north); }
+.trail { fill: none; stroke: var(--brand-north); stroke-width: 2; stroke-dasharray: 3 7; stroke-linecap: round; }
+.card { fill: none; stroke: currentColor; stroke-opacity: .5; stroke-width: 1.4; }
+.row line { stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-opacity: .55; }
+.row .thin { stroke-width: 2; stroke-opacity: .28; }
+.query { fill: var(--brand-north); font: 600 64px/1 var(--font-atlas-display, Georgia, serif); }
+.compass :global(.brand-mark), .searching :global(.brand-mark) { color: var(--atlas-ink); }
 .caption {
-  margin-top: 0.6rem;
-  font-size: 0.8rem;
+  margin-top: .6rem;
+  font-size: .8rem;
   line-height: 1.5;
-  color: #4f5d52;
-}
-.stage { isolation: isolate; }
-
-/* ── Living scenes (1.51): the canvas lies exactly over the picture and takes
-   its place only once it has drawn the picture itself. */
-.living {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  visibility: hidden;
-}
-.stage[data-live="true"] .living { visibility: visible; }
-@media print {
-  .living { display: none; }
+  color: color-mix(in srgb, var(--atlas-ink) 72%, transparent);
 }
 
-/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
-:global(:where(html[data-theme="dark"])) .caption { color: #c6cbc7; }
-/* @generated dark-theme:end */
+@media (prefers-reduced-motion: no-preference) {
+  .rings circle { transform-box: fill-box; transform-origin: center; animation: inset-ring 1.2s var(--ease-out, cubic-bezier(.22,1,.36,1)) both; animation-delay: calc(var(--i, 0) * 160ms); }
+  .dot, .dotOpen { transform-box: fill-box; transform-origin: center; animation: inset-dot .5s var(--ease-out, cubic-bezier(.22,1,.36,1)) both; animation-delay: calc(500ms + var(--i, 0) * 90ms); }
+  .trail { animation: inset-trail 2.4s linear both; }
+  .row { animation: inset-fade .5s ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
+  .searching :global(.brand-mark__rose) { transform-box: view-box; transform-origin: 50% 50%; animation: inset-search 3.2s ease-in-out .4s 3; }
+  .bob { animation: inset-bob 2.4s ease-in-out .6s 3; }
+}
+@keyframes inset-ring { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes inset-dot { 0% { opacity: 0; transform: scale(.3); } 60% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes inset-trail { from { stroke-dashoffset: 120; opacity: 0; } 20% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes inset-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes inset-search { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-28deg); } 55% { transform: rotate(18deg); } 80% { transform: rotate(-6deg); } }
+@keyframes inset-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }

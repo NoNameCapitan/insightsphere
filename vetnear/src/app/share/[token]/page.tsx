@@ -70,7 +70,7 @@ export default function ShareInvitePage() {
       <div className={styles.wrap}>
         <div className={styles.card}>
           <p className={styles.kicker}>Запрошення</p>
-          <h1 className={styles.title}>Спільний доступ <em>недоступний</em></h1>
+          <h1 className={styles.title}>Спільний доступ недоступний</h1>
           <p className={styles.lead}>На цьому сайті акаунти вимкнені, тому картками можна користуватися лише на своєму пристрої.</p>
           <div className={styles.stack}><Link href="/my-pets" className={styles.ghost}>До моїх тварин</Link></div>
         </div>
@@ -83,7 +83,7 @@ export default function ShareInvitePage() {
       <div className={styles.wrap}>
         <div className={styles.card}>
           <p className={styles.kicker}>Запрошення</p>
-          <h1 className={styles.title}>Вас запросили до <em>медкартки</em></h1>
+          <h1 className={styles.title}>Вас запросили до медкартки</h1>
           <p className={styles.lead}>
             Хтось із родини ділиться з вами медичною карткою тварини. Щоб побачити, чия це картка, і прийняти
             запрошення, увійдіть або створіть акаунт.
@@ -113,7 +113,7 @@ export default function ShareInvitePage() {
       <div className={styles.wrap}>
         <div className={styles.card}>
           <p className={styles.kicker}>Запрошення</p>
-          <h1 className={styles.title}>Посилання <em>не спрацювало</em></h1>
+          <h1 className={styles.title}>Посилання не спрацювало</h1>
           <p className={styles.error} role="alert">{view.text}</p>
           <div className={styles.stack}><Link href="/my-pets" className={styles.ghost}>До моїх тварин</Link></div>
         </div>
@@ -128,7 +128,7 @@ export default function ShareInvitePage() {
     <div className={styles.wrap}>
       <div className={styles.card}>
         <p className={styles.kicker}>Запрошення</p>
-        <h1 className={styles.title}>Медкартка <em>{preview.petName}</em></h1>
+        <h1 className={styles.title}>Медкартка {preview.petName}</h1>
         {species && <p className={styles.lead}>{species}</p>}
         <dl className={styles.details}>
           <dt>Ваша роль</dt>

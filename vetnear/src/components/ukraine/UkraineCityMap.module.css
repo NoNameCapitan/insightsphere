@@ -83,9 +83,10 @@
   pointer-events: auto;
   color: var(--ua-ink);
   text-decoration: none;
-  will-change: transform;
+  will-change: translate;
 }
-.stage[data-mode="print"] .pin { transform: none !important; }
+/* Pins are placed with `translate` from the projection; the printed fallback places them by left/top. */
+.stage:is([data-mode="print"], [data-mode="flat"]) .pin { transform: none !important; translate: none !important; }
 .pin::before {
   /* A generous, invisible touch target. */
   content: "";
@@ -148,10 +149,18 @@
   inset: -9px;
   border-radius: 50%;
   border: 2px solid var(--ua-ink);
-  animation: ua-ring 1.8s ease-out infinite;
+  animation: ua-ring 1.8s ease-out 3;
 }
 .pin[data-mine] .dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ua-ochre) 70%, transparent); }
 @keyframes ua-ring { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+/* 1.66: on the atlas, a city appears as the opening print reaches it. */
+.pin[data-stamp] { animation: ua-stamp 360ms cubic-bezier(.22, 1, .36, 1) var(--stamp-delay, 0ms) both; }
+.pin[data-stamp] .dot { animation: ua-stamp-dot 420ms cubic-bezier(.22, 1, .36, 1) var(--stamp-delay, 0ms) both; }
+@keyframes ua-stamp { from { opacity: 0; } }
+@keyframes ua-stamp-dot { from { transform: scale(1.9); } }
+@media (prefers-reduced-motion: reduce) {
+  .pin[data-stamp], .pin[data-stamp] .dot, .pin[data-focus] .dot::after { animation: none; }
+}
 
 .you {
   position: absolute;

@@ -7,7 +7,8 @@ import { RecordEvidenceLine } from "@/components/RecordEvidenceLine";
 import { supportsPublicRoute } from "@/lib/data/recordEvidence";
 import { AllDayHoursNote } from "@/components/AllDayHoursNote";
 import { isPhoneConfirmedEmergency } from "@/lib/data/verification";
-import { CATEGORY_EMOJI, CATEGORY_LABELS } from "@/lib/labels";
+import { ServiceEngraving } from "@/components/AtlasRecordArt";
+import { CATEGORY_LABELS } from "@/lib/labels";
 import { googleMapsRoute } from "@/lib/maps";
 import { EXTERNAL_LINK_PROPS, safeUrl } from "@/lib/security/url";
 import type { Place } from "@/lib/types";
@@ -21,11 +22,11 @@ export function PlaceCardStatic({ place }: { place: Place }) {
       <div className="flex items-start gap-3">
         <div
           aria-hidden
-          className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-2xl ${
-            isEmergency ? "bg-emergency-50" : "bg-brand-50"
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl p-2 ${
+            isEmergency ? "bg-emergency-50 text-emergency-700" : "bg-brand-50 text-ink"
           }`}
         >
-          {CATEGORY_EMOJI[place.category]}
+          <ServiceEngraving category={place.category} />
         </div>
 
         <div className="min-w-0 flex-1">

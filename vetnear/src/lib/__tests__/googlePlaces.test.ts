@@ -97,7 +97,7 @@ describe("GET /api/google-places (1.62)", () => {
   const calls: { url: string; init: RequestInit }[] = [];
   let upstream: () => Response;
   const request = (query: string, ip = "203.0.113.7") =>
-    new NextRequest(`https://poruch.example/api/google-places?${query}`, { headers: { "x-real-ip": ip } });
+    new NextRequest(`https://vetnear.example/api/google-places?${query}`, { headers: { "x-real-ip": ip } });
 
   beforeEach(() => {
     vi.resetModules();

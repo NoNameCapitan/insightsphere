@@ -188,7 +188,7 @@ export function SafetyPanel({
                   ))}
                 </div>
               )}
-              {shelterWarning && <p className="mt-2 text-xs text-ink/75">⚠️ {shelterWarning}</p>}
+              {shelterWarning && <p className="mt-2 text-xs font-semibold text-ink/80" role="status">{shelterWarning}</p>}
               {shelters.length > 0 && (
                 <p className="mt-1 text-xs text-ink/75">
                   Відстань — по прямій. Після вибору точки пунктир показує напрямок, а не прохідний шлях. Покроковий маршрут відкриється лише за вашим запитом.

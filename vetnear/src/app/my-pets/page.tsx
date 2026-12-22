@@ -7,7 +7,7 @@ import { useSession } from "@/lib/auth/client";
 import { PETS_CHANGED_EVENT } from "@/lib/pets/sync";
 import { exportPetsBackup, getActivePetId, getPets, importPetsBackup } from "@/lib/pets/store";
 import type { PetProfile } from "@/lib/types";
-import Image from "next/image";
+import { AtlasGlyph } from "@/components/icons/AtlasGlyphs";
 import styles from "@/components/PetAtlas.module.css";
 
 export default function MyPetsPage() {
@@ -32,7 +32,7 @@ export default function MyPetsPage() {
     const url = URL.createObjectURL(new Blob([exportPetsBackup()], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `poruch-medcards-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `vetnir-medcards-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
     setNotice("Копію збережено у файл. Зберігайте його там, де не загубите.");
@@ -64,8 +64,8 @@ export default function MyPetsPage() {
           <div className={styles.plate} aria-hidden="true">
             <div className={styles.book}>
               <span>Медкартка</span>
-              <Image src="/atlas/service-clinic.webp" alt="" width={116} height={116} data-icon-motion="clinic" />
-              <i>Поруч</i>
+              <AtlasGlyph name="document" className={styles.bookGlyph} />
+              <i>Ветнір</i>
             </div>
           </div>
           <div className={styles.emptyText}>

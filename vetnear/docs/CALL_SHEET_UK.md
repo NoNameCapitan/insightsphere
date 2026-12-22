@@ -1,4 +1,4 @@
-# Аркуш дзвінків «Поруч»
+# Аркуш дзвінків «Ветнір»
 
 Як працювати: дзвоніть у робочий час, записуйте відповідь у `data/imports/phone-checks.csv` (скопіюйте шаблон `phone-checks.template.csv`), один рядок на дзвінок. Потім `node scripts/build-verified-places.mjs` і `npm run verify`.
 

@@ -26,7 +26,7 @@ export default function HomePage() {
 
       <section className={`${styles.wrap} ${styles.about}`} aria-label="Про довідник">
         <details>
-          <summary>Як «Поруч» перевіряє заклади <span aria-hidden="true">+</span></summary>
+          <summary>Як «Ветнір» перевіряє заклади <span aria-hidden="true">+</span></summary>
           <div className={styles.aboutContent} id="how-we-check">
             <DatasetSummary />
             <p>У картці закладу можна переглянути джерело та статус перевірки. Цілодобовий невідкладний прийом позначаємо після підтвердження дзвінком.</p>
@@ -38,7 +38,7 @@ export default function HomePage() {
           <span>Працюєте з тваринами?</span>
           <strong>Додати заклад безкоштовно <span aria-hidden="true">→</span></strong>
         </Link>
-        <p className={styles.impact}>10% доходу від платних партнерських планів «Поруч» спрямує на реабілітацію постраждалих від війни. <Link href="/for-partners">Партнерська програма</Link></p>
+        <p className={styles.impact}>10% доходу від платних партнерських планів «Ветнір» спрямує на реабілітацію постраждалих від війни. <Link href="/for-partners">Партнерська програма</Link></p>
       </section>
     </>
   );

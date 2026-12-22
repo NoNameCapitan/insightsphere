@@ -87,7 +87,7 @@ export class CityPinLayout {
       const p = project ? project(u, v) : { x: u * view.width, y: v * view.height, behind: false };
       const inView = !p.behind && p.x > -20 && p.y > -20 && p.x < view.width + 20 && p.y < view.height + 20 && !hidden?.(c);
       const tiny = c.stage === "pilot_region" && view.zoom < 2.4;
-      if (project) el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+      if (project) el.style.translate = `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`;
       el.dataset.hidden = inView ? "false" : "true";
       el.dataset.tiny = tiny ? "true" : "false";
       spots.set(c.id, { x: p.x, y: p.y, inView, tiny });

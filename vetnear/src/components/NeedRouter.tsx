@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { AtlasGlyph } from "@/components/icons/AtlasGlyphs";
 import styles from "./AtlasGuide.module.css";
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -13,7 +13,7 @@ import type { AnimalType, PetProfile, PlaceCategory } from "@/lib/types";
 import { URGENT_TRANSITION } from "@/lib/motion";
 
 const DISCLAIMER =
-  "«Поруч» не ставить діагнози і не замінює ветеринара. Ми допомагаємо швидко знайти відповідний сервіс поруч.";
+  "«Ветнір» не ставить діагнози і не замінює ветеринара. Ми допомагаємо швидко знайти відповідний сервіс поруч.";
 
 const link = (category: PlaceCategory) => `/nearby?category=${category}&sort=distance`;
 
@@ -26,7 +26,7 @@ const EXOTIC: AnimalType[] = ["reptile", "bird", "rodent", "exotic", "other"];
 
 type Step = "root" | "vet" | "buy" | "grooming" | "boarding" | "shelter" | "unknown";
 
-const NEEDS: { step: Step; icon: string | null; label: string }[] = [
+const NEEDS: { step: Step; icon: "clinic" | "store" | "grooming" | "boarding" | "care-hands" | null; label: string }[] = [
   { step: "vet", icon: "clinic", label: "Потрібен ветеринар" },
   { step: "buy", icon: "store", label: "Купити корм / ліки / товари" },
   { step: "grooming", icon: "grooming", label: "Грумінг" },
@@ -124,11 +124,7 @@ export function NeedRouter() {
               className={styles.need}
             >
               {n.icon ? (
-                <Image
-                  src={n.icon === "care-hands" ? "/atlas/care-hands.webp" : `/atlas/service-${n.icon}.webp`}
-                  alt="" width={44} height={44} unoptimized
-                  className={n.icon === "care-hands" ? styles.careStamp : undefined}
-                />
+                <AtlasGlyph name={n.icon === "care-hands" ? "shelter" : n.icon} className={styles.needGlyph} />
               ) : <span aria-hidden="true" className={styles.question}>?</span>}
               <span>{n.label}</span>
               <span aria-hidden="true" className={styles.arrow}>→</span>

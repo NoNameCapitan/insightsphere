@@ -1,6 +1,6 @@
 import { TileIcon } from "@/components/icons/ServiceIcons";
 
-// Medical-record icons: clay tiles from public/visuals/icons.
+// Medical-record icons: atlas glyphs (1.66), drawn in code.
 type Props = { className?: string };
 
 export function VaccinationIcon({ className }: Props) {

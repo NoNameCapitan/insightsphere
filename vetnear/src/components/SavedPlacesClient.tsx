@@ -43,7 +43,7 @@ export function SavedPlacesClient() {
       <Link href="/nearby" className={styles.back}>← До пошуку</Link>
       <header className={styles.intro}>
         <p className={styles.kicker}>Ваша сторінка атласу</p>
-        <h1>Збережені <em>місця</em></h1>
+        <h1>Збережені місця</h1>
         <p>Ваші клініки, грумери й інші корисні контакти — під рукою.</p>
         <p className={styles.small}>Список зберігається лише в цьому браузері. Після очищення його даних збережені місця зникнуть.</p>
       </header>

@@ -41,7 +41,7 @@ export default function LostFoundPage() {
     <div className={styles.wrap}>
       <header className={styles.intro}>
         <p className={styles.kicker}>Довідка атласу</p>
-        <h1>Загублені <em>та знайдені</em></h1>
+        <h1>Загублені та знайдені</h1>
         <p>Перевірте міський реєстр, а за потреби створіть локальну картку для поширення.</p>
       </header>
 
@@ -55,7 +55,7 @@ export default function LostFoundPage() {
           <p className={styles.kicker}>Офіційний реєстр Києва</p>
           <h2>Спочатку перевірте міську базу</h2>
           <p>
-            «Поруч» не копіює персональні контакти з міського сервісу. Відкрийте актуальні записи безпосередньо в першоджерелі.
+            «Ветнір» не копіює персональні контакти з міського сервісу. Відкрийте актуальні записи безпосередньо в першоджерелі.
           </p>
         </div>
         <div className={styles.registryActions}>
@@ -89,7 +89,7 @@ export default function LostFoundPage() {
           <summary>Чи приймає виклики HAU 303?</summary>
           <p>
             Станом на <time dateTime="2026-11-23">23 листопада 2026 року</time> Help Animals of Ukraine
-            повідомляє про тимчасове призупинення роботи. «Поруч» не рекомендує цю службу для виклику чи транспортування.
+            повідомляє про тимчасове призупинення роботи. «Ветнір» не рекомендує цю службу для виклику чи транспортування.
             {" "}<a href="https://hau.com.ua/303" target="_blank" rel="noopener noreferrer" className={styles.inline}>Повідомлення HAU ↗</a>
           </p>
         </details>
@@ -129,7 +129,7 @@ export default function LostFoundPage() {
       </section>
 
       <div className={styles.note}>
-        <Disclaimer text="Картка зберігається лише в цьому браузері. «Поруч» не публікує її й не сповіщає сусідів автоматично. Якщо поширите текст самі, отримувачі побачать вказаний вами телефон." />
+        <Disclaimer text="Картка зберігається лише в цьому браузері. «Ветнір» не публікує її й не сповіщає сусідів автоматично. Якщо поширите текст самі, отримувачі побачать вказаний вами телефон." />
       </div>
 
       <ul className={styles.cards}>

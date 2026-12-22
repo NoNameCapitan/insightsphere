@@ -7,7 +7,7 @@ export const SITE = {
   name: VERTICAL.productName,
   url:
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "https://poruch.example.com",
+    "https://vetnear.example.com",
   locale: "uk_UA",
   /** No social handle is claimed until one is registered (set NEXT_PUBLIC_TWITTER_HANDLE). */
   twitter: process.env.NEXT_PUBLIC_TWITTER_HANDLE?.trim() || undefined,

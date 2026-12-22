@@ -32,6 +32,7 @@ import styles from "./PlaceAtlas.module.css";
 import { CameraControls } from "./CameraControls";
 import { DistrictSpread } from "../DistrictSpread";
 import { DEFAULT_TILT, DEGREE, MAX_TILT, bearingOf, nearestNorth, pitchAt, reliefAt } from "./atlasCamera";
+import { easeFlight, planFlight, type Flight } from "./flight";
 
 const FLAT_PITCH = pitchAt(0);
 const MIN_ZOOM = 1;
@@ -141,7 +142,8 @@ export function PlaceAtlas() {
   const [noStreets, setNoStreets] = useState(false);
   const [lost, setLost] = useState(false);
   const [linkedCity, setLinkedCity] = useState<City | null>(null);
-  const flightRef = useRef<Target | null>(null);
+  /** A camera flight under way (1.66): one arc, interrupted by any touch, wheel or key. */
+  const flightRef = useRef<{ plan: Flight; startedAt: number } | null>(null);
   const reducedRef = useRef(false);
   const dirtyRef = useRef(true);
   const clustersRef = useRef<Cluster[]>([]);
@@ -249,7 +251,18 @@ export function PlaceAtlas() {
     settleTimer.current = window.setTimeout(settle, ms);
   }, [settle]);
 
-  /** Glide to a target; a far one is reached by rising until both ends are in sight, then coming down. */
+  /** Stop a flight where the camera is now: the reader took over. */
+  const land = useCallback(() => {
+    if (!flightRef.current) return;
+    flightRef.current = null;
+    const v = viewRef.current;
+    Object.assign(targetRef.current, { fx: v.fx, fz: v.fz, zoom: v.zoom, yaw: v.yaw });
+  }, []);
+
+  /**
+   * Fly to a target in one arc: up just enough to see both ends, across, and
+   * down (see ./flight). The list and the card follow the destination at once.
+   */
   const flyTo = useCallback((goal: Partial<Target> & { fx: number; fz: number; zoom: number }) => {
     const v = viewRef.current;
     const next: Target = { yaw: targetRef.current.yaw, ...goal, zoom: clamp(goal.zoom, MIN_ZOOM, MAX_ZOOM) };
@@ -259,16 +272,13 @@ export function PlaceAtlas() {
       targetRef.current = next;
       Object.assign(v, { fx: next.fx, fz: next.fz, zoom: next.zoom, yaw: next.yaw });
     } else {
-      const distance = Math.hypot(next.fx - v.fx, next.fz - v.fz);
-      const rise = zoomFor(distance * 1.4);
-      if (rise < Math.min(v.zoom, next.zoom) * 0.7) {
-        targetRef.current = { fx: (v.fx + next.fx) / 2, fz: (v.fz + next.fz) / 2, zoom: rise, yaw: next.yaw };
-        flightRef.current = next;
-      } else targetRef.current = next;
+      const plan = planFlight({ fx: v.fx, fz: v.fz, zoom: v.zoom, yaw: v.yaw }, next, scale() * Math.min(v.width, v.height));
+      targetRef.current = { ...plan.to };
+      flightRef.current = { plan, startedAt: performance.now() };
     }
     dirtyRef.current = true;
-    scheduleSettle(reducedRef.current ? 0 : 700);
-  }, [zoomFor, scheduleSettle]);
+    scheduleSettle(reducedRef.current ? 0 : Math.min(flightRef.current?.plan.duration ?? 700, 900));
+  }, [scale, scheduleSettle]);
 
   const flyToCity = useCallback((city: City, remember = false) => {
     const { x, z } = worldOf(city.center.latitude, city.center.longitude, UA_DEPTH);
@@ -278,8 +288,8 @@ export function PlaceAtlas() {
   }, [flyTo, zoomFor]);
 
   const zoomAt = useCallback((factor: number, x?: number, y?: number) => {
+    land();
     const v = viewRef.current, t = targetRef.current;
-    flightRef.current = null;
     const nextZoom = clamp(t.zoom * factor, MIN_ZOOM, MAX_ZOOM);
     if (x !== undefined && y !== undefined) {
       // Keep the ground under the pointer where it is.
@@ -293,10 +303,11 @@ export function PlaceAtlas() {
     if (reducedRef.current) Object.assign(v, t);
     dirtyRef.current = true;
     scheduleSettle();
-  }, [scheduleSettle]);
+  }, [land, scheduleSettle]);
 
   /** Move by screen pixels (keyboard). */
   const panBy = useCallback((dx: number, dy: number) => {
+    land();
     const v = viewRef.current, t = targetRef.current;
     const a = groundAt({ ...v, ...t }, v.width / 2, v.height / 2), b = groundAt({ ...v, ...t }, v.width / 2 + dx, v.height / 2 + dy);
     if (!a || !b) return;
@@ -304,7 +315,7 @@ export function PlaceAtlas() {
     if (reducedRef.current) Object.assign(v, t);
     dirtyRef.current = true;
     scheduleSettle();
-  }, [scheduleSettle]);
+  }, [land, scheduleSettle]);
 
   const changeTilt = useCallback((degrees: number) => {
     const value = Math.round(clamp(degrees, 0, MAX_TILT));
@@ -316,7 +327,7 @@ export function PlaceAtlas() {
   const rotate = useCallback((degrees: number) => {
     const t = targetRef.current;
     t.yaw += degrees * DEGREE;
-    if (flightRef.current) flightRef.current.yaw = t.yaw;
+    if (flightRef.current) flightRef.current.plan.to.yaw = t.yaw;
     if (reducedRef.current) viewRef.current.yaw = t.yaw;
     setTurned(bearingOf(t.yaw) !== 0);
     dirtyRef.current = true;
@@ -331,7 +342,7 @@ export function PlaceAtlas() {
   const north = useCallback(() => {
     const yaw = nearestNorth(targetRef.current.yaw);
     targetRef.current.yaw = yaw;
-    if (flightRef.current) flightRef.current.yaw = yaw;
+    if (flightRef.current) flightRef.current.plan.to.yaw = yaw;
     if (reducedRef.current) viewRef.current.yaw = yaw;
     setTurned(false); dirtyRef.current = true;
   }, []);
@@ -369,7 +380,7 @@ export function PlaceAtlas() {
       if (Math.abs(x) > 1 || Math.abs(z) > UA_DEPTH) { setGeo({ state: "done", message: "Ви поза мапою України. Оберіть місто зі списку." }); return; }
       setYou(point);
       flyTo({ fx: x, fz: z, zoom: 170 });
-      setGeo({ state: "done", message: found ? `Поруч: ${found.city.name}. Місце лишається на цьому пристрої.` : "Поруч із вами поки немає міста з нашого списку." });
+      setGeo({ state: "done", message: found ? `Найближче місто з довідника: ${found.city.name}. Ваше місце лишається на цьому пристрої.` : "Поруч із вами поки немає міста з нашого списку." });
     }, (error) => {
       setGeo({ state: "error", message: error.code === error.PERMISSION_DENIED
         ? "Доступ до місця не надано. Оберіть місто зі списку або наблизьте мапу."
@@ -445,7 +456,7 @@ export function PlaceAtlas() {
     const updateMotion = () => {
       reducedRef.current = motion.matches;
       if (motion.matches && flightRef.current) {
-        targetRef.current = flightRef.current;
+        targetRef.current = { ...flightRef.current.plan.to };
         flightRef.current = null;
         settle();
       }
@@ -472,6 +483,9 @@ export function PlaceAtlas() {
     document.fonts?.ready.then(() => layout.measure(), () => {});
     const started = performance.now();
     let last = started, frameNo = 0, raf = 0, shownOnce = false;
+    /** The opening print (1.66): from the reader's city, or Kyiv, outwards. */
+    let printFrom = -1;
+    const PRINT_MS = 1700;
     let lastKey = "", lastBand = "", lastStep = -1, missing = false, lastWater = 0, lastRetry = 0;
 
     const tileDraws = (alpha: number, now: number): TileDraw[] => {
@@ -512,9 +526,21 @@ export function PlaceAtlas() {
           const p = screenOf(mvp, view, [c.x, 0, c.z]);
           inView = !p.behind && p.x > -30 && p.y > -30 && p.x < w + 30 && p.y < h + 30;
           if (inView) {
-            el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+            // The position goes in `translate`, so the marker's own `scale` (hover, choice)
+            // grows it where it stands instead of pushing it away from the corner (1.66).
+            el.style.translate = `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`;
             el.style.zIndex = String(el.dataset.selected ? 5000 : 1000 + Math.round(p.y));
+            // A marker comes onto the map once, settling on its point; those nearer the
+            // middle of the view first, so a city's places spread out from where the reader looks.
+            if (!el.dataset.enter && !reducedRef.current) {
+              const delay = Math.min(Math.hypot(p.x - w / 2, p.y - h / 2) * 0.55, 320);
+              el.style.setProperty("--enter-delay", `${Math.round(delay)}ms`);
+              el.dataset.enter = "";
+            }
           }
+        } else if (el.dataset.enter !== undefined) {
+          // Back above the streets: the next time they show, they settle again.
+          delete el.dataset.enter;
         }
         const want = inView ? "false" : "true";
         if (el.dataset.hidden !== want) el.dataset.hidden = want;
@@ -532,18 +558,40 @@ export function PlaceAtlas() {
       frameNo++;
       const t = targetRef.current;
       const intro = reducedRef.current ? 1 : ease(Math.min((now - started) / 740, 1));
+      if (printFrom < 0) {
+        printFrom = now;
+        const origin = cityUv.get((pendingCity.current ?? KYIV).id);
+        if (origin && !reducedRef.current) {
+          scene.printFrom(origin.u, origin.v);
+          // Each city is stamped as the print reaches it (the inverse of the easing below).
+          const reach = scene.revealMax;
+          for (const [id, el] of Object.entries(pinRefs.current)) {
+            const at = cityUv.get(id);
+            if (!el || !at) continue;
+            const r = Math.min(Math.hypot(at.u - origin.u, (at.v - origin.v) * UA_DEPTH) / reach, 1);
+            el.style.setProperty("--stamp-delay", `${Math.round(PRINT_MS * (1 - Math.sqrt(1 - r)))}ms`);
+            el.dataset.stamp = "";
+          }
+        }
+      }
+      // The radius grows at an easing pace: quick around the city, slower as the ring widens.
+      const pp = Math.min((now - printFrom) / PRINT_MS, 1);
+      const printed = reducedRef.current ? 1 : 1 - (1 - pp) * (1 - pp);
+      if (scene.reveal !== printed) { scene.reveal = printed; dirtyRef.current = true; }
+      const flight = flightRef.current;
       if (reducedRef.current) {
         Object.assign(view, { fx: t.fx, fz: t.fz, zoom: t.zoom, yaw: t.yaw });
+      } else if (flight) {
+        // On the arc: the camera is wherever the flight says, frame by frame.
+        const p = Math.min((now - flight.startedAt) / flight.plan.duration, 1);
+        Object.assign(view, flight.plan.at(easeFlight(p)));
+        if (p >= 1) { flightRef.current = null; Object.assign(t, flight.plan.to); settle(); }
+        dirtyRef.current = true;
       } else {
         view.fx = approach(view.fx, t.fx, dt, TAU * 0.9);
         view.fz = approach(view.fz, t.fz, dt, TAU * 0.9);
         view.zoom = Math.exp(approach(Math.log(view.zoom), Math.log(t.zoom), dt, TAU));
         view.yaw = approach(view.yaw, t.yaw, dt, TAU * 0.7);
-        // The second leg of a long flight starts once the first has nearly arrived.
-        const flight = flightRef.current;
-        if (flight && Math.abs(Math.log(view.zoom / t.zoom)) < 0.12 && Math.hypot(view.fx - t.fx, view.fz - t.fz) < worldPerPixel(view) * 40) {
-          targetRef.current = flight; flightRef.current = null; settle();
-        }
       }
       const goal = pitchAt(tiltRef.current);
       view.pitch = reducedRef.current ? goal : approach(view.pitch, goal, dt, .105);
@@ -578,7 +626,7 @@ export function PlaceAtlas() {
         const you = youRef.current, yp = youPointRef.current;
         if (you && yp) {
           const p = screenOf(mvp, view, uaWorld(yp.u, yp.v, scene.height(yp.u, yp.v) + 0.03, view.lift));
-          you.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+          you.style.translate = `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`;
           you.dataset.hidden = p.behind ? "true" : "false";
         }
         atlas.dataset.tiles = tileAlpha > 0.05 ? "on" : "off";
@@ -624,6 +672,8 @@ export function PlaceAtlas() {
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (mode !== "relief") return;
     if (e.pointerType === "mouse" && e.button !== 0 && e.button !== 2) return;
+    // A touch stops a flight where it is, as a hand stops a turning globe.
+    land();
     pointers.current.set(e.pointerId, point(e));
     startGesture(e.shiftKey || e.button === 2, !!(e.target as HTMLElement).closest("a,button"));
   };
@@ -640,7 +690,7 @@ export function PlaceAtlas() {
       g.moved = true;
       e.currentTarget.setPointerCapture(e.pointerId);
     }
-    flightRef.current = null;
+    land();
     if (g.mode === "pan" && pts.length === 1 && g.ground) {
       // The ground under the finger stays under the finger.
       const now = groundAt({ ...v, ...t }, p.x, p.y);
@@ -836,10 +886,11 @@ export function PlaceAtlas() {
                 >
                   {one ? <Glyph category={one.place.category} /> : <span>{c.points.length}</span>}
                   {one && <span className={styles.markerName} aria-hidden="true">{one.place.name}</span>}
+                  {one && <span className={styles.markerRing} aria-hidden="true" />}
                 </button>
               );
             })}
-            <span ref={youRef} className={pin.you} data-hidden="true" aria-hidden="true">Ви тут</span>
+            <span ref={youRef} className={`${pin.you} ${styles.you}`} data-hidden="true" aria-hidden="true">Ви тут</span>
           </div>
         </div>
       </div>
@@ -1006,7 +1057,7 @@ export function PlaceAtlas() {
                   </li>
                 );
               })}
-              {cityRows.length === 0 && <li className={styles.listEmpty}>Такого міста поки немає в «Поруч». Спробуйте іншу назву.</li>}
+              {cityRows.length === 0 && <li className={styles.listEmpty}>Такого міста поки немає в «Ветнір». Спробуйте іншу назву.</li>}
             </ul>
           )}
         </aside>

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/source-serif-4/standard.css";
 import "@fontsource-variable/source-serif-4/standard-italic.css";
@@ -23,6 +22,7 @@ import { AtlasFeedback } from "@/components/AtlasFeedback";
 import { CallLogHost } from "@/components/CallLogHost";
 import { NetworkNotice } from "@/components/NetworkNotice";
 import { NavProgress } from "@/components/NavProgress";
+import { BrandMark, Wordmark } from "@/components/brand/Brand";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -82,9 +82,9 @@ function Header() {
         {/* 1.61: everything beyond the main few lives in the menu on the left. */}
         <div className="site-header__start">
           <SiteDrawer />
-          <Link href="/" aria-label="Поруч — головна" className="site-header__brand" translate="no">
-            <Image src="/icon-192.png" width={36} height={36} alt="" unoptimized />
-            <span>Поруч</span>
+          <Link href="/" aria-label="Ветнір — головна" className="site-header__brand" translate="no">
+            <BrandMark size={34} className="site-header__mark" />
+            <Wordmark className="site-header__wordmark" />
             <small aria-hidden="true">Ветеринарний<br />атлас</small>
           </Link>
         </div>
@@ -120,7 +120,7 @@ const FOOTER_GROUPS: { title: string; links: [string, string][] }[] = [
     ],
   },
   {
-    title: "Поруч",
+    title: "Ветнір",
     links: [
       ["/my-pets", "Мої тварини"],
       ["/care", "Догляд і вибір тварини"],
@@ -153,7 +153,7 @@ function Footer() {
           ))}
         </nav>
         <div className="site-footer__imprint">
-          <p className="site-footer__wordmark" translate="no">Поруч</p>
+          <p className="site-footer__wordmark" translate="no"><Wordmark title="Ветнір" /></p>
           <div><p className="font-semibold">{t.footer.madeWith}</p>
           <p className="mt-2">{t.disclaimerShort}</p>
           <p className="mt-4 text-xs">© {new Date().getFullYear()} {SITE.name}. {t.footer.rights}</p></div>

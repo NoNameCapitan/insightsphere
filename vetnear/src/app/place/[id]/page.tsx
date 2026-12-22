@@ -184,7 +184,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
       <div className="mt-6">
         <ReportIncorrectButton placeId={place.id} placeName={place.name} />
         {!isDemoPlace(place) && <Link href={`/add-place?branch=${encodeURIComponent(place.id)}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">Представляєте цей заклад?</Link>}
-        <Disclaimer text="«Поруч» — інформаційний сервіс. Ми не ставимо діагнози та не призначаємо лікування. У невідкладних випадках звертайтесь до ветеринара." />
+        <Disclaimer text="«Ветнір» — інформаційний сервіс. Ми не ставимо діагнози та не призначаємо лікування. У невідкладних випадках звертайтесь до ветеринара." />
       </div>
     </article>
   );

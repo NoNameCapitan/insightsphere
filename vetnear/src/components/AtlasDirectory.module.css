@@ -111,7 +111,6 @@
 .quickSearch { display: grid; grid-template-columns: minmax(0, 1fr); gap: .1rem; margin-bottom: .2rem; }
 .quickSearch .categories { margin-block: .45rem .35rem; }
 .offlineLink { font-weight: 650; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
-.urgentFilters { padding-inline: .7rem; border: 1px solid var(--rule); background: #faf6ea; }
 .resultCount {
   display: flex;
   flex-wrap: wrap;
@@ -155,8 +154,8 @@
 .recordName { margin: .1em 0 .12em; font-size: clamp(1.52rem, 2.45vw, 2.2rem); line-height: 1.12; font-weight: 620; letter-spacing: -.046em; overflow-wrap: anywhere; }
 .street { font-size: .94rem; line-height: 1.45; color: #314a40; overflow-wrap: anywhere; }
 .statusRow { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .65rem; }
-.statusRow:empty, .verifiedMeta:empty { display: none; }
-.statusRow > span, .statusRow > div > span, .verifiedMeta > span, .verifiedMeta > a { border-radius: 3px; }
+.statusRow:empty { display: none; }
+.statusRow > span, .statusRow > div > span { border-radius: 3px; }
 .recordActions, .quickActions { display: flex; flex-wrap: wrap; align-items: stretch; gap: .45rem; }
 .recordActions { margin-top: .85rem; }
 .recordActions :global(.btn), .profileActions :global(.btn), .contactPanel :global(.btn) {
@@ -194,8 +193,6 @@
   overflow-wrap: anywhere;
 }
 .profileStreet { font-weight: 550; color: #314c41; font-size: clamp(.95rem, 1.6vw, 1.18rem); }
-.verifiedMeta { margin-top: .36rem; }
-.verifiedMeta a { color: #245343; text-decoration: underline; text-underline-offset: .15em; }
 .locator, .profileArt {
   display: flex;
   align-items: center;
@@ -468,10 +465,6 @@
  .directory[data-urgent] .searchRail > .triggerRow:first-child { grid-column:2; }
 }
 .savedMobile { display:none; }
-@media(min-width:880px) {
- .directory[data-urgent] .searchRail::before { content:""; display:block; margin:0 0 1.2rem; width:100%; aspect-ratio:2.05; background:url("/atlas/scenes/night-call-sm.webp") center 47% / cover; border-block:1px solid var(--rule); mix-blend-mode:multiply; }
- :global(html[data-theme=dark]) .directory[data-urgent] .searchRail::before { mix-blend-mode:normal; }
-}
 .showMore { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:3.4rem; font-weight:700; width:100%; border-bottom:3px double currentColor; }
 .showMore span { font-size:.86rem; font-weight:500; }
 .dialNumber { font-weight:780; white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -621,7 +614,6 @@
 :global(:where(html[data-theme="dark"])) .searchForm { background: #17241f; }
 :global(:where(html[data-theme="dark"])) .searchForm:focus-within { outline: 2px solid #c0dbd7; }
 :global(:where(html[data-theme="dark"])) .advanced > div:has(button[aria-controls="nearby-advanced-filters"]) { background: #182521; }
-:global(:where(html[data-theme="dark"])) .urgentFilters { background: #182622; }
 :global(:where(html[data-theme="dark"])) .emptyResults { background: #2d2b22; }
 :global(:where(html[data-theme="dark"])) .record[data-urgent="true"] { background: #29221d; }
 :global(:where(html[data-theme="dark"])) .recordEngraving { background: #2c2920; border: 1px solid #4e5045; }
@@ -633,7 +625,6 @@
 :global(:where(html[data-theme="dark"])) .profileHeader { background: #2c2920; }
 :global(:where(html[data-theme="dark"])) .profileCategory { color: #ccd6d2; }
 :global(:where(html[data-theme="dark"])) .profileStreet { color: #d0dad6; }
-:global(:where(html[data-theme="dark"])) .verifiedMeta a { color: #cedfd9; }
 :global(:where(html[data-theme="dark"])) .locator, :global(:where(html[data-theme="dark"])) .profileArt { background-color: #2c3028; border-top: 1px solid #4f6860; }
 :global(:where(html[data-theme="dark"])) .locator figcaption { color: #dae7e2; }
 :global(:where(html[data-theme="dark"])) .inlineList > span { color: #cfd7d2; }

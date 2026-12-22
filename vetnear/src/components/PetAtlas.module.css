@@ -18,7 +18,7 @@
 .book span, .book i { font-family: var(--font-atlas-display); }
 .book span { font-weight: 620; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1; }
 .book i { font-size: .8rem; }
-.book img { width: 74%; height: auto; mix-blend-mode: multiply; }
+.bookGlyph { width: 56%; height: auto; color: var(--atlas-plate, #142f28); --glyph-accent: #8f2b22; }
 .emptyText h2 { font-size: clamp(2.1rem, 4.5vw, 3.65rem); max-width: 16ch; }
 .emptyText p { margin-block: 1rem 1.25rem; max-width: 26rem; }
 .action { display: inline-flex; align-items: center; justify-content: center; gap: 1.35rem; min-height: 46px; padding: .7rem 1rem; background: var(--atlas-ink); border: 1px solid var(--atlas-ink); border-radius: 3px; color: var(--atlas-on-ink); font-size: .9rem; font-weight: 650; white-space: nowrap; }
@@ -88,7 +88,7 @@
 
 /* The empty record book is laid onto its plate, then rests there breathing. */
 @media (prefers-reduced-motion: no-preference) {
-  .book { animation: book-lay 1100ms cubic-bezier(.22,1,.36,1) 150ms both, book-rest 6s ease-in-out 1.4s infinite; }
+  .book { animation: book-lay 1100ms cubic-bezier(.22,1,.36,1) 150ms both, book-rest 6s ease-in-out 1.4s 2; }
 }
 @keyframes book-lay { from { opacity: 0; transform: rotate(-22deg) translate(-18%, -26%) scale(1.12); box-shadow: 14px 18px 0 #f9f2db00, 16px 20px 0 #334b3e00; } }
 @keyframes book-rest { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(-6deg) translateY(-3px); } }

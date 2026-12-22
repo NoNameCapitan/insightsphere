@@ -4,7 +4,6 @@
 // modal <dialog>, so the page behind it is inert for keyboards and screen
 // readers, Esc closes it, and focus returns to the menu button. It also closes
 // on the backdrop, on a swipe to the left, and when a link inside is followed.
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
@@ -13,6 +12,7 @@ import { KYIV } from "@/lib/cities";
 import { useSelectedCity } from "@/lib/cities/selection";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 import { URGENT_TRANSITION } from "@/lib/motion";
+import { BrandMark, Wordmark } from "@/components/brand/Brand";
 import styles from "./SiteDrawer.module.css";
 
 type Item = { href: string; label: string; note?: string };
@@ -47,7 +47,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     ],
   },
   {
-    title: "Про «Поруч»",
+    title: "Про «Ветнір»",
     items: [
       { href: "/#how-we-check", label: "Як ми перевіряємо заклади" },
       { href: "/add-place", label: "Додати заклад" },
@@ -170,9 +170,9 @@ export function SiteDrawer() {
           onPointerCancel={onPointerEnd}
         >
           <div className={styles.top}>
-            <Link href="/" className={styles.brand} translate="no" onClick={close}>
-              <Image src="/icon-192.png" width={30} height={30} alt="" unoptimized />
-              <span>Поруч</span>
+            <Link href="/" aria-label="Ветнір — головна" className={styles.brand} translate="no" onClick={close}>
+              <BrandMark size={30} />
+              <Wordmark title="Ветнір" />
             </Link>
             <button type="button" className={styles.close} onClick={close} aria-label="Закрити меню">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -227,7 +227,7 @@ export function SiteDrawer() {
             ))}
           </div>
 
-          <p className={styles.bottom}>Поруч — довідник ветеринарної допомоги. Перевірені заклади позначено; решту телефонуйте перед виїздом.</p>
+          <p className={styles.bottom}>Ветнір — довідник ветеринарної допомоги. Перевірені заклади позначено; решту телефонуйте перед виїздом.</p>
         </div>
       </dialog>
     </>

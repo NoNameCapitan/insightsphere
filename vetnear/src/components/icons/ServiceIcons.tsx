@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { useId, type ReactNode } from "react";
 import type { PlaceCategory } from "@/lib/types";
+import { AtlasGlyph } from "./AtlasGlyphs";
 
-/** Original Poruch soft-3D icon family: one matte material, one light source. */
+/** Vector symbols; the tile icons are the atlas glyphs (1.66), no raster art. */
 type IconProps = { className?: string };
 
 function SoftIcon({ className, children, coral = false }: IconProps & {
@@ -131,28 +131,8 @@ export type TileIconName =
   | "bomb-shelter" | "alert" | "location" | "phone" | "route" | "shield" | "verified"
   | "vaccine" | "treatment" | "visit" | "weight" | "document" | "reminder" | "microchip" | "pet";
 
-const ATLAS_TILES: Partial<Record<TileIconName, string>> = {
-  clinic: "clinic",
-  pharmacy: "pharmacy",
-  store: "store",
-  grooming: "grooming",
-  boarding: "boarding",
-  "bomb-shelter": "shelter",
-};
-
 export function TileIcon({ name, className }: IconProps & { name: TileIconName }) {
-  const engraving = ATLAS_TILES[name];
-  return (
-    <Image
-      src={engraving ? `/atlas/service-${engraving}.webp` : `/visuals/icons/${name}.webp`}
-      alt=""
-      aria-hidden
-      width={144}
-      height={144}
-      sizes="80px"
-      className={`icon-raster ${className ?? ""}`}
-    />
-  );
+  return <AtlasGlyph name={name} className={`icon-raster ${className ?? ""}`} />;
 }
 
 const CATEGORY_TILES: Partial<Record<PlaceCategory, TileIconName>> = {

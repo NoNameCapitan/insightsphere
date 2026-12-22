@@ -41,8 +41,8 @@ export function PartnerIntake({ branches, initial, unavailable, embedded, plan =
       <section className={s.editor} key={selected === "new" ? "new" : selected?.id ?? "lookup"}>
         {selected === "new" ? <NewBranchForm initialName="" initialPlan={plan} onBack={() => select(null)} /> :
           selected ? <PartnerInterestForm branch={selected} initialPlan={plan} onBack={() => select(null)} /> : <>
-            {embedded ? <p className={s.imprint}>«Поруч» для партнерів</p> : <Link className={s.imprint} href="/for-partners">← Партнерам</Link>}
-            <h1>{embedded ? <>Ваш заклад<br />в атласі <em>Києва</em></> : "Знайдіть свою філію"}</h1>
+            {embedded ? <p className={s.imprint}>«Ветнір» для партнерів</p> : <Link className={s.imprint} href="/for-partners">← Партнерам</Link>}
+            <h1>{embedded ? <>Ваш заклад{" "}<br />в атласі Києва</> : "Знайдіть свою філію"}</h1>
             <p className={s.intro}>Знайдіть свою філію, щоб підтвердити зв’язок із нею. Якщо запису ще немає, подайте безкоштовну заявку.</p>
             {plan !== "free" && <p className={s.note}>Тема запиту — {PLAN_NAMES[plan]}. План можна змінити у формі. Оплати на цьому етапі немає.</p>}
             {unavailable && <p className={s.note} role="status">За посиланням філію не знайдено. Спробуйте пошук.</p>}

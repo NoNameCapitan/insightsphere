@@ -6,7 +6,6 @@ import { HomeHero } from "@/components/HomeHero";
 import { URGENT_RESULTS_HREF } from "@/lib/data/verification";
 
 // Test navigation, not the layered Next image. No browser image work is needed here.
-vi.mock("@/components/HeroScene", () => ({ HeroScene: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 function cover() {
@@ -22,7 +21,7 @@ describe("Atlas home entrances", () => {
     const routes = links.filter(a => !a.getAttribute("href")!.startsWith("#"));
     expect(routes.slice(0, 2).map(a => a.getAttribute("href"))).toEqual([URGENT_RESULTS_HREF, "/nearby"]);
     // Then the plain ways in, under the search (1.62).
-    expect(routes.slice(2).map(a => a.getAttribute("href"))).toEqual(["/nearby?openNow=1", "/help", "/lost-found", "/my-pets"]);
+    expect(routes.slice(2).map(a => a.getAttribute("href"))).toEqual(["/nearby?openNow=1", "/help", "/lost-found", "/my-pets", "/map?city=kyiv"]);
     expect(routes[0].textContent).toContain("Терміново до ветклініки");
     expect(routes[1].textContent).toContain("Знайти поруч");
     expect(links.some(a => a.getAttribute("href") === "/lost-found")).toBe(true);
@@ -31,11 +30,12 @@ describe("Atlas home entrances", () => {
     expect(section.textContent).toContain("Ваше місто: Київ");
   });
 
-  it("keeps the cover optional and links it to city selection before hydration", () => {
+  it("shows Kyiv as a plate drawn from the data, linking to the map (1.66)", () => {
     const section = cover();
-    const book = section.querySelector('a[aria-haspopup="dialog"]');
-    expect(book?.getAttribute("href")).toBe("#city");
-    expect(book?.getAttribute("aria-label")).toContain("районів Києва");
+    const plate = section.querySelector('a[href="/map?city=kyiv"]');
+    expect(plate?.getAttribute("aria-label")).toContain("мапу Києва");
+    expect(plate?.querySelectorAll("svg circle").length).toBeGreaterThan(20);
+    expect(section.querySelector("img")).toBeNull();
     expect(section.querySelector("dialog")).toBeNull();
     expect(section.querySelector(`a[href="${URGENT_RESULTS_HREF}"]`)).toBeTruthy();
   });

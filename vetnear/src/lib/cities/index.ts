@@ -1,4 +1,4 @@
-// Cities of «Поруч» (1.60).
+// Cities of «Ветнір» (1.60).
 //
 // The pilot is Kyiv (records checked by hand and by phone) and the towns of
 // Kyiv oblast around it (open-map records, being called one by one). Large

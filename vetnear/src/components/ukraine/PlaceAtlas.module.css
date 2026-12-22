@@ -54,7 +54,7 @@
   box-shadow: 0 4px 10px -4px rgb(8 18 15 / .55);
   pointer-events: auto;
   cursor: pointer;
-  will-change: transform;
+  will-change: translate;
   transition: scale .16s cubic-bezier(.2, .8, .2, 1), background-color .16s ease;
 }
 .marker svg { width: 17px; height: 17px; }
@@ -567,9 +567,85 @@
   .sheet { max-height: calc(100cqh - 9.5rem); }
 }
 
+/* ── Motion on the map (1.66) ────────────────────────────────────────────
+   A marker settles onto its point when it first shows: from a little above,
+   the way a pin is pressed into a printed map. Places nearer the middle of
+   the view come first (--enter-delay, set when the marker is placed). */
+.marker[data-enter] { animation: pa-settle 380ms cubic-bezier(.22, 1, .36, 1) var(--enter-delay, 0ms) both; }
+.marker[data-kind="group"][data-enter] { animation-name: pa-gather; }
+@keyframes pa-settle {
+  from { opacity: 0; transform: translateY(-14px) scale(.82); }
+  60% { opacity: 1; }
+}
+@keyframes pa-gather {
+  from { opacity: 0; transform: scale(.7); }
+}
+/* The chosen place rises a little more than it rests, and sends out two rings. */
+.marker[data-selected] { animation: pa-choose 420ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes pa-choose {
+  from { scale: 1; }
+  55% { scale: 1.4; }
+  to { scale: 1.28; }
+}
+.markerRing {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--ua-ochre);
+  opacity: 0;
+  pointer-events: none;
+}
+.marker[data-selected] .markerRing { animation: pa-ring 1.5s cubic-bezier(.22, 1, .36, 1) 120ms 2; }
+@keyframes pa-ring {
+  from { opacity: .9; transform: scale(.85); }
+  to { opacity: 0; transform: scale(2.1); }
+}
+
+/* "You are here": the brand's own sign, a ring around a point, with a halo
+   that breathes three times when it appears, then rests. */
+.atlas .you {
+  /* Above every marker (a chosen one is at 5000), and never in the way of a tap on them. */
+  z-index: 6000;
+  pointer-events: none;
+  translate: none;
+  margin: -.72rem 0 0 1rem;
+  padding: .14rem .5rem;
+  border-radius: 999px;
+  background: var(--ua-ink);
+  color: var(--ua-paper);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.3;
+  box-shadow: 0 4px 10px -5px rgb(8 18 15 / .6);
+}
+.atlas .you::before, .atlas .you::after {
+  content: "";
+  position: absolute;
+  left: calc(-1rem - 9px);
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+}
+.atlas .you::before {
+  background: radial-gradient(circle, var(--ua-ink) 0 3.2px, var(--ua-paper) 3.7px 5.4px, var(--ua-ochre) 5.9px 8.2px, transparent 8.7px);
+  filter: drop-shadow(0 2px 3px rgb(8 18 15 / .45));
+  z-index: 1;
+}
+.atlas .you::after {
+  background: color-mix(in srgb, var(--ua-ochre) 55%, transparent);
+  animation: pa-halo 1.8s cubic-bezier(.22, 1, .36, 1) 3;
+}
+@keyframes pa-halo {
+  from { opacity: .85; transform: scale(.8); }
+  to { opacity: 0; transform: scale(3.2); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marker, .chips button, .controls button, .quickCities button { transition: none; }
   .bar, .sheet { animation: none; }
+  .marker[data-enter], .marker[data-selected], .marker[data-selected] .markerRing, .atlas .you::after { animation: none; }
 }
 
 /* The map's heading and instruments share the top edge. Leave the second row

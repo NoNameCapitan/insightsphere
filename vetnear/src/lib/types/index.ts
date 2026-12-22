@@ -1,5 +1,5 @@
 // ───────────────────────────────────────────────────────────────────────────
-// Poruch canonical data model (Module 13).
+// VetNear canonical data model (Module 13).
 // One barrel file so every consumer can `import { ... } from "@/lib/types"`.
 // All types are DB-compatible (plain serializable shapes) so they can move to
 // Supabase/Postgres/PostGIS later without reshaping the app.

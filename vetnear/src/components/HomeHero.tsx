@@ -1,5 +1,5 @@
 import { HomeSearch } from "./HomeSearch";
-import { AtlasBook } from "@/components/AtlasBook";
+import { KyivPlate } from "@/components/KyivPlate";
 import { TrustSeal } from "@/components/TrustSeal";
 import { SavedPlacesLink } from "@/components/SavedPlacesLink";
 import type { ServiceIconName } from "@/components/ServiceIcon";
@@ -70,7 +70,7 @@ export function HomeHero() {
       <section className={styles.cover} aria-labelledby="home-title">
         <div className={styles.heading}>
           {/* The no-break space keeps the dash with its word: a line never starts with "—". */}
-          <h1 id="home-title"><span>Допомога для</span> тварини{"\u00a0"}— <em>поруч.</em></h1>
+          <h1 id="home-title"><span>Допомога для</span> тварини{"\u00a0"}— поруч.</h1>
         </div>
 
         <div className={styles.tools}>
@@ -93,7 +93,7 @@ export function HomeHero() {
         <nav className={styles.guidedRow} aria-label="Швидкі сценарії">
             {GUIDED.map(([href, label], index) => <Link key={href} href={href} className={styles.guided}><GuideIcon index={index} /><span>{label}</span> <Arrow diagonal /></Link>)}
         </nav>
-        <AtlasBook />
+        <KyivPlate />
       </section>
       <TrustSeal />
     </div>

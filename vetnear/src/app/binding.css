@@ -28,7 +28,7 @@ html[data-theme="dark"] {
     outline-color: var(--folio-foil);
   }
   .site-header .site-header__brand { gap: .34rem; letter-spacing: -.045em; font-weight: 650; }
-  .site-header__brand img { mix-blend-mode: lighten; width: 36px; height: 36px; }
+  .site-header__brand .brand-mark { width: 34px; height: 34px; }
   .site-header__brand small {
     display: none; margin-left: .65rem; padding-left: .95rem; border-left: 1px solid #caaa7280;
     color: var(--folio-foil); font: 640 .62rem/1.45 'Manrope Variable', 'Manrope Fallback', sans-serif;
