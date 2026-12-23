@@ -17,8 +17,16 @@
 .directory { margin-top: 2rem; }
 .sectionHead { padding-bottom: .5rem; border-bottom: 1px solid var(--atlas-ink); }
 .sectionHead p { margin-top: .2rem; font-size: .82rem; color: #56635a; }
-.district h3 { margin-top: 1.2rem; font-size: .84rem; font-weight: 780; color: #3d5146; }
-.district ul { margin-top: .3rem; border-top: 1px solid #a9b0a0; }
+.district { border-bottom: 1px solid var(--atlas-ink); }
+.district > summary, .more > summary { display: flex; align-items: center; gap: .8rem; min-height: 3.25rem; cursor: pointer; list-style: none; }
+.district > summary::-webkit-details-marker, .more > summary::-webkit-details-marker { display: none; }
+.district > summary::after, .more > summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .35rem .2rem auto; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .16s var(--ease-out, ease-out); }
+.district[open] > summary::after, .more[open] > summary::after { rotate: 225deg; }
+.district h3 { font-family: var(--font-atlas-display); font-size: 1.15rem; font-weight: 640; letter-spacing: -.015em; }
+.district > summary > span { white-space: nowrap; font-size: .84rem; color: #56635a; }
+.district ul { border-top: 1px solid #a9b0a0; }
+.district li:last-child { border-bottom: 0; }
+.more > summary { font-weight: 720; border-bottom: 1px solid var(--atlas-ink); }
 
 .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem 1rem; padding: .7rem 0; border-bottom: 1px solid #c6c2a8; }
 .name { font-family: var(--font-atlas-display); font-size: 1.12rem; font-weight: 620; line-height: 1.15; letter-spacing: -.015em; }
@@ -36,10 +44,11 @@
 .wrap :is(a, button, summary):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .call:hover { background: var(--atlas-ink-hover); } }
 @media (max-width: 520px) {
-  .entry { grid-template-columns: 1fr; }
-  .call { min-width: 0; width: 100%; grid-auto-flow: column; justify-content: center; gap: .6rem; align-items: baseline; }
+  .entry { gap: .4rem .7rem; }
+  .call { min-width: 9rem; padding-inline: .5rem; }
 }
-@media print { .call { background: transparent; color: #142f28; border: 0; padding: 0; min-height: 0; justify-items: end; } }
+@media (prefers-reduced-motion: reduce) { .district > summary::after, .more > summary::after { transition: none; } }
+@media print { .district::details-content, .more::details-content { content-visibility: visible; block-size: auto; } .call { background: transparent; color: #142f28; border: 0; padding: 0; min-height: 0; justify-items: end; } }
 
 /* 1.67 · the first numbers of each city opened with the network, kept on this device */
 .book { margin-top: 1.4rem; }
@@ -55,7 +64,7 @@
 :global(:where(html[data-theme="dark"])) .intro > .callFirst strong { color: #dfc6c3; }
 :global(:where(html[data-theme="dark"])) .tag { color: #cdd4d0; }
 :global(:where(html[data-theme="dark"])) .sectionHead p { color: #c2c7c4; }
-:global(:where(html[data-theme="dark"])) .district h3 { color: #cdd4d0; }
+:global(:where(html[data-theme="dark"])) .district > summary > span { color: #c2c7c4; }
 :global(:where(html[data-theme="dark"])) .district ul { border-top: 1px solid #485f57; }
 :global(:where(html[data-theme="dark"])) .entry { border-bottom: 1px solid #555345; }
 :global(:where(html[data-theme="dark"])) .address { color: #c2c7c4; }

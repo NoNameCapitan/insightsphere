@@ -9,17 +9,17 @@ import { Prop } from "./Prop";
 import s from "./kinds.module.css";
 
 /** The head of a calm list: the service's own room, its name, what to ask, and where to look. */
-export function KindScene({ category, children, note }: { category: PlaceCategory | "all"; children: ReactNode; note: string }) {
+export function KindScene({ category, children, note, title, line }: { category: PlaceCategory | "all"; children: ReactNode; note?: string; title?: string; line?: string }) {
   const look = kindLook(category);
   return <header className={`${s.set} ${s.scene}`} data-prop={look.prop} data-prop-zone="">
     <div className={s.sceneText}>
-      <h1>{look.title}</h1>
-      <p>{look.line}</p>
+      <h1>{title ?? look.title}</h1>
+      <p>{line ?? look.line}</p>
     </div>
     <Prop key={look.prop} name={look.prop} className={s.sceneProp} eager />
     <div className={s.sceneFoot}>
       {children}
-      <p className={s.sceneNote} role="status">{note}</p>
+      {note && <p className={s.sceneNote} role="status">{note}</p>}
     </div>
   </header>;
 }

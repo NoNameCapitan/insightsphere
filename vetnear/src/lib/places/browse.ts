@@ -3,16 +3,20 @@
 // a record with no phone. Here usefulness orders it: who can be called, whose
 // data we checked, who has an address. Pure, so it is tested.
 import { isCheckedRecord } from "@/components/ukraine/placeLayer";
+import { trustStatus } from "@/lib/data/freshness";
 import type { KyivDistrict, Place } from "@/lib/types";
 
 /** Records on screen at once; the rest come by the same number. */
 export const PAGE_SIZE = 8;
 
-const usefulness = (p: Place) => (p.phone?.trim() ? 4 : 0) + (isCheckedRecord(p) ? 2 : 0) + (p.address?.trim() ? 1 : 0);
+const usefulness = (p: Place, now: Date) => {
+  const tone = trustStatus(p, now).tone;
+  return (p.phone?.trim() ? 8 : 0) + (isCheckedRecord(p) ? 4 : 0) + (tone === "call" || tone === "source" ? 2 : 0) + (p.address?.trim() ? 1 : 0);
+};
 
-/** Most useful first; equal records keep the order they came in (the ranking's own). */
-export function browseOrder<T extends Place>(places: T[]): T[] {
-  return places.map((p, i) => ({ p, i, u: usefulness(p) })).sort((a, b) => b.u - a.u || a.i - b.i).map(({ p }) => p);
+/** Most useful first (a phone, a check, a check still fresh, an address); equal records keep the order they came in (the ranking's own). */
+export function browseOrder<T extends Place>(places: T[], now = new Date()): T[] {
+  return places.map((p, i) => ({ p, i, u: usefulness(p, now) })).sort((a, b) => b.u - a.u || a.i - b.i).map(({ p }) => p);
 }
 
 /** Words that say what a place is, not what it is called. */

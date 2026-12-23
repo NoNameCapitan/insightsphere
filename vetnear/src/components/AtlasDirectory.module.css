@@ -311,7 +311,7 @@
 .mapCaption a, .mapCaption button, .locateRecord { display: inline-flex; gap: .4rem; align-items: center; min-height: 44px; font-size: .85rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
 .recordAnchor[data-selected="true"] { padding-inline-start: .75rem; box-shadow: inset 3px 0 var(--mark); }
 .recordAnchor .record { border-bottom: 0; }
-.recordAnchor { border-bottom: 1px solid var(--ink); }
+.recordAnchor { border-bottom: 1px solid var(--ink, #112e29); }
 .recordAnchor:focus-visible, .filterTrigger:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .locateRecord { color: var(--ink); }
 .resultsMap :global(.vn-pin--selected .vn-pin__body) { outline: 3px solid var(--mark); outline-offset: 1px; }

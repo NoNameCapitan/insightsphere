@@ -10,7 +10,7 @@
 .summary[data-copy] { padding-right: 9.6rem; }
 .quickCopy {
   position: absolute; top: .45rem; right: .5rem;
-  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.3rem; padding: 0 .75rem;
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: 0 .75rem;
   border: 1px solid var(--atlas-ink); background: transparent; color: var(--atlas-ink);
   font-size: .84rem; font-weight: 720;
   transition: scale .12s var(--ease-out, ease-out), background-color .15s ease;
@@ -44,6 +44,13 @@
   .wrap[data-compact] > .quickCopy { top: .2rem; right: .35rem; }
   .sheet[data-compact] > .summary strong { font-size: .98rem; }
   .sheet[data-compact]:not([open]) > .summary small { display: none; }
+}
+
+/* A narrow column (the urgent side panel, a 320 px phone): the copy button keeps its icon and its spoken name. */
+@media (max-width: 359px), (min-width: 680px) {
+  .wrap[data-compact] > .sheet > .summary[data-copy] { padding-right: 3.8rem !important; } /* over the urgent rail's own summary padding */
+  .wrap[data-compact] > .quickCopy { justify-content: center; width: 2.75rem; padding: 0; }
+  .wrap[data-compact] > .quickCopy > span { display: none; }
 }
 
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */

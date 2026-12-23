@@ -33,7 +33,7 @@ export default async function DistrictPage({ params }: { params: Promise<{ distr
     notFound();
   }
   const label = DISTRICT_LABELS[district];
-  const places = PLACES.filter((p) => p.district === district).slice(0, 30);
+  const places = PLACES.filter((p) => p.district === district);
   return (
     <Landing
       h1={`Послуги для тварин — ${label}`}

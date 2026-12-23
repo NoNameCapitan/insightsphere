@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function Page() {
   // Public emergency-first list: demo/unverified emergency hidden unless
   // NEXT_PUBLIC_SHOW_DEMO_EMERGENCY=true.
-  const places = PLACES.filter(place => isPublicEmergencyVisible(place)).slice(0, 30);
+  const places = PLACES.filter(place => isPublicEmergencyVisible(place));
 
   // Until at least one place is phone-confirmed for emergency, don't promise
   // 24/7 care — send people to the nearest vet clinics instead.

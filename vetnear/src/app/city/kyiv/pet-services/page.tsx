@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  const places = PLACES.filter((p) => true).slice(0, 30);
+  const places = PLACES.filter((p) => true);
   return (
     <Landing
       h1="Послуги для тварин у Києві"

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  const places = PLACES.filter((p) => p.category === "vet_pharmacy").slice(0, 30);
+  const places = PLACES.filter((p) => p.category === "vet_pharmacy");
   return (
     <Landing
       h1="Ветаптека поруч"

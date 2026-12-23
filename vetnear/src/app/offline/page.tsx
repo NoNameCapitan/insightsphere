@@ -52,12 +52,10 @@ export default function OfflinePage() {
           <h2 id="offline-clinics">Ветклініки Києва за районами</h2>
           <p>{clinicsLabel(total)} з телефоном{AS_OF ? ` · найсвіжіша перевірка — ${formatDate(AS_OF)}` : ""}</p>
         </div>
-        <details className="my-2 text-sm"><summary className="cursor-pointer py-3 font-semibold">Перейти до свого району</summary>
-          <ul className="flex flex-wrap gap-x-4">{GROUPS.map((g, i) => <li key={g.district}><a href={`#district-${i}`} className="inline-flex min-h-11 items-center underline">{g.district}</a></li>)}</ul>
-        </details>
+        {/* Native <details>: one tap per district, with no network and no script. The first stays open so a number is always in sight. */}
         {GROUPS.map((group, i) => (
-          <section key={group.district} id={`district-${i}`} className={styles.district + " scroll-mt-20"} aria-label={group.district}>
-            <h3>{group.district}</h3>
+          <details key={group.district} className={styles.district} open={i === 0}>
+            <summary><h3>{group.district}</h3><span>{clinicsLabel(group.clinics.length)}</span></summary>
             <ul>
               {group.clinics.map((clinic) => (
                 <li key={clinic.id} className={styles.entry}>
@@ -74,7 +72,7 @@ export default function OfflinePage() {
                 </li>
               ))}
             </ul>
-          </section>
+          </details>
         ))}
       </section>
 

@@ -42,10 +42,14 @@ def matrix(w,h,dark):
    # 1.67: on a phone the call bar («Спершу сюди») takes over whenever the first card's button is below the fold.
    card=p.locator(tel).first;expect(card).to_be_attached();c=card.bounding_box()
    bar=p.locator('aside[data-shown] a[data-callbar][data-call-place]')
-   a=bar.first if bar.count() else card;expect(a).to_be_visible();q=a.bounding_box()
-   print('layout',engine,w,key,'card',round(c['y']),round(c['y']+c['height']),'call',round(q['y']),round(q['y']+q['height']),'bar' if bar.count() else 'card')
+   # From 640 px up the bar is display:none even while it carries data-shown, so only a visible bar counts.
+   shown=bar.count()>0 and bar.first.is_visible()
+   a=bar.first if shown else card;expect(a).to_be_visible();q=a.bounding_box()
+   print('layout',engine,w,key,'card',round(c['y']),round(c['y']+c['height']),'call',round(q['y']),round(q['y']+q['height']),'bar' if shown else 'card')
    assert q['y']+q['height']<=h-(58 if w<640 else 0)
-   if bar.count():assert bar.first.get_attribute('data-call-place')==card.get_attribute('data-call-place')
+   # 1.69.1: the copy button must never sit on the words «Що сказати клініці».
+   assert not p.evaluate("""()=>{const c=[...document.querySelectorAll('button')].find(x=>/шпаргалк/i.test(x.getAttribute('aria-label')||''));if(!c)return false;const r=document.createRange();r.selectNodeContents(c.parentElement.querySelector('summary strong'));const t=r.getBoundingClientRect(),k=c.getBoundingClientRect();return t.right>k.left&&t.left<k.right&&t.bottom>k.top&&t.top<k.bottom}"""),'copy button covers its heading'
+   if shown:assert bar.first.get_attribute('data-call-place')==card.get_attribute('data-call-place')
   if key in ('partners','add'):expect(p.locator('#lookup')).to_be_visible()
   fits(p)
   if engine=='chromium' and w in (320,390,820,1440):snap(p,key+str(w))

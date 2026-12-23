@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { KindButton } from "@/components/kinds/KindScene";
 import { kindLook } from "@/components/kinds/kindLook";
+import { Landing } from "@/components/Landing";
 import { PlaceRow, rowTrust } from "@/components/PlaceRow";
 import { featurePoints, spreadPoints, type MapPoint } from "@/components/ukraine/placeLayer";
 import { PLACES } from "@/lib/data/places";
@@ -19,6 +20,11 @@ describe("the calm list without a location", () => {
   it("opens on places a person can call, and keeps the given order between equals", () => {
     const list = [make("mute", { phone: "" }), make("a"), make("b")];
     expect(browseOrder(list).map((p) => p.id)).toEqual(["a", "b", "mute"]);
+  });
+  it("puts a fresh check above one that is out of date", () => {
+    const now = new Date("2026-12-23T10:00:00Z");
+    const list = [make("old", { lastVerifiedAt: "2026-03-01", phoneConfirmedAt: undefined }), make("new", { lastVerifiedAt: "2026-12-20", phoneConfirmedAt: undefined })];
+    expect(browseOrder(list, now).map((p) => p.id)).toEqual(["new", "old"]);
   });
   it("never lets a paid tier move a row", () => {
     const paid = make("paid", { tier: "promoted" } as Partial<Place>);
@@ -87,5 +93,16 @@ describe("what partners are promised", () => {
   });
   it("shows no made-up figures in the partner cabinet", () => {
     expect(readFileSync(join(process.cwd(), "src/app/partner/dashboard/page.tsx"), "utf8")).not.toMatch(/1 280|≈ 23%/);
+  });
+});
+
+describe("pages people reach from a search engine", () => {
+  const html = (places: Place[]) => renderToStaticMarkup(createElement(Landing, { h1: "Ветклініка поруч", intro: "…", places, path: "/x", ctaHref: "/nearby?category=veterinary_clinic", ctaLabel: "Знайти поруч" }));
+  it("show eight rows and keep the rest in the page, folded", () => {
+    const out = html(Array.from({ length: 20 }, (_, i) => make(`c${i}`, { name: `Клініка Назва${String.fromCharCode(1072 + i)}бв` })));
+    const [first] = out.split("Показати ще 12");
+    expect(first.match(/<article/g)).toHaveLength(8);
+    expect(out.match(/<article/g)).toHaveLength(20);
+    expect(out.match(/<h1/g)).toHaveLength(1);
   });
 });
