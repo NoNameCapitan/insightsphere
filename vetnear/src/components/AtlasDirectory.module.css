@@ -192,7 +192,7 @@
   background: #eee9d9;
 }
 .profileTitleBlock { padding: clamp(1rem, 3vw, 2.3rem); align-self: center; min-width: 0; }
-.profileCategory { color: #385347; text-transform: uppercase; }
+.profileCategory { color: #385347; }
 .profileTitle {
   margin: .4rem 0 .55rem;
   font-size: clamp(2.25rem, 4.8vw, 4.45rem);
@@ -214,7 +214,7 @@
 }
 .locator svg { display: block; width: 4rem; height: 4rem; flex: none; }
 .locator figcaption { color: #193a2c; line-height: 1.2; }
-.locatorCity { display: block; text-transform: uppercase; font-size: .65rem; }
+.locatorCity { display: block; font-size: .84rem; }
 .locator strong { display: block; font-size: .98rem; font-family: var(--font-atlas-display, Georgia, serif); }
 .locator a { display: inline-flex; align-items: center; min-height: 24px; text-decoration: underline; text-underline-offset: 2px; font-size: .7rem; }
 .profileArt { justify-content: center; }
@@ -639,6 +639,15 @@
   .profile .quickActions :global(.btn) { min-height:2.8rem; }
 }
 
+/* 1.69: the card's body inside a folded row. */
+.recordInner { --ink: var(--atlas-ink, #112e29); --rule: #a1aa9a; --muted: #4b5e52; --mark: var(--atlas-ochre, #edc469); color: var(--ink); }
+.innerHead { display: flex; align-items: flex-start; justify-content: space-between; gap: .7rem; }
+.innerHead > :first-child { flex: 1; min-width: 0; margin-top: 0; }
+.resultCount .viewSwitch { order: 3; margin-left: auto; }
+.directory:not([data-urgent]) .filterTrigger { flex: none; width: auto; min-height: 44px; padding: 0 .95rem; border: 1px solid var(--ink); border-radius: 999px; font-size: .88rem; }
+.directory:not([data-urgent]) .filterTrigger strong { text-decoration: none; }
+@media (max-width: 679px) { .directory:not([data-urgent]) .resultCount > a { display: none; } }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .directory, :global(:where(html[data-theme="dark"])) .profile { --rule: #4a625a; --muted: #c6ccc8; }
 :global(:where(html[data-theme="dark"])) .record { --rule: #4a625a; --muted: #c6ccc8; }
@@ -677,4 +686,5 @@
 }
 :global(:where(html[data-theme="dark"])) .googleError { color: #d8b8b6; }
 :global(:where(html[data-theme="dark"])) .googleCredit { color: #c4c4c4; }
+:global(:where(html[data-theme="dark"])) .recordInner { --rule: #4a625a; --muted: #c6ccc8; }
 /* @generated dark-theme:end */

@@ -26,7 +26,7 @@
 .lines dt { font-weight: 750; }
 .lines dd { color: #6a7468; font-style: italic; }
 .lines > div[data-known] dd { color: var(--atlas-ink); font-style: normal; font-weight: 600; }
-.subhead { margin: .9rem .9rem .3rem; font-size: .68rem; font-weight: 780; letter-spacing: .12em; text-transform: uppercase; color: #3d5146; }
+.subhead { margin: .9rem .9rem .3rem; font-size: .84rem; font-weight: 780; color: #3d5146; }
 .list { margin: 0 .9rem; display: grid; gap: .3rem; font-size: .86rem; line-height: 1.45; color: #33463b; }
 .list li { position: relative; padding-left: 1rem; }
 .list li::before { content: "—"; position: absolute; left: 0; }

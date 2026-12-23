@@ -137,6 +137,19 @@ export function featurePoints(points: MapPoint[], from: { x: number; z: number }
   return chosen.sort((a, b) => far(a) - far(b));
 }
 
+/**
+ * Pins for a view nobody stands in (1.69): the same rule, but with the widest
+ * spacing that still seats every pin, so they cover the city instead of
+ * crowding its centre.
+ */
+export function spreadPoints(points: MapPoint[], from: { x: number; z: number }, gap: number, mixed: boolean, limit = FEATURED_MAX): MapPoint[] {
+  for (let wide = gap * 4; wide > gap; wide *= 0.85) {
+    const seated = featurePoints(points, from, wide, mixed, limit);
+    if (seated.length >= limit) return seated;
+  }
+  return featurePoints(points, from, gap, mixed, limit);
+}
+
 /** A marker on the map: a full pin, or a quiet dot for the records further away (1.68). */
 export type Marker = Cluster & { look: "pin" | "dot" };
 

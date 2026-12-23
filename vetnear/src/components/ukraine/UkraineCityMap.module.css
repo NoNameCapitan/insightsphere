@@ -219,7 +219,7 @@
   border: 1px solid color-mix(in srgb, var(--ua-ink) 25%, transparent);
   background: color-mix(in srgb, var(--ua-paper) 90%, var(--ua-ochre));
 }
-.choiceStage { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--ua-ink) 70%, transparent); }
+.choiceStage { font-size: .84rem; font-weight: 700; color: color-mix(in srgb, var(--ua-ink) 70%, transparent); }
 .choiceName { font-family: var(--font-atlas-display, Georgia, serif); font-size: 1.6rem; font-weight: 680; letter-spacing: -.03em; color: var(--ua-ink); line-height: 1.1; }
 .choiceNote { font-size: .86rem; line-height: 1.45; color: color-mix(in srgb, var(--ua-ink) 80%, transparent); max-width: 52ch; }
 .go {
@@ -276,7 +276,7 @@
 
 .list summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--ua-ink); }
 .list nav { display: grid; gap: .9rem; padding-top: .3rem; }
-.groupTitle { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--ua-ink) 70%, transparent); margin-bottom: .35rem; }
+.groupTitle { font-size: .84rem; font-weight: 700; color: color-mix(in srgb, var(--ua-ink) 70%, transparent); margin-bottom: .35rem; }
 .group ul { display: flex; flex-wrap: wrap; gap: .4rem; }
 .group a {
   display: inline-flex;

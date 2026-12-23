@@ -77,7 +77,7 @@ def partner(existing=True,w=390,h=844):
  if existing:
   found.click();expect(p.locator('#interest-phone')).to_be_visible();fits(p)
   p.locator('#interest-phone').fill('+380671234567');p.locator('#interest-email').fill('example@example.org')
-  p.locator('main input[type=checkbox]').first.check()
+  p.locator('#branch-desk input[type=checkbox]').first.check()
   action=btn(p,'Надіслати запит');action.click();expect(p.get_by_text('Не вдалося надіслати запит.',exact=False)).to_be_visible()
   expect(p.locator('#interest-phone')).to_have_value('+380671234567')
  else:
@@ -86,8 +86,8 @@ def partner(existing=True,w=390,h=844):
   p.locator('#name').fill('Тестова філія');p.locator('#district').select_option(index=1)
   p.locator('#address').fill('вул. Тестова, 44');p.locator('#phone').fill('+380671234567')
   btn(p,'Перевірити заявку').click()
-  expect(p.locator('main input[type=checkbox]')).to_have_count(2)
-  for checkbox in p.locator('main input[type=checkbox]').all():checkbox.check()
+  expect(p.locator('#branch-desk input[type=checkbox]')).to_have_count(2);expect(p.locator('#branch-desk')).to_be_in_viewport()
+  for checkbox in p.locator('#branch-desk input[type=checkbox]').all():checkbox.check()
   fits(p)
   action=btn(p,'Надіслати на модерацію');action.click();expect(p.locator('#branch-errors')).to_be_visible()
  expect(p.get_by_text('QA-64',exact=False)).to_have_count(0)
@@ -95,11 +95,12 @@ def partner(existing=True,w=390,h=844):
  assert len(sent)==2 and sent[0]==sent[1] and sent[0].get('plan' if existing else 'requestedPlan')=='free'
 def more():
  p=page(390,844);go(p,'/nearby')
- cards=p.locator('article[data-cat]');expect(cards).to_have_count(24)
- p.get_by_role('button',name=re.compile('Показати ще')).last.click();expect(cards).to_have_count(48);fits(p)
+ cards=p.locator('article[data-cat]');expect(cards).to_have_count(8)  # 1.69: rows, eight at a time
+ p.get_by_role('button',name=re.compile('Показати ще')).last.click();expect(cards).to_have_count(16);fits(p)
  indices=cards.evaluate_all("""x=>x.map((e,i)=>e.querySelector('a[href^="/place/"]')?i:-1).filter(i=>i>=0)""")
  print('with profiles',indices)
- ix=indices[-1];anchor=cards.nth(ix).locator('a[href^="/place/"]').first
+ ix=indices[-1];cards.nth(ix).locator('summary').first.click()
+ anchor=cards.nth(ix).locator('a[href^="/place/"]').first
  href=anchor.get_attribute('href');anchor.click();p.wait_for_url('**/place/**');expect(p.locator('main h1')).to_be_visible()
  if engine=='webkit':p.wait_for_timeout(950)
  p.go_back();p.wait_for_url('**/nearby**');p.wait_for_timeout(460);print('return',cards.count(),p.url)
@@ -124,7 +125,7 @@ def denied():
 def book():
  # 1.66: the home page draws Kyiv as a plate from the data and links to the map; the district relief opens there with «Райони».
  p=page(1280,832,False);go(p,'/')
- expect(p.locator('main a[href="/map?city=kyiv"][aria-label*="мапу Києва"]')).to_have_count(1);expect(p.locator('main img')).to_have_count(0)
+ expect(p.locator('main a[href="/map?city=kyiv"][aria-label*="мапу Києва"]')).to_have_count(1);expect(p.locator('main img:not([src^="/props/"])')).to_have_count(0)  # 1.69: only our own rendered objects
  go(p,'/map?city=kyiv');d=btn(p,'Райони');expect(d).to_be_visible(timeout=15000);d.click();expect(p.locator('dialog .district-map__chip')).to_have_count(10)
  s=p.get_by_label('Нахил рельєфу',exact=True);s.press('End');expect(s).to_have_value('54');btn(p,'Повернути карту північчю догори').click()
  p.keyboard.press("Escape");expect(p.locator('dialog[open]')).to_have_count(0);fits(p)
@@ -172,6 +173,7 @@ def shortcuts():
  go(p,"/")
  box.fill("Вірменська");expect(items.first).to_be_visible();box.press("Enter")
  p.wait_for_url("**/nearby?q=*");expect(p.locator("article[data-cat]").first).to_be_visible();fits(p)
+ p.locator("article[data-cat] summary").first.click()
  p.locator("article[data-cat]").first.get_by_role("button",name=re.compile("^На карті")).click()
  expect(p.get_by_role("button",name="Карта",exact=True)).to_have_attribute("aria-pressed","true")
  if engine=="webkit":p.wait_for_timeout(1100)

@@ -179,21 +179,17 @@ html:has(.page-sheet[data-motion="calm"])::view-transition-old(*) { display:none
 
 /* ── Printing onto the sheet as you scroll (scroll-driven, no JavaScript) ─
    Content already on screen at load is shown at once; only what scrolls into
-   view is printed in. Browsers without scroll timelines show it plainly. */
+   view settles into place. 1.69: nothing starts invisible, so a fast scroll, a
+   print or a search on the page never meets a blank sheet. */
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    [data-reveal],
-    [data-reveal-stagger] > * {
-      animation: reveal-rise linear both;
+    /* 1.69: headings and rows stay put; only a rule and the one plate still move. */
+    [data-reveal="rule"],
+    [data-reveal="plate"] {
+      animation: linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 65%;
-    }
-    [data-reveal="ink"],
-    [data-motion="full"] :is(h2, .reveal-ink):not([data-reveal-off]) {
-      animation: reveal-ink linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
     }
     [data-reveal="rule"] {
       animation-name: reveal-rule;
@@ -202,30 +198,14 @@ html:has(.page-sheet[data-motion="calm"])::view-transition-old(*) { display:none
     [data-reveal="plate"] {
       animation-name: reveal-plate;
     }
-    [data-reveal-stagger] > * {
-      animation-range: entry calc(var(--i, 0) * 7%) entry calc(55% + var(--i, 0) * 7%);
-    }
-    [data-reveal-stagger] > :nth-child(2) { --i: 1; }
-    [data-reveal-stagger] > :nth-child(3) { --i: 2; }
-    [data-reveal-stagger] > :nth-child(4) { --i: 3; }
-    [data-reveal-stagger] > :nth-child(5) { --i: 4; }
-    [data-reveal-stagger] > :nth-child(6) { --i: 5; }
-    [data-reveal-stagger] > :nth-child(n + 7) { --i: 6; }
   }
-}
-@keyframes reveal-rise {
-  from { opacity: 0; translate: 0 36px; }
-}
-@keyframes reveal-ink {
-  from { opacity: 0.15; clip-path: inset(-10% 100% -10% 0); translate: -10px 0; }
-  to { opacity: 1; clip-path: inset(-10% -2% -10% 0); translate: 0 0; }
 }
 @keyframes reveal-rule {
   from { scale: 0 1; }
 }
 @keyframes reveal-plate {
-  from { opacity: 0; scale: 0.94; translate: 0 40px; clip-path: inset(12% 6% 12% 6%); }
-  to { opacity: 1; scale: 1; translate: 0 0; clip-path: inset(0 0 0 0); }
+  from { scale: 0.96; translate: 0 28px; }
+  to { scale: 1; translate: 0 0; }
 }
 
 /* ── Living engravings (LivingImg): the canvas takes the picture's place

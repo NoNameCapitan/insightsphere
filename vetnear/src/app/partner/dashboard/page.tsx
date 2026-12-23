@@ -52,44 +52,9 @@ export default function PartnerDashboardPage() {
       </section>
 
       <section className="mt-8">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-ink">Показники профілю</h2>
-          <span className="inline-flex items-center gap-1 rounded-full border border-amber/30 bg-amber/10 px-2.5 py-1 text-[11px] font-semibold text-amber">
-            <span aria-hidden>◇</span> демо-дані
-          </span>
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {([
-            ["Перегляди профілю", "1 280"],
-            ["Кліки «Зателефонувати»", "184"],
-            ["Кліки «Маршрут»", "96"],
-            ["Кліки на сайт", "73"],
-            ["Збережено користувачами", "41"],
-            ["Запити на послуги", "12"],
-          ] as const).map(([label, val]) => (
-            <div key={label} className="card px-3 py-3 text-center">
-              <p className="text-lg font-bold text-ink">{val}</p>
-              <p className="text-[11px] text-ink/50">{label}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3 text-sm">
-          <div className="rounded-2xl border border-brand-100 px-3 py-2">
-            <p className="text-[11px] text-ink/50">Оцінка конверсії</p>
-            <p className="font-medium text-ink">≈ 23% → дзвінок/маршрут</p>
-          </div>
-          <div className="rounded-2xl border border-brand-100 px-3 py-2">
-            <p className="text-[11px] text-ink/50">Статус перевірки</p>
-            <p className="font-medium text-ink">Перевірено за публічними джерелами</p>
-          </div>
-          <div className="rounded-2xl border border-brand-100 px-3 py-2">
-            <p className="text-[11px] text-ink/50">План</p>
-            <p className="font-medium text-ink">Free (базовий)</p>
-          </div>
-        </div>
-        <p className="mt-2 text-xs text-ink/40">
-          Показники демонстраційні. Реальна аналітика зʼявиться з планами Verified / Pro.
-        </p>
+        <h2 className="font-display text-lg font-bold text-ink">Показники профілю</h2>
+        <p className="mt-1 text-sm leading-6 text-ink/75">Тут будуть дзвінки, маршрути й переходи на сайт саме вашого закладу. Доки кабінет не підключено до сервера, чисел не показуємо, щоб не вводити в оману.</p>
+        <Link href="/for-partners#automation" className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">Що ми плануємо для закладів</Link>
       </section>
 
       <div className="mt-6">

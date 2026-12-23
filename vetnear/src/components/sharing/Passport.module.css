@@ -2,7 +2,7 @@
    rule, a framed portrait, an ink action for the person who found the pet. */
 .page { width: min(100%, 32rem); margin-inline: auto; padding: clamp(1.25rem, 5vw, 3rem) 1rem 2.5rem; color: var(--atlas-ink); }
 .card { padding: clamp(1.1rem, 4vw, 1.75rem); background: #fffaf0; border: 1px solid #a9b0a0; border-top: 6px solid var(--atlas-ink); box-shadow: 3px 3px 0 #d9cfa9; }
-.kicker { display: flex; align-items: center; gap: .55rem; font-size: .68rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: #3d5146; }
+.kicker { display: flex; align-items: center; gap: .55rem; font-size: .84rem; font-weight: 750; color: #3d5146; }
 .kicker::before { content: ""; width: 1.3rem; border-top: 3px double #6f7d6c; }
 .identity { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; padding-bottom: 1rem; border-bottom: 3px double #8c9786; }
 .photo { flex: none; width: clamp(5.5rem, 26vw, 7.5rem); aspect-ratio: 1; overflow: hidden; border: 1px solid #8f9a88; background: #e8e7d5; box-shadow: 3px 3px 0 #d9cfa9; }
@@ -11,7 +11,7 @@
 .kind { margin-top: .4rem; color: #47584c; font-size: .95rem; }
 .message { margin-top: 1rem; font-family: var(--font-atlas-display); font-size: 1.15rem; font-style: italic; line-height: 1.45; overflow-wrap: anywhere; }
 .facts { margin-top: .9rem; }
-.facts dt { margin-top: .8rem; font-size: .68rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: #56635a; }
+.facts dt { margin-top: .8rem; font-size: .84rem; font-weight: 750; color: #56635a; }
 .facts dd { margin-top: .15rem; font-size: .98rem; line-height: 1.5; overflow-wrap: anywhere; }
 
 .found { margin-top: 1.4rem; }

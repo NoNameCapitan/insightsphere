@@ -15,8 +15,10 @@ interface Props {
   unavailable: boolean;
   embedded?: boolean;
   plan?: ConsultPlan;
+  /** Planned functions the partner ticked above; they go out with the request. */
+  wishes?: string[];
 }
-export function PartnerIntake({ branches, initial, unavailable, embedded, plan = "free" }: Props) {
+export function PartnerIntake({ branches, initial, unavailable, embedded, plan = "free", wishes = [] }: Props) {
   const [query, setQuery] = useState("");
   const [size, setSize] = useState(5);
   const [selected, setSelected] = useState<Branch | "new" | null>(initial);
@@ -39,10 +41,12 @@ export function PartnerIntake({ branches, initial, unavailable, embedded, plan =
   return <div className={embedded ? undefined : s.page}>
     <div className={s.desk} ref={desk} data-editing={!!selected || undefined} id="branch-desk">
       <section className={s.editor} key={selected === "new" ? "new" : selected?.id ?? "lookup"}>
-        {selected === "new" ? <NewBranchForm initialName="" initialPlan={plan} onBack={() => select(null)} /> :
-          selected ? <PartnerInterestForm branch={selected} initialPlan={plan} onBack={() => select(null)} /> : <>
-            {embedded ? <p className={s.imprint}>«Ветнір» для партнерів</p> : <Link className={s.imprint} href="/for-partners">← Партнерам</Link>}
-            <h1>{embedded ? <>Ваш заклад{" "}<br />в атласі Києва</> : "Знайдіть свою філію"}</h1>
+        {selected === "new" ? <NewBranchForm initialName="" initialPlan={plan} wishes={wishes} onBack={() => select(null)} /> :
+          selected ? <PartnerInterestForm branch={selected} initialPlan={plan} wishes={wishes} onBack={() => select(null)} /> : <>
+            {embedded ? <h2 className={s.deskTitle}>Знайдіть свій заклад</h2> : <>
+              <Link className={s.imprint} href="/for-partners">Партнерам</Link>
+              <h1>Знайдіть свою філію</h1>
+            </>}
             <p className={s.intro}>Знайдіть свою філію, щоб підтвердити зв’язок із нею. Якщо запису ще немає, подайте безкоштовну заявку.</p>
             {plan !== "free" && <p className={s.note}>Тема запиту — {PLAN_NAMES[plan]}. План можна змінити у формі. Оплати на цьому етапі немає.</p>}
             {unavailable && <p className={s.note} role="status">За посиланням філію не знайдено. Спробуйте пошук.</p>}
@@ -62,7 +66,7 @@ export function PartnerIntake({ branches, initial, unavailable, embedded, plan =
             </li>)}</ul>}
             {matches.length > size && <button type="button" className={s.more} onClick={() => setSize(v => v+10)}>Ще результати</button>}
             <div className={s.actions}>
-              <button type="button" className={s.create} onClick={() => select("new")}>Додати нову філію <span aria-hidden="true">→</span></button>
+              <button type="button" className={s.create} onClick={() => select("new")}>Додати нову філію</button>
               <Link href={embedded ? "#pricing" : "/for-partners#pricing"}>Умови й ціни</Link>
             </div>
             <p className={s.note}>Базовий профіль безкоштовний. Публікуємо після перевірки.</p>

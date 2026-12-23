@@ -442,6 +442,8 @@ export interface PartnerSubmission {
   tags: string[];
   notes?: string;
   contactPerson?: string;
+  /** 1.69: planned functions the partner is interested in; for the team, never shown in a profile. */
+  wishes?: string;
   representativeConfirmed?: boolean;
   consentModeration?: boolean;
   mapLink?: string; // pasted Google Maps link (geocoded later / by moderator)

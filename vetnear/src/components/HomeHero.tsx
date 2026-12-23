@@ -3,7 +3,6 @@ import { KyivPlate } from "@/components/KyivPlate";
 import { TrustSeal } from "@/components/TrustSeal";
 import { ScenarioPicker } from "@/components/urgent/ScenarioPicker";
 import { SavedPlacesLink } from "@/components/SavedPlacesLink";
-import type { ServiceIconName } from "@/components/ServiceIcon";
 import { HomeCityChip, ServiceTiles } from "@/components/HomeCity";
 import Link from "next/link";
 import { cityIdOf, KYIV_ID } from "@/lib/cities";
@@ -15,12 +14,12 @@ import type { PlaceCategory } from "@/lib/types";
 import type { ReactNode } from "react";
 import styles from "./Home.module.css";
 
-const CATEGORIES: { category: PlaceCategory; label: string; icon: ServiceIconName }[] = [
-  { category: "veterinary_clinic", label: "Ветклініки", icon: "clinic" },
-  { category: "vet_pharmacy", label: "Ветаптеки", icon: "pharmacy" },
-  { category: "pet_store", label: "Зоомагазини", icon: "store" },
-  { category: "grooming", label: "Грумінг", icon: "grooming" },
-  { category: "pet_boarding", label: "Перетримка", icon: "boarding" },
+const CATEGORIES: { category: PlaceCategory; label: string }[] = [
+  { category: "veterinary_clinic", label: "Ветклініки" },
+  { category: "vet_pharmacy", label: "Ветаптеки" },
+  { category: "pet_store", label: "Зоомагазини" },
+  { category: "grooming", label: "Грумінг" },
+  { category: "pet_boarding", label: "Перетримка" },
 ];
 
 /** Second-line ways in, printed as plain links under the search. */
@@ -112,7 +111,7 @@ export function HomeServices() {
     <div className={styles.wrap}>
       <section className={styles.categories} aria-labelledby="categories-title">
         <div className={styles.sectionHeader}>
-          <h2 id="categories-title">Знайти поблизу</h2>
+          <h2 id="categories-title">Що потрібно вашій тварині?</h2>
           <span className={styles.headerLinks}><SavedPlacesLink /><Link href="/nearby" className={styles.textLink}>Усі заклади <Arrow /></Link></span>
         </div>
         <ServiceTiles tiles={CATEGORIES.map((c) => ({ ...c, count: categoryCounts[c.category]?.count ?? 0, checked: categoryCounts[c.category]?.checked ?? 0 }))} />

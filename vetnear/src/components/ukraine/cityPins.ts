@@ -88,7 +88,9 @@ export class CityPinLayout {
       const inView = !p.behind && p.x > -20 && p.y > -20 && p.x < view.width + 20 && p.y < view.height + 20 && !hidden?.(c);
       const tiny = c.stage === "pilot_region" && view.zoom < 2.4;
       if (project) el.style.translate = `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`;
-      el.dataset.hidden = inView ? "false" : "true";
+      // 1.69: at country scale the towns around Kyiv wait for a closer look (they stay in the city list).
+      const waits = tiny && c.id !== focusId;
+      el.dataset.hidden = inView && !waits ? "false" : "true";
       el.dataset.tiny = tiny ? "true" : "false";
       spots.set(c.id, { x: p.x, y: p.y, inView, tiny });
       // The tiny towns around Kyiv at country scale are too small to hide a label.

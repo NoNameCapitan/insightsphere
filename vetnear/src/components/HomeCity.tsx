@@ -9,7 +9,9 @@ import { KYIV, KYIV_ID } from "@/lib/cities";
 import { OPEN_COVERAGE } from "@/lib/cities/openSnapshot";
 import { useSelectedCity } from "@/lib/cities/selection";
 import type { PlaceCategory } from "@/lib/types";
-import { ServiceIcon, type ServiceIconName } from "./ServiceIcon";
+import { kindLook } from "./kinds/kindLook";
+import { Prop } from "./kinds/Prop";
+import kinds from "./kinds/kinds.module.css";
 import styles from "./Home.module.css";
 
 export function HomeCityChip() {
@@ -27,7 +29,7 @@ export function HomeCityChip() {
 }
 
 /** `count`: our own Kyiv records of the kind; `checked`: how many of them are checked. Other cities have none of ours yet. */
-export interface ServiceTile { category: PlaceCategory; label: string; icon: ServiceIconName; count: number; checked: number }
+export interface ServiceTile { category: PlaceCategory; label: string; count: number; checked: number }
 
 const plurals = new Intl.PluralRules("uk");
 function countLabel(number: number) {
@@ -38,7 +40,7 @@ function countLabel(number: number) {
 /** The total the list and the map show, then how much of it we checked: never a bare total that hides the open data. */
 export function tileLabel(total: number, checked: number): string {
   if (total === 0) return "поки немає у відкритих даних";
-  return checked > 0 ? `${countLabel(total)} · ${checked} перевірено` : `${countLabel(total)} · відкриті дані`;
+  return checked > 0 ? `${countLabel(total)}, перевірено ${checked}` : `${countLabel(total)} з відкритих даних`;
 }
 
 export function ServiceTiles({ tiles }: { tiles: ServiceTile[] }) {
@@ -50,22 +52,23 @@ export function ServiceTiles({ tiles }: { tiles: ServiceTile[] }) {
     .map((tile) => ({ ...tile, total: (ours ? tile.count : 0) + (open[tile.category] ?? 0), checked: ours ? tile.checked : 0 }))
     .filter((tile) => tile.total > 0);
   return (
-    <ul className={styles.services} data-reveal-stagger>
-      {shown.map(({ category, label, icon, total, checked }) => (
-        <li key={category}>
-          <Link href={`/nearby?category=${category}`} className={styles.service} data-press>
-            <ServiceIcon icon={icon} className={styles.serviceIcon} />
-            <span><strong>{label}</strong><small>{tileLabel(total, checked)}</small></span>
-            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 18 18 6M6 6h12v12" /></svg>
-          </Link>
-          <Link href={`/map?city=${city.id}&category=${category}`} className={styles.serviceMap} aria-label={`${label} на мапі, ${city.name}`} prefetch={false}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
-              <path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17" />
-            </svg>
-            На мапі
-          </Link>
-        </li>
-      ))}
+    <ul className={styles.services}>
+      {shown.map(({ category, label, total, checked }, i) => {
+        const look = kindLook(category);
+        return (
+          <li key={category} className={`${kinds.set} ${styles.tile}`} data-prop={look.prop} data-prop-zone="" data-wide={i === 0 || undefined}>
+            <Link href={`/nearby?category=${category}`} className={styles.tileLink} data-press>
+              <span className={styles.tileText}><strong>{label}</strong><small>{tileLabel(total, checked)}</small></span>
+              <Prop name={look.prop} className={styles.tileProp} />
+            </Link>
+            <Link href={`/map?city=${city.id}&category=${category}`} className={styles.tileMap} aria-label={`${label} на мапі, ${city.name}`} prefetch={false}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+                <path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17" />
+              </svg>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

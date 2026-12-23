@@ -9,13 +9,15 @@
 // weak phones keep the print; so does a page without JavaScript.
 import { useEffect, useRef } from "react";
 import { DISTRICT_HEIGHT, fitModel, isDistrictId, MODEL_TILT, planeMatrix, projectModel, shadowAt, SHEET, type ModelView } from "@/lib/geo/plateModel";
+import { DISTRICT_SHAPES } from "@/lib/geo/kyivDistrictShapes";
 import { projectKyiv } from "@/lib/geo/kyivPlate";
 import { readReaderPoint } from "@/lib/geo/readerPoint";
 import { preferLightAtlas } from "./atlasDevice";
 import s from "./KyivPlate.module.css";
 
 type Rgb = [number, number, number];
-interface Pin { x: number; y: number; z: number; checked: boolean; delay: number }
+/** 1.69: one post per district, with how many of our places stand there. Sixty-odd pins were a crowd. */
+interface Post { x: number; y: number; z: number; count: number; delay: number }
 
 const mix = (a: Rgb, b: Rgb, t: number, alpha = 1) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(" ")} / ${alpha})`;
 const easeOut = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
@@ -36,7 +38,7 @@ export function PlateModel() {
     // ── What the print already holds.
     const districts = [...svg.querySelectorAll<SVGPathElement>("path[data-district]")].flatMap((el) => {
       const id = el.dataset.district ?? "";
-      return isDistrictId(id) ? [{ path: new Path2D(el.getAttribute("d") ?? ""), height: DISTRICT_HEIGHT[id] }] : [];
+      return isDistrictId(id) ? [{ path: new Path2D(el.getAttribute("d") ?? ""), height: DISTRICT_HEIGHT[id], cx: DISTRICT_SHAPES[id].cx, cy: DISTRICT_SHAPES[id].cy }] : [];
     });
     if (!districts.length) return;
     const river = new Path2D(svg.querySelector("path[data-river]")?.getAttribute("d") ?? "");
@@ -48,10 +50,12 @@ export function PlateModel() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       return districts.find((d) => ctx.isPointInPath(d.path, x, y, "evenodd"))?.height ?? 0;
     };
-    const pins: Pin[] = [...svg.querySelectorAll<SVGCircleElement>("circle[data-place]")].map((el) => {
-      const x = Number(el.getAttribute("cx")), y = Number(el.getAttribute("cy"));
-      return { x, y, z: heightAt(x, y), checked: el.dataset.place === "checked", delay: Number(el.style.getPropertyValue("--d")) || 0 };
-    });
+    const posts: Post[] = districts.map((d, i) => ({ x: d.cx, y: d.cy, z: d.height, count: 0, delay: i * 70 }));
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (const el of svg.querySelectorAll<SVGCircleElement>("circle[data-place]")) {
+      const i = districts.findIndex((d) => ctx.isPointInPath(d.path, Number(el.getAttribute("cx")), Number(el.getAttribute("cy")), "evenodd"));
+      if (i >= 0) posts[i].count += 1;
+    }
     const saved = readReaderPoint();
     const at = saved && projectKyiv(saved.latitude, saved.longitude);
     const readerZ = at ? heightAt(at.x, at.y) : 0;
@@ -156,22 +160,39 @@ export function PlateModel() {
         }
       }
 
-      // Places stand on their district like pins in a wall map, the far ones first.
+      // A post on each district says how many of our places are there, the far ones first.
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const unit = view.scale;
-      const standing = pins.map((p) => ({ p, foot: projectModel(view, p.x, p.y, p.z * up) })).sort((a, b) => a.foot.y - b.foot.y);
+      const standing = posts.filter((p) => p.count > 0).map((p) => ({ p, foot: projectModel(view, p.x, p.y, p.z * up) })).sort((a, b) => a.foot.y - b.foot.y);
+      const size = Math.max(12, 11 * unit);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      // From the front row back, a post that would hide behind a nearer one stands taller.
+      const lift = new Map<Post, number>();
+      const set: { x: number; y: number }[] = [];
+      for (const { p, foot } of [...standing].reverse()) {
+        const own = foot.y - 16 * unit - size * .5;
+        let y = own;
+        for (const near of set) {
+          const dx = Math.abs(near.x - foot.x), gap = size * 2.2;
+          if (dx < gap && Math.abs(near.y - y) < Math.sqrt(gap * gap - dx * dx)) y = near.y - Math.sqrt(gap * gap - dx * dx);
+        }
+        set.push({ x: foot.x, y });
+        lift.set(p, own - y);
+      }
       for (const { p, foot } of standing) {
-        const grow = easeOut((now - risen - 420 - p.delay * 2.4) / 420);
+        const grow = easeOut((now - risen - 480 - p.delay) / 480);
         if (grow <= 0) continue;
-        const stem = (p.checked ? 13 : 8) * unit * Math.sin(view.tilt) * grow / .69;
-        const r = (p.checked ? 3.5 : 2.5) * unit;
+        const head = foot.y - (16 * unit + size * .5 + (lift.get(p) ?? 0)) * grow, round = size * .98;
         ctx.globalAlpha = Math.min(1, grow * 1.6);
-        ctx.strokeStyle = mix(ink, paper, .1); ctx.lineWidth = 1.1 * unit;
-        ctx.beginPath(); ctx.moveTo(foot.x, foot.y); ctx.lineTo(foot.x, foot.y - stem); ctx.stroke();
-        ctx.beginPath(); ctx.arc(foot.x, foot.y - stem, r, 0, 7);
-        ctx.fillStyle = p.checked ? mix(ink, paper, 0) : mix(paper, ink, 0); ctx.fill();
-        ctx.lineWidth = (p.checked ? 1.3 : 1) * unit;
-        ctx.strokeStyle = p.checked ? mix(ochre, paper, .15) : mix(ink, paper, .1); ctx.stroke();
+        ctx.strokeStyle = mix(ink, paper, .1); ctx.lineWidth = 1.6 * unit;
+        ctx.beginPath(); ctx.moveTo(foot.x, foot.y); ctx.lineTo(foot.x, head); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(foot.x, foot.y, 3 * unit, 1.6 * unit, 0, 0, 7); ctx.fillStyle = mix(ink, paper, .1, .5); ctx.fill();
+        ctx.beginPath(); ctx.arc(foot.x, head, round, 0, 7);
+        ctx.fillStyle = mix(ink, paper, 0); ctx.fill();
+        ctx.lineWidth = 1.4 * unit; ctx.strokeStyle = mix(ochre, paper, .15); ctx.stroke();
+        ctx.fillStyle = mix(paper, ink, 0);
+        ctx.font = `750 ${size}px "Manrope Variable", "Manrope Fallback", sans-serif`;
+        ctx.fillText(String(p.count), foot.x, head + size * .06);
       }
       ctx.globalAlpha = 1;
       if (reader) {

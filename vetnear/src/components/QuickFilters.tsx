@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { LIST_TOGGLES } from "@/lib/places/quickToggles";
 import type { FilterState } from "@/lib/types";
 import styles from "./QuickFilters.module.css";
@@ -10,8 +11,9 @@ import styles from "./QuickFilters.module.css";
  * A pressed toggle fills (as the category chips and the map's toggles do) and
  * keeps its width, so pressing one never moves its neighbours.
  */
-export function QuickFilters({ filters, onChange }: { filters: FilterState; onChange: (patch: Partial<FilterState>) => void }) {
+export function QuickFilters({ filters, onChange, children }: { children?: ReactNode; filters: FilterState; onChange: (patch: Partial<FilterState>) => void }) {
   return <div role="group" aria-label="Швидкі фільтри" className={styles.quick}>
+    {children}
     {LIST_TOGGLES.map(({ key, label, hint }) => (
       <button key={key} type="button" className={styles.toggle} aria-pressed={filters[key]}
         title={hint} onClick={() => onChange({ [key]: !filters[key] } as Partial<FilterState>)}>

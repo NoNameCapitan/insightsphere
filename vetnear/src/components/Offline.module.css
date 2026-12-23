@@ -1,6 +1,6 @@
 /* "No network" phone book: a printed index of numbers, nothing that needs the internet. */
 .wrap { width: min(100%, 52rem); margin-inline: auto; padding: clamp(1rem, 3vw, 2.4rem) clamp(1rem, 3.5vw, 2.5rem) 2rem; color: var(--atlas-ink); }
-.kicker { display: flex; align-items: center; gap: .6rem; font-size: .68rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: #3d5146; }
+.kicker { display: flex; align-items: center; gap: .6rem; font-size: .84rem; font-weight: 750; color: #3d5146; }
 .kicker::before { content: ""; width: 1.4rem; border-top: 3px double #6f7d6c; }
 .intro { padding-bottom: 1.2rem; border-bottom: 3px double var(--atlas-ink); }
 .intro h1 { margin-top: .8rem; font-family: var(--font-atlas-display); font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 620; line-height: .98; letter-spacing: -.05em; }
@@ -12,12 +12,12 @@
 .mine { margin-top: 1.4rem; }
 .mine h2, .sectionHead h2 { font-family: var(--font-atlas-display); font-size: clamp(1.4rem, 3.2vw, 1.9rem); font-weight: 620; letter-spacing: -.035em; }
 .mine ul { margin-top: .5rem; border-top: 1px solid var(--atlas-ink); }
-.tag { font-size: .66rem; font-weight: 780; letter-spacing: .1em; text-transform: uppercase; color: #3d5146; }
+.tag { font-size: .84rem; font-weight: 780; color: #3d5146; }
 
 .directory { margin-top: 2rem; }
 .sectionHead { padding-bottom: .5rem; border-bottom: 1px solid var(--atlas-ink); }
 .sectionHead p { margin-top: .2rem; font-size: .82rem; color: #56635a; }
-.district h3 { margin-top: 1.2rem; font-size: .72rem; font-weight: 780; letter-spacing: .12em; text-transform: uppercase; color: #3d5146; }
+.district h3 { margin-top: 1.2rem; font-size: .84rem; font-weight: 780; color: #3d5146; }
 .district ul { margin-top: .3rem; border-top: 1px solid #a9b0a0; }
 
 .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem 1rem; padding: .7rem 0; border-bottom: 1px solid #c6c2a8; }

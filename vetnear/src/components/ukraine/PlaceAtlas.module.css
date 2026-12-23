@@ -332,10 +332,8 @@
   border-bottom: 1px solid color-mix(in srgb, var(--ua-ink) 14%, transparent);
 }
 .sheetHead > p:not(.sheetTitle) {
-  font-size: .74rem;
+  font-size: .84rem;
   font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
   color: color-mix(in srgb, var(--ua-ink) 72%, transparent);
 }
 .close {

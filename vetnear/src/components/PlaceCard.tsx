@@ -49,6 +49,8 @@ export function PlaceCard({
   onLocate,
   alert,
   urgentBasis = null,
+  embedded = false,
+  quiet = false,
 }: {
   place: PlaceWithDistance;
   /** Null for browser-only places, which have no canonical public profile. */
@@ -62,6 +64,10 @@ export function PlaceCard({
   alert?: KyivAlertStatus | null;
   /** In the urgent priority group: why this clinic is first (lib/urgent/priority). */
   urgentBasis?: UrgentBasis | null;
+  /** 1.69: inside a folded row, which already says the name, the place and has the phone. */
+  embedded?: boolean;
+  /** Not opened yet: the heavier parts of the card wait. */
+  quiet?: boolean;
 }) {
   const suitsPet = petAnimal ? place.animalTypes.includes(petAnimal) : false;
   const showCallPocket = activePet && place.phone && ["veterinary_clinic", "emergency_vet"].includes(place.category);
@@ -85,13 +91,17 @@ export function PlaceCard({
   // 1.67: time on the road beside the distance — an estimate, said as one (lib/route/eta).
   const eta = place.distanceMeters != null && !badAddress ? formatTravel(travelMinutes(place.distanceMeters, travelMode, clock), travelMode) : null;
 
+  const Frame = embedded ? "div" : "article";
   return (
-    <article
-      className={styles.record}
-      data-cat={place.category}
+    <Frame
+      className={embedded ? styles.recordInner : styles.record}
+      data-cat={embedded ? undefined : place.category}
       data-urgent={emergencyMode && isEmergency || undefined}
     >
-      <div className={styles.recordHeader}>
+      {embedded ? <div className={styles.innerHead}>
+        <RecordEvidenceLine place={place} now={clock ?? undefined} />
+        {!openMap && <FavoritePlaceButton placeId={place.id} />}
+      </div> : <div className={styles.recordHeader}>
         <div className={styles.recordEngraving}>
           <ServiceEngraving category={place.category} />
         </div>
@@ -109,11 +119,11 @@ export function PlaceCard({
           {place.address && <p className={styles.street}>{place.address}</p>}
         </div>
         {!openMap && <FavoritePlaceButton placeId={place.id} />}
-      </div>
+      </div>}
 
       {/* One scannable row: distance first, then live status and data trust. */}
       <div className={styles.statusRow}>
-        {place.distanceMeters != null && !badAddress && (
+        {!embedded && place.distanceMeters != null && !badAddress && (
           <span className="distance-pill">{formatDistance(place.distanceMeters)}{eta && <span className="font-medium"> · {eta}</span>}</span>
         )}
         {/* The reason a clinic heads the urgent list, in its own words; an alert's rule still speaks first. */}
@@ -125,11 +135,11 @@ export function PlaceCard({
       </div>
 
       <PlaceBadges place={place} now={clock ?? undefined} urgentBasis={urgentBasis} suitsPet={suitsPet} />
-      <CallMark placeId={place.id} />
+      {!embedded && <CallMark placeId={place.id} />}
       <div className={styles.recordActions}>
         {place.phone && <a
           href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
-          aria-label={`Зателефонувати у ${place.name}${emergencyMode ? ", " + place.phone : ""}`}
+          aria-label={`Зателефонувати у ${place.name}${emergencyMode || embedded ? ", " + place.phone : ""}`}
           onClick={() => {
             track("call_clicked", { placeId: place.id });
             if (publicSlug) reportLead(place.id, "call");
@@ -138,7 +148,7 @@ export function PlaceCard({
           className="btn btn-brand min-h-11 min-w-0 px-1.5 py-2 text-[13px] sm:text-sm"
         >
           <AtlasActionIcon name="phone" />
-          {emergencyMode ? <span className={styles.dialNumber}>{displayPhone(place.phone)}</span> : "Зателефонувати"}
+          {emergencyMode || embedded ? <span className={styles.dialNumber}>{displayPhone(place.phone)}</span> : "Зателефонувати"}
         </a>}
         {routeBlocked ? (
           <span
@@ -166,7 +176,7 @@ export function PlaceCard({
         )}
       </div>
 
-      <PlaceSend place={place} publicSlug={publicSlug} source="card" />
+      {!quiet && <PlaceSend place={place} publicSlug={publicSlug} source="card" />}
       <PlaceEvidence place={place} />
       {!emergencyMode && place.services.length > 0 && (
         <p className="mt-2 text-sm leading-5 text-ink/70">
@@ -174,7 +184,7 @@ export function PlaceCard({
         </p>
       )}
 
-      {activePet && showCallPocket && <PetCallPocket key={activePet.id} pet={activePet} />}
+      {!quiet && activePet && showCallPocket && <PetCallPocket key={activePet.id} pet={activePet} />}
 
       <div className={styles.recordLinks}>
         {openMap ? (
@@ -240,6 +250,6 @@ export function PlaceCard({
           </a>
         )}
       </div>
-    </article>
+    </Frame>
   );
 }

@@ -25,7 +25,7 @@
 .alert { border-left: 5px solid var(--st-urgent-fg, #8a2f22); background: var(--st-urgent-wash, #f5e6dc); }
 .alert[data-empty] { border-left-color: #8f978b; background: transparent; border-top: 1px dashed #8f978b; border-right: 1px dashed #8f978b; border-bottom: 1px dashed #8f978b; }
 .block { border: 1px solid color-mix(in srgb, var(--atlas-ink, #142f28) 35%, transparent); }
-.alert h2, .block h2 { font-size: .8rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.alert h2, .block h2 { font-size: .84rem; font-weight: 800; }
 .alert h2 { color: var(--st-urgent-fg, #8a2f22); }
 .alert[data-empty] h2 { color: #56635a; }
 .alert p, .block p { margin-top: .25rem; font-size: clamp(1.3rem, 5.2vw, 1.7rem); font-weight: 700; line-height: 1.25; }

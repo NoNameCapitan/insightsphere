@@ -51,6 +51,11 @@ import { QuickFilters } from "@/components/QuickFilters";
 import { ALL_DAY_NOT_FROM_OPEN_MAP } from "@/lib/places/quickToggles";
 import { buildCityBook, cityBookStale, readCityBooks, storeCityBook } from "@/lib/offline/cityBook";
 import urgentStyles from "@/components/urgent/Urgent.module.css";
+import { browseOrder, districtCounts, groupBranches, PAGE_SIZE, type BranchGroup } from "@/lib/places/browse";
+import { KindStrip } from "@/components/kinds/KindStrip";
+import { DistrictPick, KindButton, KindScene } from "@/components/kinds/KindScene";
+import kindStyles from "@/components/kinds/kinds.module.css";
+import { PlaceRow } from "@/components/PlaceRow";
 import type {
   AnimalType,
   FilterState,
@@ -121,7 +126,6 @@ function replaceParams(changes: Record<string, string | null>) {
 const NearMeMark = () => (
   <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /></svg>
 );
-const ServiceGlyph = ({ category }: { category: FilterState["category"] }) => <AtlasGlyph name={glyphOf(category)} />;
 
 export function NearbyClient({ googleEnabled = false, renderedAt }: {
   googleEnabled?: boolean;
@@ -258,15 +262,21 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
     now: now ?? new Date(), live: now !== null, mode: travelMode, keepOrder: explicitSort,
   }) : null, [urgentIntent, result.places, now, travelMode, explicitSort]);
   const ordered = useMemo<UrgentEntry[]>(() => grouped ? [...grouped.priority, ...grouped.others] : [], [grouped]);
-  const listed = useMemo(() => grouped ? ordered.map((entry) => entry.place) : result.places, [grouped, ordered, result.places]);
+  const emergencyMode = urgentIntent || filters.emergency || filters.category === "emergency_vet";
+  // 1.69: without a location the calm list opens on who can be called and what we checked, one row per name.
+  const rows = useMemo<BranchGroup<PlaceWithDistance>[]>(() => origin || emergencyMode || explicitSort
+    ? result.places.map((lead) => ({ lead, others: [] })) : groupBranches(browseOrder(result.places), selectedId),
+    [origin, emergencyMode, explicitSort, result.places, selectedId]);
+  const listed = useMemo(() => grouped ? ordered.map((entry) => entry.place) : rows.map((row) => row.lead), [grouped, ordered, rows]);
+  const districts = useMemo(() => isKyiv && !origin && !emergencyMode
+    ? districtCounts(eligiblePlaces.filter((p) => filters.category === "all" || p.category === filters.category)) : [], [isKyiv, origin, emergencyMode, eligiblePlaces, filters.category]);
   const freshness = useMemo(() => urgentIntent && isKyiv ? freshnessLines(freshnessSummary(kyivPublic, now ?? new Date())) : null,
     [urgentIntent, isKyiv, kyivPublic, now]);
 
-  const emergencyMode = urgentIntent || filters.emergency || filters.category === "emergency_vet";
   const selected = result.places.find((p) => p.id === selectedId);
   const batchKey = JSON.stringify([city.id, query, filters, urgentIntent, origin?.latitude, origin?.longitude]);
-  const [batch, setBatch] = useState({key:"",size:24});
-  const visibleCount = Math.max(24, batch.key===batchKey ? batch.size : 0, selected ? listed.indexOf(selected)+1 : 0);
+  const [batch, setBatch] = useState({key:"",size:PAGE_SIZE});
+  const visibleCount = Math.max(PAGE_SIZE, batch.key===batchKey ? batch.size : 0, selected ? listed.indexOf(selected)+1 : 0);
   const compact = emergencyMode && !origin && filters.district==="all" && city.name.length<13;
   const showingMap = view === "map" && (result.places.length > 0 || safetyOn && safety.enabled);
   const nextRadius = origin ? VALID_RADII.find((r) => r > filters.radius) : undefined;
@@ -343,20 +353,11 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
 
   const presentKinds = new Set(eligiblePlaces.map((p) => p.category));
   const categoryChips = (
-    <div className={styles.categories} role="group" aria-label="Категорія">
+    <KindStrip selected={filters.category}>
       {QUICK_CATEGORIES.filter((c) => !c.rare || presentKinds.has(c.id as PlaceCategory) || filters.category === c.id).map((c) => (
-        <button
-          key={c.id}
-          type="button"
-          aria-pressed={filters.category === c.id}
-          onClick={() => update({ category: c.id })}
-          className={styles.categoryButton}
-        >
-          <ServiceGlyph category={c.id} />
-          <span>{c.label}</span>
-        </button>
+        <KindButton key={c.id} category={c.id} label={c.label} pressed={filters.category === c.id} onClick={() => update({ category: c.id })} />
       ))}
-    </div>
+    </KindStrip>
   );
 
   const searchForm = (
@@ -439,23 +440,24 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
   ));
   const listEmpty = grouped ? ordered.length === 0 : result.places.length === 0;
   const allClinicsHref = `/nearby?category=veterinary_clinic&area=city${isKyiv ? "" : `&city=${city.id}`}`;
-  const renderRecord = (p: PlaceWithDistance, urgentBasis: UrgentBasis | null = null) => (
-    <li key={p.id} id={`record-${p.id}`} tabIndex={-1} className={styles.recordAnchor}
-      data-selected={p.id === selectedId || undefined} onClickCapture={(e) => markBeforeDetail(p.id, e.target)}>
-      <PlaceCard
-        place={p}
-        onLocate={() => selectOnMap(p.id)}
-        publicSlug={profileSlugs.get(p.id) ?? null}
-        origin={liveOrigin}
-        emergencyMode={emergencyMode}
-        petAnimal={pet?.animalType}
-        activePetId={pet?.id}
-        activePet={pet}
-        alert={alertNow}
-        urgentBasis={urgentBasis}
-      />
-    </li>
-  );
+  // The first urgent record stands open: its number is the answer. Every other row unfolds when asked.
+  const renderRecord = (p: PlaceWithDistance, urgentBasis: UrgentBasis | null = null, others: PlaceWithDistance[] = []) => {
+    const card = {
+      place: p, onLocate: () => selectOnMap(p.id), publicSlug: profileSlugs.get(p.id) ?? null, origin: liveOrigin, emergencyMode,
+      petAnimal: pet?.animalType, activePetId: pet?.id, activePet: pet, alert: alertNow, urgentBasis,
+    };
+    return (
+      <li key={p.id} id={`record-${p.id}`} tabIndex={-1} className={styles.recordAnchor}
+        data-selected={p.id === selectedId || undefined} onClickCapture={(e) => markBeforeDetail(p.id, e.target)}>
+        {grouped && p.id === listed[0]?.id ? <PlaceCard {...card} />
+          : <PlaceRow {...card} others={others} mixed={!emergencyMode && filters.category === "all"} startOpen={p.id === selectedId} />}
+      </li>
+    );
+  };
+  const sceneNote = origin ? (liveOrigin ? "Спершу ближчі до вас" : "Спершу ближчі до вашої точки")
+            : locationFailed ? "Місце не визначено. Показуємо все місто."
+            : geo.status === "granted" && !inCity ? "Ви далеко від цього міста, тож показуємо його повністю."
+            : isKyiv ? "Частина даних ще не перевірена" : STAGE_NOTES[city.stage];
   const cityHref = `/cities?next=${encodeURIComponent(urgentIntent ? "/nearby?intent=urgent" : "/nearby")}`;
   // In an emergency the trigger names only what narrows the list; the city has its own link beside it.
   const triggerLabel = filters.district !== "all" ? districtLabel(filters.district) : origin ? "Біля вас" : emergencyMode ? "" : "Тварина, район, сортування";
@@ -464,19 +466,39 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
     // The quick toggles above the list show their own state.
     - Number(filters.fresh) - Number(filters.phone) - Number(filters.allDay);
 
+  // In the calm list the button sits with the quick filters; the sheet it opens is above, so bring it into view.
+  const trigger = (
+    <button ref={filterTrigger} type="button" aria-expanded={controlsOpen} aria-controls="atlas-filters"
+      className={styles.filterTrigger} onClick={() => {
+        setControlsOpen(!controlsOpen);
+        if (!emergencyMode && !controlsOpen) requestAnimationFrame(() => document.getElementById("atlas-filters")?.scrollIntoView({ block: "start" }));
+      }}>
+      {emergencyMode && <span>{triggerLabel}{origin && (urgentWide ? " · усе місто" : ` · ${filters.radius / 1000} км`)}</span>}
+      <strong>{controlsOpen ? "Згорнути" : "Фільтри"}{hiddenCount > 0 && ` (${hiddenCount})`}</strong>
+    </button>
+  );
   return (
     <div className={styles.directory} data-urgent={emergencyMode || undefined} data-callbar={grouped && ordered.length ? "" : undefined}>
+      {!urgentIntent ? (
+        <KindScene category={filters.category} note={sceneNote}>
+          {origin ? (
+            <button type="button" className={kindStyles.near} onClick={() => replaceParams({ area: "city" })}>Усе місто</button>
+          ) : (
+            <button type="button" className={kindStyles.near} onClick={nearMe} disabled={locating}>
+              <NearMeMark />{locating ? "Визначаємо…" : "Поруч зі мною"}
+            </button>
+          )}
+          <Link href={cityHref} className={kindStyles.city} aria-label={`${city.name}. Інше місто`}>{city.name}, змінити</Link>
+        </KindScene>
+      ) : <>
       <div className={styles.masthead}>
-        <h1 className={styles.directoryTitle}>{urgentIntent ? "Термінова допомога" : "Місця поруч"}</h1>
+        <h1 className={styles.directoryTitle}>Термінова допомога</h1>
         {viewToggle}
       </div>
       <div className={styles.cityBar}>
         <p>
           <span className={styles.cityName}>{city.name}</span>
-          <span className={styles.cityNote}>{origin ? (liveOrigin ? "Спершу ближчі до вас" : "Спершу ближчі до вашої точки")
-            : locationFailed ? "Місце не визначено. Показуємо все місто."
-            : geo.status === "granted" && !inCity ? "Ви далеко від цього міста, тож показуємо його повністю."
-            : isKyiv ? "Частина даних ще не перевірена" : STAGE_NOTES[city.stage]}</span>
+          <span className={styles.cityNote}>{sceneNote}</span>
         </p>
         <span className={styles.cityActions}>
           {origin ? (
@@ -489,6 +511,7 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
           <Link href={cityHref} className={styles.cityChange}>Інше місто</Link>
         </span>
       </div>
+      </>}
       {elsewhere && (
         <div className={styles.cityBar} role="status">
           <p><span className={styles.cityNote}>Схоже, ви {elsewhere.locative}. Показати заклади там?</span></p>
@@ -512,7 +535,7 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
           {!safetyOn && urgencyNote}
           {!emergencyMode && <h2 className={styles.railTitle}>Пошук і фільтри</h2>}
           {!emergencyMode && <div className={styles.quickSearch}>{searchForm}{categoryChips}</div>}
-          <div className={styles.triggerRow}>
+          {emergencyMode && <div className={styles.triggerRow}>
             {/* Phones in an emergency: the city and its change share one row with the filters. */}
             {emergencyMode && (
               <Link href={cityHref} className={styles.triggerCity}>
@@ -524,12 +547,8 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
                 <NearMeMark />
               </button>
             )}
-            <button ref={filterTrigger} type="button" aria-expanded={controlsOpen} aria-controls="atlas-filters"
-              className={styles.filterTrigger} onClick={() => setControlsOpen(!controlsOpen)}>
-              <span>{triggerLabel}{origin && (urgentWide ? " · усе місто" : ` · ${filters.radius / 1000} км`)}</span>
-              <strong>{controlsOpen ? "Згорнути" : emergencyMode ? "Фільтри" : "Ще фільтри"}{hiddenCount > 0 && ` (${hiddenCount})`}</strong>
-            </button>
-          </div>
+            {emergencyMode && trigger}
+          </div>}
           <div id="atlas-filters" className={styles.controlSheet} data-open={controlsOpen}
             onKeyDown={(event) => { if (event.key === "Escape") closeFilters(); }}>
             {compact && <div className={styles.savedMobile}><SavedPlacesLink /></div>}
@@ -541,15 +560,17 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
         </aside>
         <div className={styles.resultArea}>
           {emergencyMode && <CallChain places={listed} alert={alertNow} />}
-          {!emergencyMode && <QuickFilters filters={filters} onChange={update} />}
+          {!emergencyMode && <QuickFilters filters={filters} onChange={update}>{trigger}</QuickFilters>}
+          {districts.length > 0 && <DistrictPick options={districts} value={filters.district} onPick={(district) => update({ district })} />}
           <div className={styles.resultCount} data-compact={compact || undefined} data-grouped={grouped ? "" : undefined}>
             <p role="status" aria-live="polite" aria-atomic="true" className="font-semibold text-ink">
               {grouped ? <>Ветклініки з телефоном: <span className="tabular-nums">{ordered.length}</span></> : <>
               Знайдено: <span className="tabular-nums">{result.places.length}</span>
-              {filters.category !== "all" && ` · ${CATEGORY_LABELS[filters.category]}`}</>}
+              </>}
             </p>
             {origin ? <span className="text-xs text-ink/70">{urgentWide ? "Усе місто, ближчі — вище" : `Радіус ${result.appliedRadius / 1000} км`}</span> : emergencyMode && <span className="text-xs text-ink/70">{city.name}</span>}
             <SavedPlacesLink />
+            {!urgentIntent && viewToggle}
           </div>
 
           {!isKyiv && cityFeed.state === "loading" && <p role="status" className="mb-3 text-sm text-ink/75">Завантажуємо заклади {city.locative}…</p>}
@@ -686,13 +707,13 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
                 allClinicsHref={allClinicsHref}
               />
             ) : (
-              <ul className={styles.records}>{result.places.slice(0, visibleCount).map((p) => renderRecord(p))}</ul>
+              <ul className={styles.records}>{rows.slice(0, visibleCount).map((row) => renderRecord(row.lead, null, row.others))}</ul>
             )}
             {visibleCount < listed.length && <button type="button" className={styles.showMore} onClick={()=>{
               const id=listed[visibleCount]?.id;
-              setBatch({key:batchKey,size:visibleCount+24});
+              setBatch({key:batchKey,size:visibleCount+PAGE_SIZE});
               requestAnimationFrame(()=>document.getElementById(`record-${id}`)?.focus());
-            }}>Показати ще {Math.min(24,listed.length-visibleCount)} <span>{visibleCount} із {listed.length}</span></button>}
+            }}>Показати ще {Math.min(PAGE_SIZE,listed.length-visibleCount)} <span>{visibleCount} із {listed.length}{rows.length < result.places.length && " назв"}</span></button>}
             {freshness && (
               <p className={urgentStyles.freshness} data-recent={freshness.recent || undefined}>
                 <span><strong>{freshness.headline}</strong> · {freshness.detail}</span>

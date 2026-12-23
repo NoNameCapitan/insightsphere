@@ -9,7 +9,7 @@
   display: grid; gap: .2rem; height: 100%; padding: .8rem .9rem; border: 1px solid #a9b0a0; border-top: 3px double var(--atlas-ink);
   background: #fffaf0; color: var(--atlas-ink);
 }
-.item small { font-size: .66rem; font-weight: 760; letter-spacing: .1em; text-transform: uppercase; color: #3d5146; }
+.item small { font-size: .84rem; font-weight: 760; color: #3d5146; }
 .item strong { font-family: var(--font-atlas-display); font-size: 1.08rem; font-weight: 620; line-height: 1.15; letter-spacing: -.015em; }
 .item span { font-size: .8rem; color: #56635a; line-height: 1.35; }
 .section :is(a, button):focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }

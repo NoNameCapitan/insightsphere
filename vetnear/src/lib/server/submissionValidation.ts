@@ -114,6 +114,7 @@ export function sanitizeSubmissionInput(
     tags: asStrArr(b.tags, 10),
     notes: str(b.notes, MAX.notes) || undefined,
     contactPerson: str(b.contactPerson, MAX.generic) || undefined,
+    wishes: str(b.wishes, 1000) || undefined,
     representativeConfirmed: b.representativeConfirmed === true,
     consentModeration: b.consentModeration === true,
     // ── Server-enforced honesty (ignore whatever the client sent) ──

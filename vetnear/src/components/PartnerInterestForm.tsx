@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { type Branch, type ConsultPlan, CONSULT_PLANS, PLAN_NAMES } from "@/lib/partners/branches";
+import { wishNote } from "@/lib/partners/automations";
 import styles from "./PartnerInterest.module.css";
 
 const PLANS = CONSULT_PLANS.map(id => ({ id, label: PLAN_NAMES[id] }));
@@ -11,7 +12,7 @@ const field = styles.field;
 const label = styles.label;
 
 /** "I want Verified / Promoted": leaves a contact; a person calls back. */
-export function PartnerInterestForm({ branch, initialPlan="free", onBack }: { branch: Branch; initialPlan?: ConsultPlan; onBack: () => void }) {
+export function PartnerInterestForm({ branch, initialPlan="free", wishes=[], onBack }: { branch: Branch; initialPlan?: ConsultPlan; wishes?: string[]; onBack: () => void }) {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<ConsultPlan>(initialPlan);
@@ -28,7 +29,7 @@ export function PartnerInterestForm({ branch, initialPlan="free", onBack }: { br
     const res = await fetch("/api/partner-interest", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ placeName: branch.name, placeId: branch.id, phone, email, plan, representativeConfirmed: consent, consentModeration: consent }),
+      body: JSON.stringify({ placeName: branch.name, placeId: branch.id, phone, email, plan, representativeConfirmed: consent, consentModeration: consent, note: wishNote(wishes) }),
     }).catch(() => null);
     const data = await res?.json().catch(() => null);
     if (res?.status === 201 && data?.ok === true && typeof data.id === "string" && data.id.trim()) { setReceipt(data.id); setState("sent"); return; }
@@ -82,6 +83,7 @@ export function PartnerInterestForm({ branch, initialPlan="free", onBack }: { br
           <input id="interest-email" disabled={state==="sending"} type="email" autoComplete="email" required className={field} value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
       </div>
+      {wishes.length > 0 && <p className={styles.note}>{wishNote(wishes)}. Ці функції ще не працюють, ваш вибір допоможе визначити черговість.</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <label className={label}><input type="checkbox" disabled={state==="sending"} required checked={consent} onChange={e => setConsent(e.target.checked)} /> Я представляю цю філію та погоджуюся на перевірку контактів.</label>
       <button type="submit" disabled={state === "sending"} className={styles.submit}>

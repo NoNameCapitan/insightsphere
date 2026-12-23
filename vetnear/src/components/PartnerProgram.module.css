@@ -1,0 +1,36 @@
+.hero { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; margin-top:1.1rem; padding:clamp(1.4rem,4.5vw,3.6rem) clamp(1.2rem,4.5vw,3.4rem) clamp(1.3rem,3vw,2.4rem); border-radius:18px; --horizon:68%; }
+.hero h1 { max-width:13ch; font-family:var(--font-atlas-display),Georgia,serif; font-weight:620; font-size:clamp(2.35rem,6.3vw,5rem); line-height:.99; letter-spacing:-.05em; text-wrap:balance; overflow-wrap:break-word; }
+.hero p { margin-top:1.1rem; max-width:34rem; font-size:clamp(1rem,1.5vw,1.16rem); line-height:1.5; text-wrap:pretty; }
+.go { margin-top:1.4rem; min-height:52px; display:inline-flex; align-items:center; padding:0 1.35rem; border-radius:8px; background:#edc469; color:#112e29; font-size:1.02rem; font-weight:760; --dark-keep:1; }
+.go:active { scale:.98; }
+.go:focus-visible { outline:3px solid #fbf2dc; outline-offset:3px; }
+.heroProp { width:clamp(12rem,31vw,25rem); margin:-1rem -1rem -1.4rem 0; }
+.promises { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.4rem clamp(1.4rem,4vw,3.4rem); padding:clamp(1.7rem,4vw,3rem) 0; }
+.promises h2 { font-family:var(--font-atlas-display),Georgia,serif; font-weight:640; font-size:1.42rem; line-height:1.12; letter-spacing:-.03em; }
+.promises p { margin-top:.45rem; font-size:.95rem; line-height:1.55; }
+.program { scroll-margin-top:5rem; padding-top:clamp(1rem,3vw,2rem); }
+.program h2 { font-family:var(--font-atlas-display),Georgia,serif; font-weight:620; font-size:clamp(2rem,4.2vw,3.45rem); line-height:1.03; letter-spacing:-.045em; text-wrap:balance; }
+.lead { margin-top:.7rem; max-width:40rem; line-height:1.5; }
+.trades { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:1.1rem; }
+.trades button { min-height:46px; padding:0 1rem; border:1px solid var(--folio-edge,#a1aa9a); border-radius:7px; font-size:.95rem; font-weight:700; color:var(--ink); }
+.trades button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:var(--paper); }
+.stage { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:clamp(1.2rem,3.5vw,3rem); margin-top:1rem; align-items:stretch; }
+.room { border-radius:16px; min-height:21rem; padding:1.2rem 1.3rem; }
+.room p { max-width:21rem; line-height:1.45; }
+.room p strong { display:block; font-family:var(--font-atlas-display),Georgia,serif; font-size:1.35rem; font-weight:640; letter-spacing:-.03em; line-height:1.2; }
+.roomProp { position:absolute; right:.4rem; bottom:-.8rem; width:min(76%,16.5rem); }
+.plans { min-width:0; align-self:center; }
+.plans legend { font-weight:740; font-size:.95rem; padding-bottom:.35rem; }
+.plans label { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.95rem; align-items:start; padding:.85rem 0; border-top:1px solid var(--line,#a1aa9a); cursor:pointer; line-height:1.45; font-size:.95rem; }
+.plans input { width:24px; height:24px; margin-top:.05rem; accent-color:var(--ink); }
+.plans strong { display:block; font-size:1.06rem; font-weight:740; line-height:1.3; }
+.wishes { margin-top:1rem; font-size:.93rem; line-height:1.5; }
+.wishes a { font-weight:740; text-decoration:underline; text-underline-offset:.2em; }
+@media (max-width:760px) {
+  .hero { grid-template-columns:minmax(0,1fr); }
+  .heroProp { justify-self:end; width:13.5rem; margin:-1.1rem -.8rem -1.1rem 0; }
+  .promises { grid-template-columns:minmax(0,1fr); }
+  .stage { grid-template-columns:minmax(0,1fr); }
+  .room { min-height:16.5rem; }
+  .roomProp { width:12.5rem; }
+}

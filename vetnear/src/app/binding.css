@@ -31,8 +31,7 @@ html[data-theme="dark"] {
   .site-header__brand .brand-mark { width: 34px; height: 34px; }
   .site-header__brand small {
     display: none; margin-left: .65rem; padding-left: .95rem; border-left: 1px solid #caaa7280;
-    color: var(--folio-foil); font: 640 .62rem/1.45 'Manrope Variable', 'Manrope Fallback', sans-serif;
-    text-transform: uppercase; letter-spacing: .14em;
+    color: var(--folio-foil); letter-spacing: 0; font: 640 .74rem/1.3 'Manrope Variable', 'Manrope Fallback', sans-serif;
   }
   .site-header .site-nav__link { position: relative; text-decoration: none; font-weight: 600; }
   .site-header .site-nav__link::after {

@@ -26,7 +26,7 @@ import { locationAllowed, readReaderPoint, saveReaderPoint } from "@/lib/geo/rea
 import { buildUkraineRelief, UA_ASPECT, UA_RING, UA_RIVERS, uvOf } from "@/lib/geo/ukraine";
 import type { Place, PlaceCategory } from "@/lib/types";
 import { CityPinLayout, overlayBoxes } from "./cityPins";
-import { chipOf, citiesInView, cityList, featurePoints, formatDistance, isCheckedRecord, MAP_CATEGORIES, markerLabel, markersOf, nearestPlaces, plural, ringKm, toPoints, worldOf, zoomStep, type Cluster, type Marker } from "./placeLayer";
+import { chipOf, citiesInView, cityList, featurePoints, formatDistance, isCheckedRecord, MAP_CATEGORIES, markerLabel, markersOf, nearestPlaces, plural, ringKm, spreadPoints, toPoints, worldOf, zoomStep, type Cluster, type Marker } from "./placeLayer";
 import { geoOfWorld, subRect, TILE_ATTRIBUTION_URL, TileCache, tilesForView, tileWorldBox } from "./tiles";
 import { groundAt, readPalette, screenOf, uaWorld, UkraineScene, UA_DEPTH, worldPerPixel, type TileDraw, type UaView } from "./ukraineScene";
 import pin from "./UkraineCityMap.module.css";
@@ -204,8 +204,10 @@ export function PlaceAtlas() {
     const from = aroundYou ? youAt : focus;
     if (!from || !focus) return [];
     const inView = shown.filter((p) => Math.hypot(p.x - focus.x, p.z - focus.z) * KM_PER_WORLD <= focus.viewKm);
-    return featurePoints(inView, from, PIN_GAP_PX * unit, category === "all", inView.length <= SPARSE ? SPARSE : undefined);
-  }, [shown, focus, youAt, aroundYou, unit, category]);
+    // A view nobody stands in: pins spread over it, and none is cut by the edge of the screen.
+    const clear = aroundYou ? inView : inView.filter((p) => Math.abs(p.x - focus.x) <= (size.width / 2 - 64) * unit);
+    return (aroundYou ? featurePoints : spreadPoints)(clear.length ? clear : inView, from, PIN_GAP_PX * unit, category === "all", inView.length <= SPARSE ? SPARSE : undefined);
+  }, [shown, focus, youAt, aroundYou, unit, category, size.width]);
   const clusters = useMemo(() => {
     // Dots a little beyond the edges only: enough for the next pan, not the whole city's buttons.
     const around = focus ? shown.filter((p) => Math.hypot(p.x - focus.x, p.z - focus.z) * KM_PER_WORLD <= focus.viewKm * 2.2) : shown;

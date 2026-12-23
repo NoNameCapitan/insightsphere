@@ -33,8 +33,6 @@
   font-family: "Manrope Variable", "Manrope Fallback", system-ui, sans-serif;
   font-size: 0.68rem;
   font-weight: 750;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: #3d5146;
 }
 .kicker::before {

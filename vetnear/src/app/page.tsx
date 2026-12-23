@@ -15,8 +15,8 @@ export default function HomePage() {
   return (
     <>
       <HomeHero />
-      <EmergencyReadinessRail />
       <HomeServices />
+      <EmergencyReadinessRail />
       {/* 1.60: the city is chosen on a relief of Ukraine; Kyiv and its oblast are the pilot. */}
       <div className={`${styles.wrap} ${styles.citySection}`} id="city"><UkraineCityMap compact /></div>
       <div className={styles.wrap}><RecentPlaces className={styles.recent} /></div>

@@ -6,13 +6,17 @@ import { useEffect, useState } from "react";
 import { track } from "@/lib/analytics";
 import { ALL_ANIMALS, ALL_CATEGORIES, ALL_DISTRICTS, ANIMAL_LABELS, CATEGORY_LABELS, DISTRICT_LABELS } from "@/lib/labels";
 import { CONSULT_PLANS, PLAN_NAMES, type ConsultPlan } from "@/lib/partners/branches";
+import { wishNote } from "@/lib/partners/automations";
 import { isSafeUrl, isValidEmail, isValidPhone } from "@/lib/security/url";
 import type { AnimalType, KyivDistrict, PlaceCategory } from "@/lib/types";
 
 const FREE_SOCIAL_CATEGORIES: PlaceCategory[] = ["shelter", "animal_volunteer_help"];
 const STEPS = ["Основне", "Підтвердження"];
 
-export default function NewBranchForm({ initialName, initialPlan="free", onBack }: { initialName: string; initialPlan?: ConsultPlan; onBack: () => void }) {
+/** Each step starts at the form itself; on the partner page a whole landing stands above it. */
+const toForm = () => (document.getElementById("branch-desk") ?? document.documentElement).scrollIntoView({ block: "start", behavior: "instant" });
+
+export default function NewBranchForm({ initialName, initialPlan="free", wishes=[], onBack }: { initialName: string; initialPlan?: ConsultPlan; wishes?: string[]; onBack: () => void }) {
   useEffect(() => track("add_place_started"), []);
 
   const [step, setStep] = useState(1);
@@ -88,7 +92,7 @@ export default function NewBranchForm({ initialName, initialPlan="free", onBack 
       return;
     }
     setStep(2);
-    window.scrollTo({ top: 0, behavior: "instant" });
+    toForm();
   };
 
   const submit = async () => {
@@ -109,7 +113,7 @@ export default function NewBranchForm({ initialName, initialPlan="free", onBack 
       socialLinks: { instagram: instagram.trim() || undefined, telegram: telegram.trim() || undefined },
       services: services.split(",").map((item) => item.trim()).filter(Boolean),
       animalTypes: animals, emergencyAvailable: false, appointmentRequired, deliveryAvailable,
-      pickupAvailable, tags: [], contactPerson: contactPerson.trim() || undefined,
+      pickupAvailable, tags: [], contactPerson: contactPerson.trim() || undefined, wishes: wishNote(wishes),
       mapLink: mapLink.trim() || undefined, representativeConfirmed, consentModeration, requestedPlan: isFreeSocial ? "free" : plan,
     };
     setSending(true);
@@ -121,7 +125,7 @@ export default function NewBranchForm({ initialName, initialPlan="free", onBack 
       }
       setReceipt(body.id);
       track("add_place_submitted", { category }); setDone(true);
-      window.scrollTo({ top: 0, behavior: "instant" });
+      toForm();
     } catch { setErrors(["Немає підтвердження від сервера. Перевірте з’єднання."]); }
     finally { setSending(false); }
   };
@@ -223,7 +227,7 @@ export default function NewBranchForm({ initialName, initialPlan="free", onBack 
               <select disabled={sending} className={field} value={plan} onChange={e => setPlan(e.target.value as ConsultPlan)}>{CONSULT_PLANS.map(id => <option key={id} value={id}>{PLAN_NAMES[id]}</option>)}</select>
             </label></details>}
             <p className="text-sm">Заявка не створює платіж. Базовий профіль безкоштовний.</p>
-            <div className="flex gap-3"><button type="button" disabled={sending} className="btn btn-ghost" onClick={() => { setStep(1); setErrors([]); window.scrollTo({top:0,behavior:"instant"}); }}>Назад</button><button type="button" disabled={sending} className="btn btn-brand flex-1" onClick={() => void submit()}>{sending ? "Надсилаємо…" : "Надіслати на модерацію"}</button></div>
+            <div className="flex gap-3"><button type="button" disabled={sending} className="btn btn-ghost" onClick={() => { setStep(1); setErrors([]); toForm(); }}>Назад</button><button type="button" disabled={sending} className="btn btn-brand flex-1" onClick={() => void submit()}>{sending ? "Надсилаємо…" : "Надіслати на модерацію"}</button></div>
           </div>
         )}
       </section>

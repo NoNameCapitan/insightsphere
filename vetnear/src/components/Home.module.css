@@ -390,6 +390,35 @@
 .scenarioSlot { margin-top: .85rem; }
 .scenarioSlot > section { margin-bottom: .4rem; }
 
+/* 1.69: five rooms instead of five equal cells; the clinic, sought most, gets the wide one. */
+.categories .services { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.7rem; border:0; margin-top:.9rem; }
+.categories .tile { position:relative; border:0; border-radius:14px; min-height:13.5rem; display:block; }
+.categories .tile[data-wide] { grid-column:span 2; grid-row:span 2; min-height:20rem; }
+.categories .tile:nth-child(n) { border:0; }
+.categories .tile:last-child:nth-child(odd):not([data-wide]) { grid-column:auto; }
+@media (max-width:699px) { .categories .tile:last-child:nth-child(even) { grid-column:1/-1; } }
+.tileLink { position:absolute; inset:0; display:block; padding:.95rem 1rem; border-radius:inherit; }
+.tileLink:focus-visible, .tileMap:focus-visible { outline:3px solid var(--set-ink); outline-offset:-5px; }
+.tileText { display:block; position:relative; z-index:1; max-width:80%; }
+.tileText strong { display:block; font-family:var(--font-atlas-display),Georgia,serif; font-size:clamp(1.24rem,1.9vw,1.6rem); font-weight:640; line-height:1.08; letter-spacing:-.03em; }
+.tileText small { display:block; margin-top:.3rem; font-size:.8rem; line-height:1.3; font-variant-numeric:tabular-nums; }
+.tileProp { position:absolute; right:-.3rem; bottom:-.4rem; width:min(82%,11rem); }
+.tile[data-wide] .tileText strong { font-size:clamp(1.9rem,3.4vw,2.9rem); }
+.tile[data-wide] .tileText small { font-size:.92rem; }
+.tile[data-wide] .tileProp { width:min(70%,19rem); right:1.2rem; bottom:-.6rem; }
+.tileMap { position:absolute; left:.4rem; bottom:.4rem; width:46px; height:46px; display:grid; place-items:center; border-radius:50%; color:var(--set-ink); }
+.tileMap svg { width:21px; height:21px; }
+@media (hover:hover) and (pointer:fine) { .tileMap:hover { background:color-mix(in srgb,var(--set-ink) 14%,transparent); } }
+@media (max-width:699px) {
+  .categories .services { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+  .categories .tile { min-height:12.4rem; }
+  .categories .tile[data-wide] { min-height:12rem; grid-row:auto; }
+  .tileText { max-width:100%; }
+  .tileProp { width:7.9rem; }
+  .tile[data-wide] .tileText { max-width:56%; }
+  .tile[data-wide] .tileProp { width:12rem; right:-.2rem; bottom:-1rem; }
+}
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .wrap { --ink: #e0ecea; --paper: #1a2823; --secondary: #c7cdca; --rule: #4f6860; }
 :global(:where(html[data-theme="dark"])) .search { background: #16221e; }

@@ -63,6 +63,7 @@ const nextConfig = {
   // showed invented prices and stock at real shops. Old links land somewhere useful.
   async redirects() {
     return [
+      { source: "/partners", destination: "/for-partners", permanent: true },
       { source: "/pet-scan", destination: "/care", permanent: true },
       { source: "/products-nearby", destination: "/nearby?category=pet_store", permanent: true },
       { source: "/city/kyiv/shelters", destination: "/care/adoption", permanent: true },

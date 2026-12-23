@@ -7,7 +7,7 @@ export function SocialImpact({ className = "", compact = false }: { className?: 
         <div className={`flex items-start gap-4 ${compact ? "p-4" : "p-5 sm:gap-6"}`}>
           <p
             aria-hidden
-            className={`font-display font-extrabold leading-none text-brand ${
+            className={`shrink-0 whitespace-nowrap font-display font-extrabold leading-none text-brand ${
               compact ? "text-4xl" : "text-5xl sm:text-6xl"
             }`}
           >

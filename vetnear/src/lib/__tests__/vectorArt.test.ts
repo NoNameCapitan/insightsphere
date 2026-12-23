@@ -45,6 +45,7 @@ describe("brand (1.66)", () => {
     }
   });
 
+  // 1.69: public/props holds renders of our own 3D models (scripts/props/props.py), not generated pictures.
   it("ships no generated raster art in the interface", () => {
     const offenders = sources(join(process.cwd(), "src")).filter((file) => /["'(]\/(atlas|visuals)\//.test(readFileSync(file, "utf8")));
     expect(offenders).toEqual([]);

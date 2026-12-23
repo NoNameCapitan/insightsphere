@@ -1,0 +1,6 @@
+/* :where, so a place that sets the object in its room always wins over this default. */
+:where(.prop) { position:relative; display:block; aspect-ratio:1; }
+.prop img { display:block; width:100%; height:100%; object-fit:contain; }
+.strip { position:absolute; inset:0; opacity:0; background-size:1300% 100%; background-repeat:no-repeat; }
+.prop[data-turning] .strip { opacity:1; }
+.prop[data-turning] img { opacity:0; }
