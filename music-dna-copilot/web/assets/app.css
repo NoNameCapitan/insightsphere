@@ -277,7 +277,15 @@ main#main { min-width: 0; padding: 28px clamp(16px, 3.4vw, 44px) 80px; outline: 
 
 /* ---------------------------------------------------------------- onboarding */
 .onboard { max-width: 980px; margin: 0 auto; }
-.onboard-hero { min-height: min(78vh, 720px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 28px; align-items: center; }
+.onboard-hero { position: relative; isolation: isolate; min-height: min(78vh, 720px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 28px; align-items: center; }
+.hero-backdrop { position: absolute; inset: -32px 0; z-index: -1; overflow: hidden; border-radius: 28px; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent); mask-image: linear-gradient(to bottom, #000 65%, transparent); }
+.hero-dust { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-beam { position: absolute; inset: 0;
+  background: linear-gradient(118deg, transparent 38%, rgba(246, 231, 193, .07) 52%, rgba(246, 231, 193, .12) 60%, transparent 74%); }
+/* Keeps the headline readable over the brighter part of the beam. */
+.hero-scrim { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 80% at 25% 50%, rgba(11, 12, 15, .72), rgba(11, 12, 15, .25) 70%, transparent); }
 .onboard-hero h1 { font-size: clamp(34px, 6vw, 64px); letter-spacing: -.035em; line-height: 1.02; }
 .onboard-hero p.lead { font-size: clamp(16px, 1.8vw, 19px); color: var(--muted); margin: 18px 0 28px; max-width: 42ch; }
 .steps-dots { display: flex; gap: 8px; margin-bottom: 18px; }
@@ -646,6 +654,7 @@ details.menu > summary::-webkit-details-marker { display: none; }
   .complete-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bar-row { grid-template-columns: minmax(80px, 120px) 1fr 38px; }
   .onboard-hero h1 { font-size: 38px; }
+  .hero-backdrop { inset: -18px -16px; border-radius: 20px; }
 }
 @media (max-width: 400px) {
   .fb { padding: 0 10px; }

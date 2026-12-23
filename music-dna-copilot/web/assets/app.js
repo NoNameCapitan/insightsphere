@@ -469,6 +469,7 @@ const ROUTES = [
 let renderToken = 0;
 async function route() {
   const token = ++renderToken;
+  if (S.dustStop) { S.dustStop(); S.dustStop = null; }
   const [path, qs] = (location.hash.slice(1) || "/").split("?");
   const params = new URLSearchParams(qs || "");
   const main = $("#main");
@@ -592,6 +593,7 @@ async function viewWelcome(m) {
   const dots = (i) => `<div class="steps-dots" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>`;
   if (step === "start") {
     return `<section class="onboard onboard-hero" aria-labelledby="ob-title">
+      <div class="hero-backdrop" aria-hidden="true"><canvas class="hero-dust"></canvas><div class="hero-beam"></div><div class="hero-scrim"></div></div>
       <div>${dots(1)}<p class="eyebrow">${t("ob_eyebrow")}</p>
         <h1 id="ob-title">${t("ob_title")}</h1>
         <p class="lead">${esc(t("ob_lead"))}</p>
@@ -644,6 +646,8 @@ viewWelcome.after = async (m) => {
   const step = (m && m[1]) || "start";
   const main = root();
   if (step === "start") {
+    const dust = $(".hero-dust", main);
+    if (dust) S.dustStop = startDust(dust);
     const el = $("#ob-viz");
     if (el) (await viz()).renderDNA(el, DEMO_SHAPE, { compact: true, illustration: true, label: "" });
   }
@@ -703,6 +707,64 @@ async function runAnalysis({ onDone, demo } = {}) {
     errBox.innerHTML = `<div style="margin-top:18px">${errorBlock(e)}</div><a class="btn" style="margin-top:12px" href="#/music">${t("an_check")}</a>`;
   }
 }
+// Welcome-screen backdrop: dust drifting through a beam of light, drawn locally on a canvas
+// (no video, nothing fetched). With reduced motion it draws one still frame and stops.
+function motionReduced() {
+  const m = document.documentElement.dataset.motion;
+  if (m === "full") return false;
+  if (m === "reduced") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function startDust(canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return () => {};
+  let w = 0, h = 0, raf = 0, stopped = false, parts = [];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  // The beam runs from the top-right corner down to the left; particles near it glow brighter.
+  const beamGlow = (x, y) => {
+    const d = Math.abs((x / w) * 0.55 + (y / h) - 0.95);
+    return Math.max(0.12, 1 - d * 2.6);
+  };
+  const spawn = (anywhere) => ({
+    x: rnd(0, w), y: anywhere ? rnd(0, h) : h + 10,
+    r: rnd(0.5, 2.1), vy: rnd(-0.16, -0.04), vx: rnd(-0.06, 0.1),
+    phase: rnd(0, Math.PI * 2), twinkle: rnd(0.004, 0.012),
+  });
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    w = Math.max(1, rect.width); h = Math.max(1, rect.height);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(140, Math.max(40, (w * h) / 9000)));
+    parts = Array.from({ length: n }, () => spawn(true));
+  };
+  const draw = (move) => {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of parts) {
+      if (move) {
+        p.x += p.vx; p.y += p.vy; p.phase += p.twinkle;
+        if (p.y < -10 || p.x < -10 || p.x > w + 10) Object.assign(p, spawn(false));
+      }
+      const a = beamGlow(p.x, p.y) * (0.55 + 0.45 * Math.sin(p.phase));
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(236, 226, 196, ${a.toFixed(3)})`;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  const loop = () => {
+    if (stopped) return;
+    if (!document.hidden) draw(true);
+    raf = requestAnimationFrame(loop);
+  };
+  resize();
+  const onResize = () => { resize(); if (motionReduced()) draw(false); };
+  window.addEventListener("resize", onResize);
+  if (motionReduced()) draw(false); else loop();
+  return () => { stopped = true; cancelAnimationFrame(raf); window.removeEventListener("resize", onResize); };
+}
+
 // Illustrative shape for the welcome screen only (aria-hidden, no numbers shown as facts).
 const DEMO_SHAPE = {
   generated_at: "illustration", stats: { raw_events: 0 },
