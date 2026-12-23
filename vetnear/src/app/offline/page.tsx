@@ -65,7 +65,7 @@ export default function OfflinePage() {
                     <p className={styles.address}>{clinic.lastVerifiedAt ? "Остання перевірка: " + formatDate(clinic.lastVerifiedAt) : "Дата перевірки невідома"}</p>
                     {clinic.underReview && <p className={styles.reviewMark}>Дані ще на перевірці — уточніть адресу телефоном</p>}
                   </div>
-                  <a href={`tel:${clinic.phone}`} className={styles.call} aria-label={`Зателефонувати у ${clinic.name}: ${displayPhone(clinic.phone)}`}>
+                  <a href={`tel:${clinic.phone}`} data-key="enamel" className={styles.call} aria-label={`Зателефонувати у ${clinic.name}: ${displayPhone(clinic.phone)}`}>
                     <span>Зателефонувати</span>
                     <span className={styles.number}>{displayPhone(clinic.phone)}</span>
                   </a>

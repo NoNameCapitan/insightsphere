@@ -19,7 +19,7 @@ export function PartnerProgram({ branches }: { branches: Branch[] }) {
       <h2 id="automation-title">Менше рутини у вашому закладі</h2>
       <p className={s.lead}>Оберіть свою справу й позначте, що допомогло б найбільше. З найпотрібнішого й почнемо.</p>
       <div className={s.trades} role="group" aria-label="Тип закладу">
-        {TRADES.map((t) => <button key={t.id} type="button" aria-pressed={t.id === id} onClick={() => setId(t.id)}>{t.label}</button>)}
+        {TRADES.map((t) => <button data-key="paper" key={t.id} type="button" aria-pressed={t.id === id} onClick={() => setId(t.id)}>{t.label}</button>)}
       </div>
       <div className={s.stage}>
         <div className={`${kinds.set} ${s.room}`} data-prop={trade.prop} data-prop-zone="">

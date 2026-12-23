@@ -114,6 +114,13 @@
 }
 @media (prefers-reduced-motion: reduce) { .vetButton, .vetLink { transition: none; } }
 
+/* 1.72 */
+.plate, .petCard { border-radius:var(--r-sheet); }
+.petCard { border:0; border-radius:var(--r-sheet); background:var(--leaf); box-shadow:var(--lift-1); }
+.formSheet section, .recordSheet section, .recordSheet header { border:0; border-radius:var(--r-sheet); background:var(--leaf); box-shadow:var(--lift-1); }
+.formSheet :is(input:not([type=file]), select, textarea), .recordSheet :is(input:not([type=file]), select, textarea) { border-radius:var(--r-key); }
+.portrait, .attachMark, .recordTypes button { border-radius:var(--r-key); }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .albumHead p, :global(:where(html[data-theme="dark"])) .emptyText p, :global(:where(html[data-theme="dark"])) .backup p, :global(:where(html[data-theme="dark"])) .cardIdentity p { color: #c7ceca; }
 :global(:where(html[data-theme="dark"])) .plate { background: #2d2f26; border: 1px solid #4c5148; }

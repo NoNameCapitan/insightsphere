@@ -69,7 +69,6 @@
   overflow-wrap: anywhere;
   font-family: var(--font-atlas-display);
   font-size: 1rem;
-  font-style: italic;
 }
 .seal {
   grid-area: seal;

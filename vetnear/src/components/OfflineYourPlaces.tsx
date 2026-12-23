@@ -36,7 +36,7 @@ export function OfflineYourPlaces({ book }: { book: OfflinePlace[] }) {
                 <p className={styles.address}>{place.lastVerifiedAt ? "Остання перевірка: " + place.lastVerifiedAt : "Дата перевірки невідома"}</p>
                 {place.underReview && <p className={styles.reviewMark}>Дані ще на перевірці</p>}
               </div>
-              <a href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name} className={styles.call} aria-label={`Зателефонувати у ${place.name}: ${displayPhone(place.phone)}`}>
+              <a href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name} data-key="enamel" className={styles.call} aria-label={`Зателефонувати у ${place.name}: ${displayPhone(place.phone)}`}>
                 <span>Зателефонувати</span>
                 <span className={styles.number}>{displayPhone(place.phone)}</span>
               </a>

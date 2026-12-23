@@ -69,7 +69,7 @@ export function PartnerIntake({ branches, initial, unavailable, embedded, plan =
             </li>)}</ul>}
             {matches.length > size && <button type="button" className={s.more} onClick={() => setSize(v => v+10)}>Ще результати</button>}
             <div className={s.actions}>
-              <button type="button" className={s.create} onClick={() => select("new")}>Додати нову філію</button>
+              <button type="button" data-key="enamel" className={s.create} onClick={() => select("new")}>Додати нову філію</button>
               <Link href={embedded ? "#pricing" : "/for-partners#pricing"}>Умови й ціни</Link>
             </div>
             <p className={s.note}>Базовий профіль безкоштовний. Публікуємо після перевірки.</p>

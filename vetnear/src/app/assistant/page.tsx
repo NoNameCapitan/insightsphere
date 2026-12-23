@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Disclaimer } from "@/components/JsonLd";
-import { PawIcon } from "@/components/icons/ServiceIcons";
+import { Prop } from "@/components/kinds/Prop";
+import a from "./Assistant.module.css";
 import { track } from "@/lib/analytics";
 import { guidedAnswer, type GuidedAction, type GuidedReply } from "@/lib/assistant";
 import { getActivePet } from "@/lib/pets/store";
@@ -28,11 +29,7 @@ const CHIPS = [
   "Що підготувати до візиту?",
 ];
 
-const ACTION_TONE: Record<GuidedAction["tone"], string> = {
-  brand: "bg-brand text-white hover:bg-brand-600",
-  emergency: "bg-emergency text-white hover:bg-emergency-600",
-  ghost: "border border-brand-200 bg-surface text-ink/80 hover:border-brand hover:text-brand",
-};
+const ACTION_KEY: Record<GuidedAction["tone"], "enamel" | "urgent" | "paper"> = { brand: "enamel", emergency: "urgent", ghost: "paper" };
 
 export default function AssistantPage() {
   const [pet, setPet] = useState<PetProfile | null>(null);
@@ -68,35 +65,17 @@ export default function AssistantPage() {
 
   return (
     <div className="container-px mx-auto max-w-2xl py-6">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-brand-100 bg-brand-50"
-        >
-          <PawIcon className="h-8 w-8" />
-        </span>
+      <header className={a.head}>
+        <Prop name="all" className={a.prop} eager />
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-ink">Помічник</h1>
-          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
-            Підказки за правилами, без ШІ
-          </span>
+          <h1>Що потрібно тварині?</h1>
+          <p>Напишіть своїми словами, і «Ветнір» покаже, куди звернутися. Відповідає за правилами, без ШІ; запити лишаються у вашому браузері.</p>
         </div>
-      </div>
-      <p className="mt-2 text-ink/60">
-        Підказує, куди звернутися, і показує заклади поруч, але не ставить діагнозів.
-        Відповіді складаються за правилами у вашому браузері: запити нікуди не надсилаються.
-      </p>
+      </header>
 
-      <div className="mt-4">
-        <Disclaimer text="Я не ставлю діагнозів і не замінюю ветеринара. У невідкладних випадках одразу телефонуйте до клініки." />
-      </div>
-
-      <Link
-        href="/questionnaire"
-        className="mt-3 flex items-center justify-between rounded-2xl border border-brand-100 bg-brand-50/50 px-4 py-3 text-sm text-ink hover:border-brand"
-      >
-        <span><b>Тварині нездужається?</b> Пройдіть оцінку терміновості</span>
-        <span aria-hidden className="text-brand">→</span>
+      <Link href="/questionnaire" data-key="paper" className={a.triage}>
+        <span><strong>Тварині зле?</strong> Оцініть терміновість за кілька запитань</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
       </Link>
 
       {pet ? (
@@ -108,27 +87,14 @@ export default function AssistantPage() {
         </p>
       )}
 
-      <div className="mt-4 space-y-3">
-        {/* Greeting — always the first assistant bubble. */}
-        <div className="w-fit max-w-[90%] rounded-2xl border border-brand-100 bg-surface px-4 py-3 text-sm text-ink/80">
-          <p>
-            Вітаю! Я помічник «Ветнір». Підкажу, куди звернутися: ветклініка,
-            ветаптека, зоомагазин, грумінг чи перетримка — і покажу заклади поруч.
-            Опишіть, що потрібно, або оберіть підказку нижче.
-          </p>
-        </div>
-
+      <div className={a.thread} aria-live="polite">
         {turns.map((t, i) => (
           <div key={i} className="space-y-2">
-            <p className="ml-auto w-fit max-w-[85%] rounded-2xl bg-brand px-4 py-2 text-sm text-white">
+            <p className={a.asked}>
               {t.q}
             </p>
             <div
-              className={`w-fit max-w-[90%] rounded-2xl px-4 py-3 text-sm ${
-                t.reply.urgent
-                  ? "border border-emergency/20 bg-emergency-50 text-emergency-700"
-                  : "border border-brand-100 bg-surface text-ink/80"
-              }`}
+              className={a.reply} data-urgent={t.reply.urgent || undefined}
             >
               <p>{t.reply.text}</p>
               {t.reply.checklist && (
@@ -142,19 +108,20 @@ export default function AssistantPage() {
               )}
               {t.reply.actions.length > 0 && (
                 <div className="mt-2.5 flex flex-wrap gap-2">
-                  {t.reply.actions.map((a) => (
+                  {t.reply.actions.map((action) => (
                     <Link
-                      key={a.href + a.label}
-                      href={a.href}
-                      className={`inline-block rounded-full px-3.5 py-2 text-xs font-semibold transition ${ACTION_TONE[a.tone]}`}
+                      key={action.href + action.label}
+                      href={action.href}
+                      data-key={ACTION_KEY[action.tone]}
+                      className={a.action}
                     >
-                      {a.label} →
+                      {action.label}
                     </Link>
                   ))}
                 </div>
               )}
               {t.reply.note && (
-                <p className={`mt-2 text-[11px] ${t.reply.urgent ? "text-emergency-700/80" : "text-ink/45"}`}>
+                <p className={a.note}>
                   {t.reply.note}
                 </p>
               )}
@@ -163,20 +130,21 @@ export default function AssistantPage() {
         ))}
 
         {typing && (
-          <div className="w-fit rounded-2xl border border-brand-100 bg-surface px-4 py-3 text-sm text-ink/50">
-            Асистент друкує…
+          <div className={a.reply}>
+            Добираю відповідь…
           </div>
         )}
         <div ref={endRef} aria-hidden />
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className={a.chips} role="group" aria-label="Часті запитання">
         {CHIPS.map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => ask(s)}
-            className="rounded-full border border-brand-100 bg-surface px-3 py-1.5 text-sm text-ink/70 transition hover:border-brand hover:text-brand"
+            data-key="paper"
+            className={a.chip}
           >
             {s}
           </button>
@@ -188,15 +156,15 @@ export default function AssistantPage() {
           e.preventDefault();
           ask(input);
         }}
-        className="sticky bottom-0 mt-4 flex gap-2 bg-canvas/95 py-3 backdrop-blur"
+        className={a.ask}
       >
         <label htmlFor="assistant-input" className="sr-only">
           Ваше запитання
         </label>
         <input
           id="assistant-input"
-          className="min-w-0 flex-1 rounded-2xl border border-brand-100 px-4 py-3 text-ink"
-          placeholder="Опишіть, що потрібно, — наприклад: «стрижка для собаки»"
+          className={a.input}
+          placeholder="Наприклад: стрижка для собаки"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           autoComplete="off"
@@ -205,6 +173,8 @@ export default function AssistantPage() {
           Надіслати
         </button>
       </form>
+
+      <div className="mt-4"><Disclaimer text="Помічник не ставить діагнозів і не замінює ветеринара. У невідкладному випадку одразу телефонуйте до клініки." /></div>
     </div>
   );
 }

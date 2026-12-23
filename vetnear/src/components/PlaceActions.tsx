@@ -66,6 +66,7 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
     : blocked ? "Комунальна клініка не приймає під час підтвердженої червоної загрози."
     : availability === "call_first" ? "Під час тривоги спочатку зателефонуйте: уточніть, чи приймає лікар і який вхід працює."
     : unavailable ? "Статус тривоги недоступний. Маршрут показує адресу закладу, а не підтверджує прийом." : null;
+  const unknownAlert = unavailable && !blocked && availability !== "call_first";
   const website = safeUrl(place.website);
   const email = place.email;
   const [reqOpen, setReqOpen] = useState(false);
@@ -86,10 +87,8 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
   return (
     <div className={`${styles.profileActions} space-y-4`}>
       {/* Quick actions */}
-      {!note && <PlaceVerdict place={place} availability={availability} />}
-      {note && <p id={noteId} role="status" className="rounded-2xl border border-brand-100 bg-brand-50 p-3 text-sm text-ink">
-        {note} {unavailable && <a href={OFFICIAL_ALERT_MAP} {...EXTERNAL_LINK_PROPS} className="font-semibold text-brand underline">Офіційна карта тривог</a>}
-      </p>}
+      {(!note || unknownAlert) && <PlaceVerdict place={place} availability={availability} />}
+      {note && !unknownAlert && <p id={noteId} role="status" className="rounded-2xl border border-brand-100 bg-brand-50 p-3 text-sm text-ink">{note}</p>}
       <div ref={quickActions} className={styles.quickActions}>
         {place.phone && <a
           href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
@@ -158,6 +157,11 @@ function Actions({ place, alert }: { place: Place; alert: KyivAlertStatus | null
           </button>
         )}
       </div>
+
+      {/* «Не знаємо» arrives after the page: last, so no key moves under a finger (1.72). */}
+      {unknownAlert && <p id={noteId} role="status" className="text-sm text-ink/80" style={{ marginBottom: ".9rem" }}>
+        {note} <a href={OFFICIAL_ALERT_MAP} {...EXTERNAL_LINK_PROPS} className="font-semibold text-brand underline">Офіційна карта тривог</a>
+      </p>}
 
       {/* Sticky bottom actions (mobile) */}
       <div hidden={!showDock} style={{ bottom: "var(--mobile-nav-height, calc(57px + env(safe-area-inset-bottom)))" }}

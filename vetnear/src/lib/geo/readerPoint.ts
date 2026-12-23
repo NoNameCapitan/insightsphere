@@ -39,3 +39,25 @@ export async function locationAllowed(): Promise<boolean> {
     return false;
   }
 }
+
+/** How long a button may say «Визначаємо…». The browser's own timeout starts only after
+ *  permission is given, so an unanswered question would otherwise hold it forever (1.72). */
+export const GEO_ANSWER_MS = 12_000;
+export type GeoFailure = "denied" | "failed" | "silent";
+
+/**
+ * Ask for one position. `onFail("silent")` frees the interface while the question
+ * may still be open; a late «Дозволити» is still taken, a late refusal is still told.
+ */
+export function askPosition(
+  onPoint: (point: Coordinates) => void,
+  onFail: (why: GeoFailure) => void,
+  options: PositionOptions = {},
+): void {
+  const timer = setTimeout(() => onFail("silent"), GEO_ANSWER_MS);
+  navigator.geolocation.getCurrentPosition(
+    (pos) => { clearTimeout(timer); onPoint({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }); },
+    (error) => { clearTimeout(timer); onFail(error.code === 1 ? "denied" : "failed"); },
+    { timeout: 10_000, ...options },
+  );
+}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PlaceActions } from "@/components/PlaceActions";
+import { displayPhone } from "@/lib/places/phone";
+import { HolidayNote } from "@/components/HolidayNote";
 import { PlaceDetailMap } from "@/components/PlaceDetailMap";
 import { PlaceSend } from "@/components/PlaceSend";
 import { PlaceSignals } from "@/components/PlaceSignals";
@@ -173,7 +175,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
           <section>
             <h2>Контакти</h2>
             <div className="space-y-1 text-sm text-ink/80">
-              <p><span className="font-semibold">Телефон: </span>{place.phone || "Немає підтвердженого номера"}</p>
+              <p><span className="font-semibold">Телефон: </span>{place.phone ? displayPhone(place.phone) : "Немає підтвердженого номера"}</p>
               {place.email && <p><span className="font-semibold">Email: </span>{place.email}</p>}
               {place.website && <p className="truncate"><span className="font-semibold">Сайт: </span>{place.website}</p>}
             </div>
@@ -182,6 +184,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
           <section>
             <h2>Графік роботи</h2>
             <HoursTable place={place} />
+            {place.workingHours.length > 0 && <HolidayNote />}
           </section>
 
           <section className={styles.detailMap}>

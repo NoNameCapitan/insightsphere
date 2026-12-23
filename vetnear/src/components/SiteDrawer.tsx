@@ -53,6 +53,8 @@ export function SiteDrawer() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; dx: number; t: number; horizontal: boolean | null } | null>(null);
   const closing = useRef(0);
+  /** «Назад» on a phone closes the menu, not the page (1.72): the open menu holds one history entry. */
+  const entry = useRef(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname() ?? "/";
   const [city] = useSelectedCity();
@@ -78,6 +80,8 @@ export function SiteDrawer() {
     dialog.dataset.state = "opening";
     dialog.showModal();
     setOpen(true);
+    window.history.pushState({ vetnirMenu: true }, "");
+    entry.current = true;
     // Next frame: the panel starts off-screen, then slides in.
     requestAnimationFrame(() => requestAnimationFrame(() => { dialog.dataset.state = "open"; }));
   }, []);
@@ -94,12 +98,17 @@ export function SiteDrawer() {
       if (panelRef.current) panelRef.current.style.transform = "";
       dialog.style.removeProperty("--drawer-shade");
       buttonRef.current?.focus({ preventScroll: true });
+      // Closed by hand: take our entry back out, so the next «Назад» leaves the page as usual.
+      if (entry.current) { entry.current = false; window.history.back(); }
     };
+    // «Назад» already took the entry out.
+    const onPop = () => { if (dialog.open) { entry.current = false; close(); } };
     // Esc: slide out like every other way of closing.
     const onCancel = (e: Event) => { e.preventDefault(); close(); };
     dialog.addEventListener("close", onClose);
     dialog.addEventListener("cancel", onCancel);
-    return () => { dialog.removeEventListener("close", onClose); dialog.removeEventListener("cancel", onCancel); };
+    window.addEventListener("popstate", onPop);
+    return () => { window.removeEventListener("popstate", onPop); dialog.removeEventListener("close", onClose); dialog.removeEventListener("cancel", onCancel); };
   }, [close]);
 
   // Swipe left to close: the panel follows the finger, then slides out or back.
@@ -153,13 +162,17 @@ export function SiteDrawer() {
         <div
           ref={panelRef}
           className={styles.panel}
+          onClickCapture={(e) => {
+            // A followed link takes the menu's entry over (`replace`), so there is nothing to take back.
+            if ((e.target as Element).closest("a") && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) entry.current = false;
+          }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
         >
           <div className={styles.top}>
-            <Link href="/" aria-label="Ветнір — головна" className={styles.brand} translate="no" onClick={close}>
+            <Link replace href="/" aria-label="Ветнір — головна" className={styles.brand} translate="no" onClick={close}>
               <BrandMark size={30} />
               <Wordmark title="Ветнір" />
             </Link>
@@ -169,7 +182,7 @@ export function SiteDrawer() {
           </div>
 
           <div className={styles.scroll}>
-            <Link href={URGENT_RESULTS_HREF} className={styles.urgent} transitionTypes={URGENT_TRANSITION} onClick={close}>
+            <Link replace href={URGENT_RESULTS_HREF} className={styles.urgent} transitionTypes={URGENT_TRANSITION} onClick={close}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 8v8M8 12h8" /></svg>
               <span><strong>Терміново</strong><small>Кому дзвонити зараз</small></span>
             </Link>
@@ -178,13 +191,13 @@ export function SiteDrawer() {
               <ul className={styles.services}>
                 {SERVICES.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} onClick={close}><AtlasGlyph name={item.glyph} />{item.label}</Link>
+                    <Link replace href={item.href} onClick={close}><AtlasGlyph name={item.glyph} />{item.label}</Link>
                   </li>
                 ))}
               </ul>
             </nav>
 
-            <Link href="/cities?next=/map" className={styles.city} onClick={close}>
+            <Link replace href="/cities?next=/map" className={styles.city} onClick={close}>
               <span>Місто: <strong>{(city ?? KYIV).name}</strong></span>
               <span className={styles.cityChange}>Змінити</span>
             </Link>
@@ -193,7 +206,7 @@ export function SiteDrawer() {
               <ul className={styles.links}>
                 {LINKS.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} aria-current={current === item.href ? "page" : undefined} onClick={close}>{item.label}</Link>
+                    <Link replace href={item.href} aria-current={current === item.href ? "page" : undefined} onClick={close}>{item.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -202,9 +215,9 @@ export function SiteDrawer() {
 
           <ul className={styles.bottom} aria-label="Про «Ветнір»">
             {session?.configured && (
-              <li><Link href={session.user ? "/account" : "/auth"} onClick={close}>{session.user ? "Акаунт" : "Увійти"}</Link></li>
+              <li><Link replace href={session.user ? "/account" : "/auth"} onClick={close}>{session.user ? "Акаунт" : "Увійти"}</Link></li>
             )}
-            {ABOUT.map((item) => <li key={item.href}><Link href={item.href} onClick={close}>{item.label}</Link></li>)}
+            {ABOUT.map((item) => <li key={item.href}><Link replace href={item.href} onClick={close}>{item.label}</Link></li>)}
           </ul>
         </div>
       </dialog>

@@ -34,3 +34,6 @@
   .room { min-height:16.5rem; }
   .roomProp { width:12.5rem; }
 }
+
+.trades button:nth-child(n) { border:0; }
+

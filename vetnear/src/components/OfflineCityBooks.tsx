@@ -21,7 +21,7 @@ const entryRow = (entry: CityBook["entries"][number]) => (
       </p>
       {entry.address && <p className={styles.address}>{entry.address}</p>}
     </div>
-    <a href={`tel:${entry.phone.replace(/[^\d+]/g, "")}`} className={styles.call} aria-label={`Зателефонувати у ${entry.name}: ${displayPhone(entry.phone)}`}>
+    <a href={`tel:${entry.phone.replace(/[^\d+]/g, "")}`} data-key="enamel" className={styles.call} aria-label={`Зателефонувати у ${entry.name}: ${displayPhone(entry.phone)}`}>
       <span>Зателефонувати</span>
       <span className={styles.number}>{displayPhone(entry.phone)}</span>
     </a>

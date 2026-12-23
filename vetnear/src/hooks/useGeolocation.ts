@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { locationAllowed, readReaderPoint, saveReaderPoint } from "@/lib/geo/readerPoint";
+import { askPosition, locationAllowed, readReaderPoint, saveReaderPoint } from "@/lib/geo/readerPoint";
 import type { Coordinates } from "@/lib/types";
 
 export type GeoStatus =
@@ -50,25 +50,17 @@ export function useGeolocation() {
       return;
     }
     setState((s) => ({ ...s, status: "prompting", error: null }));
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
+    askPosition(
+      (coords) => {
         if (current !== requestVersion.current) return;
-        const coords: Coordinates = {
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-        };
         saveReaderPoint(coords);
         setState({ status: "granted", coords, error: null });
       },
-      (err) => {
+      (why) => {
         if (current !== requestVersion.current) return;
-        setState({
-          status: err.code === err.PERMISSION_DENIED ? "denied" : "unavailable",
-          coords: null,
-          error: err.message,
-        });
+        setState({ status: why === "denied" ? "denied" : "unavailable", coords: null, error: why });
       },
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+      { enableHighAccuracy: true, maximumAge: 60_000 },
     );
   }, []);
 

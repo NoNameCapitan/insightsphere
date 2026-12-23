@@ -23,6 +23,7 @@ import { isSearchablePublicPlace } from "@/lib/data/provenance";
 import { PLACES } from "@/lib/data/places";
 import { EMERGENCY_EMPTY_STATE, getUrgentSearchFilters, hasPhoneConfirmedEmergency } from "@/lib/data/verification";
 import { RadiusSelector } from "@/components/RadiusSelector";
+import { dayMoment } from "@/lib/dayMoment";
 import { SafetyPanel, useSafetyOverlay } from "@/components/SafetyOverlay";
 import { track } from "@/lib/analytics";
 import { DEFAULT_FILTERS, getRecommendedPlaces } from "@/lib/geo/ranking";
@@ -716,6 +717,7 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
                 cityLocative={city.locative}
                 allClinicsHref={allClinicsHref}
                 restOpen={restOpen}
+                moment={dayMoment(now)}
                 onRestOpen={setRestOpened}
               />
             ) : (

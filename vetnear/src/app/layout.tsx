@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/source-serif-4/standard.css";
-import "@fontsource-variable/source-serif-4/standard-italic.css";
 import "./globals.css";
 import "./theme-dark.generated.css";
 import "./theme.css";
@@ -143,7 +142,7 @@ function Footer() {
           {FOOTER_GROUPS.map((g) => (
             <div key={g.title}>
               <p className="site-footer__heading">{g.title}</p>
-              <ul className="mt-2 space-y-1.5">
+              <ul className="mt-2 sm:space-y-1.5">
                 {g.links.map(([href, label]) => (
                   <li key={href}>
                     <Link className="link-quiet" href={href}>{label}</Link>

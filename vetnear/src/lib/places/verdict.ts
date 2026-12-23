@@ -1,4 +1,5 @@
 import { isOpenMapRecord } from "@/lib/cities/osm";
+import { isHoliday } from "@/lib/dayMoment";
 import { confirmedAllDayHours, scheduledSession } from "@/lib/distance";
 import { formatCheckDate } from "@/lib/data/quality";
 import { isDemoPlace } from "@/lib/data/provenance";
@@ -27,5 +28,5 @@ export function placeVerdict(place: Place, alert: AlertAvailability, urgent: boo
   if (!now) return "Є опублікований графік";
   const { closesAt, hasToday, isNight } = scheduledSession(place.workingHours, now);
   if (clinic && isNight && closesAt) return "Нічний прийом уточніть перед виїздом";
-  return closesAt ? `За графіком — до ${closesAt}` : hasToday ? "За графіком зачинено" : "Графік на сьогодні не вказано";
+  return closesAt ? `${isHoliday(now) ? "За звичайним графіком" : "За графіком"} — до ${closesAt}` : hasToday ? "За графіком зачинено" : "Графік на сьогодні не вказано";
 }

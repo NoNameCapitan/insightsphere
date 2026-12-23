@@ -1,0 +1,18 @@
+/* The assistant (1.72): a question on the counter, answers on slips of paper. */
+.head { display: grid; grid-template-columns: minmax(0, 1fr) clamp(6.5rem, 28vw, 10rem); gap: .5rem 1rem; align-items: center; }
+.head > div { grid-area: 1 / 1; }
+.prop { grid-area: 1 / 2; width: 100%; aspect-ratio: 1; }
+.head h1 { font-family: var(--font-atlas-display); font-size: clamp(1.9rem, 7vw, 2.7rem); font-weight: 640; line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
+.head p { margin-top: .6rem; font-size: .95rem; line-height: 1.5; color: color-mix(in srgb, currentColor 78%, transparent); text-wrap: pretty; }
+.triage { --key-r: 9px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.4rem; margin-top: 1rem; padding: .6rem 1rem; font-size: .95rem; line-height: 1.35; }
+.triage svg { flex: none; width: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.thread { display: grid; gap: .8rem; margin-top: 1rem; }
+.asked { justify-self: end; width: fit-content; max-width: 85%; margin-left: auto; padding: .55rem .9rem; border-radius: var(--r-key); background: color-mix(in srgb, var(--leaf-edge) 38%, var(--leaf)); font-weight: 600; }
+.reply { max-width: 34rem; padding: 1rem 1.1rem; border-radius: var(--r-sheet); background: var(--leaf); box-shadow: var(--lift-1); font-size: .97rem; line-height: 1.5; }
+.reply[data-urgent] { box-shadow: var(--lift-1), inset 0 0 0 1.5px color-mix(in srgb, currentColor 30%, transparent); }
+.action { --key-r: 9px; display: inline-flex; align-items: center; min-height: 44px; padding: .45rem 1rem; font-size: .9rem; font-weight: 700; }
+.note { margin-top: .7rem; font-size: .8rem; color: color-mix(in srgb, currentColor 78%, transparent); }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+.chip { --key-r: 9px; min-height: 44px; padding: .4rem .9rem; font-size: .92rem; font-weight: 600; }
+.ask { display: flex; gap: .5rem; margin-top: 1.1rem; }
+.input { flex: 1; min-width: 0; min-height: 3rem; padding: .6rem .9rem; border: 0; border-radius: var(--r-key); background: var(--leaf); box-shadow: var(--sunk); font-size: 1rem; }

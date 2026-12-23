@@ -305,7 +305,7 @@
 /* Edition 1.65 */
 .endpaper { overflow-x: clip; }
 .heading h1 { font-weight: 590; letter-spacing: -.05em; }
-.heading em { color: var(--folio-brass); font-weight: 540; font-style: italic; }
+.heading em { color: var(--folio-brass); font-weight: 540; }
 .cover { border-color: var(--folio-edge); }
 .tools { position:relative; z-index:3; }
 .tools .search {

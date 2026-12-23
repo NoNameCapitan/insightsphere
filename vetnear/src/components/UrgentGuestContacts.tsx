@@ -1,9 +1,12 @@
+import { AtlasActionIcon } from "@/components/AtlasRecordArt";
 import { PLACES } from "@/lib/data/places";
 import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { isValidUaPhone } from "@/lib/data/quality";
 import { recordEvidence } from "@/lib/data/recordEvidence";
 import { districtLabel } from "@/lib/labels";
+import { displayPhone } from "@/lib/places/phone";
 import type { Place } from "@/lib/types";
+import g from "./UrgentGuestContacts.module.css";
 
 export type NearbyQuery = Record<string, string | string[] | undefined>;
 
@@ -35,12 +38,14 @@ export function UrgentGuestContacts({ query, heading = "h1" }: { query: NearbyQu
   return <section className="container-px mx-auto max-w-2xl py-4" aria-labelledby="urgent-guest">
     <Heading id="urgent-guest" className="font-display text-2xl font-semibold">{heading === "h1" ? "Термінова допомога" : "Подзвонити зараз"}</Heading>
     <p className="mt-2 text-sm">Перед виїздом зателефонуйте. Це номери клінік, а не підтвердження прийому зараз.</p>
-    {contacts.length > 0 ? <ul className="mt-3 divide-y divide-brand-100">{contacts.map(p => {
+    {contacts.length > 0 ? <ul className={g.contacts}>{contacts.map(p => {
       const proof = recordEvidence(p, now);
-      return <li key={p.id} className="py-2">
-        <a className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" href={`tel:${p.phone}`} data-call-place={p.id} data-call-name={p.name}>{p.name} · {p.phone}</a>
-        <p className="text-sm text-ink/75">{[districtLabel(p.district), p.address].filter(Boolean).join(" · ")}</p>
-        <p className="text-xs text-ink/70">{proof.label} · {proof.checked}</p>
+      return <li key={p.id} className={g.contact}>
+        <span className={g.who}><strong>{p.name}</strong>
+          <span>{[p.address, !p.address && districtLabel(p.district)].filter(Boolean).join(", ")}</span>
+          <small>{proof.label}, {proof.checked}</small></span>
+        <a data-key="enamel" className={g.call} href={`tel:${p.phone}`} data-call-place={p.id} data-call-name={p.name} aria-label={`Зателефонувати: ${p.name}, ${displayPhone(p.phone!)}`}>
+          <AtlasActionIcon name="phone" />{displayPhone(p.phone!)}</a>
       </li>;
     })}</ul> : <p className="mt-2 text-sm">Без інтерактивного пошуку не можемо підтвердити збіги за цими умовами.</p>}
     <details className="my-2 text-sm"><summary className="cursor-pointer py-3 font-bold">Що сказати клініці</summary>

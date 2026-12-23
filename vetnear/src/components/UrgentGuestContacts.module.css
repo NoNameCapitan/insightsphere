@@ -1,0 +1,10 @@
+/* Two numbers for someone who has just arrived (1.72): a key each, not a link in a line of text. */
+.contacts { display: grid; gap: .7rem; margin-top: .9rem; }
+.contact { display: grid; gap: .8rem; padding: 1rem 1.1rem; border-radius: var(--r-sheet); background: var(--leaf); box-shadow: var(--lift-1); }
+.who { display: grid; gap: .15rem; min-width: 0; line-height: 1.4; }
+.who strong { font-family: var(--font-atlas-display); font-size: 1.2rem; font-weight: 640; letter-spacing: -.02em; line-height: 1.2; }
+.who span { font-size: .95rem; }
+.who small { font-size: .82rem; color: color-mix(in srgb, currentColor 78%, transparent); }
+.call { --key-r: 9px; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.2rem; padding: .5rem 1.2rem; font-size: 1.05rem; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.call svg { width: 1.25rem; height: 1.25rem; }
+@media (min-width: 640px) { .contact { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }

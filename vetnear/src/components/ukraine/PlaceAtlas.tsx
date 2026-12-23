@@ -22,8 +22,8 @@ import { OPEN_COVERAGE } from "@/lib/cities/openSnapshot";
 import { saveSelectedCity, useOpenPlaces, useSelectedCity, readSelectedCity } from "@/lib/cities/selection";
 import { isSearchablePublicPlace } from "@/lib/data/provenance";
 import { PLACES } from "@/lib/data/places";
-import { locationAllowed, readReaderPoint, saveReaderPoint } from "@/lib/geo/readerPoint";
-import { buildUkraineRelief, UA_ASPECT, UA_RING, UA_RIVERS, uvOf } from "@/lib/geo/ukraine";
+import { askPosition, locationAllowed, readReaderPoint, saveReaderPoint } from "@/lib/geo/readerPoint";
+import { UA_ASPECT, UA_RING, UA_RIVERS, uvOf } from "@/lib/geo/ukraine";
 import type { Place, PlaceCategory } from "@/lib/types";
 import { CityPinLayout, overlayBoxes } from "./cityPins";
 import { chipOf, citiesInView, cityList, featurePoints, formatDistance, isCheckedRecord, MAP_CATEGORIES, markerLabel, markersOf, nearestPlaces, plural, ringKm, spreadPoints, toPoints, worldOf, zoomStep, type Cluster, type Marker } from "./placeLayer";
@@ -119,6 +119,8 @@ const Glyph = ({ category }: { category: PlaceCategory }) => <AtlasGlyph name={g
 /** Where the reader is: measured now, or the point they chose or shared earlier on this device. */
 type Reader = { latitude: number; longitude: number; live: boolean };
 
+const PILOT = { ...KYIV.center, radiusKm: PILOT_RADIUS_KM };
+
 export function PlaceAtlas() {
   const router = useRouter();
   const [stored] = useSelectedCity();
@@ -131,7 +133,7 @@ export function PlaceAtlas() {
   const youRef = useRef<HTMLSpanElement>(null);
   const ringRef = useRef<SVGPathElement>(null);
   const ringLabelRef = useRef<HTMLSpanElement>(null);
-  const sceneRef = useRef<UkraineScene | null>(null);
+  const [scene, setScene] = useState<UkraineScene | null>(null);
   const viewRef = useRef<UaView>({ pitch: FLAT_PITCH, yaw: 0, fx: 0, fz: 0, zoom: 1, lift: 0, width: 1, height: 1 });
   const targetRef = useRef<Target>({ fx: 0, fz: 0, zoom: 1, yaw: 0 });
   const tiltRef = useRef(DEFAULT_TILT);
@@ -411,17 +413,17 @@ export function PlaceAtlas() {
   const locate = useCallback(() => {
     if (!("geolocation" in navigator)) { setGeo({ state: "error", message: "Цей браузер не визначає місце. Оберіть місто зі списку." }); return; }
     setGeo({ state: "asking", message: "Чекаємо на дозвіл браузера…" });
-    navigator.geolocation.getCurrentPosition((pos) => {
-      const point: Reader = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, live: true };
+    askPosition((at) => {
+      const point: Reader = { ...at, live: true };
       const found = nearestCity(point, 90);
       if (!goToReader(point)) { setGeo({ state: "done", message: "Ви поза мапою України. Оберіть місто зі списку." }); return; }
       saveReaderPoint({ latitude: point.latitude, longitude: point.longitude });
       setGeo({ state: "done", message: found ? "Ваше місце лишається на цьому пристрої." : "Поруч із вами поки немає міста з нашого списку." });
-    }, (error) => {
-      setGeo({ state: "error", message: error.code === error.PERMISSION_DENIED
-        ? "Доступ до місця не надано. Оберіть місто зі списку або наблизьте мапу."
+    }, (why) => {
+      setGeo({ state: "error", message: why === "silent" ? "Браузер ще чекає на вашу відповідь. Дозвольте доступ або оберіть місто зі списку."
+        : why === "denied" ? "Доступ до місця не надано. Оберіть місто зі списку або наблизьте мапу."
         : "Не вдалося визначити місце. Оберіть місто зі списку." });
-    }, { enableHighAccuracy: false, timeout: 12_000, maximumAge: 600_000 });
+    }, { enableHighAccuracy: false, maximumAge: 600_000 });
   }, [goToReader]);
 
   // 1.68: the map opens around the reader when it already may — the point saved on this
@@ -505,18 +507,23 @@ export function PlaceAtlas() {
 
   // ── The scene ───────────────────────────────────────────────────────
   useEffect(() => {
-    const canvas = canvasRef.current, stage = stageRef.current, atlas = atlasRef.current;
-    if (!canvas || !stage || !atlas || lost) return;
+    const canvas = canvasRef.current;
+    if (!canvas || lost) return;
     if (preferLightAtlas(navigator) || !window.WebGL2RenderingContext) {
       setMode("flat");
       return;
     }
+    let alive = true, made: UkraineScene | null = null;
+    // No WebGL2 (old phone, blocked GPU): the printed plate, the city list and search keep working.
+    UkraineScene.prepare(canvas, 104, PILOT, () => alive).then((ready) => { made = ready; if (ready) setScene(ready); }, () => { if (alive) setMode("flat"); });
+    return () => { alive = false; setScene(null); made?.dispose(); };
+  }, [lost]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current, stage = stageRef.current, atlas = atlasRef.current;
+    if (!canvas || !stage || !atlas || !scene) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     reducedRef.current = motion.matches;
-    let scene: UkraineScene;
-    // No WebGL2 (old phone, blocked GPU): the printed plate, the city list and search keep working.
-    try { scene = new UkraineScene(canvas, buildUkraineRelief(104)); } catch { setMode("flat"); return; }
-    sceneRef.current = scene;
     const onLoss = () => {
       setMode("flat");
       setLost(true);
@@ -541,8 +548,6 @@ export function PlaceAtlas() {
     canvas.addEventListener("webglcontextlost", onLoss);
     motion.addEventListener("change", updateMotion);
     const tiles = new TileCache(scene.context, () => { dirtyRef.current = true; });
-    const pilot = { ...KYIV.center, radiusKm: PILOT_RADIUS_KM };
-    scene.paint(readPalette(), pilot);
     const view = viewRef.current;
     const resize = () => {
       const r = stage.getBoundingClientRect();
@@ -552,7 +557,7 @@ export function PlaceAtlas() {
     };
     resize();
     const ro = new ResizeObserver(resize); ro.observe(stage);
-    const themeObserver = new MutationObserver(() => { scene.paint(readPalette(), pilot); dirtyRef.current = true; });
+    const themeObserver = new MutationObserver(() => { scene.paint(readPalette(), PILOT); dirtyRef.current = true; });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const layout = new CityPinLayout(pinRefs.current, cityUv);
     layout.measure();
@@ -755,10 +760,8 @@ export function PlaceAtlas() {
       motion.removeEventListener("change", updateMotion);
       window.clearTimeout(settleTimer.current);
       tiles.dispose();
-      scene.dispose();
-      sceneRef.current = null;
     };
-  }, [cityUv, flyToCity, goToReader, settle, lost]);
+  }, [cityUv, flyToCity, goToReader, settle, scene]);
 
   // ── Gestures ────────────────────────────────────────────────────────
   const point = (e: { clientX: number; clientY: number }) => {
@@ -1170,7 +1173,7 @@ export function PlaceAtlas() {
           )}
         </aside>
       ) : streets ? (
-        <div className={`${styles.bar} ${styles.streetBar}`} data-map-overlay data-around={strip.length > 0 || undefined}>
+        <div className={`${styles.bar} ${styles.streetBar}`} data-map-overlay data-wait={!here || undefined} data-around={strip.length > 0 || undefined}>
           <div className={styles.barText} aria-live="polite">
             {strip.length > 0 && here ? (
               <p><strong>{you?.live ? "Поруч із вами" : "Біля вашої точки"}</strong> <span className={styles.rest}>ще {Math.max(0, hereCount - strip.length)} {here.locative}</span></p>

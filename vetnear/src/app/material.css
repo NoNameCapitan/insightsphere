@@ -171,3 +171,19 @@ html [data-key="paper"][data-key]:is([aria-pressed="true"], [data-on]) {
 /* Registered so the lamp of a room glides after the pointer. */
 @property --lx { syntax: "<percentage>"; inherits: true; initial-value: 78%; }
 @property --ly { syntax: "<percentage>"; inherits: true; initial-value: 30%; }
+
+/* ── 1.72 · The rest of the house ─────────────────────────────────────── */
+/* Page titles: one voice. The oldest pages still shouted in 800. */
+main :is(h1, h2).font-extrabold { font-weight: 640; letter-spacing: -.03em; }
+
+/* The page always fills the first screen, so the footer never flashes up and drops away while a page loads. */
+main { min-height: calc(100svh - 56px); }
+
+/* The footer on a phone: the long third group in two columns, one short screen in all. */
+@media (max-width: 639px) {
+  .site-footer nav > div:nth-child(3) { grid-column: 1 / -1; }
+  .site-footer nav > div:nth-child(3) ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .site-footer nav ul > li:nth-child(n) { margin-top: 0; }
+}
+
+.atlas-note { border-radius: var(--r-key); }

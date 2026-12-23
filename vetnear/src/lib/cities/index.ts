@@ -87,8 +87,8 @@ export function cityIdOf(place: { city?: string }): string {
 }
 
 export const STAGE_LABELS: Record<CityStage, string> = {
-  pilot: "Пілот у Києві",
-  pilot_region: "Пілот: перевіряємо",
+  pilot: "Є перевірені заклади",
+  pilot_region: "Обдзвонюємо заклади",
   next: "Наступний етап",
 };
 

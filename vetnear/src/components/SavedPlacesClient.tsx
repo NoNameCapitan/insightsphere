@@ -10,6 +10,7 @@ import { PLACES } from "@/lib/data/places";
 import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { getPlaces, hydratePublishedPlaces } from "@/lib/store";
 import type { Place } from "@/lib/types";
+import { Prop } from "@/components/kinds/Prop";
 import styles from "./SavedPlaces.module.css";
 
 /** The owner's own page of the atlas: places they keep at hand. Everything stays in this browser. */
@@ -59,7 +60,8 @@ export function SavedPlacesClient() {
           <Link href="/nearby" className={styles.textLink}>Перейти до пошуку</Link>
         </section>
       ) : ids.length === 0 ? (
-        <section className={styles.empty}>
+        <section className={styles.empty} data-prop-zone>
+          <Prop name="all" className={styles.emptyProp} turns={false} />
           <h2>Залиште потрібні місця під рукою.</h2>
           <p>Натисніть сердечко біля закладу — тут з’явиться його картка й прямий контакт. Можна почати зі свого ветеринара або грумера.</p>
           <Link href="/nearby" data-key="enamel" className={styles.inkAction}>Знайти місце <span aria-hidden>→</span></Link>

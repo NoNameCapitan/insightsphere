@@ -24,7 +24,7 @@
 .lines { margin: 0 .9rem; border-top: 3px double var(--atlas-ink); }
 .lines > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .6rem; padding: .5rem 0; border-bottom: 1px solid #c6c2a8; font-size: .86rem; line-height: 1.4; }
 .lines dt { font-weight: 750; }
-.lines dd { color: #6a7468; font-style: italic; }
+.lines dd { color: #6a7468; }
 .lines > div[data-known] dd { color: var(--atlas-ink); font-style: normal; font-weight: 600; }
 .subhead { margin: .9rem .9rem .3rem; font-size: .84rem; font-weight: 780; color: #3d5146; }
 .list { margin: 0 .9rem; display: grid; gap: .3rem; font-size: .86rem; line-height: 1.45; color: #33463b; }

@@ -52,7 +52,7 @@ export function Landing({
 
       {emergencyMode && places.length === 0 ? (
         // A printed slip in brick, like the urgent note in the list: no emoji, no bubble.
-        <div className="mt-5 border border-emergency/30 bg-emergency-50/60 px-5 py-5">
+        <div className="mt-5 rounded-[14px] bg-emergency-50 px-5 py-5">
           <p className="text-sm font-semibold text-emergency-700 text-pretty">
             Немає закладів зі свіжим телефонним підтвердженням невідкладного прийому.
           </p>

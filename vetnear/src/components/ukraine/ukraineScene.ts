@@ -5,7 +5,7 @@
 // 1.61: close to a city, OpenStreetMap's street tiles are laid on the plate,
 // toned to the same paper and ink (renderTiles).
 import { invert, lookAt, multiply, perspective, project, type Mat4, type Vec3 } from "@/lib/geo/mat4";
-import { UA_ASPECT, UA_RING, UA_RIVERS, sampleUkraine, uvOf, type UkraineRelief } from "@/lib/geo/ukraine";
+import { breath, ukraineRelief, UA_ASPECT, UA_RING, UA_RIVERS, sampleUkraine, uvOf, type UkraineRelief } from "@/lib/geo/ukraine";
 
 export const UA_HEIGHT = 0.16;
 export const UA_DEPTH = 1 / UA_ASPECT;
@@ -254,6 +254,8 @@ export function screenOf(mvp: Mat4, view: UaView, world: Vec3): { x: number; y: 
   return { x: (p.x * 0.5 + 0.5) * view.width, y: (0.5 - p.y * 0.5) * view.height, behind: p.z > 1 };
 }
 
+export type PilotArea = { latitude: number; longitude: number; radiusKm: number };
+
 export class UkraineScene {
   private gl: WebGL2RenderingContext;
   private program: WebGLProgram;
@@ -261,7 +263,7 @@ export class UkraineScene {
   private skirtOffset = 0;
   private skirtCount = 0;
   private texture: WebGLTexture;
-  private waterTexture: WebGLTexture;
+  private waterTexture: WebGLTexture | null = null;
   private canvas2d: HTMLCanvasElement;
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
   private colors = { paper: [1, 1, 1], paperOut: [1, 1, 1], ink: [0, 0, 0], water: [0, 0, 1] } as Record<string, number[]>;
@@ -305,7 +307,26 @@ export class UkraineScene {
     this.canvas2d = document.createElement("canvas");
     this.canvas2d.width = 2048;
     this.canvas2d.height = Math.round(2048 * UA_DEPTH);
-    this.waterTexture = this.paintWater();
+  }
+
+  /**
+   * The scene, ready to draw, without one long stop (1.72): relief, shaders and mesh,
+   * print and water each in their own turn. The printed plate stays up meanwhile.
+   * Null when the reader has already left. Throws where WebGL2 is unavailable.
+   */
+  static async prepare(canvas: HTMLCanvasElement, rows: number, pilot: PilotArea, alive: () => boolean): Promise<UkraineScene | null> {
+    const relief = await ukraineRelief(rows);
+    await breath();
+    if (!alive()) return null;
+    const scene = new UkraineScene(canvas, relief);
+    for (const step of [() => scene.paint(readPalette(), pilot), () => { scene.waterTexture = scene.paintWater(); }]) {
+      await breath();
+      if (!alive()) { scene.dispose(); return null; }
+      step();
+    }
+    await breath();
+    if (!alive()) { scene.dispose(); return null; }
+    return scene;
   }
 
   /**
@@ -404,10 +425,10 @@ export class UkraineScene {
   }
 
   /** The printed layer: paper, the pilot region's wash, the border, rivers, seas and the plate frame. */
-  paint(palette: UaPalette, pilot: { latitude: number; longitude: number; radiusKm: number }) {
+  paint(palette: UaPalette, pilot: PilotArea) {
     const paper = rgb(palette.paper), ink = rgb(palette.ink), ochre = rgb(palette.ochre);
     this.dark = palette.dark;
-    const paperOut = mixc(paper, ink, palette.dark ? 0.07 : 0.05);
+    const paperOut = palette.dark ? mixc(paper, ink, 0.07) : mixc(paper, ochre, 0.16); // warm sheet, not grey (1.72)
     const water = palette.dark ? mixc(paper, [0.42, 0.62, 0.66], 0.4) : mixc(paper, [0.27, 0.48, 0.53], 0.34);
     this.colors = { paper, paperOut, ink, water };
     const W = this.canvas2d.width, H = this.canvas2d.height;

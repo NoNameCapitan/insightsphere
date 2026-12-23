@@ -35,7 +35,7 @@ export function CallScript({ pet, defaultOpen = false, compact = false, scenario
   return (
     <div className={styles.wrap} data-compact={compact || undefined}>
     <details className={styles.sheet} open={defaultOpen} data-compact={compact || undefined}>
-      <summary className={styles.summary} data-copy={canCopy || undefined}>
+      <summary className={styles.summary} data-copy>
         <span><strong>Що сказати клініці</strong><small>{pet ? `З вашої медкартки «${pet.name}»` : "Шпаргалка, щоб нічого не забути"}</small></span>
       </summary>
       <dl className={styles.lines}>

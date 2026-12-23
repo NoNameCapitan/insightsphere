@@ -51,7 +51,8 @@ describe("clinic detail: desktop and sticky mobile actions share one city alert"
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
     await render(testPlace("veterinary_clinic", true));
     expect(routes()).toHaveLength(2);
-    expect(host.querySelector('[role="status"]')?.textContent).toContain("не підтверджує прийом");
+    // 1.72: below the keys, so it is not the first status on the page.
+    expect([...host.querySelectorAll('[role="status"]')].map((el) => el.textContent).join(" ")).toContain("не підтверджує прийом");
     expect(host.querySelector(`a[href="${OFFICIAL_ALERT_MAP}"]`)).not.toBeNull();
   });
   it("does not start polling the alert service on a shop page", async () => {

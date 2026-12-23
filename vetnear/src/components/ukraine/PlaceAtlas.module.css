@@ -252,7 +252,6 @@
   background: color-mix(in srgb, var(--ua-paper) 80%, transparent);
   color: color-mix(in srgb, var(--ua-ink) 78%, transparent);
   font-size: .7rem;
-  font-style: italic;
 }
 .credit a { text-decoration: underline; text-underline-offset: 2px; }
 .creditNear { display: none; }
@@ -714,6 +713,9 @@
 .atlas .controls button:first-child { border-radius:6px 6px 0 0; }
 .atlas .controls button:last-child { border-radius:0 0 6px 6px; }
 .atlas .controls button + button { border-top:0; }
+
+/* 1.72: while the places come, the bar already has the height it will need. */
+@media (max-width: 639px) { .atlas .bar.streetBar[data-wait] { min-height: 11rem; align-content: start; } }
 
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .cityPick option { color: #dfebe8; background: #141f1b; }

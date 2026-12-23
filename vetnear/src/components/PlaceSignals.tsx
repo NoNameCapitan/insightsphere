@@ -49,7 +49,7 @@ export function PlaceSignals({ placeId, patients = true }: { placeId: string; /*
     <div className={styles.buttons}>
       {SIGNAL_KINDS.filter((kind) => patients || kind === "closed_now" || kind === "working").map((kind) => {
         const sent = recent(kind);
-        return <button key={kind} type="button" data-kind={kind} className={styles.mark}
+        return <button data-key="paper" key={kind} type="button" data-kind={kind} className={styles.mark}
           disabled={sent || busy !== null} aria-pressed={sent}
           onClick={() => void mark(kind)}>
           {sent ? `${SIGNAL_LABELS[kind]} ✓` : SIGNAL_LABELS[kind]}

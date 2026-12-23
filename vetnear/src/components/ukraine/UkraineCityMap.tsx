@@ -1,12 +1,13 @@
 "use client";
 
+import { askPosition } from "@/lib/geo/readerPoint";
 import { preferLightAtlas } from "@/components/atlasDevice";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CITIES, citiesByStage, KYIV, nearestCity, STAGE_LABELS, STAGE_NOTES, type City } from "@/lib/cities";
 import { saveSelectedCity, useSelectedCity } from "@/lib/cities/selection";
-import { buildUkraineRelief, UA_ASPECT, UA_RING, UA_RIVERS, uvOf } from "@/lib/geo/ukraine";
+import { UA_ASPECT, UA_RING, UA_RIVERS, uvOf } from "@/lib/geo/ukraine";
 import { CityPinLayout, overlayBoxes } from "./cityPins";
 import { groundAt, readPalette, screenOf, uaWorld, UkraineScene, UA_DEPTH, type UaView } from "./ukraineScene";
 import styles from "./UkraineCityMap.module.css";
@@ -46,6 +47,8 @@ const RIVER_PATHS = UA_RIVERS.map((r) => ({
   d: `M${r.points.map(([lat, lng]) => { const { u, v } = uvOf(lat, lng); return `${(u * SVG_W).toFixed(1)},${(v * SVG_H).toFixed(1)}`; }).join(" ")}`,
 }));
 
+const PILOT = { ...KYIV.center, radiusKm: PILOT_RADIUS_KM };
+
 /**
  * Ukraine as an engraved relief plate for choosing a city. The flat print with
  * links is the first paint and the no-WebGL / no-JS view; with WebGL2 the
@@ -61,7 +64,7 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pinRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const youRef = useRef<HTMLSpanElement>(null);
-  const sceneRef = useRef<UkraineScene | null>(null);
+  const [scene, setScene] = useState<UkraineScene | null>(null);
   const viewRef = useRef<UaView>({ pitch: FLAT_PITCH, yaw: 0, fx: 0, fz: 0, zoom: 1, lift: 0, width: 1, height: 1 });
   const targetRef = useRef({ fx: 0, fz: 0, zoom: 1 });
   const reducedRef = useRef(false);
@@ -90,7 +93,14 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
     observer.observe(stage);
     return () => observer.disconnect();
   }, []);
-  const relief = useMemo(() => (!near || failed ? null : buildUkraineRelief(compact ? 84 : 104)), [near, compact, failed]);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !near || failed) return;
+    let alive = true, made: UkraineScene | null = null;
+    // No WebGL2 (old phone, blocked GPU): the printed map and the city list keep working.
+    UkraineScene.prepare(canvas, compact ? 84 : 104, PILOT, () => alive).then((ready) => { made = ready; if (ready) setScene(ready); }, () => {});
+    return () => { alive = false; setScene(null); made?.dispose(); };
+  }, [near, compact, failed]);
   const cityUv = useMemo(() => new Map(CITIES.map((c) => [c.id, uvOf(c.center.latitude, c.center.longitude)])), []);
 
   const choose = useCallback((city: City) => {
@@ -153,32 +163,27 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
   const locate = useCallback(() => {
     if (!("geolocation" in navigator)) { setGeo({ state: "error", message: "Цей браузер не визначає місце. Оберіть місто на мапі чи в списку." }); return; }
     setGeo({ state: "asking", message: "Чекаємо на дозвіл браузера…" });
-    navigator.geolocation.getCurrentPosition((pos) => {
-      const point = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+    askPosition((point) => {
       youPointRef.current = uvOf(point.latitude, point.longitude);
       const found = nearestCity(point, 90);
       if (!found) { setGeo({ state: "done", message: "Поруч із вами поки немає міста з нашого списку. Оберіть найближче на мапі." }); return; }
       flyTo(found.city);
       const km = found.distanceKm < 1 ? "до 1 км" : `${Math.round(found.distanceKm)} км`;
       setGeo({ state: "done", message: `Найближче: ${found.city.name} (${km}). Місце лишається на цьому пристрої.` });
-    }, (error) => {
-      setGeo({ state: "error", message: error.code === error.PERMISSION_DENIED
-        ? "Доступ до місця не надано. Нічого страшного: оберіть місто на мапі чи в списку."
+    }, (why) => {
+      setGeo({ state: "error", message: why === "silent" ? "Браузер ще чекає на вашу відповідь. Дозвольте доступ або оберіть місто самі."
+        : why === "denied" ? "Доступ до місця не надано. Нічого страшного: оберіть місто на мапі чи в списку."
         : "Не вдалося визначити місце. Оберіть місто на мапі чи в списку." });
-    }, { enableHighAccuracy: false, timeout: 12_000, maximumAge: 600_000 });
+    }, { enableHighAccuracy: false, maximumAge: 600_000 });
   }, [flyTo]);
 
   // WebGL relief: set up once, run the loop only while on screen.
   useEffect(() => {
     const canvas = canvasRef.current, stage = stageRef.current;
-    if (!canvas || !stage || !relief) return;
+    if (!canvas || !stage || !scene) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const motionChange = () => { reducedRef.current = motion.matches; };
     motionChange();
-    let scene: UkraineScene;
-    // No WebGL2 (old phone, blocked GPU): the printed map and the city list keep working.
-    try { scene = new UkraineScene(canvas, relief); } catch { return; }
-    sceneRef.current = scene;
     const loss = () => {
       setMode("print"); setFailed(true);
       for (const pin of Object.values(pinRefs.current)) {
@@ -188,13 +193,11 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
     };
     canvas.addEventListener("webglcontextlost", loss);
     motion.addEventListener("change", motionChange);
-    const pilot = { ...KYIV.center, radiusKm: PILOT_RADIUS_KM };
-    scene.paint(readPalette(), pilot);
     const view = viewRef.current;
     const resize = () => { const r = stage.getBoundingClientRect(); view.width = r.width; view.height = r.height; };
     resize();
     const ro = new ResizeObserver(resize); ro.observe(stage);
-    const themeObserver = new MutationObserver(() => scene.paint(readPalette(), pilot));
+    const themeObserver = new MutationObserver(() => scene.paint(readPalette(), PILOT));
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const io = new IntersectionObserver(([entry]) => { visibleRef.current = entry.isIntersecting; if (entry.isIntersecting) start(); }, { rootMargin: "200px 0px" });
     io.observe(stage);
@@ -266,10 +269,8 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
       motion.removeEventListener("change", motionChange);
       canvas.removeEventListener("webglcontextlost", loss);
       document.removeEventListener("visibilitychange", onVisibility);
-      scene.dispose();
-      sceneRef.current = null;
     };
-  }, [relief, cityUv]);
+  }, [scene, cityUv]);
 
   const point = (e: { clientX: number; clientY: number }) => {
     const r = stageRef.current!.getBoundingClientRect();
@@ -463,7 +464,7 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
               <ul>
                 {cities.map((c) => (
                   <li key={c.id}>
-                    <Link href={withCity(next, c.id)} onClick={() => saveSelectedCity(c.id)} data-mine={stored?.id === c.id || undefined}>{c.name}</Link>
+                    <Link data-key="paper" href={withCity(next, c.id)} onClick={() => saveSelectedCity(c.id)} data-mine={stored?.id === c.id || undefined}>{c.name}</Link>
                   </li>
                 ))}
               </ul>

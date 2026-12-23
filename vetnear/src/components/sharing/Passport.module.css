@@ -9,7 +9,7 @@
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .name { font-family: var(--font-atlas-display); font-size: clamp(2.3rem, 10vw, 3.4rem); font-weight: 620; line-height: .98; letter-spacing: -.045em; overflow-wrap: anywhere; }
 .kind { margin-top: .4rem; color: #47584c; font-size: .95rem; }
-.message { margin-top: 1rem; font-family: var(--font-atlas-display); font-size: 1.15rem; font-style: italic; line-height: 1.45; overflow-wrap: anywhere; }
+.message { margin-top: 1rem; font-family: var(--font-atlas-display); font-size: 1.15rem; line-height: 1.45; overflow-wrap: anywhere; }
 .facts { margin-top: .9rem; }
 .facts dt { margin-top: .8rem; font-size: .84rem; font-weight: 750; color: #56635a; }
 .facts dd { margin-top: .15rem; font-size: .98rem; line-height: 1.5; overflow-wrap: anywhere; }

@@ -27,7 +27,7 @@
   font-size: clamp(1.08rem, 2vw, 1.35rem); font-weight: 620; line-height: 1.15;
 }
 .needGlyph { flex: none; width: 2.6rem; height: 2.6rem; color: var(--atlas-ink); }
-.question { justify-self: center; font-size: 2.25rem; font-style: italic; }
+.question { justify-self: center; font-size: 2.25rem; }
 .arrow { padding-right: .35rem; font-family: system-ui, sans-serif; font-size: 1.05rem; }
 .urgent {
   display: block; margin-bottom: .4rem; padding: .9rem 1rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent);

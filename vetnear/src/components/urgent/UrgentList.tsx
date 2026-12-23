@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { URGENT_MOMENT_NOTE, type DayMoment } from "@/lib/dayMoment";
 import { TRAVEL_NOTE } from "@/lib/route/eta";
 import { plural } from "@/lib/text/plural";
 import { foldsRest, PRIORITY_NOTE, restShown, type UrgentEntry, type UrgentGroups } from "@/lib/urgent/priority";
@@ -19,6 +20,7 @@ export function UrgentList({
   cityLocative,
   allClinicsHref,
   restOpen,
+  moment,
   onRestOpen,
 }: {
   groups: UrgentGroups;
@@ -32,6 +34,8 @@ export function UrgentList({
   allClinicsHref: string;
   /** 1.70: the second group waits folded while there is a real first one. */
   restOpen: boolean;
+  /** Night or a holiday: the line under the title asks the question that matters then (1.72). */
+  moment: DayMoment;
   onRestOpen: (open: boolean) => void;
 }) {
   const { priority, others, withoutPhone } = groups;
@@ -50,7 +54,7 @@ export function UrgentList({
           </div>
           <details className={styles.why}>
             {/* One line on a phone: the reason sits behind «Чому ці?», the call bar is already in reach. */}
-            <summary>Прийом не гарантовано — спершу зателефонуйте. <span>Чому ці?</span></summary>
+            <summary>{moment ? URGENT_MOMENT_NOTE[moment] : "Прийом не гарантовано — спершу зателефонуйте."} <span>Чому ці?</span></summary>
             <p>{PRIORITY_NOTE} Порядок: ближче й свіжіше перевірене — вище; комунальні клініки трохи вище за інші.</p>
           </details>
           <ul className={listClassName}>{priority.map(renderRecord)}</ul>
@@ -62,7 +66,7 @@ export function UrgentList({
             {openMapOnly
               ? `Ось ветклініки з відкритої мапи, де є телефон${hasDistance ? ", найближчі — вище" : ""}.`
               : hasDistance ? "Ось найближчі ветклініки з телефоном." : "Ось ветклініки з телефоном: нещодавно перевірені — вище."}
-            {" "}Спершу зателефонуйте й запитайте, чи приймуть зараз.
+            {" "}{moment ? URGENT_MOMENT_NOTE[moment] : "Спершу зателефонуйте й запитайте, чи приймуть зараз."}
           </span>
         </p>
       )}

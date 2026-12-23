@@ -99,11 +99,12 @@ function distanceToLine(lat: number, lng: number, points: [number, number][]): n
   return best;
 }
 
-export function buildUkraineRelief(rows = 96): UkraineRelief {
+/** The relief, row by row: the caller decides whether to stop for breath between rows. */
+function* reliefRows(rows: number): Generator<void, UkraineRelief> {
   const cols = Math.round(rows * UA_ASPECT);
   const n = cols * rows;
   const heights = new Float32Array(n), land = new Float32Array(n), water = new Float32Array(n);
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+  for (let r = 0; r < rows; r++) { yield; for (let c = 0; c < cols; c++) {
     const u = c / (cols - 1), v = r / (rows - 1);
     const i = r * cols + c;
     const inside = insideUkraine(u, v);
@@ -128,9 +129,37 @@ export function buildUkraineRelief(rows = 96): UkraineRelief {
     }
     water[i] = wet;
     heights[i] = Math.max(0.01, h);
-  }
+  } }
   return { cols, rows, heights, land, water };
 }
+
+export function buildUkraineRelief(rows = 96): UkraineRelief {
+  const work = reliefRows(rows);
+  for (;;) { const step = work.next(); if (step.done) return step.value; }
+}
+
+const reliefs = new Map<number, Promise<UkraineRelief>>();
+
+/** The same relief without holding the page: at most ~12 ms at a time (1.72). Built once per visit. */
+export function ukraineRelief(rows: number): Promise<UkraineRelief> {
+  let ready = reliefs.get(rows);
+  if (!ready) {
+    ready = (async () => {
+      const work = reliefRows(rows);
+      let since = performance.now();
+      for (;;) {
+        const step = work.next();
+        if (step.done) return step.value;
+        if (performance.now() - since > 12) { await breath(); since = performance.now(); }
+      }
+    })();
+    reliefs.set(rows, ready);
+  }
+  return ready;
+}
+
+/** Let the page draw and answer a tap before the next piece of work. */
+export const breath = () => new Promise<void>((resolve) => { setTimeout(resolve, 0); });
 
 /** Bilinear height at sheet coordinates. */
 export function sampleUkraine(relief: UkraineRelief, u: number, v: number): number {

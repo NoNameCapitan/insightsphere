@@ -16,6 +16,7 @@ import { careIntake } from "@/lib/care/places";
 import { track } from "@/lib/analytics";
 import { shouldLabelAsPromoted } from "@/lib/places/tier";
 import { checkedWithin, FRESH_WINDOW_DAYS, trustStatus } from "@/lib/data/freshness";
+import { isHoliday } from "@/lib/dayMoment";
 import { formatDistance, scheduledSession } from "@/lib/distance";
 import { feedback } from "@/lib/feedback";
 import { CATEGORY_LABELS, districtLabel } from "@/lib/labels";
@@ -77,7 +78,7 @@ export function PlaceRow({ others = [], mixed = false, startOpen = false, ...car
           <h2 className={s.name}>{unbroken(place.name)}</h2>
           {far != null && <span className={s.far}><strong>{formatDistance(far)}</strong>{eta && <> {eta}</>}</span>}
           {where && <span className={s.where}>{where}</span>}
-          <span className={s.state} data-tone={closed ? "stale" : trust.tone}><span className={s.trust}>{!closed && <ToneIcon tone={tone} />}{closed ? "Зачинено через червону загрозу" : trust.text}</span>{!closed && !emergencyMode && until && <span className={s.until}>За графіком до {until}</span>}</span>
+          <span className={s.state} data-tone={closed ? "stale" : trust.tone}><span className={s.trust}>{!closed && <ToneIcon tone={tone} />}{closed ? "Зачинено через червону загрозу" : trust.text}</span>{!closed && !emergencyMode && until && <span className={s.until}>{clock && isHoliday(clock) ? "За звичайним графіком" : "За графіком"} до {until}</span>}</span>
           {intake && <span className={s.where} data-intake={intake.state}>{intake.label}</span>}
           {others.length > 0 && <span className={s.more}>Ще {others.length} {plural(others.length, "адреса", "адреси", "адрес")} з такою назвою</span>}
           {promoted && <span className={s.where}>Платне просування</span>}

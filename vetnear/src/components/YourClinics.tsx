@@ -28,7 +28,7 @@ export function YourClinics({ places }: { places: Place[] }) {
             </div>
             <a
               href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
-              className={styles.call}
+              data-key="enamel" className={styles.call}
               aria-label={`Зателефонувати у ${place.name}`}
               onClick={() => {
                 track("call_clicked", { placeId: place.id, source: "your_clinic" });

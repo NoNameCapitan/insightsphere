@@ -31,3 +31,5 @@
 }
 @media (prefers-reduced-motion: reduce) { .mark { transition: none; } }
 @media print { .signals { display: none; } }
+.mark:nth-child(n) { border:0; border-radius:var(--r-key); padding-inline:.8rem; }
+
