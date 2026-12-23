@@ -65,7 +65,7 @@ export default function LostFoundPage() {
           <a href="https://pets.kyivcity.gov.ua/lost-animals/found" target="_blank" rel="noopener noreferrer" className={styles.plate}>
             Знайдені тварини ↗
           </a>
-          <Link href="/nearby?category=veterinary_clinic&sort=distance" className={styles.inkAction}>
+          <Link href="/nearby?category=veterinary_clinic" className={styles.inkAction}>
             Перевірити чип у клініці
           </Link>
         </div>

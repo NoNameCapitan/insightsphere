@@ -5,6 +5,8 @@ import { PlaceActions } from "@/components/PlaceActions";
 import { PlaceDetailMap } from "@/components/PlaceDetailMap";
 import { PlaceSend } from "@/components/PlaceSend";
 import { PlaceSignals } from "@/components/PlaceSignals";
+import { careKind } from "@/lib/care/places";
+import { PlaceFacts } from "@/components/PlaceFacts";
 import { PlaceBadges } from "@/components/PlaceBadges";
 import { Disclaimer, JsonLd } from "@/components/JsonLd";
 import { DataWarningNote } from "@/components/DataBadge";
@@ -135,7 +137,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
           <PlaceSend place={place} publicSlug={place.slug || place.id} source="page" layout="buttons" />
           {/* 1.67: the status line above says how fresh the record is; the details sit below the call. */}
           <PlaceEvidence place={place} />
-          {!isDemoPlace(place) && <PlaceSignals placeId={place.id} />}
+          {!isDemoPlace(place) && <PlaceSignals placeId={place.id} patients={!careKind(place)} />}
           <PlaceDetailUtilityActions placeId={place.id} />
         </div>
         <div className={styles.profileSections}>
@@ -143,6 +145,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
           <section>
             <h2>Про заклад</h2>
             <p className="text-ink/80">{place.description}</p>
+            {place.care && <PlaceFacts place={place} full />}
           </section>
 
           {place.services.length > 0 && (
@@ -156,7 +159,7 @@ export default async function PlaceDetailsPage({ params }: { params: Promise<{ i
             </section>
           )}
 
-          {place.animalTypes.length > 0 && <section>
+          {!place.care && place.animalTypes.length > 0 && <section>
             <h2>Які тварини</h2>
             <div className={styles.inlineList}>
               {place.animalTypes.map((a) => (

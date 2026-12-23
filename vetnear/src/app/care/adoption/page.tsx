@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { careCalls } from "@/lib/care/places";
+import { PLACES } from "@/lib/data/places";
+import { displayPhone } from "@/lib/places/phone";
 import styles from "@/components/care/Care.module.css";
 import { ADOPTION_CHECKED_AT, ADOPTION_STEPS, FIRST_WEEKS, KYIV_ADOPTION_CHANNELS, SMALL_PET_NOTE } from "@/lib/care/adoption";
 
@@ -41,6 +44,15 @@ export default function AdoptionPage() {
             </article>
           ))}
         </div>
+        <h3 className="mt-8 text-lg font-bold">Притулки, з якими можна домовитися напряму</h3>
+        <ul className="mt-1 max-w-2xl">
+          {careCalls(PLACES, "take").map(({ place, phone, note }) => <li key={place.id} className="border-b border-ink/15 py-3 leading-6">
+            <Link href={`/place/${place.slug}`} className="font-bold underline underline-offset-4">{place.name}</Link>
+            <p>{note}</p>
+            <a href={`tel:${phone}`} className="inline-flex min-h-11 items-center font-bold tabular-nums underline underline-offset-4">{displayPhone(phone)}</a>
+            {place.verificationStatus === "needs_review" && <span className="ml-3 text-sm">номер ще не звірено</span>}
+          </li>)}
+        </ul>
         <p className={styles.note}>{SMALL_PET_NOTE}</p>
       </section>
 

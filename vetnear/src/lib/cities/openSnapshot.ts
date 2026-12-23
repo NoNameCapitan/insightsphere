@@ -13,7 +13,7 @@ export interface OpenCityCoverage { total: number; osm: number; overture: number
 
 /** Open-data records per city (for Kyiv: besides the checked ones). */
 export const OPEN_COVERAGE: Record<string, OpenCityCoverage> = {
-  "kyiv": { total: 764, osm: 411, overture: 353, byCategory: { veterinary_clinic: 216, vet_pharmacy: 20, grooming: 66, pet_store: 455, shelter: 4, pet_boarding: 3 } },
+  "kyiv": { total: 762, osm: 409, overture: 353, byCategory: { veterinary_clinic: 216, vet_pharmacy: 20, grooming: 66, pet_store: 455, shelter: 3, pet_boarding: 2 } },
   "brovary": { total: 38, osm: 25, overture: 13, byCategory: { veterinary_clinic: 10, vet_pharmacy: 6, grooming: 3, pet_store: 19 } },
   "boryspil": { total: 9, osm: 5, overture: 4, byCategory: { veterinary_clinic: 3, vet_pharmacy: 1, pet_store: 5 } },
   "irpin": { total: 27, osm: 14, overture: 13, byCategory: { veterinary_clinic: 7, grooming: 2, pet_store: 18 } },

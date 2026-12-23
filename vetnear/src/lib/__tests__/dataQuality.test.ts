@@ -30,7 +30,8 @@ describe("open-source desk checks of candidates (2026-12-01/02)", () => {
   const candidates = PLACES.filter((p) => p.verificationStatus === "needs_review");
   const dotted = (iso: string) => iso.split("-").reverse().join(".");
   it("covers every candidate, keeps them under review and says so on the record", () => {
-    for (const place of candidates) {
+    // Shelters (1.70) carry their own check: carePlaces.test.ts.
+    for (const place of candidates.filter((p) => !p.care)) {
       expect(["2026-12-01", "2026-12-02"], place.id).toContain(place.openSourceCheck?.checkedAt);
       expect(place.dataWarning, place.id).toContain(dotted(place.openSourceCheck!.checkedAt));
       expect(place.verified).toBe(false);

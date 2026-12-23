@@ -11,6 +11,7 @@ import { CallMark } from "./CallChain";
 import { PlaceCard } from "./PlaceCard";
 import { kindLook } from "./kinds/kindLook";
 import kinds from "./kinds/kinds.module.css";
+import { careIntake } from "@/lib/care/places";
 import { track } from "@/lib/analytics";
 import { shouldLabelAsPromoted } from "@/lib/places/tier";
 import { checkedWithin, FRESH_WINDOW_DAYS, trustStatus } from "@/lib/data/freshness";
@@ -63,6 +64,8 @@ export function PlaceRow({ others = [], mixed = false, startOpen = false, ...car
   const eta = far != null ? formatTravel(travelMinutes(far, mode, clock), mode) : null;
   const street = place.address?.trim();
   const where = [far == null && place.district ? districtLabel(place.district) : null, street].filter(Boolean).join(", ");
+  // Shelters: the answer that decides the trip stands on the folded row (1.70).
+  const intake = place.care ? careIntake(place) : null;
   const until = clock && place.workingHours.length ? scheduledSession(place.workingHours, clock).closesAt : null;
   return <article className={s.row} data-cat={place.category} data-open={open || undefined}>
     <details open={open} onToggle={(e) => { const now = e.currentTarget.open; setOpen(now); if (now) setUsed(true); }}>
@@ -73,6 +76,7 @@ export function PlaceRow({ others = [], mixed = false, startOpen = false, ...car
           {far != null && <span className={s.far}><strong>{formatDistance(far)}</strong>{eta && <> {eta}</>}</span>}
           {where && <span className={s.where}>{where}</span>}
           <span className={s.state} data-tone={closed ? "stale" : trust.tone}>{closed ? "Зачинено через червону загрозу" : trust.text}{!closed && !emergencyMode && until && <span className={s.until}>За графіком до {until}</span>}</span>
+          {intake && <span className={s.where} data-intake={intake.state}>{intake.label}</span>}
           {others.length > 0 && <span className={s.more}>Ще {others.length} {plural(others.length, "адреса", "адреси", "адрес")} з такою назвою</span>}
           {promoted && <span className={s.where}>Платне просування</span>}
         </span>

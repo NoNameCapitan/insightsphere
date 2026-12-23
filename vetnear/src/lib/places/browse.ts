@@ -4,7 +4,9 @@
 // data we checked, who has an address. Pure, so it is tested.
 import { isCheckedRecord } from "@/components/ukraine/placeLayer";
 import { trustStatus } from "@/lib/data/freshness";
-import type { KyivDistrict, Place } from "@/lib/types";
+import { getOpenNowStatus } from "@/lib/distance";
+import { promotionBoost } from "@/lib/places/tier";
+import type { KyivDistrict, Place, PlaceWithDistance } from "@/lib/types";
 
 /** Records on screen at once; the rest come by the same number. */
 export const PAGE_SIZE = 8;
@@ -17,6 +19,31 @@ const usefulness = (p: Place, now: Date) => {
 /** Most useful first (a phone, a check, a check still fresh, an address); equal records keep the order they came in (the ranking's own). */
 export function browseOrder<T extends Place>(places: T[], now = new Date()): T[] {
   return places.map((p, i) => ({ p, i, u: usefulness(p, now) })).sort((a, b) => b.u - a.u || a.i - b.i).map(({ p }) => p);
+}
+
+/**
+ * With a location (1.70): minutes on the road plus what an unsure record costs.
+ * A place 3 minutes farther that answers the phone and was checked this month
+ * is a better first call than a silent dot next door. Everything is in minutes,
+ * so the weights can be argued about in plain words.
+ */
+const NO_PHONE_COST = 15;
+const TRUST_COST = { call: 0, source: 3, due: 7, unchecked: 12 } as const;
+const NO_ADDRESS_COST = 3;
+const SHUT_COST = 8;
+
+export function calmCost(place: PlaceWithDistance, now = new Date()): number {
+  const road = ((place.distanceMeters ?? 25_000) / 1000) * 1.3 / 22 * 60;
+  const { tone } = trustStatus(place, now);
+  return road + (place.phone?.trim() ? 0 : NO_PHONE_COST) + TRUST_COST[tone]
+    + (place.address?.trim() ? 0 : NO_ADDRESS_COST)
+    + (getOpenNowStatus(place, now) === false ? SHUT_COST : 0)
+    - promotionBoost(place, { emergency: false, now });
+}
+
+export function calmOrder(places: PlaceWithDistance[], now = new Date()): PlaceWithDistance[] {
+  return places.map((p) => ({ p, c: calmCost(p, now) }))
+    .sort((a, b) => a.c - b.c || (a.p.distanceMeters ?? 0) - (b.p.distanceMeters ?? 0)).map(({ p }) => p);
 }
 
 /** Words that say what a place is, not what it is called. */

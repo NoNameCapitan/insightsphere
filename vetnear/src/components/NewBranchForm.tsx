@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { track } from "@/lib/analytics";
 import { ALL_ANIMALS, ALL_CATEGORIES, ALL_DISTRICTS, ANIMAL_LABELS, CATEGORY_LABELS, DISTRICT_LABELS } from "@/lib/labels";
 import { CONSULT_PLANS, PLAN_NAMES, type ConsultPlan } from "@/lib/partners/branches";
+import { isCareCategory } from "@/lib/care/places";
 import { wishNote } from "@/lib/partners/automations";
 import { isSafeUrl, isValidEmail, isValidPhone } from "@/lib/security/url";
 import type { AnimalType, KyivDistrict, PlaceCategory } from "@/lib/types";
@@ -16,7 +17,7 @@ const STEPS = ["Основне", "Підтвердження"];
 /** Each step starts at the form itself; on the partner page a whole landing stands above it. */
 const toForm = () => (document.getElementById("branch-desk") ?? document.documentElement).scrollIntoView({ block: "start", behavior: "instant" });
 
-export default function NewBranchForm({ initialName, initialPlan="free", wishes=[], onBack }: { initialName: string; initialPlan?: ConsultPlan; wishes?: string[]; onBack: () => void }) {
+export default function NewBranchForm({ initialName, initialPlan="free", initialCategory, wishes=[], onBack }: { initialName: string; /** Set when a reader came to suggest a place of this kind. */ initialCategory?: PlaceCategory; initialPlan?: ConsultPlan; wishes?: string[]; onBack: () => void }) {
   useEffect(() => track("add_place_started"), []);
 
   const [step, setStep] = useState(1);
@@ -24,7 +25,8 @@ export default function NewBranchForm({ initialName, initialPlan="free", wishes=
   const [plan, setPlan] = useState<ConsultPlan>(initialPlan);
   const [sending, setSending] = useState(false);
   const [receipt, setReceipt] = useState("");
-  const [category, setCategory] = useState<PlaceCategory>("veterinary_clinic");
+  const [category, setCategory] = useState<PlaceCategory>(initialCategory ?? "veterinary_clinic");
+  const [visitor, setVisitor] = useState(Boolean(initialCategory));
   const [description, setDescription] = useState("");
   const [address, setAddress] = useState("");
   const [district, setDistrict] = useState<KyivDistrict | "">("");
@@ -50,6 +52,7 @@ export default function NewBranchForm({ initialName, initialPlan="free", wishes=
   const field = "w-full rounded-xl border border-brand-100 bg-surface px-3.5 py-3 text-ink outline-none placeholder:text-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/35";
   const labelCls = "mb-1.5 block text-sm font-medium text-ink/75";
   const num = (value: string) => (value.trim() === "" ? undefined : Number(value.replace(",", ".")));
+  const mayBeOutside = visitor && isCareCategory(category);
   const isFreeSocial = FREE_SOCIAL_CATEGORIES.includes(category);
 
   const toggleAnimal = (animal: AnimalType) => {
@@ -61,7 +64,7 @@ export default function NewBranchForm({ initialName, initialPlan="free", wishes=
     if (!name.trim()) next.push("Вкажіть назву організації.");
     if (!address.trim()) next.push("Вкажіть адресу.");
     if (!isValidPhone(phone)) next.push("Перевірте номер телефону.");
-    if (!district) next.push("Оберіть район Києва.");
+    if (!district && !mayBeOutside) next.push("Оберіть район Києва.");
     if (email && !isValidEmail(email)) next.push("Перевірте email.");
     if (website && !isSafeUrl(website)) next.push("Перевірте посилання на сайт.");
     if (instagram && !isSafeUrl(instagram)) next.push("Перевірте посилання Instagram.");
@@ -100,7 +103,7 @@ export default function NewBranchForm({ initialName, initialPlan="free", wishes=
     const nextErrors = stepOneErrors();
     const latitude = num(lat);
     const longitude = num(lng);
-    if (!representativeConfirmed) nextErrors.push("Підтвердіть, що представляєте заклад.");
+    if (!visitor && !representativeConfirmed) nextErrors.push("Підтвердіть, що представляєте заклад.");
     if (!consentModeration) nextErrors.push("Надайте згоду на модерацію даних.");
 
     setErrors(nextErrors);
@@ -114,7 +117,7 @@ export default function NewBranchForm({ initialName, initialPlan="free", wishes=
       services: services.split(",").map((item) => item.trim()).filter(Boolean),
       animalTypes: animals, emergencyAvailable: false, appointmentRequired, deliveryAvailable,
       pickupAvailable, tags: [], contactPerson: contactPerson.trim() || undefined, wishes: wishNote(wishes),
-      mapLink: mapLink.trim() || undefined, representativeConfirmed, consentModeration, requestedPlan: isFreeSocial ? "free" : plan,
+      mapLink: mapLink.trim() || undefined, representativeConfirmed: !visitor && representativeConfirmed, ...(visitor ? { suggestedByVisitor: true } : {}), consentModeration, requestedPlan: visitor || isFreeSocial ? "free" : plan,
     };
     setSending(true);
     try {
@@ -148,8 +151,8 @@ export default function NewBranchForm({ initialName, initialPlan="free", wishes=
   return (
     <div className="mx-auto max-w-xl">
       <button type="button" onClick={onBack} className="text-sm font-medium text-brand hover:underline">← До пошуку філії</button>
-      <h1 className="mt-4 max-w-lg font-display text-3xl font-bold leading-tight text-ink">Додайте заклад до «Ветнір»</h1>
-      <p className="mt-3 max-w-lg leading-7 text-ink/60">Спершу — основні дані філії, потім — перевірка перед надсиланням.</p>
+      <h1 className="mt-4 max-w-lg font-display text-3xl font-bold leading-tight text-ink">{visitor ? "Запропонуйте місце" : "Додайте заклад до «Ветнір»"}</h1>
+      <p className="mt-3 max-w-lg leading-7 text-ink/60">{visitor ? "Розкажіть, що знаєте. Ми зателефонуємо туди й лише тоді додамо запис." : "Спершу — основні дані філії, потім — перевірка перед надсиланням."}</p>
 
       <div className="mt-8" aria-label={`Крок ${step} із 2`}>
         <div className="flex items-center gap-2">
@@ -176,10 +179,11 @@ export default function NewBranchForm({ initialName, initialPlan="free", wishes=
       <section className="mt-6 rounded-3xl border border-brand-100 bg-surface p-5 shadow-card sm:p-7">
         {step === 1 && (
           <div className="space-y-5">
+            <Check label="Я не представник, просто знаю це місце" on={visitor} set={setVisitor} />
             <div><label className={labelCls} htmlFor="name">Назва закладу *</label><input id="name" className={field} value={name} onChange={(event) => setName(event.target.value)} autoFocus /></div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div><label className={labelCls} htmlFor="category">Категорія</label><select id="category" className={field} value={category} onChange={(event) => setCategory(event.target.value as PlaceCategory)}>{ALL_CATEGORIES.filter((item) => item !== "emergency_vet").map((item) => <option key={item} value={item}>{CATEGORY_LABELS[item]}</option>)}</select></div>
-              <div><label className={labelCls} htmlFor="district">Район Києва *</label><select id="district" className={field} value={district} onChange={(event) => setDistrict(event.target.value as KyivDistrict)}><option value="">Оберіть район</option>{ALL_DISTRICTS.map((item) => <option key={item} value={item}>{DISTRICT_LABELS[item]}</option>)}</select></div>
+              <div><label className={labelCls} htmlFor="district">Район Києва *</label><select id="district" className={field} value={district} onChange={(event) => setDistrict(event.target.value as KyivDistrict)}><option value="">{mayBeOutside ? "За межами Києва" : "Оберіть район"}</option>{ALL_DISTRICTS.map((item) => <option key={item} value={item}>{DISTRICT_LABELS[item]}</option>)}</select></div>
             </div>
             <details><summary className="cursor-pointer text-sm text-brand">Обрати район на карті</summary><DistrictMap3D allowAll={false} value={district || "all"} onChange={(value) => { if (value !== "all") setDistrict(value); }} /></details>
             {isFreeSocial && <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700">Для притулків і зоозахисних організацій розміщення безкоштовне.</p>}
@@ -213,15 +217,15 @@ export default function NewBranchForm({ initialName, initialPlan="free", wishes=
 
         {step === 2 && (
           <div className="space-y-5">
-            <div className="rounded-2xl bg-brand-50/55 p-4"><p className="font-semibold text-ink">{name}</p><p className="mt-1 text-sm text-ink/60">{CATEGORY_LABELS[category]} · {district && DISTRICT_LABELS[district]}</p><p className="mt-1 text-sm text-ink/60">{address} · {phone}</p>
+            <div className="rounded-2xl bg-brand-50/55 p-4"><p className="font-semibold text-ink">{name}</p><p className="mt-1 text-sm text-ink/60">{CATEGORY_LABELS[category]} · {district ? DISTRICT_LABELS[district] : "за межами Києва"}</p><p className="mt-1 text-sm text-ink/60">{address} · {phone}</p>
               {[["Послуги",services],["Опис",description],["Тварини",animals.map(a=>ANIMAL_LABELS[a]).join(", ")],["Представник",contactPerson],["Пошта",email],["Сайт",website],["Instagram",instagram],["Telegram",telegram],["Мапа",mapLink],["Координати",lat && lng ? lat + " / " + lng : ""],["Умови",[appointmentRequired && "За записом",deliveryAvailable && "Доставка",pickupAvailable && "Самовивіз"].filter(Boolean).join(", ")]].map(([k,v])=>v.trim() && <p key={k} className="mt-2 text-sm"><strong>{k}</strong> · {v}</p>)}
             </div>
             <p className="text-sm leading-6 text-ink/60">Ми перевіримо дані перед публікацією. Статус 24/7 або невідкладної допомоги не можна заявити самостійно — його підтверджує модератор телефоном.</p>
             <div className="space-y-3 rounded-2xl border border-brand-100 p-4 text-sm">
-              <label className="flex items-start gap-3"><input type="checkbox" disabled={sending} className="mt-1" checked={representativeConfirmed} onChange={(event) => setRepConfirmed(event.target.checked)} /><span>Я підтверджую, що представляю цей заклад.</span></label>
+              {!visitor && <label className="flex items-start gap-3"><input type="checkbox" disabled={sending} className="mt-1" checked={representativeConfirmed} onChange={(event) => setRepConfirmed(event.target.checked)} /><span>Я підтверджую, що представляю цей заклад.</span></label>}
               <label className="flex items-start gap-3"><input type="checkbox" disabled={sending} className="mt-1" checked={consentModeration} onChange={(event) => setConsent(event.target.checked)} /><span>Я погоджуюсь на перевірку та модерацію наданих даних.</span></label>
             </div>
-            {!isFreeSocial && <details open={initialPlan!=="free"}>
+            {!isFreeSocial && !visitor && <details open={initialPlan!=="free"}>
               <summary className="cursor-pointer py-2 text-sm font-semibold">{PLAN_NAMES[plan]} · Змінити план</summary>
               <label className={labelCls}>План для обговорення
               <select disabled={sending} className={field} value={plan} onChange={e => setPlan(e.target.value as ConsultPlan)}>{CONSULT_PLANS.map(id => <option key={id} value={id}>{PLAN_NAMES[id]}</option>)}</select>

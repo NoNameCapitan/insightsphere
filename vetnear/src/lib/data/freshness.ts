@@ -168,3 +168,11 @@ export function freshnessLines(summary: FreshnessSummary): { headline: string; d
     : "підтверджень прийому дзвінком поки немає");
   return { headline, detail: parts.join(" · "), recent };
 }
+
+/** The same count for one category's list (1.70): one sentence, and never a round number to look better. */
+export function categoryFreshness(summary: FreshnessSummary): string | null {
+  if (!summary.total) return null;
+  const recent = summary.recent.call + summary.recent.source;
+  if (recent) return `За ${INDICATOR_WINDOW_DAYS} днів звірено ${places(recent)}: дзвінком ${summary.recent.call}, за джерелом ${summary.recent.source}`;
+  return summary.latest ? `За ${INDICATOR_WINDOW_DAYS} днів нових перевірок не було. Остання ${formatDayRange(summary.latest.to, summary.latest.to)}` : "Ці заклади ми ще не звіряли";
+}

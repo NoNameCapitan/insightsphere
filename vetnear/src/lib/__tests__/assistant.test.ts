@@ -38,8 +38,11 @@ describe("routeSuggestion — rule-based category routing", () => {
   it("grooming keywords → grooming", () => {
     expect(routeSuggestion("стрижка кігтів").href).toContain("grooming");
   });
-  it("shelters/lost → shelter", () => {
-    expect(routeSuggestion("знайшов кошеня").href).toContain("shelter");
+  it("lost and found → its own page; a shelter only when asked for one", () => {
+    expect(routeSuggestion("знайшов кошеня").href).toBe("/lost-found");
+    expect(routeSuggestion("загубилася собака").href).toBe("/lost-found");
+    expect(routeSuggestion("чи є притулок поруч").href).toContain("category=shelter");
+    expect(routeSuggestion("перетримка на тиждень").href).toContain("category=pet_boarding");
   });
   it("default → vet clinics", () => {
     expect(routeSuggestion("кіт чхає").href).toContain("veterinary_clinic");

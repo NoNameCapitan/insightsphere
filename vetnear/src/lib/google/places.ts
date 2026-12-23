@@ -30,7 +30,7 @@ export const GOOGLE_QUERIES: Record<GoogleCategory, { text: string; type?: strin
   vet_pharmacy: { text: "ветаптека", label: "ветаптеки" },
   pet_store: { text: "зоомагазин", type: "pet_store", label: "зоомагазини" },
   grooming: { text: "грумінг для тварин", label: "грумінг" },
-  pet_boarding: { text: "перетримка тварин", label: "перетримка" },
+  pet_boarding: { text: "перетримка тварин", label: "перетримку" },
   shelter: { text: "притулок для тварин", label: "притулки" },
 };
 

@@ -15,7 +15,7 @@ import { URGENT_TRANSITION } from "@/lib/motion";
 const DISCLAIMER =
   "«Ветнір» не ставить діагнози і не замінює ветеринара. Ми допомагаємо швидко знайти відповідний сервіс поруч.";
 
-const link = (category: PlaceCategory) => `/nearby?category=${category}&sort=distance`;
+const link = (category: PlaceCategory) => `/nearby?category=${category}`;
 
 const PUBLIC_COUNT = PLACES.reduce<Partial<Record<PlaceCategory, number>>>((m, p) => {
   if (isSearchablePublicPlace(p)) m[p.category] = (m[p.category] ?? 0) + 1;
@@ -34,8 +34,6 @@ const NEEDS: { step: Step; icon: "clinic" | "store" | "grooming" | "boarding" | 
   { step: "shelter", icon: "care-hands", label: "Притулок / допомога тварині" },
   { step: "unknown", icon: null, label: "Не знаю, куди звернутися" },
 ];
-
-const NO_DATA_NOTE = "У каталозі поки немає перевірених закладів цієї категорії.";
 
 function Action({
   href,
@@ -175,9 +173,10 @@ export function NeedRouter() {
 
             {step === "shelter" && (
               <Block title="Притулок / допомога тварині">
-                <p>Покажемо притулки та зоозахисні організації поруч.</p>
-                {!PUBLIC_COUNT.shelter && <Note>{NO_DATA_NOTE}</Note>}
-                <Action href={link("shelter")} label="Показати притулки поруч" />
+                <p>Притулки часто переповнені, тож спершу дзвінок. Що вам потрібно?</p>
+                <Action href={`${link("shelter")}&need=give`} label="Хочу віддати тварину" />
+                <Action href={`${link("shelter")}&need=take`} label="Хочу взяти додому" variant="secondary" />
+                <Action href="/lost-found" label="Загубилася або знайшлася тварина" variant="secondary" />
               </Block>
             )}
 

@@ -26,6 +26,12 @@ const NIGHT: Record<TravelMode, Profile> = {
   walking: { detour: 1.25, kmh: 4.5, overhead: 0 },
 };
 
+/** 1.70: shelters stand outside the city. Past these road kilometres a car moves at highway pace. */
+const CITY_KM = 12;
+const HIGHWAY_KMH = 55;
+/** Suburban buses run by timetable: past this road distance an average would be fiction. */
+const TRANSIT_MAX_KM = 30;
+
 const kyivHour = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Kyiv", hour: "2-digit", hourCycle: "h23" });
 
 /** 22:00–05:59 in Kyiv. */
@@ -49,7 +55,9 @@ export function travelMinutes(meters: number | null | undefined, mode: TravelMod
   if (now && mode === "transit" && !transitRunning(now)) return null;
   const p = (now && isKyivNight(now) ? NIGHT : DAY)[mode];
   const km = (meters / 1000) * p.detour;
-  const raw = (km / p.kmh) * 60 + p.overhead;
+  if (mode === "transit" && km > TRANSIT_MAX_KM) return null;
+  const beyond = mode === "driving" ? Math.max(0, km - CITY_KM) : 0;
+  const raw = ((km - beyond) / p.kmh + beyond / HIGHWAY_KMH) * 60 + p.overhead;
   const minutes = Math.max(1, Math.round(raw));
   // Under a quarter of an hour the minute matters; beyond it, pretend precision does not help.
   return minutes < 15 ? minutes : Math.round(minutes / 5) * 5;

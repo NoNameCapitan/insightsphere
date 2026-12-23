@@ -142,6 +142,13 @@
 .why > summary:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
 .why > summary::-webkit-details-marker { display: none; }
 .why > p { max-width: 38rem; padding: 0 0 .5rem .8rem; border-left: 2px solid var(--st-call-bg, #3f5a28); line-height: 1.45; }
+.rest > summary { position: relative; display: block; min-height: 64px; padding: .8rem 2.6rem .85rem 0; border-top: 1px solid color-mix(in srgb, var(--atlas-ink, #142f28) 40%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--atlas-ink, #142f28) 40%, transparent); cursor: pointer; list-style: none; }
+.rest > summary::-webkit-details-marker { display: none; }
+.rest > summary:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 2px; }
+.rest > summary .groupNote { display: block; }
+.rest > summary svg { position: absolute; right: .35rem; top: 1.1rem; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rest[open] > summary svg { rotate: 180deg; }
+.rest[open] > summary { border-bottom-color: transparent; }
 .fallback {
   margin: 0 0 .9rem;
   padding: .75rem .9rem .8rem;

@@ -66,14 +66,18 @@ export function sanitizeSubmissionInput(
   if (!address) errors.push("address is required");
   if (!phone || !isValidPhone(phone)) errors.push("valid phone is required");
   if (!(CATEGORIES as readonly string[]).includes(category)) errors.push("invalid category");
-  if (!(DISTRICTS as readonly string[]).includes(district)) errors.push("invalid district");
+  // 1.70: a reader may suggest a place they know. It is marked as a suggestion
+  // for good, never as the owner's word; a shelter may stand outside the city.
+  const visitor = b.suggestedByVisitor === true;
+  const outside = visitor && district === "" && ["shelter", "pet_boarding", "animal_volunteer_help"].includes(category);
+  if (!outside && !(DISTRICTS as readonly string[]).includes(district)) errors.push("invalid district");
 
   // HONESTY: no self-declared emergency category from the public form.
   if (category === "emergency_vet") errors.push("emergency_vet cannot be self-declared");
 
   // The client form requires both confirmations; direct API submissions must
   // not be able to skip them.
-  if (b.representativeConfirmed !== true)
+  if (!visitor && b.representativeConfirmed !== true)
     errors.push("Потрібно підтвердити, що ви представляєте цей бізнес.");
   if (b.consentModeration !== true)
     errors.push("Потрібна згода на модерацію заявки.");
@@ -115,7 +119,8 @@ export function sanitizeSubmissionInput(
     notes: str(b.notes, MAX.notes) || undefined,
     contactPerson: str(b.contactPerson, MAX.generic) || undefined,
     wishes: str(b.wishes, 1000) || undefined,
-    representativeConfirmed: b.representativeConfirmed === true,
+    representativeConfirmed: !visitor && b.representativeConfirmed === true,
+    ...(visitor ? { suggestedByVisitor: true } : {}),
     consentModeration: b.consentModeration === true,
     // ── Server-enforced honesty (ignore whatever the client sent) ──
     emergencyAvailable: false, // NEVER from a public form; phone confirmation only
@@ -125,7 +130,7 @@ export function sanitizeSubmissionInput(
     phoneConfirmedAt: null,
     phoneConfirmedBy: null,
     status: "pending_review",
-    dataSource: "partner_submitted",
+    dataSource: visitor ? "manual_unverified" : "partner_submitted",
     verificationStatus: hasCoords ? "needs_review" : "needs_geocoding",
   };
   return { ok: true, errors: [], value };

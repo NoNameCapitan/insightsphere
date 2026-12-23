@@ -4,7 +4,6 @@ import { isDemoPlace, isSearchablePublicPlace } from "@/lib/data/provenance";
 import { recordEvidence } from "@/lib/data/recordEvidence";
 import { isPhoneConfirmedEmergency, isPublicEmergencyVisible } from "@/lib/data/verification";
 import { promotionBoost } from "@/lib/places/tier";
-import { isOpenMapRecord } from "@/lib/cities/osm";
 import { FRESH_WINDOW_DAYS, checkedWithin } from "@/lib/data/freshness";
 import { passesQuickToggles } from "@/lib/places/quickToggles";
 import type {
@@ -83,6 +82,7 @@ export function rankPlacesForPet(
 
   // Optional explicit sort overrides
   const cmp: Record<string, (a: typeof scored[number], b: typeof scored[number]) => number> = {
+    distance: (a, b) => a.p.distanceMeters != null && b.p.distanceMeters != null ? a.p.distanceMeters - b.p.distanceMeters : 0,
     rating: (a, b) => b.p.rating - a.p.rating,
     open_now: (a, b) =>
       Number(getOpenNowStatus(b.p, now)) - Number(getOpenNowStatus(a.p, now)),
@@ -97,7 +97,7 @@ export function rankPlacesForPet(
     if (ctx.urgentIntent) {
       const callable = Number(Boolean(b.p.phone?.trim())) - Number(Boolean(a.p.phone?.trim()));
       if (callable) return callable;
-      if (filters.sort === "distance" && a.p.distanceMeters != null && b.p.distanceMeters != null) {
+      if ((filters.sort === "distance" || filters.sort === "best") && a.p.distanceMeters != null && b.p.distanceMeters != null) {
         const distance = a.p.distanceMeters - b.p.distanceMeters;
         if (distance) return distance;
       }
@@ -141,8 +141,8 @@ export function getRecommendedPlaces(
     if (ctx.urgentIntent && (isDemoPlace(p) || p.openSourceCheck?.outcome === "not_found")) return false;
     if (filters.category !== "all" && filters.category !== "emergency_vet" && p.category !== filters.category) return false;
     if (filters.district !== "all" && p.district !== filters.district) return false;
-    // An open-map record does not list animals: unknown is not "no" (1.60).
-    if (filters.animal !== "all" && !p.animalTypes.includes(filters.animal) && !(isOpenMapRecord(p) && p.animalTypes.length === 0))
+    // A record that lists no animals is unknown, not "no" (1.60 open map, 1.70 every record).
+    if (filters.animal !== "all" && p.animalTypes.length > 0 && !p.animalTypes.includes(filters.animal))
       return false;
     if (filters.openNow && !getOpenNowStatus(p, now)) return false;
     if ((filters.emergency || filters.category === "emergency_vet") && !isPublicEmergencyVisible(p, now)) return false;
@@ -190,5 +190,5 @@ export const DEFAULT_FILTERS: FilterState = {
   phone: false,
   allDay: false,
   fresh: false,
-  sort: "distance",
+  sort: "best",
 };

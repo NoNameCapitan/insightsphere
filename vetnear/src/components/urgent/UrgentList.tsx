@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { TRAVEL_NOTE } from "@/lib/route/eta";
 import { plural } from "@/lib/text/plural";
-import { PRIORITY_NOTE, type UrgentEntry, type UrgentGroups } from "@/lib/urgent/priority";
+import { foldsRest, PRIORITY_NOTE, restShown, type UrgentEntry, type UrgentGroups } from "@/lib/urgent/priority";
 import styles from "./Urgent.module.css";
 
 /**
@@ -18,6 +18,8 @@ export function UrgentList({
   hasDistance,
   cityLocative,
   allClinicsHref,
+  restOpen,
+  onRestOpen,
 }: {
   groups: UrgentGroups;
   /** How many records to render in all (the list grows in batches). */
@@ -28,11 +30,15 @@ export function UrgentList({
   /** «у Києві» — for the honest empty line when there is no location. */
   cityLocative: string;
   allClinicsHref: string;
+  /** 1.70: the second group waits folded while there is a real first one. */
+  restOpen: boolean;
+  onRestOpen: (open: boolean) => void;
 }) {
   const { priority, others, withoutPhone } = groups;
   const openMapOnly = others.length > 0 && others.every((entry) => entry.standing.trust === "open_map");
-  const restLimit = Math.max(0, limit - priority.length);
-  const shownMinutes = [...priority, ...others.slice(0, restLimit)].some((entry) => entry.minutes != null);
+  const folds = foldsRest(groups);
+  const restLimit = restShown(groups, limit);
+  const shownMinutes = [...priority, ...(folds && !restOpen ? [] : others.slice(0, restLimit))].some((entry) => entry.minutes != null);
 
   return (
     <>
@@ -61,7 +67,19 @@ export function UrgentList({
         </p>
       )}
 
-      {others.length > 0 && (
+      {others.length > 0 && (folds ? (
+        <section className={styles.group} data-kind="others" aria-labelledby="urgent-rest">
+          {/* Native <details>: the numbers stay reachable without scripts. */}
+          <details className={styles.rest} open={restOpen} onToggle={(e) => onRestOpen(e.currentTarget.open)}>
+            <summary>
+              <h2 id="urgent-rest" className={styles.groupTitle}>Ще {others.length} {plural(others.length, "ветклініка", "ветклініки", "ветклінік")} з телефоном</h2>
+              <span className={styles.groupNote}>Чи чергують там зараз, не підтверджено. Дзвоніть, якщо перші не відповіли.</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </summary>
+            <ul className={listClassName}>{others.slice(0, restLimit).map(renderRecord)}</ul>
+          </details>
+        </section>
+      ) : (
         <section className={styles.group} data-kind="others" aria-labelledby="urgent-rest">
           <div className={styles.groupHead}>
             <h2 id="urgent-rest" className={styles.groupTitle}>
@@ -76,7 +94,7 @@ export function UrgentList({
           </p>
           <ul className={listClassName}>{others.slice(0, restLimit).map(renderRecord)}</ul>
         </section>
-      )}
+      ))}
 
       {shownMinutes && <p className={styles.tail}>{TRAVEL_NOTE}</p>}
       {withoutPhone > 0 && (

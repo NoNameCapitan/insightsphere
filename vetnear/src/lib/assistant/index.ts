@@ -51,7 +51,9 @@ export function routeSuggestion(question: string): { label: string; href: string
     return { label: "Зоомагазини поруч", href: "/nearby?category=pet_store" };
   if (/(ліки|препарат|вітамін|апте)/.test(q)) return { label: "Ветаптеки поруч", href: "/nearby?category=vet_pharmacy" };
   if (/(груминг|грумінг|стриж|кігт|шерст)/.test(q)) return { label: "Грумінг поруч", href: "/nearby?category=grooming" };
-  if (/(притул|загуб|знайшов|волонт)/.test(q)) return { label: "Притулки та зоозахист", href: "/nearby?category=shelter" };
+  if (/(загуб|знайшов|знайшл|знайден)/.test(q)) return { label: "Загублені та знайдені", href: "/lost-found" };
+  if (/(перетрим|готел)/.test(q)) return { label: "Перетримка", href: "/nearby?category=pet_boarding" };
+  if (/(притул|волонт|віддати|прилашт)/.test(q)) return { label: "Притулки та зоозахист", href: "/nearby?category=shelter" };
   return { label: "Знайти ветклініки поруч", href: "/nearby?category=veterinary_clinic" };
 }
 
@@ -187,7 +189,7 @@ export function guidedAnswer(question: string, pet: PetProfile | null): GuidedRe
           // until providers are phone-confirmed) stays as the secondary action.
           {
             label: "Показати найближчі ветклініки",
-            href: "/nearby?category=veterinary_clinic&sort=distance",
+            href: "/nearby?category=veterinary_clinic",
             tone: "emergency",
           },
           { label: "Про термінову допомогу", href: "/emergency-vet-near-me", tone: "ghost" },

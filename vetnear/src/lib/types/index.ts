@@ -326,9 +326,35 @@ export interface Place {
     note: string;
     sourceUrl?: string;
   };
+  /** Shelters, boarding and volunteer points (1.70): what a person needs before calling. */
+  care?: CareInfo;
   // Commercial tier (v1.9). Absent => "free". See PlaceTier.
   tier?: PlaceTier;
   promotedUntil?: string | null;
+}
+
+// ── Shelters and boarding (1.70) ─────────────────────────────────────────────
+/** Four different things people call «притулок»; each answers a different need. */
+export type CareKind = "shelter" | "municipal" | "temporary" | "volunteer";
+/** Whether new animals are taken, as the source said on the day of the check. */
+export type CareIntake = "open" | "by_arrangement" | "closed" | "unknown";
+
+export interface CareInfo {
+  kind: CareKind;
+  intake: CareIntake;
+  /** The source's own statement in plain words; never our guess. */
+  intakeNote: string;
+  /** Short rules: sterilisation, vaccination, deposit, papers. */
+  conditions: string[];
+  /** When and how one may come. */
+  visit?: string;
+  /** A separate number for people who want to take an animal home. */
+  adoptionPhone?: string;
+  /** Where the place is when it is not in the city itself. */
+  outside?: string;
+  /** Set only after a named volunteer confirmed the record; see lib/care/places. */
+  volunteerConfirmedAt?: string | null;
+  volunteerConfirmedBy?: string | null;
 }
 
 /** A place augmented with a computed distance (meters) from the user. */
@@ -389,6 +415,8 @@ export type TrustBadge =
 export type RadiusMeters = 1000 | 2000 | 3000 | 5000 | 10000;
 
 export type SortKey =
+  /** 1.70 default: road time, phone and trust in one order (lib/places/browse). */
+  | "best"
   | "distance"
   | "pet_match"
   | "category"
@@ -445,6 +473,8 @@ export interface PartnerSubmission {
   /** 1.69: planned functions the partner is interested in; for the team, never shown in a profile. */
   wishes?: string;
   representativeConfirmed?: boolean;
+  /** 1.70: a reader suggested this place; nobody from it has spoken to us. */
+  suggestedByVisitor?: boolean;
   consentModeration?: boolean;
   mapLink?: string; // pasted Google Maps link (geocoded later / by moderator)
   phoneConfirmedAt?: string | null;

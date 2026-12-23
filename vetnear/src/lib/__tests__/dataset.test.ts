@@ -59,8 +59,9 @@ describe("dataset invariants — data honesty rules", () => {
     expect(verificationLabel({ ...example, phoneConfirmedAt: "2026-11-23", phoneConfirmedBy: "moderator" })).toContain("дзвінком");
   });
 
-  it("all coordinates are inside the Kyiv bounding box", () => {
-    for (const p of PLACES) {
+  it("all coordinates are inside the Kyiv bounding box, except shelters that say they stand outside", () => {
+    expect(PLACES.filter((p) => p.care?.outside).every((p) => p.category === "shelter" && !p.district && /область/.test(p.address))).toBe(true);
+    for (const p of PLACES.filter((place) => !place.care?.outside)) {
       expect(p.latitude, p.id).toBeGreaterThan(KYIV.latMin);
       expect(p.latitude, p.id).toBeLessThan(KYIV.latMax);
       expect(p.longitude, p.id).toBeGreaterThan(KYIV.lngMin);

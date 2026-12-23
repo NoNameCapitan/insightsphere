@@ -18,7 +18,7 @@ describe("pet calendar helpers", () => {
     expect(ics).toContain("BEGIN:VCALENDAR");
     expect(ics).toContain("DTSTART;VALUE=DATE:20261231");
     expect(ics).toContain("DTEND;VALUE=DATE:20270101");
-    expect(ics).toContain("SUMMARY:Барні: Сказ\; комплексна\\, повторно");
+    expect(ics).toContain("SUMMARY:Барні: Сказ\\; комплексна\\, повторно");
     expect(ics).toContain("DTSTAMP:20261109T100000Z");
     expect(ics.split("\r\n").at(-1)).toBe("END:VCALENDAR");
   });

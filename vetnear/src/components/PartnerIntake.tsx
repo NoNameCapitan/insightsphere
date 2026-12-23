@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { findBranches, type Branch, type ConsultPlan, PLAN_NAMES } from "@/lib/partners/branches";
 import { DISTRICT_LABELS } from "@/lib/labels";
+import type { PlaceCategory } from "@/lib/types";
 import NewBranchForm from "./NewBranchForm";
 import { PartnerInterestForm } from "./PartnerInterestForm";
 import { HandAndPaw } from "./HandAndPaw";
@@ -15,13 +16,15 @@ interface Props {
   unavailable: boolean;
   embedded?: boolean;
   plan?: ConsultPlan;
+  /** A reader came to suggest a place of this kind (1.70). */
+  suggested?: PlaceCategory;
   /** Planned functions the partner ticked above; they go out with the request. */
   wishes?: string[];
 }
-export function PartnerIntake({ branches, initial, unavailable, embedded, plan = "free", wishes = [] }: Props) {
+export function PartnerIntake({ branches, initial, unavailable, embedded, plan = "free", suggested, wishes = [] }: Props) {
   const [query, setQuery] = useState("");
   const [size, setSize] = useState(5);
-  const [selected, setSelected] = useState<Branch | "new" | null>(initial);
+  const [selected, setSelected] = useState<Branch | "new" | null>(initial ?? (suggested ? "new" : null));
   const [flip, setFlip] = useState(false);
   const desk = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
@@ -41,7 +44,7 @@ export function PartnerIntake({ branches, initial, unavailable, embedded, plan =
   return <div className={embedded ? undefined : s.page}>
     <div className={s.desk} ref={desk} data-editing={!!selected || undefined} id="branch-desk">
       <section className={s.editor} key={selected === "new" ? "new" : selected?.id ?? "lookup"}>
-        {selected === "new" ? <NewBranchForm initialName="" initialPlan={plan} wishes={wishes} onBack={() => select(null)} /> :
+        {selected === "new" ? <NewBranchForm initialName="" initialCategory={suggested} initialPlan={plan} wishes={wishes} onBack={() => select(null)} /> :
           selected ? <PartnerInterestForm branch={selected} initialPlan={plan} wishes={wishes} onBack={() => select(null)} /> : <>
             {embedded ? <h2 className={s.deskTitle}>Знайдіть свій заклад</h2> : <>
               <Link className={s.imprint} href="/for-partners">Партнерам</Link>

@@ -414,9 +414,91 @@ const desnaSkyStore = {
   sourceLabel: "Велмарт · 16.11.2026", sourceUrl: desnaSkySource,
   dataWarning: "Графік, прямий телефон і постійні правила входу з твариною не підтверджено. На мапі позначено адресу ТРЦ, не вхід до магазину.",
 };
+// Shelters and boarding (1.70). Read at the source on CARE_CHECKED_AT, not
+// called: the interface says «Лише за джерелом». Whether a shelter takes new
+// animals is quoted from its own site. No hours unless the site states them.
+// Points: the shelter's site (SOS) or the outline on OpenStreetMap (the rest).
+const CARE_CHECKED_AT = "2026-12-23";
+const sat = { open: "11:00", close: "16:00", closed: false };
+const carePlace = ({ slug, name, category, description, address, latitude, longitude, phone, website, animalTypes, care, sourceLabel, sourceUrl, dataWarning, ...rest }) => ({
+  id: slug, slug, name, category, description, address,
+  latitude, longitude, ...(phone ? { phone } : {}), ...(website ? { website } : {}),
+  workingHours: [], isOpen24_7: false, services: [], animalTypes, tags: [],
+  ...unknownFlags, appointmentRequired: true,
+  verified: false, claimed: false, status: "approved", rating: 0,
+  createdAt: CARE_CHECKED_AT, updatedAt: CARE_CHECKED_AT,
+  dataSource: "manual_unverified", verificationStatus: "source_checked",
+  lastVerifiedAt: CARE_CHECKED_AT, verifiedBy: "Ветнір (сайт закладу, без дзвінка)",
+  sourceLabel, sourceUrl, dataWarning, care, ...rest,
+});
+const carePlaces = [
+  carePlace({
+    slug: "prytulok-sirius-fedorivka", name: "Притулок «Сіріус»", category: "shelter",
+    description: "Великий приватний притулок для собак і котів у селі Федорівка на північ від Києва. За словами притулку, тут понад 3000 тварин.",
+    address: "с. Федорівка, Вишгородський район, Київська область",
+    latitude: 50.87816, longitude: 30.26829, phone: "+380931934069", website: "https://dogcat.com.ua/", email: "dogcat.sirius@gmail.com",
+    animalTypes: ["dog", "cat"],
+    workingHours: [1, 2, 3, 4, 5].map((day) => ({ day, open: "", close: "", closed: true })).concat([{ day: 6, ...sat }, { day: 0, ...sat }]),
+    socialLinks: { instagram: "https://www.instagram.com/sirius.shelter/", facebook: "https://www.facebook.com/Shelter.SIRIUS" },
+    care: {
+      kind: "shelter", intake: "by_arrangement",
+      intakeNote: "Притулок пише, що переповнений. Нові випадки розглядають індивідуально, за попередньою домовленістю.",
+      visit: "Відвідування в суботу й неділю, 11:00–16:00. У будні санітарні дні.",
+      adoptionPhone: "+380969355915",
+      conditions: ["Телефонна розмова до 30 хвилин", "Паспорт і договір", "Дорослі тварини стерилізовані, малюків треба стерилізувати після 6 місяців", "Для кота переноска, для собаки нашийник і повідець", "Не віддають на подарунок і для охорони"],
+      outside: "Вишгородський район",
+    },
+    sourceLabel: "Сайт притулку «Сіріус»", sourceUrl: "https://dogcat.com.ua/contacts",
+    dataWarning: "Контакти й правила звірено на сайті притулку, без дзвінка. Точку на мапі взято з OpenStreetMap. Перед поїздкою зателефонуйте.",
+  }),
+  carePlace({
+    slug: "prytulok-sos-pyrohiv", name: "Притулок SOS (Пирогів)", category: "shelter",
+    description: "Приватний притулок у Пирогові. За словами притулку, тут понад 1000 собак і 200 котів, їх лікують і стерилізують.",
+    address: "вул. Пирогівський шлях, 186", district: "holosiivskyi",
+    latitude: 50.331927, longitude: 30.529784, phone: "+380973936468", website: "https://www.sos-shelter.kiev.ua/",
+    animalTypes: ["dog", "cat"],
+    care: {
+      kind: "shelter", intake: "closed",
+      intakeNote: "Притулок пише, що переповнений і зараз не може приймати нових тварин.",
+      visit: "Лише за домовленістю: спершу зателефонуйте.",
+      conditions: ["Взяти тварину безкоштовно", "Тварин лікують і стерилізують"],
+    },
+    sourceLabel: "Сайт притулку SOS", sourceUrl: "https://www.sos-shelter.kiev.ua/contact-us",
+    dataWarning: "Контакти звірено на сайті притулку, без дзвінка. Цей номер — для тих, хто хоче взяти тварину або приїхати.",
+  }),
+  carePlace({
+    slug: "munitsypalnyi-prytulok-nove-zalissia", name: "Муніципальний притулок (Нове Залісся)", category: "shelter",
+    description: "Притулок комунального підприємства «Київська міська лікарня ветеринарної медицини». Влітку 2026 року сюди перевезли частину собак із центру адопції на ВДНГ, який закрився.",
+    address: "с. Нове Залісся, вул. Студентська, 24, Бучанський район, Київська область",
+    latitude: 50.6745, longitude: 29.95797, phone: "+380443666999", animalTypes: ["dog", "cat"],
+    verificationStatus: "needs_review", lastVerifiedAt: null, verifiedBy: null,
+    openSourceCheck: { checkedAt: CARE_CHECKED_AT, outcome: "unconfirmed", note: "Адресу назвало підприємство в новині від 9 липня 2026 року. Номер узято з каталогу Happy Paw, на сайті підприємства звірити не вдалося.", sourceUrl: "https://kyivschina24.com/news/chekatymut-na-novi-rodyny-v-parkah-u-kyyevi-provodytymut-vyyizni-dni-adopcziyi/" },
+    care: {
+      kind: "municipal", intake: "unknown",
+      intakeNote: "Чи приймають тварин зараз, у джерелах не сказано. Запитайте телефоном.",
+      conditions: ["Тварин показують також у клініці на вул. Героїв Енергетиків, 5-А, і на виїзних днях адопції"],
+      outside: "Бучанський район",
+    },
+    sourceLabel: "Новина Kyivschina24 зі слів підприємства, 09.07.2026", sourceUrl: "https://kyivschina24.com/news/chekatymut-na-novi-rodyny-v-parkah-u-kyyevi-provodytymut-vyyizni-dni-adopcziyi/",
+    dataWarning: "Номер телефону взято з каталогу Happy Paw і ще не звірено. Перш ніж їхати, зателефонуйте.",
+  }),
+  carePlace({
+    slug: "kotohotel-myr-miau", name: "Котоготель «Мир Мяу»", category: "pet_boarding",
+    description: "Готель лише для котів, працює з 2017 року. Є послуга перевезення кота.",
+    address: "вул. Гарматна, 29/31", district: "solomianskyi",
+    latitude: 50.447763, longitude: 30.43398, phone: "+380991441104", website: "https://murmeow.com.ua/", animalTypes: ["cat"],
+    care: {
+      kind: "temporary", intake: "unknown",
+      intakeNote: "Чи є вільне місце на ваші дати, спитайте телефоном. На цей номер можна писати й у Viber, WhatsApp або Telegram.",
+      conditions: ["Лише коти", "Про щеплення й договір спитайте: сторінку з умовами ми прочитати не змогли"],
+    },
+    sourceLabel: "Сайт котоготелю «Мир Мяу»", sourceUrl: "https://murmeow.com.ua/",
+    dataWarning: "Адресу й номер звірено на сайті готелю, без дзвінка. Точку на мапі взято з OpenStreetMap.",
+  }),
+];
 // Answers from phone calls (data/imports/phone-checks.csv), applied per branch
 // and per fact; see scripts/phone-checks.mjs. Without the file nothing changes.
-const assembled = [...places, ...candidates, desnaSkyStore];
+const assembled = [...places, ...candidates, desnaSkyStore, ...carePlaces];
 const phoneChecks = applyPhoneChecks(assembled, readPhoneChecks(assembled));
 for (const entry of phoneChecks.log) console.log(`phone check: ${entry}`);
 const all = phoneChecks.places;

@@ -648,6 +648,9 @@
 .directory:not([data-urgent]) .filterTrigger strong { text-decoration: none; }
 @media (max-width: 679px) { .directory:not([data-urgent]) .resultCount > a { display: none; } }
 
+/* One sentence per category: how many of these we checked lately (1.70). */
+.kindFreshness { margin:.45rem 0 .5rem; font-size:.84rem; line-height:1.4; color:#4b5e52; text-wrap:pretty; }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .directory, :global(:where(html[data-theme="dark"])) .profile { --rule: #4a625a; --muted: #c6ccc8; }
 :global(:where(html[data-theme="dark"])) .record { --rule: #4a625a; --muted: #c6ccc8; }
@@ -687,4 +690,5 @@
 :global(:where(html[data-theme="dark"])) .googleError { color: #d8b8b6; }
 :global(:where(html[data-theme="dark"])) .googleCredit { color: #c4c4c4; }
 :global(:where(html[data-theme="dark"])) .recordInner { --rule: #4a625a; --muted: #c6ccc8; }
+:global(:where(html[data-theme="dark"])) .kindFreshness { color: #c6ccc8; }
 /* @generated dark-theme:end */

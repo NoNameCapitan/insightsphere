@@ -60,7 +60,7 @@ export function Landing({
             Можна зателефонувати до клініки й уточнити, чи прийме лікар саме зараз.
           </p>
           <Link
-            href="/nearby?category=veterinary_clinic&sort=distance"
+            href="/nearby?category=veterinary_clinic"
             className="btn btn-emergency mt-4 text-sm"
           >
             Показати ветклініки для дзвінка

@@ -97,7 +97,7 @@ export function submissionToPlace(
     category: submission.category,
     description:
       submission.description?.trim() ||
-      `${submission.name.trim()} — заклад для тварин у Києві. Дані надані представником закладу.`,
+      `${submission.name.trim()} — заклад для тварин у Києві. ${submission.suggestedByVisitor ? "Місце запропонував відвідувач «Ветнір»." : "Дані надані представником закладу."}`,
     address: submission.address.trim(),
     district,
     latitude: coordsOk ? (submission.latitude as number) : 0,
@@ -123,12 +123,12 @@ export function submissionToPlace(
     pickupAvailable: Boolean(submission.pickupAvailable),
     // Invariant 3: partner self-assertion is not verification.
     verified: phoneConfirmed,
-    claimed: true,
+    claimed: !submission.suggestedByVisitor,
     status: "approved",
     rating: 0,
     createdAt: submission.createdAt ?? iso,
     updatedAt: iso,
-    dataSource: "partner_submitted",
+    dataSource: submission.suggestedByVisitor ? "manual_unverified" : "partner_submitted",
     // Invariant 2: no coordinates => excluded from discovery until geocoded.
     verificationStatus: !coordsOk
       ? "needs_geocoding"
@@ -137,9 +137,10 @@ export function submissionToPlace(
         : "unverified",
     lastVerifiedAt: phoneConfirmed ? submission.phoneConfirmedAt ?? iso : null,
     verifiedBy: phoneConfirmed ? submission.phoneConfirmedBy ?? opts.actorId : null,
-    sourceLabel: "Заявка представника закладу",
+    sourceLabel: submission.suggestedByVisitor ? "Пропозиція відвідувача" : "Заявка представника закладу",
     dataWarning: phoneConfirmed
       ? undefined
+      : submission.suggestedByVisitor ? "Місце запропонував відвідувач. Ми його ще не перевіряли: зателефонуйте перед візитом."
       : "Дані надані закладом і ще не підтверджені дзвінком — уточніть перед візитом.",
     phoneConfirmedAt: submission.phoneConfirmedAt ?? null,
     phoneConfirmedBy: submission.phoneConfirmedBy ?? null,

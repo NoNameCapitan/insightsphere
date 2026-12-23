@@ -16,7 +16,7 @@ describe("Kyiv districts", () => {
   });
 
   it("assigns every place to an official district", () => {
-    for (const place of PLACES) expect(OFFICIAL, place.name).toContain(place.district);
+    for (const place of PLACES.filter((p) => !p.care?.outside)) expect(OFFICIAL, place.name).toContain(place.district);
     // The places on Dmytrivska and Prorizna streets are in Shevchenkivskyi district.
     const shev = PLACES.filter((p) => p.district === "shevchenkivskyi").map((p) => p.address);
     expect(shev).toEqual(expect.arrayContaining(["вул. Дмитрівська, 39", "вул. Прорізна, 22"]));

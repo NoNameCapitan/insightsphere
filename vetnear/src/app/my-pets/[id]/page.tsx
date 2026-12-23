@@ -1,4 +1,5 @@
 "use client";
+import { plural } from "@/lib/text/plural";
 
 import Link from "next/link";
 import { CallScript } from "@/components/CallScript";
@@ -134,7 +135,7 @@ export default function PetDetailPage() {
           <div className="min-w-0 flex-1">
             <h1 className={styles.recordName}>{pet.name}</h1>
             <p className="mt-1 text-sm text-ink/55">{ANIMAL_LABELS[pet.animalType]}{pet.breed ? ` · ${pet.breed}` : ""}{age ? ` · ${age}` : ""}</p>
-            <div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-700">{pet.weightKg ? `${new Intl.NumberFormat("uk-UA").format(pet.weightKg)} кг` : "Вага не вказана"}</span><span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">{lastShot ? `Останнє щеплення ${formatDay(lastShot.date)}` : "Щеплень не внесено"}</span>{pet.microchipNumber && <span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">Чип {pet.microchipNumber}</span>}<span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">{recordCount} записів</span></div>
+            <div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-700">{pet.weightKg ? `${new Intl.NumberFormat("uk-UA").format(pet.weightKg)} кг` : "Вага не вказана"}</span><span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">{lastShot ? `Останнє щеплення ${formatDay(lastShot.date)}` : "Щеплень не внесено"}</span>{pet.microchipNumber && <span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">Чип {pet.microchipNumber}</span>}<span className="rounded-full bg-ink/[0.04] px-2.5 py-1 text-ink/60">{recordCount} {plural(recordCount, "запис", "записи", "записів")}</span></div>
           </div>
         </div>
         </div>
@@ -149,7 +150,7 @@ export default function PetDetailPage() {
 
       <section className="mt-4 rounded-3xl border border-brand-100 bg-white p-4 sm:p-5">
         <div className="flex items-start gap-3"><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Найближче</p>{upcoming.length ? <div className="mt-2 space-y-2">{upcoming.slice(0, 2).map((item) => <div key={`${item.date}-${item.title}`} className="flex items-center justify-between gap-3 text-sm"><span className="truncate text-ink/65">{item.title}</span><span className="shrink-0 font-semibold text-brand-700">{formatDate(item.date)}</span></div>)}</div> : <p className="mt-1 text-sm text-ink/50">{editable ? "Додайте наступну вакцинацію, обробку або нагадування." : "Запланованих подій немає."}</p>}</div></div>
-        {upcoming.length > 0 && <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm print:hidden"><button type="button" onClick={addToCalendar} className="font-semibold text-brand hover:underline">Додати в календар</button><Link href="/nearby?category=veterinary_clinic" className="font-semibold text-brand hover:underline">Знайти клініку поруч</Link></div>}
+        {upcoming.length > 0 && <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm print:hidden"><button type="button" onClick={addToCalendar} className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline">Додати в календар</button><Link href="/nearby?category=veterinary_clinic" className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline">Знайти клініку поруч</Link></div>}
         {editable && <Link href={`/my-pets/${pet.id}/records/new`} className="btn btn-brand mt-4 w-full py-3 print:hidden">Додати запис</Link>}
       </section>
 
@@ -207,5 +208,5 @@ function PrintGroup({ title, items }: { title: string; items: string[] }) {
 }
 
 function RecordSection({ title, empty, items, addHref }: { title: string; empty: string; items: { id: string; title: string; date: string; meta: string; href?: string }[]; addHref?: string }) {
-  return <section className="mt-5 rounded-3xl border border-brand-100 bg-white p-5"><div className="flex items-center gap-3"><div><h2 className="font-display text-xl font-bold text-ink">{title}</h2><p className="text-xs text-ink/45">{items.length} записів</p></div></div>{items.length ? <div className="mt-4 divide-y divide-brand-100">{items.map((item) => <div key={item.id} className="py-3"><div className="flex justify-between gap-3"><p className="font-semibold text-ink">{item.title}</p><time className="shrink-0 text-xs text-ink/45">{formatDate(item.date)}</time></div><p className="mt-1 text-sm text-ink/50">{item.meta}</p>{item.href && <a href={item.href} download={item.meta} className="mt-1 inline-block text-xs font-semibold text-brand hover:underline">Відкрити документ</a>}</div>)}</div> : <p className="mt-4 rounded-2xl bg-canvas p-4 text-sm text-ink/50">{addHref ? empty : "Записів поки немає."}</p>}{addHref && <Link href={addHref} className="btn btn-brand mt-4 w-full py-2.5 text-sm print:hidden">Додати запис</Link>}</section>;
+  return <section className="mt-5 rounded-3xl border border-brand-100 bg-white p-5"><div className="flex items-center gap-3"><div><h2 className="font-display text-xl font-bold text-ink">{title}</h2><p className="text-xs text-ink/45">{items.length} {plural(items.length, "запис", "записи", "записів")}</p></div></div>{items.length ? <div className="mt-4 divide-y divide-brand-100">{items.map((item) => <div key={item.id} className="py-3"><div className="flex justify-between gap-3"><p className="font-semibold text-ink">{item.title}</p><time className="shrink-0 text-xs text-ink/45">{formatDate(item.date)}</time></div><p className="mt-1 text-sm text-ink/50">{item.meta}</p>{item.href && <a href={item.href} download={item.meta} className="mt-1 inline-block text-xs font-semibold text-brand hover:underline">Відкрити документ</a>}</div>)}</div> : <p className="mt-4 rounded-2xl bg-canvas p-4 text-sm text-ink/50">{addHref ? empty : "Записів поки немає."}</p>}{addHref && <Link href={addHref} className="btn btn-brand mt-4 w-full py-2.5 text-sm print:hidden">Додати запис</Link>}</section>;
 }

@@ -200,3 +200,17 @@ export const BASIS_LABEL: Record<UrgentBasis, string> = {
 /** What the «Спершу телефонуйте сюди» group rests on, in one honest sentence. */
 export const PRIORITY_NOTE =
   "Тут є підстава чекати, що хтось на місці зараз: підтвердження дзвінком, цілодобовий графік, черговий лікар або відкрито за перевіреним графіком. Прийом це не гарантує — спершу зателефонуйте.";
+
+/** With fewer reasons than this the second group stays open: one or two numbers may not answer. */
+export const FOLD_FROM = 3;
+const REST_FIRST = 8;
+
+/** 1.70: urgent mode shows only the clinics with a reason; the rest folds into one row. */
+export function foldsRest(groups: UrgentGroups): boolean {
+  return groups.priority.length >= FOLD_FROM && groups.others.length > 0;
+}
+
+/** How many of the second group are on the page for a list of this size. */
+export function restShown(groups: UrgentGroups, limit: number): number {
+  return foldsRest(groups) ? Math.max(REST_FIRST, limit - groups.priority.length) : Math.max(0, limit - groups.priority.length);
+}

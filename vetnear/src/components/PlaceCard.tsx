@@ -30,13 +30,11 @@ import { FavoritePlaceButton } from "@/components/FavoritePlaceButton";
 import { isOpenMapRecord } from "@/lib/cities/osm";
 import { BASIS_LABEL, type UrgentBasis } from "@/lib/urgent/priority";
 import { PlaceBadges } from "./PlaceBadges";
+import { PlaceFacts } from "./PlaceFacts";
 import { PlaceSend } from "./PlaceSend";
 
 // Re-export for older imports.
 export { googleMapsRoute };
-
-/** Keep the search result compact. The full service list is on the place page. */
-const VISIBLE_SERVICES = 3;
 
 export function PlaceCard({
   place,
@@ -135,6 +133,7 @@ export function PlaceCard({
       </div>
 
       <PlaceBadges place={place} now={clock ?? undefined} urgentBasis={urgentBasis} suitsPet={suitsPet} />
+      {!emergencyMode && <PlaceFacts place={place} />}
       {!embedded && <CallMark placeId={place.id} />}
       <div className={styles.recordActions}>
         {place.phone && <a
@@ -178,11 +177,6 @@ export function PlaceCard({
 
       {!quiet && <PlaceSend place={place} publicSlug={publicSlug} source="card" />}
       <PlaceEvidence place={place} />
-      {!emergencyMode && place.services.length > 0 && (
-        <p className="mt-2 text-sm leading-5 text-ink/70">
-          {place.services.slice(0, VISIBLE_SERVICES).join(" · ")}
-        </p>
-      )}
 
       {!quiet && activePet && showCallPocket && <PetCallPocket key={activePet.id} pet={activePet} />}
 

@@ -63,9 +63,25 @@ export function normalizePhone(raw: string | undefined): string | undefined {
   return undefined;
 }
 
+/**
+ * Open-map points we know to be wrong or already hold as our own checked
+ * record (1.70). Each names its reason and the day it was found.
+ */
+export const OSM_LEFT_OUT: Record<string, string> = {
+  "node/11165352993": "Центр адопції на ВДНГ, павільйон 16: зачинено, тварин перевезли (новина від 09.07.2026, звірено 23.12.2026)",
+  "node/4454916383": "Котоготель «Мир Мяу»: є власний запис із джерелом від 23.12.2026",
+};
+
+/** Domains that no longer belong to the place: this one forwards to a stranger's site (23.12.2026). */
+const LOST_HOSTS = new Set(["kmlvm.com.ua", "www.kmlvm.com.ua"]);
+
+function ownHost(url: string): boolean {
+  try { return !LOST_HOSTS.has(new URL(url).hostname.toLowerCase()); } catch { return false; }
+}
+
 function website(tags: Record<string, string>): string | undefined {
   const url = (tags.website ?? tags["contact:website"] ?? "").split(";")[0].trim();
-  return /^https?:\/\/[^\s]+$/i.test(url) ? url : undefined;
+  return /^https?:\/\/[^\s]+$/i.test(url) && ownHost(url) ? url : undefined;
 }
 
 function address(tags: Record<string, string>): string {
@@ -86,6 +102,7 @@ export function normalizeOsm(elements: OsmElement[], city: City, fetchedAt: stri
     const name = (tags["name:uk"] ?? tags.name ?? "").trim();
     const category = osmCategory(tags);
     if (!category || !name || typeof lat !== "number" || typeof lon !== "number") continue;
+    if (OSM_LEFT_OUT[`${el.type}/${el.id}`]) continue;
     if (tags.opening_hours?.trim().toLowerCase() === "closed" || tags.disused === "yes") continue;
     const id = `osm-${el.type[0]}${el.id}`;
     const hours = tags.opening_hours?.trim();

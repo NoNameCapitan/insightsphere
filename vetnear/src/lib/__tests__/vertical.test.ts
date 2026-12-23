@@ -35,7 +35,7 @@ describe("active vertical", () => {
   });
 
   it("covers every district used by the seed dataset", () => {
-    for (const place of PLACES) {
+    for (const place of PLACES.filter((p) => !p.care?.outside)) {
       expect(place.district && DISTRICT_LABELS[place.district]).toBeTruthy();
     }
   });

@@ -22,6 +22,7 @@ const LOOKS: Partial<Record<PlaceCategory, KindLook>> = {
   grooming: { prop: "grooming", title: "Грумінг", line: "Стрижка, купання, кігті. Для запису назвіть породу й вагу." },
   pet_boarding: { prop: "boarding", title: "Перетримка", line: "Нічліг, поки вас немає. Спитайте про договір і потрібні щеплення." },
   shelter: { prop: "shelter", title: "Притулки", line: "Тварини, які чекають на дім. Про візит домовтеся заздалегідь." },
+  animal_volunteer_help: { prop: "shelter", title: "Зоозахист", line: "Волонтери й фонди. Спершу напишіть або зателефонуйте." },
 };
 
 export function kindLook(category: PlaceCategory | "all"): KindLook {

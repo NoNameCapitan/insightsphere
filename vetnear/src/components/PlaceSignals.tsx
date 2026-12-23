@@ -22,7 +22,7 @@ const DELIVERY: Record<OwnSignal["delivery"], string> = {
  * «Що там зараз?» (1.67): a visitor's word about this evening. Others see it only
  * after moderation and only for 12 hours; it never changes the card's status.
  */
-export function PlaceSignals({ placeId }: { placeId: string }) {
+export function PlaceSignals({ placeId, patients = true }: { placeId: string; /** A shelter has no patients and no queue. */ patients?: boolean }) {
   const headingId = useId();
   const clock = useMinuteClock();
   const own = useOwnSignals(placeId);
@@ -47,7 +47,7 @@ export function PlaceSignals({ placeId }: { placeId: string }) {
     </>}
     <p className={styles.lead}>Були там щойно? Позначте — це допоможе тим, хто їде після вас.</p>
     <div className={styles.buttons}>
-      {SIGNAL_KINDS.map((kind) => {
+      {SIGNAL_KINDS.filter((kind) => patients || kind === "closed_now" || kind === "working").map((kind) => {
         const sent = recent(kind);
         return <button key={kind} type="button" data-kind={kind} className={styles.mark}
           disabled={sent || busy !== null} aria-pressed={sent}

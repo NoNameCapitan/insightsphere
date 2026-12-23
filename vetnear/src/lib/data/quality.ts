@@ -27,6 +27,9 @@ export const REVIEW_LIMIT_DAYS = 90;
 /** Generous Kyiv city box: catches swapped or default coordinates, not suburbs. */
 export const KYIV_BOUNDS = { minLat: 50.2, maxLat: 50.65, minLng: 30.2, maxLng: 30.9 };
 
+/** Shelters stand outside the city: the Kyiv region with a margin (1.70). */
+export const REGION_BOUNDS = { minLat: 49.1, maxLat: 51.6, minLng: 29.2, maxLng: 32.2 };
+
 export type IssueSeverity = "critical" | "warning" | "notice";
 
 export type IssueCode =
@@ -103,9 +106,9 @@ export function verificationAgeDays(place: Pick<Place, "lastVerifiedAt">, now: D
   return Math.floor((now.getTime() - Date.parse(`${day}T00:00:00Z`)) / DAY_MS);
 }
 
-/** Urgent-relevant records (24/7, emergency flags) are re-checked monthly. */
+/** Urgent-relevant records (24/7, emergency flags) are re-checked monthly; so is a shelter's «приймаємо / переповнені». */
 export function reverifyIntervalDays(place: Place): number {
-  return place.isOpen24_7 || place.reportedHours24 || place.nightDoctorOnSite || place.emergencyAvailable || place.category === "emergency_vet"
+  return place.isOpen24_7 || place.reportedHours24 || place.nightDoctorOnSite || place.emergencyAvailable || place.category === "emergency_vet" || Boolean(place.care)
     ? REVERIFY_DAYS_URGENT : REVERIFY_DAYS_STANDARD;
 }
 
@@ -133,7 +136,7 @@ export function auditPlace(place: Place, now: Date = new Date()): DataIssue[] {
   if (phone && !isValidUaPhone(phone)) add("invalid_phone", phone);
   if (!phone && CLINICS.includes(place.category)) add("clinic_without_phone");
 
-  const { minLat, maxLat, minLng, maxLng } = KYIV_BOUNDS;
+  const { minLat, maxLat, minLng, maxLng } = place.care?.outside ? REGION_BOUNDS : KYIV_BOUNDS;
   if (!(place.latitude >= minLat && place.latitude <= maxLat && place.longitude >= minLng && place.longitude <= maxLng)) {
     add("outside_kyiv", `${place.latitude}, ${place.longitude}`);
   }
@@ -197,7 +200,7 @@ export function auditPlaces(places: Place[], now: Date = new Date()): DataAudit 
     .map((place) => ({
       placeId: place.id, placeName: place.name, category: place.category,
       ageDays: verificationAgeDays(place, now), freshness: freshnessOf(place, now),
-      urgentRelevant: reverifyIntervalDays(place) === REVERIFY_DAYS_URGENT,
+      urgentRelevant: !place.care && reverifyIntervalDays(place) === REVERIFY_DAYS_URGENT,
     }))
     .filter((entry) => entry.freshness !== "fresh" || unconfirmed24.has(entry.placeId))
     // Urgent-relevant claims first, then clinics, then the longest unchecked.

@@ -15,7 +15,7 @@ function nextDay(isoDate: string): string {
 
 /** Escape text per RFC 5545 (backslash, semicolon, comma, newline). */
 function escapeText(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  return value.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 
 export function buildIcs(events: CalendarEvent[], stamp = new Date()): string {

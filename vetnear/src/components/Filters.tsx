@@ -18,6 +18,7 @@ const filterCategoryLabel = (c: (typeof ALL_CATEGORIES)[number]) =>
   c === "emergency_vet" ? "Термінова ситуація" : CATEGORY_LABELS[c];
 
 const ALL_SORTS: { key: SortKey; label: string }[] = [
+  { key: "best", label: "Найкорисніші спершу" },
   { key: "distance", label: "За відстанню" },
   { key: "pet_match", label: "Підходить улюбленцю" },
   { key: "open_now", label: "Відкрито зараз" },

@@ -1,6 +1,7 @@
 import { isOpenMapRecord } from "@/lib/cities/osm";
 import { confirmedAllDayHours } from "@/lib/distance";
 import { isMunicipalClinic, statesRoundTheClock, type UrgentBasis } from "@/lib/urgent/priority";
+import { volunteerConfirmed } from "@/lib/care/places";
 import type { Place } from "@/lib/types";
 import styles from "./TrustStatus.module.css";
 
@@ -17,7 +18,8 @@ export function placeBadges(place: Place, { now = new Date(), urgentBasis = null
     else if (statesRoundTheClock(place)) badges.push({ key: "allday", label: "24/7 зі слів закладу", weight: "outline", icon: "clock" });
     else if (isOpenMapRecord(place) && place.isOpen24_7) badges.push({ key: "allday", label: "24/7 за відкритою мапою", weight: "quiet", icon: "clock" });
   }
-  if (isMunicipalClinic(place)) badges.push({ key: "municipal", label: "Комунальна", weight: "outline", icon: "civic" });
+  if (volunteerConfirmed(place, now)) badges.push({ key: "volunteer", label: "Волонтер підтвердив нещодавно", weight: "strong" });
+  if (isMunicipalClinic(place) || place.care?.kind === "municipal") badges.push({ key: "municipal", label: "Комунальна", weight: "outline", icon: "civic" });
   if (suitsPet) badges.push({ key: "pet", label: "Для вашого виду тварини", weight: "quiet" });
   return badges;
 }

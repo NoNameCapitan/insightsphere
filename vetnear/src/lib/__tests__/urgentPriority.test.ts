@@ -28,6 +28,10 @@ describe("travel time is an estimate and says so", () => {
     expect(near).toBeGreaterThanOrEqual(1);
     expect(far).toBeGreaterThan(near);
     expect(far % 5).toBe(0);
+    // A shelter outside the city: highway pace, not three hours; no made-up time for a suburban bus.
+    expect(travelMinutes(47000, "driving", NOON)!).toBeLessThan(110);
+    expect(travelMinutes(47000, "driving", NOON)!).toBeGreaterThan(60);
+    expect(travelMinutes(47000, "transit", NOON)).toBeNull();
     expect(travelMinutes(null, "driving", NOON)).toBeNull();
     expect(travelMinutes(-5, "walking", NOON)).toBeNull();
   });

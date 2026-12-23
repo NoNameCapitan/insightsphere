@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { ALL_ANIMALS, ANIMAL_LABELS } from "@/lib/labels";
 import { LIST_TOGGLES } from "@/lib/places/quickToggles";
 import type { FilterState } from "@/lib/types";
 import styles from "./QuickFilters.module.css";
@@ -20,5 +21,10 @@ export function QuickFilters({ filters, onChange, children }: { children?: React
         {label}
       </button>
     ))}
+    <select aria-label="Яка тварина" className={styles.toggle} data-on={filters.animal !== "all" || undefined} value={filters.animal}
+      onChange={(e) => onChange({ animal: e.target.value as FilterState["animal"] })}>
+      <option value="all">Будь-яка тварина</option>
+      {ALL_ANIMALS.map((a) => <option key={a} value={a}>{ANIMAL_LABELS[a]}</option>)}
+    </select>
   </div>;
 }
