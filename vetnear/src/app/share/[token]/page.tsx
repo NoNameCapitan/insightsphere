@@ -72,7 +72,7 @@ export default function ShareInvitePage() {
           <p className={styles.kicker}>Запрошення</p>
           <h1 className={styles.title}>Спільний доступ недоступний</h1>
           <p className={styles.lead}>На цьому сайті акаунти вимкнені, тому картками можна користуватися лише на своєму пристрої.</p>
-          <div className={styles.stack}><Link href="/my-pets" className={styles.ghost}>До моїх тварин</Link></div>
+          <div className={styles.stack}><Link href="/my-pets" data-key="paper" className={styles.ghost}>До моїх тварин</Link></div>
         </div>
       </div>
     );
@@ -95,7 +95,7 @@ export default function ShareInvitePage() {
                 <Link href={`/auth?next=${encodeURIComponent(path)}`} className={styles.textButton}>або увійти через email</Link>
               </>
             ) : (
-              <Link href={`/auth?next=${encodeURIComponent(path)}`} className={styles.action}>Увійти або створити акаунт</Link>
+              <Link href={`/auth?next=${encodeURIComponent(path)}`} data-key="enamel" className={styles.action}>Увійти або створити акаунт</Link>
             )}
           </div>
           <p className={styles.small}>Посилання працює один раз і діє 7 днів. Ваші власні картки ніхто не побачить.</p>
@@ -115,7 +115,7 @@ export default function ShareInvitePage() {
           <p className={styles.kicker}>Запрошення</p>
           <h1 className={styles.title}>Посилання не спрацювало</h1>
           <p className={styles.error} role="alert">{view.text}</p>
-          <div className={styles.stack}><Link href="/my-pets" className={styles.ghost}>До моїх тварин</Link></div>
+          <div className={styles.stack}><Link href="/my-pets" data-key="paper" className={styles.ghost}>До моїх тварин</Link></div>
         </div>
       </div>
     );
@@ -138,10 +138,10 @@ export default function ShareInvitePage() {
         </dl>
         {preview.emailBound && !mine && <p className={styles.note}>Запрошення призначене для конкретної адреси. Якщо ви ввійшли з іншою, прийняти його не вийде.</p>}
         <div className={styles.pair}>
-          <button type="button" className={styles.action} disabled={accepting} onClick={() => { void accept(); }}>
+          <button type="button" data-key="enamel" className={styles.action} disabled={accepting} onClick={() => { void accept(); }}>
             {accepting ? "Додаємо…" : mine ? "Відкрити картку" : "Прийняти"}
           </button>
-          <Link href="/my-pets" className={styles.ghost}>Не зараз</Link>
+          <Link href="/my-pets" data-key="paper" className={styles.ghost}>Не зараз</Link>
         </div>
         <p className={styles.small}>Вийти зі спільного доступу можна будь-коли в самій картці.</p>
       </div>

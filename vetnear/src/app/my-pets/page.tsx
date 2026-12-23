@@ -56,7 +56,7 @@ export default function MyPetsPage() {
           <h1>Мої тварини</h1>
           <p>Особисті медкартки, щеплення, документи й нагадування.</p>
         </div>
-        {pets.length > 0 && <Link href="/my-pets/new" className={styles.action}>Додати тварину <span aria-hidden="true">+</span></Link>}
+        {pets.length > 0 && <Link href="/my-pets/new" data-key="enamel" className={styles.action}>Додати тварину <span aria-hidden="true">+</span></Link>}
       </header>
 
       {pets.length === 0 ? (
@@ -71,7 +71,7 @@ export default function MyPetsPage() {
           <div className={styles.emptyText}>
             <h2>Створіть першу медкартку</h2>
             <p>Почніть з імені й виду тварини. Вакцинації, документи та історію можна додати пізніше.</p>
-            <Link href="/my-pets/new" className={styles.action}>Додати тварину <span aria-hidden="true">+</span></Link>
+            <Link href="/my-pets/new" data-key="enamel" className={styles.action}>Додати тварину <span aria-hidden="true">+</span></Link>
           </div>
         </section>
       ) : (

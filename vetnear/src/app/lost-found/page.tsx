@@ -59,13 +59,13 @@ export default function LostFoundPage() {
           </p>
         </div>
         <div className={styles.registryActions}>
-          <a href="https://pets.kyivcity.gov.ua/lost-animals" target="_blank" rel="noopener noreferrer" className={styles.plate}>
+          <a href="https://pets.kyivcity.gov.ua/lost-animals" target="_blank" rel="noopener noreferrer" data-key="paper" className={styles.plate}>
             Загублені тварини ↗
           </a>
-          <a href="https://pets.kyivcity.gov.ua/lost-animals/found" target="_blank" rel="noopener noreferrer" className={styles.plate}>
+          <a href="https://pets.kyivcity.gov.ua/lost-animals/found" target="_blank" rel="noopener noreferrer" data-key="paper" className={styles.plate}>
             Знайдені тварини ↗
           </a>
-          <Link href="/nearby?category=veterinary_clinic" className={styles.inkAction}>
+          <Link href="/nearby?category=veterinary_clinic" data-key="enamel" className={styles.inkAction}>
             Перевірити чип у клініці
           </Link>
         </div>
@@ -103,7 +103,7 @@ export default function LostFoundPage() {
               type="button"
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
-              className={styles.mode}
+              data-key="paper" className={styles.mode}
             >
               {m === "lost" ? "Загубився" : "Знайдено"}
             </button>
@@ -124,7 +124,7 @@ export default function LostFoundPage() {
           <input className={field} placeholder="Контактний телефон +380…" value={contact} onChange={(e) => setContact(e.target.value)} />
           <textarea className={field} rows={2} placeholder="Деталі (необовʼязково)" value={note} onChange={(e) => setNote(e.target.value)} />
           {err && <p className={styles.error} role="alert">{err}</p>}
-          <button type="button" className={styles.submit} onClick={submit}>Створити картку</button>
+          <button type="button" data-key="enamel" className={styles.submit} onClick={submit}>Створити картку</button>
         </div>
       </section>
 

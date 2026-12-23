@@ -5,9 +5,9 @@ import type { Place } from "@/lib/types";
 import styles from "./TrustStatus.module.css";
 
 /** One glyph per tone: the status reads by shape as well as colour. */
-function ToneIcon({ tone }: { tone: TrustTone }) {
+export function ToneIcon({ tone }: { tone: TrustTone }) {
   const common = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
-  if (tone === "call") return <svg {...common}><circle cx="8" cy="8" r="6.2" /><path d="M5.1 8.2l2 2 3.9-4.1" strokeWidth={1.7} /></svg>;
+  if (tone === "call") return <svg {...common}><circle cx="8" cy="8" r="6.2" /><path data-tick="" pathLength={1} d="M5.1 8.2l2 2 3.9-4.1" strokeWidth={1.9} /></svg>;
   if (tone === "source") return <svg {...common}><path d="M4 2.4h5.4L12 5v8.6H4z" /><path d="M9.3 2.5V5.1H12M6.1 8.1h3.8M6.1 10.6h3.8" /></svg>;
   if (tone === "due") return <svg {...common}><circle cx="8" cy="8" r="6.2" /><path d="M8 4.7V8l2.3 1.5" /></svg>;
   return <svg {...common}><circle cx="8" cy="8" r="6.2" strokeDasharray="2.1 1.9" /><path d="M6.3 6.4a1.75 1.75 0 1 1 2.4 1.6c-.5.2-.7.55-.7 1.05v.3" /><circle cx="8" cy="11.35" r=".55" fill="currentColor" stroke="none" /></svg>;

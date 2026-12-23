@@ -69,7 +69,7 @@ export default function PassportPrintPage() {
           <h1>Картка для друку</h1>
           <p>Друкуйте без масштабування. Картку — у гаманець чи на клітку, маленькі бирки — на нашийник.</p>
         </div>
-        <button type="button" className={styles.print} onClick={() => window.print()}>Друкувати</button>
+        <button type="button" data-key="paper" className={styles.print} onClick={() => window.print()}>Друкувати</button>
       </div>
 
       <div className={styles.sheet} data-print-sheet>

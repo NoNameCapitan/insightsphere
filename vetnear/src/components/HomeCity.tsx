@@ -56,12 +56,12 @@ export function ServiceTiles({ tiles }: { tiles: ServiceTile[] }) {
       {shown.map(({ category, label, total, checked }, i) => {
         const look = kindLook(category);
         return (
-          <li key={category} className={`${kinds.set} ${styles.tile}`} data-prop={look.prop} data-prop-zone="" data-wide={i === 0 || undefined}>
-            <Link href={`/nearby?category=${category}`} className={styles.tileLink} data-press>
+          <li key={category} className={`${kinds.set} ${styles.tile}`} data-prop={look.prop} data-prop-zone="" data-settle="" data-wide={i === 0 || undefined}>
+            <Link href={`/nearby?category=${category}`} className={styles.tileLink}>
               <span className={styles.tileText}><strong>{label}</strong><small>{tileLabel(total, checked)}</small></span>
               <Prop name={look.prop} className={styles.tileProp} />
             </Link>
-            <Link href={`/map?city=${city.id}&category=${category}`} className={styles.tileMap} aria-label={`${label} на мапі, ${city.name}`} prefetch={false}>
+            <Link href={`/map?city=${city.id}&category=${category}`} className={styles.tileMap} data-key="paper" aria-label={`${label} на мапі, ${city.name}`} prefetch={false}>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
                 <path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17" />
               </svg>

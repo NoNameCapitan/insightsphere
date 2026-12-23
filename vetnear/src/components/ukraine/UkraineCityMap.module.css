@@ -315,3 +315,6 @@
   .atlas .controls { top:.28rem; right:.28rem; gap:.12rem; }
   .atlas .stage { min-height:15rem; }
 }
+
+.locate { transition:transform var(--t-lift) var(--ease-lift), box-shadow var(--t-lift) var(--ease-seat), background-color var(--t-tint) var(--ease-seat); }
+

@@ -60,8 +60,8 @@ export default function AdoptionPage() {
         <h2 id="weeks-title" className={styles.sectionTitle}>Перші тижні вдома</h2>
         <ul className={`${styles.points} max-w-2xl`}>{FIRST_WEEKS.map((p) => <li key={p}>{p}</li>)}</ul>
         <div className={`${styles.actions} mt-4`}>
-          <Link href="/my-pets/new" className={styles.primary}>Завести медкартку</Link>
-          <Link href="/nearby?category=veterinary_clinic" className={styles.secondary}>Ветклініки поруч</Link>
+          <Link href="/my-pets/new" data-key="enamel" className={styles.primary}>Завести медкартку</Link>
+          <Link href="/nearby?category=veterinary_clinic" data-key="paper" className={styles.secondary}>Ветклініки поруч</Link>
         </div>
       </section>
     </div>

@@ -31,6 +31,10 @@
   .number { grid-row: 1 / span 3; }
 }
 
+.guide { border:0; border-radius:var(--r-sheet); background:var(--leaf); box-shadow:var(--lift-1); transition:box-shadow var(--t-lift) var(--ease-seat), transform var(--t-lift) var(--ease-lift); }
+@media (hover:hover) and (pointer:fine) { .guide:not([open]):hover { transform:translateY(-2px); box-shadow:var(--lift-2); } }
+@media (prefers-reduced-motion:reduce) { .guide { transform:none !important; transition:none; } }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .guide { background: #17231f; }
 :global(:where(html[data-theme="dark"])) .steps p { color: #c9cfca; }

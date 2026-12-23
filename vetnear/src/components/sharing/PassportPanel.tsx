@@ -47,7 +47,7 @@ export function PassportPanel({ pet }: { pet: PetProfile }) {
         <p className={s.empty}>
           {userId ? "Паспорт стане доступним, щойно картка збережеться в акаунті." : "Публічний паспорт працює лише з акаунтом: сторінка має жити на сервері, щоб її можна було вимкнути."}
         </p>
-        {!userId && <Link href={`/auth?next=${encodeURIComponent(`/my-pets/${pet.id}`)}`} className={`${s.ghost} mt-3`}>Увійти</Link>}
+        {!userId && <Link href={`/auth?next=${encodeURIComponent(`/my-pets/${pet.id}`)}`} data-key="paper" className={`${s.ghost} mt-3`}>Увійти</Link>}
       </Shell>
     );
   }
@@ -176,13 +176,13 @@ function PassportBody({ pet }: { pet: PetProfile }) {
       <div className={`${s.pair} mt-4`}>
         {state.enabled ? (
           <>
-            <button type="button" className={s.action} disabled={saving || !dirty} onClick={() => { void persist({ settings: draft }, "Зміни збережено. Сторінка вже оновилася."); }}>{saving ? "Зберігаємо…" : "Зберегти зміни"}</button>
-            <button type="button" className={s.ghost} disabled={saving} onClick={() => { void persist({ enabled: false, settings: draft }, "Паспорт вимкнено. Посилання і QR-код більше не відкривають сторінку."); }}>Вимкнути паспорт</button>
+            <button type="button" data-key="enamel" className={s.action} disabled={saving || !dirty} onClick={() => { void persist({ settings: draft }, "Зміни збережено. Сторінка вже оновилася."); }}>{saving ? "Зберігаємо…" : "Зберегти зміни"}</button>
+            <button type="button" data-key="paper" className={s.ghost} disabled={saving} onClick={() => { void persist({ enabled: false, settings: draft }, "Паспорт вимкнено. Посилання і QR-код більше не відкривають сторінку."); }}>Вимкнути паспорт</button>
           </>
         ) : (
           <>
-            <button type="button" className={s.action} disabled={saving} onClick={() => { void persist({ enabled: true, settings: draft }, "Паспорт увімкнено. Посилання і QR-код уже працюють."); }}>{saving ? "Зберігаємо…" : "Увімкнути паспорт"}</button>
-            <button type="button" className={s.ghost} disabled={saving || !dirty} onClick={() => { void persist({ settings: draft }, "Налаштування збережено. Паспорт поки вимкнений."); }}>Зберегти без увімкнення</button>
+            <button type="button" data-key="enamel" className={s.action} disabled={saving} onClick={() => { void persist({ enabled: true, settings: draft }, "Паспорт увімкнено. Посилання і QR-код уже працюють."); }}>{saving ? "Зберігаємо…" : "Увімкнути паспорт"}</button>
+            <button type="button" data-key="paper" className={s.ghost} disabled={saving || !dirty} onClick={() => { void persist({ settings: draft }, "Налаштування збережено. Паспорт поки вимкнений."); }}>Зберегти без увімкнення</button>
           </>
         )}
       </div>
@@ -235,9 +235,9 @@ function PassportLink({ pet, slug, busy, onNewLink }: { pet: PetProfile; slug: s
         </div>
       </div>
       <div className={`${s.pair} mt-3`}>
-        <Link href={`/my-pets/${encodeURIComponent(pet.id)}/passport`} className={s.action}>Картка для друку</Link>
-        <Link href={`/lost-found/poster?pet=${encodeURIComponent(pet.id)}`} prefetch={false} className={s.ghost}>Листівка для пошуку A4</Link>
-        <button type="button" className={s.ghost} disabled={!matrix} onClick={() => { if (matrix) downloadFile(qrPng(matrix), `${fileName}.png`); }}>Завантажити PNG</button>
+        <Link href={`/my-pets/${encodeURIComponent(pet.id)}/passport`} data-key="enamel" className={s.action}>Картка для друку</Link>
+        <Link href={`/lost-found/poster?pet=${encodeURIComponent(pet.id)}`} prefetch={false} data-key="paper" className={s.ghost}>Листівка для пошуку A4</Link>
+        <button type="button" data-key="paper" className={s.ghost} disabled={!matrix} onClick={() => { if (matrix) downloadFile(qrPng(matrix), `${fileName}.png`); }}>Завантажити PNG</button>
       </div>
       <div className="mt-1 flex flex-wrap gap-x-4">
         <button type="button" className={s.link} disabled={!matrix} onClick={() => { if (matrix) downloadFile(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg(matrix))}`, `${fileName}.svg`); }}>Завантажити SVG</button>

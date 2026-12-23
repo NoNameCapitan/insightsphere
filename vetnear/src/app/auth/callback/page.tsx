@@ -57,7 +57,7 @@ export default function AuthCallbackPage() {
         <div className={styles.card} role="alert">
           <h1 className={styles.title}>Не вдалося увійти</h1>
           <p className={styles.lead}>{error}</p>
-          <div className={styles.stack}><Link href="/auth" className={styles.action}>Надіслати нове посилання</Link></div>
+          <div className={styles.stack}><Link href="/auth" data-key="enamel" className={styles.action}>Надіслати нове посилання</Link></div>
         </div>
       ) : (
         <div aria-busy="true" role="status">

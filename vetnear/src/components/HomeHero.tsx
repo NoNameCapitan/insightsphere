@@ -80,11 +80,11 @@ export function HomeHero() {
           <p className={styles.lead}>Знайдіть клініку, ветаптеку чи грумінг у своєму місті. Перед виїздом уточніть прийом телефоном.</p>
           <HomeCityChip />
           <div className={styles.helpActions}>
-            <a href={URGENT_RESULTS_HREF} className={styles.urgentMain} data-press>
+            <a href={URGENT_RESULTS_HREF} className={styles.urgentMain} data-key="urgent">
               <span className={styles.cross} aria-hidden="true">+</span>
               Терміново до ветклініки
             </a>
-            <Link href="/nearby" className={styles.nearby} data-press>
+            <Link href="/nearby" className={styles.nearby} data-key="paper">
               <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                 <circle cx="12" cy="12" r="9" /><path d="m16.1 7.9-2.4 5.8-5.8 2.4 2.4-5.8z" />
               </svg>

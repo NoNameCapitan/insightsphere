@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId } from "react";
 import { track } from "@/lib/analytics";
 import { SCENARIOS, scenarioHref, type ScenarioId } from "@/lib/urgent/scenarios";
+import { ScenarioIcon } from "./ScenarioIcon";
 import styles from "./Urgent.module.css";
 
 /**
@@ -27,6 +28,7 @@ export function ScenarioPicker({ selected = null, onSelect, from }: {
               <button
                 type="button"
                 aria-pressed={selected === scenario.id}
+                data-key="paper"
                 className={styles.chip}
                 onClick={() => {
                   const next = selected === scenario.id ? null : scenario.id;
@@ -34,15 +36,16 @@ export function ScenarioPicker({ selected = null, onSelect, from }: {
                   onSelect(next);
                 }}
               >
-                {scenario.chip}
+                <ScenarioIcon id={scenario.id} /><span>{scenario.chip}</span>
               </button>
             ) : (
               <Link
                 href={scenarioHref(scenario)}
+                data-key="paper"
                 className={styles.chip}
                 onClick={() => track("urgent_scenario_opened", { scenario: scenario.id, from })}
               >
-                {scenario.chip}
+                <ScenarioIcon id={scenario.id} /><span>{scenario.chip}</span>
               </Link>
             )}
           </li>

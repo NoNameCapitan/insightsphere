@@ -43,7 +43,7 @@ export default async function PublicPassportPage({ params }: Props) {
         <p className={p.lead}>{copy.lead}</p>
         <div className="mt-5 grid gap-2">
           <Link href="/nearby?category=veterinary_clinic" className={p.foundButton}>Ветклініки поруч</Link>
-          <Link href="/lost-found" className={p.contact}>Знайшли тварину: що робити</Link>
+          <Link href="/lost-found" data-key="paper" className={p.contact}>Знайшли тварину: що робити</Link>
         </div>
       </div>
     </div>

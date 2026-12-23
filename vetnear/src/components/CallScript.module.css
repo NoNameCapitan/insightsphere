@@ -53,6 +53,10 @@
   .wrap[data-compact] > .quickCopy > span { display: none; }
 }
 
+.sheet { border:0; border-radius:var(--r-key); background:var(--leaf); box-shadow:var(--lift-1); }
+.quickCopy:active { scale:none; }
+@media (max-width:679px) { .wrap[data-compact] > .quickCopy { min-height:2.4rem; } }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .sheet { background: #17231f; }
 :global(:where(html[data-theme="dark"])) .summary small { color: #c9cfca; }

@@ -26,7 +26,7 @@ export function AccountPanel() {
         <p className={styles.lead}>
           {session.configured ? "Ви не увійшли. Пошук клінік працює й без акаунта." : "Акаунти ще не ввімкнено на цьому сайті."}
         </p>
-        {session.configured && <div className={styles.stack}><Link href="/auth?next=/account" className={styles.action}>Увійти</Link></div>}
+        {session.configured && <div className={styles.stack}><Link href="/auth?next=/account" data-key="enamel" className={styles.action}>Увійти</Link></div>}
       </div>
     );
   }
@@ -79,8 +79,8 @@ export function AccountPanel() {
           <dd>{describeProviders(session.user.providers)}</dd>
         </dl>
         <div className={styles.pair}>
-          <Link href="/my-pets" className={styles.action}>Мої тварини</Link>
-          <button type="button" onClick={() => { void signOut(); }} disabled={busy !== null} className={styles.ghost}>
+          <Link href="/my-pets" data-key="enamel" className={styles.action}>Мої тварини</Link>
+          <button type="button" onClick={() => { void signOut(); }} disabled={busy !== null} data-key="paper" className={styles.ghost}>
             {busy === "out" ? "Виходимо…" : "Вийти"}
           </button>
         </div>
@@ -107,7 +107,7 @@ export function AccountPanel() {
               ))}
             </ul>
             <div className={styles.pair}>
-              <button type="button" onClick={() => setFamily(null)} className={styles.ghost}>Не видаляти</button>
+              <button type="button" onClick={() => setFamily(null)} data-key="paper" className={styles.ghost}>Не видаляти</button>
               <button type="button" onClick={() => { void remove(); }} disabled={busy !== null} className={`${styles.textButton} ${styles.danger}`}>
                 {busy === "delete" ? "Видаляємо…" : "Однаково видалити все"}
               </button>

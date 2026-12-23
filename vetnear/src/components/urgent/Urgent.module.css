@@ -244,6 +244,34 @@
   .chip, .barCall { transition: none; }
 }
 
+/* 1.71: five things that happen, each with its own object. Three narrow keys, then two wide. */
+.scenarios { margin-bottom:.8rem; }
+.scenarioHeading { margin-bottom:.5rem; font:660 1.2rem/1.15 var(--font-atlas-display,Georgia,serif); letter-spacing:-.025em; color:var(--atlas-ink); }
+.chips { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.5rem; }
+.chips > li { grid-column:span 2; display:grid; grid-template-columns:minmax(0,1fr); }
+.chips > li:nth-child(n+4) { grid-column:span 3; }
+.chip > span { min-width:0; }
+.chip { display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:.3rem; width:100%; min-height:76px; padding:.55rem .65rem .6rem; border:0; font-size:.88rem; font-weight:740; line-height:1.14; text-align:left; }
+.chips > li .chip { border-radius:12px; }
+.chips > li:nth-child(n+4) .chip { flex-direction:row; align-items:center; justify-content:flex-start; gap:.5rem; min-height:52px; padding:.4rem .55rem; }
+.chips > li:nth-child(n+4) svg { width:1.8rem; height:1.8rem; }
+.chip:active { scale:none; }
+.panel { border:0; border-radius:var(--r-sheet); background:var(--leaf); box-shadow:var(--lift-2); padding:1.05rem 1.15rem 1.15rem; }
+.avoid { border-radius:var(--r-key); }
+.panelTitle { font-weight:670; }
+.steps li::before { border:0; background:var(--enamel); color:var(--on-enamel); box-shadow:inset 0 0 0 1px var(--enamel-rim); }
+.groupHead { border-top:0; padding-top:.3rem; }
+.groupTitle { font-size:1.42rem; font-weight:670; }
+.groupNote, .why { margin-bottom:.55rem; }
+.rest > summary { padding:.95rem 3rem 1rem 1.05rem; border:0; border-radius:var(--r-sheet); background:color-mix(in srgb,var(--leaf) 55%,transparent); box-shadow:inset 0 0 0 1px var(--leaf-edge); transition:background-color var(--t-tint) var(--ease-seat), box-shadow var(--t-lift) var(--ease-seat), transform var(--t-lift) var(--ease-lift); }
+.rest > summary svg { right:1rem; transition:rotate var(--t-lift) var(--ease-lift), translate var(--t-lift) var(--ease-lift); }
+.rest[open] > summary { margin-bottom:.6rem; }
+@media (hover:hover) and (pointer:fine) { .rest > summary:hover { background:var(--leaf); transform:translateY(-2px); box-shadow:var(--lift-2); } .rest:not([open]) > summary:hover svg { translate:0 3px; } }
+.fallback { border-radius:var(--r-sheet); }
+.freshness { margin-top:1rem; }
+.bar { border-top:0; box-shadow:0 -1px 0 rgb(var(--shade) / .16), 0 -14px 28px -8px rgb(var(--shade) / .28); }
+@media (prefers-reduced-motion:reduce) { .rest > summary, .rest > summary:hover { transform:none; transition:none; } }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .scenarioHeading { color: #cdd4d0; }
 @media (hover: hover) and (pointer: fine) {

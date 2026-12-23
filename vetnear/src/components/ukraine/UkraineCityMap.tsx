@@ -365,7 +365,7 @@ export function UkraineCityMap({ next = "/nearby", compact = false }: { next?: s
           </p>
           {compact && <Link href="/map" className={styles.mapLink}>Усі заклади на мапі <span aria-hidden="true">→</span></Link>}
         </div>
-        <button type="button" className={styles.locate} onClick={locate} disabled={geo.state === "asking"}>
+        <button type="button" data-key="enamel" className={styles.locate} onClick={locate} disabled={geo.state === "asking"}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" /></svg>
           Визначити моє місто
         </button>

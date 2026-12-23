@@ -55,7 +55,7 @@ export function CallScript({ pet, defaultOpen = false, compact = false, scenario
       <p className={styles.fine}>«Ветнір» не ставить діагнозів. Рішення ухвалює лікар.</p>
     </details>
     {canCopy && (
-      <button type="button" className={styles.quickCopy} aria-label={copied ? "Шпаргалку скопійовано" : "Скопіювати шпаргалку для клініки"}
+      <button type="button" data-key="paper" className={styles.quickCopy} aria-label={copied ? "Шпаргалку скопійовано" : "Скопіювати шпаргалку для клініки"}
         onClick={() => { void copy(); }}>
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
           {copied ? <path d="m4 10.5 4 4 8-9" strokeLinecap="round" /> : <><rect x="7" y="7" width="10" height="10" rx="1" /><path d="M13 7V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h3" /></>}

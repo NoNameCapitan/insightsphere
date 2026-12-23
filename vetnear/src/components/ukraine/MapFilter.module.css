@@ -90,3 +90,6 @@
 @media (prefers-reduced-motion: reduce) {
   .panel, .kind, .toggle, .trigger, .chevron, .shell[data-open] .panel, .shell[data-open] :is(.kind, .toggle) { transition: none; }
 }
+
+.kind, .toggle, .trigger { --key-r:8px; }
+

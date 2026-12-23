@@ -100,7 +100,7 @@
   font-size: .7rem;
   font-weight: 600;
   letter-spacing: .03em;
-  color: color-mix(in srgb, var(--atlas-ink) 58%, transparent);
+  color:var(--secondary,#495c52);
 }
 
 /* ── Motion: drawn in, then the places surface outward from the centre. ── */

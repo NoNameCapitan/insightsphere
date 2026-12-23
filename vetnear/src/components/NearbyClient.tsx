@@ -360,7 +360,7 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
     <div role="group" aria-label="Вигляд результатів" className={styles.viewSwitch}>
           {(["list", "map"] as const).map((option) => (
             <button key={option} type="button" aria-pressed={view === option} onClick={() => option === "list" && selected ? showInList() : setView(option)}
-              className={styles.viewButton}>
+              data-key="paper" className={styles.viewButton}>
               <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d={option === "list" ? "M7 4h10M7 10h10M7 16h10M2 4h1m-1 6h1m-1 6h1" : "M2 4l5-2 6 2 5-2v14l-5 2-6-2-5 2zM7 2v14m6-12v14"} />
               </svg>
@@ -489,7 +489,7 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
   // In the calm list the button sits with the quick filters; the sheet it opens is above, so bring it into view.
   const trigger = (
     <button ref={filterTrigger} type="button" aria-expanded={controlsOpen} aria-controls="atlas-filters"
-      className={styles.filterTrigger} onClick={() => {
+      data-key={emergencyMode ? undefined : "paper"} className={styles.filterTrigger} onClick={() => {
         setControlsOpen(!controlsOpen);
         if (!emergencyMode && !controlsOpen) requestAnimationFrame(() => document.getElementById("atlas-filters")?.scrollIntoView({ block: "start" }));
       }}>
@@ -502,13 +502,13 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
       {!urgentIntent ? (
         <KindScene category={filters.category} note={sceneNote}>
           {origin ? (
-            <button type="button" className={kindStyles.near} onClick={() => replaceParams({ area: "city" })}>Усе місто</button>
+            <button type="button" data-key="enamel" className={kindStyles.near} onClick={() => replaceParams({ area: "city" })}>Усе місто</button>
           ) : (
-            <button type="button" className={kindStyles.near} onClick={nearMe} disabled={locating}>
+            <button type="button" data-key="enamel" className={kindStyles.near} onClick={nearMe} disabled={locating}>
               <NearMeMark />{locating ? "Визначаємо…" : "Поруч зі мною"}
             </button>
           )}
-          <Link href={cityHref} className={kindStyles.city} aria-label={`${city.name}. Інше місто`}>{city.name}, змінити</Link>
+          <Link href={cityHref} data-key="paper" className={kindStyles.city} aria-label={`${city.name}. Інше місто`}>{city.name}, змінити</Link>
         </KindScene>
       ) : <>
       <div className={styles.masthead}>
@@ -522,20 +522,20 @@ export function NearbyClient({ googleEnabled = false, renderedAt }: {
         </p>
         <span className={styles.cityActions}>
           {origin ? (
-            <button type="button" className={styles.cityChange} onClick={() => replaceParams({ area: "city" })}>Усе місто</button>
+            <button type="button" data-key="paper" className={styles.cityChange} onClick={() => replaceParams({ area: "city" })}>Усе місто</button>
           ) : (
-            <button type="button" className={styles.nearMe} onClick={nearMe} disabled={locating}>
+            <button type="button" data-key="enamel" className={styles.nearMe} onClick={nearMe} disabled={locating}>
               <NearMeMark />{locating ? "Визначаємо…" : "Поруч зі мною"}
             </button>
           )}
-          <Link href={cityHref} className={styles.cityChange}>Інше місто</Link>
+          <Link href={cityHref} data-key="paper" className={styles.cityChange}>Інше місто</Link>
         </span>
       </div>
       </>}
       {elsewhere && (
         <div className={styles.cityBar} role="status">
           <p><span className={styles.cityNote}>Схоже, ви {elsewhere.locative}. Показати заклади там?</span></p>
-          <button type="button" className={styles.cityChange} onClick={() => { chooseCity(elsewhere.id); replaceParams({ city: elsewhere.id, place: null, district: null }); }}>
+          <button type="button" data-key="paper" className={styles.cityChange} onClick={() => { chooseCity(elsewhere.id); replaceParams({ city: elsewhere.id, place: null, district: null }); }}>
             {elsewhere.name}
           </button>
         </div>

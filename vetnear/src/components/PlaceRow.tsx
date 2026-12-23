@@ -9,6 +9,7 @@ import { AtlasGlyph } from "./icons/AtlasGlyphs";
 import { glyphOf } from "./icons/ServiceIcons";
 import { CallMark } from "./CallChain";
 import { PlaceCard } from "./PlaceCard";
+import { ToneIcon } from "./RecordEvidenceLine";
 import { kindLook } from "./kinds/kindLook";
 import kinds from "./kinds/kinds.module.css";
 import { careIntake } from "@/lib/care/places";
@@ -57,13 +58,14 @@ export function PlaceRow({ others = [], mixed = false, startOpen = false, ...car
   const clock = useMinuteClock();
   const [mode] = useTravelMode();
   const trust = rowTrust(place, clock ?? undefined);
+  const tone = trustStatus(place, clock ?? undefined).tone;
   const closed = availabilityDuringAlert(place, alert ?? null) === "closed";
   const routable = supportsPublicRoute(place) && !closed;
   const promoted = shouldLabelAsPromoted(place, { emergency: emergencyMode });
   const far = place.distanceMeters != null && supportsPublicRoute(place) ? place.distanceMeters : null;
   const eta = far != null ? formatTravel(travelMinutes(far, mode, clock), mode) : null;
   const street = place.address?.trim();
-  const where = [far == null && place.district ? districtLabel(place.district) : null, street].filter(Boolean).join(", ");
+  const where = [street, far == null && place.district ? districtLabel(place.district) : null].filter(Boolean).join(", ");
   // Shelters: the answer that decides the trip stands on the folded row (1.70).
   const intake = place.care ? careIntake(place) : null;
   const until = clock && place.workingHours.length ? scheduledSession(place.workingHours, clock).closesAt : null;
@@ -75,7 +77,7 @@ export function PlaceRow({ others = [], mixed = false, startOpen = false, ...car
           <h2 className={s.name}>{unbroken(place.name)}</h2>
           {far != null && <span className={s.far}><strong>{formatDistance(far)}</strong>{eta && <> {eta}</>}</span>}
           {where && <span className={s.where}>{where}</span>}
-          <span className={s.state} data-tone={closed ? "stale" : trust.tone}>{closed ? "Зачинено через червону загрозу" : trust.text}{!closed && !emergencyMode && until && <span className={s.until}>За графіком до {until}</span>}</span>
+          <span className={s.state} data-tone={closed ? "stale" : trust.tone}><span className={s.trust}>{!closed && <ToneIcon tone={tone} />}{closed ? "Зачинено через червону загрозу" : trust.text}</span>{!closed && !emergencyMode && until && <span className={s.until}>За графіком до {until}</span>}</span>
           {intake && <span className={s.where} data-intake={intake.state}>{intake.label}</span>}
           {others.length > 0 && <span className={s.more}>Ще {others.length} {plural(others.length, "адреса", "адреси", "адрес")} з такою назвою</span>}
           {promoted && <span className={s.where}>Платне просування</span>}
@@ -95,15 +97,15 @@ export function PlaceRow({ others = [], mixed = false, startOpen = false, ...car
         </div>}
       </div>
     </details>
-    {place.phone ? <a className={s.call} href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
+    {place.phone ? <a className={s.call} data-key="enamel" href={`tel:${place.phone}`} data-call-place={place.id} data-call-name={place.name}
       aria-label={`Зателефонувати у ${place.name}, ${displayPhone(place.phone)}`}
       onClick={() => {
         track("call_clicked", { placeId: place.id });
         if (publicSlug) reportLead(place.id, "call");
         if (!emergencyMode) feedback.call(place.name, place.phone!);
-      }}><AtlasActionIcon name="phone" /></a>
-      : routable && <a className={s.call} data-kind="route" href={googleMapsRoute(place, origin, mode)} {...EXTERNAL_LINK_PROPS} aria-label={`Маршрут до ${place.name}`}
-        onClick={() => { track("route_clicked", { placeId: place.id, mode }); if (publicSlug) reportLead(place.id, "route"); feedback.route(mode); }}><AtlasActionIcon name="route" /></a>}
+      }}><AtlasActionIcon name="phone" /><span className={s.number} aria-hidden="true">{displayPhone(place.phone)}</span></a>
+      : routable && <a className={s.call} data-key="paper" data-kind="route" href={googleMapsRoute(place, origin, mode)} {...EXTERNAL_LINK_PROPS} aria-label={`Маршрут до ${place.name}`}
+        onClick={() => { track("route_clicked", { placeId: place.id, mode }); if (publicSlug) reportLead(place.id, "route"); feedback.route(mode); }}><AtlasActionIcon name="route" /><span className={s.number} aria-hidden="true">Маршрут</span></a>}
     <div className={s.log}><CallMark placeId={place.id} /></div>
   </article>;
 }

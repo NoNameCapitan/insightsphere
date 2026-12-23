@@ -63,8 +63,8 @@ export function CareMatcher() {
           </fieldset>
         ))}
         <div className={styles.actions}>
-          <button type="submit" className={styles.primary}>{results ? "Оновити підбір" : "Підібрати тварину"}</button>
-          {results && <button type="button" className={styles.secondary} onClick={reset}>Скинути відповіді</button>}
+          <button type="submit" data-key="enamel" className={styles.primary}>{results ? "Оновити підбір" : "Підібрати тварину"}</button>
+          {results && <button type="button" data-key="paper" className={styles.secondary} onClick={reset}>Скинути відповіді</button>}
         </div>
         <p className={styles.small}>Підбір — орієнтир, а не вирок: кожна тварина індивідуальна. Відповіді зберігаються лише в цьому браузері.</p>
       </form>

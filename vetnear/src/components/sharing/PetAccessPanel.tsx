@@ -45,7 +45,7 @@ export function PetAccessPanel({ pet }: { pet: PetProfile }) {
     return (
       <Shell>
         <p className={s.lead}>Поділитися карткою з родиною можна після входу в акаунт: тоді вона синхронізується між вами.</p>
-        <Link href={`/auth?next=${encodeURIComponent(`/my-pets/${pet.id}`)}`} className={`${s.ghost} mt-3`}>Увійти, щоб поділитися</Link>
+        <Link href={`/auth?next=${encodeURIComponent(`/my-pets/${pet.id}`)}`} data-key="paper" className={`${s.ghost} mt-3`}>Увійти, щоб поділитися</Link>
       </Shell>
     );
   }
@@ -245,8 +245,8 @@ function OwnerInvites({ pet, invites, busy, onChanged, act }: {
           <label className="sr-only" htmlFor="invite-link">Посилання-запрошення</label>
           <input id="invite-link" className={s.field} readOnly value={ticket.link} onFocus={(event) => event.currentTarget.select()} />
           <div className={s.pair}>
-            <button type="button" className={s.action} onClick={() => { void share(); }}>Надіслати</button>
-            <button type="button" className={s.ghost} onClick={() => { void copy(); }}>{copied ? "Скопійовано" : "Копіювати"}</button>
+            <button type="button" data-key="enamel" className={s.action} onClick={() => { void share(); }}>Надіслати</button>
+            <button type="button" data-key="paper" className={s.ghost} onClick={() => { void copy(); }}>{copied ? "Скопійовано" : "Копіювати"}</button>
           </div>
           <p className={s.hint}>
             {ROLE_LABEL[ticket.invite.role]} · працює один раз · діє до {shortDate(ticket.invite.expiresAt)}
@@ -271,12 +271,12 @@ function OwnerInvites({ pet, invites, busy, onChanged, act }: {
           <p className={s.hint}>Якщо вказати, посилання спрацює лише для акаунта з цією адресою. Ми не надсилаємо листів.</p>
           {error && <p className={s.error} role="alert">{error}</p>}
           <div className={`${s.pair} mt-4`}>
-            <button type="submit" className={s.action} disabled={creating}>{creating ? "Створюємо…" : "Створити посилання"}</button>
-            <button type="button" className={s.ghost} onClick={() => { setOpen(false); setError(null); }}>Скасувати</button>
+            <button type="submit" data-key="enamel" className={s.action} disabled={creating}>{creating ? "Створюємо…" : "Створити посилання"}</button>
+            <button type="button" data-key="paper" className={s.ghost} onClick={() => { setOpen(false); setError(null); }}>Скасувати</button>
           </div>
         </form>
       ) : (
-        <button type="button" className={`${s.action} ${s.wide} mt-4`} onClick={() => { setOpen(true); setTicket(null); }}>Запросити члена сімʼї</button>
+        <button type="button" data-key="enamel" className={`${s.action} ${s.wide} mt-4`} onClick={() => { setOpen(true); setTicket(null); }}>Запросити члена сімʼї</button>
       )}
 
       {invites.length > 0 && (

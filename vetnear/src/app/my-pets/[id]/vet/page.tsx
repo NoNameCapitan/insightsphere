@@ -122,8 +122,8 @@ export default function VetViewPage() {
       </dl>
 
       <div className={styles.actions} data-print-hide>
-        <button type="button" className={styles.action} onClick={() => { void share(); }}>Поділитися</button>
-        <button type="button" className={styles.action} onClick={() => { void copy(); }}>Скопіювати</button>
+        <button type="button" data-key="enamel" className={styles.action} onClick={() => { void share(); }}>Поділитися</button>
+        <button type="button" data-key="paper" className={styles.action} onClick={() => { void copy(); }}>Скопіювати</button>
       </div>
       <p role="status" aria-live="polite" className={styles.status} data-print-hide>{status}</p>
       {manual && <textarea className={styles.manual} readOnly value={text} rows={8} aria-label="Текст медкартки" onFocus={(event) => event.currentTarget.select()} />}

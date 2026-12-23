@@ -80,9 +80,9 @@ export function PetsAccountGate({ children }: { children: React.ReactNode }) {
                 <Link href={`/auth?next=${encodeURIComponent(pathname)}`} className={styles.textButton}>або увійти через email</Link>
               </>
             ) : (
-              <Link href={`/auth?next=${encodeURIComponent(pathname)}`} className={styles.action}>Увійти або створити акаунт</Link>
+              <Link href={`/auth?next=${encodeURIComponent(pathname)}`} data-key="enamel" className={styles.action}>Увійти або створити акаунт</Link>
             )}
-            <Link href="/nearby" className={styles.ghost}>Знайти клініку без входу</Link>
+            <Link href="/nearby" data-key="paper" className={styles.ghost}>Знайти клініку без входу</Link>
           </div>
           {guestCount > 0 && (
             <p className={styles.note}>
@@ -113,10 +113,10 @@ export function PetsAccountGate({ children }: { children: React.ReactNode }) {
               <p className="font-semibold">На цьому пристрої є локальні картки: {guestCount}</p>
               <p className="mt-0.5">Перенести їх у ваш акаунт, щоб вони були доступні всюди?</p>
               <div className={styles.pair}>
-                <button type="button" onClick={() => { void moveIn(); }} disabled={importing} className={styles.action}>
+                <button type="button" onClick={() => { void moveIn(); }} disabled={importing} data-key="enamel" className={styles.action}>
                   {importing ? "Переносимо…" : "Перенести в акаунт"}
                 </button>
-                <button type="button" onClick={() => setGuestCount(0)} className={styles.ghost}>Не зараз</button>
+                <button type="button" onClick={() => setGuestCount(0)} data-key="paper" className={styles.ghost}>Не зараз</button>
                 <button
                   type="button"
                   onClick={() => {

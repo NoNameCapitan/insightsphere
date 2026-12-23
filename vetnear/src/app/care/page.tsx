@@ -43,7 +43,7 @@ export default function CarePage() {
       <section className={styles.section} aria-labelledby="adopt-title">
         <h2 id="adopt-title" className={styles.sectionTitle}>Взяти з притулку</h2>
         <p className={styles.sectionLead}>У притулках Києва та області чекають тисячі тварин — і не лише коти й собаки. Як підготуватися, де шукати й що робити в перші тижні.</p>
-        <Link href="/care/adoption" className={`${styles.primary} mt-4`}>Як узяти тварину з притулку →</Link>
+        <Link href="/care/adoption" data-key="enamel" className={`${styles.primary} mt-4`}>Як узяти тварину з притулку →</Link>
       </section>
 
       <section className={styles.section} aria-labelledby="facts-title">

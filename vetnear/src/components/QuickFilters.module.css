@@ -45,3 +45,10 @@ select.toggle option { background: var(--atlas-paper, #f6f2e7); color: var(--atl
 @media (max-width: 389px) { .quick { gap: .3rem; } .toggle { gap: .2rem; padding-inline: .55rem; font-size: .78rem; } }
 @media (prefers-reduced-motion: reduce) { .toggle { transition: none; } }
 @media print { .quick { display: none; } }
+
+.toggle[data-key] { --key-r:999px; border:0; padding-inline:.9rem; }
+.toggle[data-key]:active { scale:none; }
+select.toggle[data-key] { padding-right:1.8rem; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23808b80' stroke-width='2'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") !important; background-repeat:no-repeat; background-position:right .7rem center; background-size:.7rem; }
+.quick { border-bottom:0; background:var(--grain), var(--atlas-paper); }
+@media (max-width:389px) { .toggle[data-key] { padding-inline:.65rem; } }
+

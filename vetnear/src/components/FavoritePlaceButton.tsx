@@ -12,12 +12,15 @@ export function FavoritePlaceButton({ placeId, compact = false }: { placeId: str
   const { ids, loaded } = useFavoritePlaces();
   const favorite = ids.includes(placeId);
   const [error, setError] = useState<string | null>(null);
+  // The heart beats for the press itself, never for a page that opens with places already saved.
+  const [beat, setBeat] = useState(false);
   const errorId = useId();
 
   const toggle = () => {
     try {
       const saved = toggleFavoritePlace(placeId);
       setError(null);
+      setBeat(saved);
       feedback.saved(saved);
       if (saved) track("place_saved", { placeId });
     } catch (cause) {
@@ -34,6 +37,8 @@ export function FavoritePlaceButton({ placeId, compact = false }: { placeId: str
         aria-describedby={error ? errorId : undefined}
         disabled={!loaded}
         title={favorite ? "У збережених" : "Зберегти місце"}
+        data-beat={beat || undefined}
+        onAnimationEnd={() => setBeat(false)}
         onClick={toggle}
         className={`favorite-place ${styles.heart} ${compact ? styles.compact : ""}`}
       >

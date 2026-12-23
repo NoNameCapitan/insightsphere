@@ -18,16 +18,16 @@
   --c-peach-100: 251 232 219;
   --c-peach-200: 246 210 189;
   --c-peach-700: 168 87 58;
-  --c-brand: 6 117 106;
-  --c-brand-50: 238 249 245;
-  --c-brand-100: 221 243 235;
-  --c-brand-200: 188 231 217;
-  --c-brand-300: 134 211 191;
-  --c-brand-400: 18 168 146;
-  --c-brand-600: 5 104 94;
-  --c-brand-700: 4 90 82;
-  --c-brand-800: 3 70 64;
-  --c-brand-900: 2 51 47;
+  --c-brand: 23 80 61;
+  --c-brand-50: 240 243 232;
+  --c-brand-100: 224 231 214;
+  --c-brand-200: 196 211 191;
+  --c-brand-300: 143 176 154;
+  --c-brand-400: 62 134 104;
+  --c-brand-600: 18 68 52;
+  --c-brand-700: 15 60 46;
+  --c-brand-800: 11 46 36;
+  --c-brand-900: 8 34 27;
   --c-emergency: 207 68 54;
   --c-emergency-50: 255 244 241;
   --c-emergency-100: 253 227 221;
@@ -37,7 +37,7 @@
 
   /* Text on an ink-filled control, and the deep plate of the footer. */
   --atlas-on-ink: #fffbed;
-  --atlas-ink-hover: #1f4236;
+  --atlas-ink-hover: #1f6750;
   --atlas-plate: #142f28;
   /* The filled urgent control. White type on it stays AA in both themes
      (the --c-emergency-700 channel is a TEXT red at night, not a fill). */
@@ -47,14 +47,14 @@
   /* 1.67 status language. Fresh evidence is olive, stale is warm grey with an
      ochre clock, unchecked is plain grey on a dashed rule. Urgent stays brick
      and is used for the urgent kicker only, never for a record's status. */
-  --st-call-bg: #3f5a28;
+  --st-call-bg: #3f6420;
   --st-call-fg: #f7f4e6;
-  --st-source-fg: #3f5a28;
-  --st-source-line: #7d9461;
-  --st-source-bg: #eaeddb;
-  --st-due-fg: #5d5848;
-  --st-due-mark: #8a6414;
-  --st-due-bg: #ebe7da;
+  --st-source-fg: #365c22;
+  --st-source-line: #86a45f;
+  --st-source-bg: #e6efcf;
+  --st-due-fg: #6b4a0a;
+  --st-due-mark: #a8690a;
+  --st-due-bg: #f7e4b4;
   --st-none-fg: #555d57;
   --st-none-line: #9aa29b;
   --st-badge-line: #7f8c80;
@@ -80,9 +80,9 @@ html[data-theme="dark"] {
   --st-source-fg: #b5ca8f;
   --st-source-line: #6f8556;
   --st-source-bg: #1b2a1d;
-  --st-due-fg: #d3c9a8;
+  --st-due-fg: #f1d592;
   --st-due-mark: #e0b35a;
-  --st-due-bg: #29271f;
+  --st-due-bg: #3a2e13;
   --st-none-fg: #aab3ac;
   --st-none-line: #56615a;
   --st-badge-line: #5f6e63;
@@ -98,16 +98,16 @@ html[data-theme="dark"] {
   --c-peach-200: 92 62 44;
   --c-peach-700: 244 188 155;
   /* DEFAULT/600 stay fills under white text; 50–300 are night tints; 700–900 are text. */
-  --c-brand: 6 117 106;
-  --c-brand-50: 20 45 39;
-  --c-brand-100: 29 58 50;
-  --c-brand-200: 42 80 69;
-  --c-brand-300: 70 122 106;
-  --c-brand-400: 110 205 178;
-  --c-brand-600: 5 104 94;
-  --c-brand-700: 150 220 196;
-  --c-brand-800: 188 234 216;
-  --c-brand-900: 220 245 235;
+  --c-brand: 38 102 79;
+  --c-brand-50: 21 43 36;
+  --c-brand-100: 31 56 47;
+  --c-brand-200: 46 78 65;
+  --c-brand-300: 82 122 102;
+  --c-brand-400: 146 196 160;
+  --c-brand-600: 31 86 67;
+  --c-brand-700: 184 214 187;
+  --c-brand-800: 208 229 207;
+  --c-brand-900: 228 241 225;
   --c-emergency: 194 65 47;
   --c-emergency-50: 48 24 20;
   --c-emergency-100: 66 31 25;
@@ -178,4 +178,4 @@ html[data-theme="dark"] .leaflet-tile-pane { filter: invert(.9) hue-rotate(180de
 html[data-theme="dark"] .leaflet-container { background: #14221d; }
 
 /* Brand-coloured text links: the day teal is too dark on night paper. */
-html[data-theme="dark"] :is(.text-brand, .hover\:text-brand:hover) { color: #96dcc4; }
+html[data-theme="dark"] :is(.text-brand, .hover\:text-brand:hover) { color: #b8d6bb; }

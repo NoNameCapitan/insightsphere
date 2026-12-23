@@ -32,8 +32,10 @@ export function Prop({ name, className, eager = false, turns = true }: { name: P
       show(1 - (box.top + box.height / 2) / window.innerHeight);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(byScroll); };
-    const onMove = (e: PointerEvent) => { const box = zone.getBoundingClientRect(); show((e.clientX - box.left) / box.width); };
-    const onLeave = () => { delete el.dataset.turning; };
+    const onMove = (e: PointerEvent) => { const box = zone.getBoundingClientRect(); const x = (e.clientX - box.left) / box.width; show(x);
+      // The lamp over this one room comes along with the pointer.
+      zone.style.setProperty("--lx", `${Math.round(x * 100)}%`); zone.style.setProperty("--ly", `${Math.round(((e.clientY - box.top) / box.height) * 100)}%`); };
+    const onLeave = () => { delete el.dataset.turning; zone.style.removeProperty("--lx"); zone.style.removeProperty("--ly"); };
     const ready = () => {
       if (mouse) { zone.addEventListener("pointermove", onMove); zone.addEventListener("pointerleave", onLeave); }
       else window.addEventListener("scroll", onScroll, { passive: true });

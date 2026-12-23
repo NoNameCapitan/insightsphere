@@ -16,12 +16,12 @@ export function QuickFilters({ filters, onChange, children }: { children?: React
   return <div role="group" aria-label="Швидкі фільтри" className={styles.quick}>
     {children}
     {LIST_TOGGLES.map(({ key, label, hint }) => (
-      <button key={key} type="button" className={styles.toggle} aria-pressed={filters[key]}
+      <button key={key} type="button" data-key="paper" className={styles.toggle} aria-pressed={filters[key]}
         title={hint} onClick={() => onChange({ [key]: !filters[key] } as Partial<FilterState>)}>
         {label}
       </button>
     ))}
-    <select aria-label="Яка тварина" className={styles.toggle} data-on={filters.animal !== "all" || undefined} value={filters.animal}
+    <select aria-label="Яка тварина" data-key="paper" className={styles.toggle} data-on={filters.animal !== "all" || undefined} value={filters.animal}
       onChange={(e) => onChange({ animal: e.target.value as FilterState["animal"] })}>
       <option value="all">Будь-яка тварина</option>
       {ALL_ANIMALS.map((a) => <option key={a} value={a}>{ANIMAL_LABELS[a]}</option>)}

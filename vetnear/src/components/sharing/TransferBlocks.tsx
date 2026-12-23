@@ -61,8 +61,8 @@ export function TransferOfferCard({ pet, access, onDone }: { pet: PetProfile; ac
       <Consequences recipient={null} />
       {error && <p className={s.error} role="alert">{error}</p>}
       <div className={`${s.pair} mt-3`}>
-        <button type="button" className={s.action} disabled={busy} onClick={() => { void accept(); }}>{busy ? "Зачекайте…" : "Стати власником"}</button>
-        <button type="button" className={s.ghost} disabled={busy} onClick={() => { void decline(); }}>Відхилити</button>
+        <button type="button" data-key="enamel" className={s.action} disabled={busy} onClick={() => { void accept(); }}>{busy ? "Зачекайте…" : "Стати власником"}</button>
+        <button type="button" data-key="paper" className={s.ghost} disabled={busy} onClick={() => { void decline(); }}>Відхилити</button>
       </div>
     </div>
   );
@@ -133,8 +133,8 @@ export function OwnerTransfer({ pet, access, onChanged }: { pet: PetProfile; acc
           <Consequences recipient={chosen?.email ?? "Обраний член сімʼї"} />
           {error && <p className={s.error} role="alert">{error}</p>}
           <div className={`${s.pair} mt-4`}>
-            <button type="button" className={s.action} disabled={busy || !chosen} onClick={() => { void submit(); }}>{busy ? "Надсилаємо…" : "Запропонувати передачу"}</button>
-            <button type="button" className={s.ghost} disabled={busy} onClick={() => { setOpen(false); setError(null); }}>Скасувати</button>
+            <button type="button" data-key="enamel" className={s.action} disabled={busy || !chosen} onClick={() => { void submit(); }}>{busy ? "Надсилаємо…" : "Запропонувати передачу"}</button>
+            <button type="button" data-key="paper" className={s.ghost} disabled={busy} onClick={() => { setOpen(false); setError(null); }}>Скасувати</button>
           </div>
           <p className={s.hint}>Пропозиція діє 7 днів. Людина побачить її у своїй картці.</p>
         </div>

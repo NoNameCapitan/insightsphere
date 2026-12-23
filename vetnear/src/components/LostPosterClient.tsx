@@ -121,7 +121,7 @@ function PosterEditor({ petId, cardId }: { petId: string | null; cardId: string 
           {source && <p className={styles.source}>{source}</p>}
           <div className={styles.modes} role="group" aria-label="Тип листівки">
             {(["lost", "found"] as const).map((mode) => (
-              <button key={mode} type="button" aria-pressed={data.mode === mode} className={styles.mode} onClick={() => { if (mode !== data.mode) resetQr(); set("mode", mode); }}>
+              <button key={mode} type="button" aria-pressed={data.mode === mode} data-key="paper" className={styles.mode} onClick={() => { if (mode !== data.mode) resetQr(); set("mode", mode); }}>
                 {mode === "lost" ? "Загубилась" : "Знайшли"}
               </button>
             ))}
@@ -186,7 +186,7 @@ function PosterEditor({ petId, cardId }: { petId: string | null; cardId: string 
             </label>
             {petId && lost && <div>
               <p className={styles.hint}>Необов’язково. Додає посилання на вже ввімкнений паспорт до аркуша й тексту для груп. Не змінює налаштування приватності.</p>
-              <button type="button" className={styles.secondary} disabled={checking} onClick={passport ? resetQr : () => void addQr()}>{checking ? "Перевіряємо паспорт…" : passport ? "Прибрати QR і посилання" : "Додати QR активного паспорта"}</button>
+              <button type="button" data-key="paper" className={styles.secondary} disabled={checking} onClick={passport ? resetQr : () => void addQr()}>{checking ? "Перевіряємо паспорт…" : passport ? "Прибрати QR і посилання" : "Додати QR активного паспорта"}</button>
               <p role="status" className={styles.hint}>{qrNote}</p>
             </div>}
           </fieldset>
@@ -200,8 +200,8 @@ function PosterEditor({ petId, cardId }: { petId: string | null; cardId: string 
 
         <div className={styles.previewCol}>
           <div className={styles.actions} data-print-hide>
-            <button type="button" className={styles.primary} onClick={print} disabled={!ready}>Надрукувати листівку</button>
-            <a href="#post-title" className={styles.secondary}>Текст для районної групи</a>
+            <button type="button" data-key="enamel" className={styles.primary} onClick={print} disabled={!ready}>Надрукувати листівку</button>
+            <a href="#post-title" data-key="paper" className={styles.secondary}>Текст для районної групи</a>
             <p className={styles.status} role="status" aria-live="polite">
               {ready ? "Готово до друку й поширення." : `Ще потрібно: ${missing.join(", ")}.`}
             </p>

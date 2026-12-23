@@ -59,3 +59,23 @@
 @media print {
   .line[data-tone] .chip { background: none; color: #000; border: 1px solid #000; }
 }
+
+/* 1.71: four stamps, told apart by shape before colour: a filled seal, a torn
+   slip from the source, a waxed clock, an empty dashed frame. */
+.chip { min-height:1.75rem; padding:.16rem .65rem .16rem .5rem; border-radius:var(--r-stamp); transition:filter var(--t-tint) var(--ease-seat), transform var(--t-lift) var(--ease-lift); transform-origin:0 50%; }
+.line[data-tone="call"] .chip { border-radius:999px; box-shadow:inset 0 0 0 1px rgb(236 214 150 / .5), inset 0 1px 0 rgb(255 255 255 / .28), -1px 2px 4px -1px rgb(var(--shade) / .4); }
+.line[data-tone="source"] .chip { border:0; padding-right:1rem; clip-path:polygon(0 0,calc(100% - 7px) 0,100% 25%,calc(100% - 7px) 50%,100% 75%,calc(100% - 7px) 100%,0 100%); background:color-mix(in srgb,var(--st-source-bg),var(--st-source-line) 26%); }
+.line[data-tone="due"] .chip { border-radius:3px 12px 12px 3px; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--st-due-mark) 34%,transparent); }
+.line[data-tone="due"] .when { color:var(--st-none-fg); }
+.badge { border-radius:var(--r-stamp); transition:background-color var(--t-tint) var(--ease-seat), transform var(--t-lift) var(--ease-lift); }
+@media (hover:hover) and (pointer:fine) {
+  .line:hover .chip { filter:saturate(1.35); transform:scale(1.035); }
+  .badge:hover { transform:translateY(-1px); background-color:color-mix(in srgb,var(--atlas-ochre) 24%,transparent); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* «Перевірено дзвінком»: the tick is written once, when the record comes into view. */
+  .chip [data-tick] { stroke-dasharray:1; animation:tick .42s var(--ease-seat) .18s backwards; }
+}
+@keyframes tick { from { stroke-dashoffset:1; } }
+@media (prefers-reduced-motion:reduce) { .line .chip, .badge { transform:none !important; transition:none; } }
+

@@ -86,7 +86,7 @@ export function PartnerInterestForm({ branch, initialPlan="free", wishes=[], onB
       {wishes.length > 0 && <p className={styles.note}>{wishNote(wishes)}. Ці функції ще не працюють, ваш вибір допоможе визначити черговість.</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <label className={label}><input type="checkbox" disabled={state==="sending"} required checked={consent} onChange={e => setConsent(e.target.checked)} /> Я представляю цю філію та погоджуюся на перевірку контактів.</label>
-      <button type="submit" disabled={state === "sending"} className={styles.submit}>
+      <button type="submit" disabled={state === "sending"} data-key="enamel" className={styles.submit}>
         {state === "sending" ? "Надсилаємо…" : "Надіслати запит"}
       </button>
       <p className={styles.note}>Ви отримаєте номер запиту. Модератор перевірить ваш зв’язок із філією до зміни профілю. Кошти не списуються.</p>

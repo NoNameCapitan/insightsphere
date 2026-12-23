@@ -1,0 +1,173 @@
+/* Ветнір 1.71: what things are made of. ──────────────────────────────────
+   The service objects set the rule: green enamel in a brass rim, standing on
+   paper under one warm lamp, up and to the right. So every shadow falls down
+   and to the left, and every control is one of three materials:
+
+     enamel   a call, a search: the weighty key
+     urgent   the same key in brick enamel, for urgent help only
+     paper    everything beside it: a light sheet with a soft edge
+
+   Hover lifts a thing towards the lamp; a press seats it in the page.
+   Everything a hover or a press moves takes 180 to 280 ms on two curves. */
+:root {
+  --shade: 62 42 14;
+  --rim: rgb(255 254 247 / .92);
+
+  /* Height above the page. 0 is the page itself and has no token. */
+  --lift-1: inset 0 1px 0 var(--rim), 0 0 0 1px rgb(var(--shade) / .07), -1px 2px 3px rgb(var(--shade) / .06), -5px 10px 20px -12px rgb(var(--shade) / .2);
+  --lift-2: inset 0 1px 0 var(--rim), 0 0 0 1px rgb(var(--shade) / .1), -2px 4px 6px -1px rgb(var(--shade) / .09), -12px 20px 30px -14px rgb(var(--shade) / .32);
+  --lift-3: inset 0 1px 0 var(--rim), 0 0 0 1px rgb(var(--shade) / .1), -4px 8px 12px -3px rgb(var(--shade) / .13), -22px 34px 46px -20px rgb(var(--shade) / .42);
+  /* Cut into the page: fields, tracks, a pressed key. */
+  --sunk: inset -1px 2px 4px rgb(var(--shade) / .16), inset 0 0 0 1px rgb(var(--shade) / .2), 0 1px 0 var(--rim);
+
+  /* The corner follows the material, not the page. */
+  --r-stamp: 4px;
+  --r-key: 9px;
+  --r-sheet: 14px;
+  --r-room: 20px;
+
+  --ease-lift: cubic-bezier(.2, 1.12, .36, 1);
+  --ease-seat: cubic-bezier(.3, .8, .3, 1);
+  --t-seat: 180ms;
+  --t-tint: 200ms;
+  --t-lift: 260ms;
+
+  --enamel: #17503d;
+  --enamel-lit: #1f6750;
+  --enamel-edge: #0a2f23;
+  --enamel-rim: rgb(226 190 116 / .58);
+  --on-enamel: #fdf7e6;
+  --enamel-ink: #17503d;
+  --inner-lamp: rgb(255 247 220 / .34);
+  --brick: #97291f;
+  --brick-lit: #ad3527;
+  --brick-edge: #571109;
+  --brick-rim: rgb(255 205 160 / .46);
+  --leaf: #fffdf6;
+  --leaf-lit: #ffffff;
+  --leaf-edge: #cbbc9b;
+  --lamp: rgb(255 246 214 / .95);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82 .64' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .15 -.058'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] {
+  --shade: 0 0 0;
+  --rim: rgb(255 240 205 / .085);
+  --lift-1: inset 0 1px 0 var(--rim), 0 0 0 1px rgb(236 220 180 / .09), -5px 10px 20px -10px rgb(0 0 0 / .55);
+  --lift-2: inset 0 1px 0 rgb(255 240 205 / .14), 0 0 0 1px rgb(236 220 180 / .16), -12px 20px 30px -12px rgb(0 0 0 / .72);
+  --lift-3: inset 0 1px 0 rgb(255 240 205 / .18), 0 0 0 1px rgb(236 220 180 / .18), -22px 34px 46px -18px rgb(0 0 0 / .85);
+  --sunk: inset -1px 2px 5px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(236 220 180 / .16);
+  --enamel: #26664f;
+  --enamel-lit: #2f7a60;
+  --enamel-edge: #0a2c21;
+  --enamel-rim: rgb(231 190 110 / .5);
+  --on-enamel: #fff9e9;
+  --enamel-ink: #c4e0c3;
+  --inner-lamp: rgb(255 236 190 / .1);
+  --brick: #a83c2f;
+  --brick-lit: #b9483a;
+  --brick-edge: #4a120b;
+  --leaf: #1a2c26;
+  --leaf-lit: #21372f;
+  --leaf-edge: #4b5c4f;
+  --lamp: rgb(74 92 62 / .3);
+  --grain: none;
+}
+
+/* The page is a sheet of paper, not a hex value: grain you notice only once it is gone. */
+body { background-image: var(--grain); }
+
+/* ── Keys ─────────────────────────────────────────────────────────────── */
+html :is([data-key][data-key], .btn-brand.btn-brand, .btn-ghost.btn-ghost, .btn-emergency.btn-emergency) {
+  border: 0;
+  border-radius: var(--key-r, var(--r-key));
+  translate: none;
+  touch-action: manipulation;
+  transition:
+    transform var(--t-lift) var(--ease-lift),
+    box-shadow var(--t-lift) var(--ease-seat),
+    background-color var(--t-tint) var(--ease-seat),
+    color var(--t-tint) var(--ease-seat);
+}
+html :is([data-key="enamel"][data-key], .btn-brand.btn-brand) { --key: var(--enamel); --lit: var(--enamel-lit); --edge: var(--enamel-edge); --key-rim: var(--enamel-rim); }
+html :is([data-key="urgent"][data-key], .btn-emergency.btn-emergency) { --key: var(--brick); --lit: var(--brick-lit); --edge: var(--brick-edge); --key-rim: var(--brick-rim); }
+
+/* Enamel: fired colour, a brass lip, a gloss where the lamp falls, and an edge you can see. */
+html :is([data-key="enamel"][data-key], [data-key="urgent"][data-key], .btn-brand.btn-brand, .btn-emergency.btn-emergency) {
+  background-color: var(--key);
+  background-image: radial-gradient(120% 95% at 82% -18%, rgb(255 250 226 / .3), rgb(255 250 226 / .07) 46%, transparent 66%);
+  color: var(--on-enamel);
+  box-shadow: inset 0 0 0 1px var(--key-rim), 0 2px 0 var(--edge), -4px 9px 14px -6px rgb(var(--shade) / .42);
+}
+/* Paper: no edge to speak of, only a leaf that casts a thin shadow. */
+html :is([data-key="paper"][data-key], .btn-ghost.btn-ghost) {
+  background-color: var(--leaf);
+  background-image: none;
+  color: var(--atlas-ink);
+  box-shadow: inset 0 0 0 1px var(--leaf-edge), inset 0 2px 0 var(--rim), -1px 2px 3px rgb(var(--shade) / .08);
+}
+@media (hover: hover) and (pointer: fine) {
+  html :is([data-key="enamel"][data-key], [data-key="urgent"][data-key], .btn-brand.btn-brand, .btn-emergency.btn-emergency):hover:not(:disabled) {
+    background-color: var(--lit);
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--key-rim), #ffe6b0 45%), 0 4px 0 var(--edge), -10px 18px 22px -9px rgb(var(--shade) / .5);
+  }
+  html :is([data-key="paper"][data-key], .btn-ghost.btn-ghost):hover:not(:disabled) {
+    background-color: var(--leaf-lit);
+    transform: translateY(-1px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leaf-edge), var(--atlas-ink) 42%), inset 0 2px 0 var(--rim), -5px 9px 14px -6px rgb(var(--shade) / .3);
+  }
+}
+html :is([data-key][data-key], .btn-brand.btn-brand, .btn-ghost.btn-ghost, .btn-emergency.btn-emergency):active:not(:disabled) {
+  scale: none;
+  transition-duration: var(--t-seat);
+  transition-timing-function: var(--ease-seat);
+}
+html :is([data-key="enamel"][data-key], [data-key="urgent"][data-key], .btn-brand.btn-brand, .btn-emergency.btn-emergency):active:not(:disabled) {
+  transform: translateY(2px);
+  background-color: color-mix(in srgb, var(--key), var(--edge) 28%);
+  box-shadow: inset 0 0 0 1px var(--key-rim), inset -1px 3px 6px rgb(0 0 0 / .34), 0 0 0 var(--edge);
+}
+html :is([data-key="paper"][data-key], .btn-ghost.btn-ghost):active:not(:disabled) {
+  transform: translateY(1px);
+  background-color: color-mix(in srgb, var(--leaf), rgb(var(--shade)) 7%);
+  box-shadow: var(--sunk);
+}
+/* A key that stays down: the chosen half of a switch, a filter that is on. */
+html [data-key="paper"][data-key]:is([aria-pressed="true"], [data-on]) {
+  background-color: var(--enamel);
+  color: var(--on-enamel);
+  transform: none;
+  box-shadow: inset 0 0 0 1px var(--enamel-rim), inset -1px 3px 6px rgb(0 0 0 / .3);
+}
+
+/* ── The handset rings, twice, when the pointer reaches it ─────────────── */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  a[href^="tel:"]:hover svg { transform-origin: 42% 58%; animation: handset 560ms var(--ease-seat) 1; }
+}
+@keyframes handset {
+  0%, 100% { rotate: 0deg; }
+  14% { rotate: -15deg; }
+  30% { rotate: 12deg; }
+  46% { rotate: 0deg; }
+  60% { rotate: -9deg; }
+  76% { rotate: 6deg; }
+}
+
+/* A sheet settles as it comes into view. It is readable from the first frame. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-settle] { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  }
+}
+@keyframes settle { from { translate: 0 12px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html :is([data-key][data-key], .btn-brand.btn-brand, .btn-ghost.btn-ghost, .btn-emergency.btn-emergency) { transition-property: background-color, color, box-shadow; }
+  html :is([data-key][data-key], .btn-brand.btn-brand, .btn-ghost.btn-ghost, .btn-emergency.btn-emergency):is(:hover, :active):not(#_) { transform: none; }
+}
+@media (forced-colors: active) { html :is([data-key][data-key], .btn-brand.btn-brand, .btn-ghost.btn-ghost) { border: 1px solid ButtonText; } }
+@media print { body { background-image: none; } }
+
+/* Registered so the lamp of a room glides after the pointer. */
+@property --lx { syntax: "<percentage>"; inherits: true; initial-value: 78%; }
+@property --ly { syntax: "<percentage>"; inherits: true; initial-value: 30%; }

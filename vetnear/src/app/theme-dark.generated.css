@@ -38,7 +38,7 @@
 :where(html[data-theme="dark"]) .tabbar a.tabbar__urgent { color: #d3b5b1; }
 :where(html[data-theme="dark"]) .tabbar a.tabbar__urgent[aria-current="page"] { background-color: #1a2824; }
 :where(html[data-theme="dark"]) .district-map__tag { background: #141f1b; color: #e1ebea; }
-:where(html[data-theme="dark"]) .district-map__tag-count { color: #d3e8e6; }
+:where(html[data-theme="dark"]) .district-map__tag-count { color: #daebe6; }
 :where(html[data-theme="dark"]) .district-map__status { color: #e1ebea99; }
 :where(html[data-theme="dark"]) .district-map__status strong { color: #e1ebea; }
 :where(html[data-theme="dark"]) .district-map__chip { background: #141f1b; color: #e1ebeab3; }
@@ -46,13 +46,13 @@
 :where(html[data-theme="dark"]) .district-map__credit { color: #c2cac7; }
 :where(html[data-theme="dark"]) .site-nav__link--urgent { color: #d8bbb7; }
 :where(html[data-theme="dark"]) .hero-stats { background: #141f1b9e; }
-:where(html[data-theme="dark"]) .hero-stats dd { color: #c9e2e0; }
+:where(html[data-theme="dark"]) .hero-stats dd { color: #d0e6df; }
 :where(html[data-theme="dark"]) .hero-stats dt { color: #e1ebea8c; }
 :where(html[data-theme="dark"]) .tagline { color: #e1ebea; }
-:where(html[data-theme="dark"]) .tagline .tagline__word:nth-child(-n + 6).is-lit, :where(html[data-theme="dark"]) .tagline:not([data-live]) .tagline__word:nth-child(-n + 6) { color: #c9e2e0; }
+:where(html[data-theme="dark"]) .tagline .tagline__word:nth-child(-n + 6).is-lit, :where(html[data-theme="dark"]) .tagline:not([data-live]) .tagline__word:nth-child(-n + 6) { color: #d0e6df; }
 :where(html[data-theme="dark"]) .hero-urgent { background: linear-gradient(180deg, #141f1b, #16231f); color: #d8b8b6; }
 :where(html[data-theme="dark"]) .hero-urgent__icon { color: #c89c98; }
-:where(html[data-theme="dark"]) .status-pill--open { background: #1c2823; color: #d3e8e6; }
+:where(html[data-theme="dark"]) .status-pill--open { background: #1c2823; color: #daebe6; }
 :where(html[data-theme="dark"]) .status-pill--closed { color: #e1ebea94; }
 :where(html[data-theme="dark"]) [role="group"][aria-label="Категорія"] > button[aria-pressed="true"], :where(html[data-theme="dark"]) #nearby-advanced-filters button[aria-pressed="true"] { background: linear-gradient(180deg, #17241f, #29211c); color: #dcc6bd; }
 :where(html[data-theme="dark"]) .vn-pin__body { background: #141f1b; }

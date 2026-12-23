@@ -24,7 +24,7 @@ export function FactPlates({ facts, count = 3, label = true }: { facts: Fact[]; 
       </div>
       {facts.length > count && (
         <div className={styles.factActions}>
-          <button type="button" className={styles.secondary} onClick={() => setOffset((o) => (o + count) % facts.length)}>Ще факти</button>
+          <button type="button" data-key="paper" className={styles.secondary} onClick={() => setOffset((o) => (o + count) % facts.length)}>Ще факти</button>
         </div>
       )}
     </div>

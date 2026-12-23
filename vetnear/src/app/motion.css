@@ -138,12 +138,6 @@ html:has(.page-sheet[data-motion="calm"])::view-transition-old(*) { display:none
       translate: 0 -2px;
     }
   }
-  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
-    animation: focus-ink 280ms var(--ease-out);
-  }
-}
-@keyframes focus-ink {
-  from { outline-offset: 8px; outline-color: transparent; }
 }
 
 /* ── Disclosures open like a folded sheet ──────────────────────────────── */

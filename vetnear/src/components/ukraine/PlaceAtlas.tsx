@@ -1185,12 +1185,12 @@ export function PlaceAtlas() {
           {here && (
             <div className={styles.barActions}>
               {strip.length === 0 && (
-                <button type="button" className={styles.nearMe} onClick={() => (you ? goToReader(you) : locate())} disabled={geo.state === "asking"}>
+                <button type="button" data-key="enamel" className={styles.nearMe} onClick={() => (you ? goToReader(you) : locate())} disabled={geo.state === "asking"}>
                   <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /></svg>
                   Поруч зі мною
                 </button>
               )}
-              <button ref={listButton} type="button" className={styles.list} onClick={() => setListOpen(true)}>Список</button>
+              <button ref={listButton} type="button" data-key="paper" className={styles.list} onClick={() => setListOpen(true)}>Список</button>
             </div>
           )}
           {strip.length > 0 && (
@@ -1238,8 +1238,8 @@ export function PlaceAtlas() {
             )}
           </div>
           {mode === "flat"
-            ? <Link className={styles.list} href={fallbackCity ? cityListHref(fallbackCity) : "/cities?next=/nearby"}>{fallbackCity ? "Список" : "Обрати місто"}</Link>
-            : here && <button type="button" className={styles.list} onClick={() => flyToCity(here, true)}>Наблизити</button>}
+            ? <Link data-key="paper" className={styles.list} href={fallbackCity ? cityListHref(fallbackCity) : "/cities?next=/nearby"}>{fallbackCity ? "Список" : "Обрати місто"}</Link>
+            : here && <button type="button" data-key="paper" className={styles.list} onClick={() => flyToCity(here, true)}>Наблизити</button>}
         </div>
       )}
 

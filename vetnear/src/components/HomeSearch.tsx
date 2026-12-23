@@ -44,7 +44,7 @@ export function HomeSearch({ entries }: { entries: BranchEntry[] }) {
           }
           if (event.key === "Enter" && options[active]) { event.preventDefault(); visit(options[active]); }
         }} />
-      <button type="submit">Знайти <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></button>
+      <button type="submit" data-key="enamel">Знайти <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></button>
       <ul className={styles.suggestions} id="home-options" role="listbox" aria-label="Філії основної бази Києва" hidden={!expanded}>
         {options.map((entry, index) => <li key={entry.slug} role="option" id={`suggestion-${index}`} aria-selected={active === index}
           onMouseDown={event => event.preventDefault()} onClick={() => visit(entry)}>

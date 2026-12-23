@@ -1,0 +1,30 @@
+.icon { flex:none; width:2.15rem; height:2.15rem; overflow:visible; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+.icon .fill { fill:var(--tint,#efb27c); }
+.icon .solid { fill:var(--brick); stroke:none; }
+.icon .paper { fill:var(--leaf); }
+.icon .dots { stroke-width:2.3; }
+.icon[data-scenario-icon="poisoning"] { --tint:#e2b04c; }
+.icon[data-scenario-icon="trauma"] { --tint:#e58f79; }
+.icon[data-scenario-icon="seizure"] { --tint:#e9c67a; }
+.icon[data-scenario-icon="lost"] { --tint:#8fbcc4; }
+.icon[data-scenario-icon="rabies"] { --tint:#a9c48c; }
+:global(html[data-theme="dark"]) .icon[data-scenario-icon="poisoning"] { --tint:#8a6420; }
+:global(html[data-theme="dark"]) .icon[data-scenario-icon="trauma"] { --tint:#97483a; }
+:global(html[data-theme="dark"]) .icon[data-scenario-icon="seizure"] { --tint:#80652b; }
+:global(html[data-theme="dark"]) .icon[data-scenario-icon="lost"] { --tint:#33656e; }
+:global(html[data-theme="dark"]) .icon[data-scenario-icon="rabies"] { --tint:#4b6b36; }
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
+  :is(a,button):hover .act { animation:var(--act) .62s var(--ease-seat) 1; transform-box:fill-box; transform-origin:50% 50%; }
+  .icon[data-scenario-icon="poisoning"] { --act:drip; }
+  .icon[data-scenario-icon="trauma"] { --act:press; }
+  .icon[data-scenario-icon="seizure"] { --act:trace; }
+  .icon[data-scenario-icon="seizure"] .act { stroke-dasharray:1 1.2; }
+  .icon[data-scenario-icon="lost"] { --act:swing; }
+  .icon[data-scenario-icon="lost"] .act { transform-origin:50% -20%; }
+  .icon[data-scenario-icon="rabies"] { --act:bite; }
+}
+@keyframes drip { 0% { transform:translate(-5px,-6px) scale(.5); } 55% { transform:none; } 72% { transform:scale(1.12,.84); } }
+@keyframes press { 40% { transform:scale(.9) rotate(4deg); } 70% { transform:scale(1.03); } }
+@keyframes trace { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes swing { 22% { transform:rotate(13deg); } 50% { transform:rotate(-9deg); } 76% { transform:rotate(4deg); } }
+@keyframes bite { 35% { transform:scaleY(1.28); } 60% { transform:scaleY(.86); } }

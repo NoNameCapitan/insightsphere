@@ -40,9 +40,52 @@
   @keyframes unfold { from { opacity:0; translate:0 -6px; } }
 }
 
+/* 1.71: rows lie on one sheet; the one under the pointer is picked up off it.
+   Its bookmark, in the colour of its service, drops into the margin. */
+.row { --mark-of:#4b8a6c; margin-inline:calc(-1 * var(--gutter,0rem)); padding-inline:var(--gutter,0rem); border-radius:11px; transition:transform var(--t-lift) var(--ease-lift), box-shadow var(--t-lift) var(--ease-seat), background-color var(--t-tint) var(--ease-seat); }
+.row[data-cat="pharmacy"] { --mark-of:#d79a35; } .row[data-cat="pet_store"] { --mark-of:#d4704c; } .row[data-cat="grooming"] { --mark-of:#4d98a5; } .row[data-cat="boarding"] { --mark-of:#34478a; } .row[data-cat="shelter"] { --mark-of:#c4594e; }
+.row::before { content:""; position:absolute; top:0; left:.3rem; width:9px; height:29px; background:var(--mark-of); clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%); transform:scaleY(0); transform-origin:50% 0; transition:transform var(--t-lift) var(--ease-lift); }
+.row[data-open]::before { transform:none; }
+.name { font-size:1.26rem; font-weight:670; transition:color var(--t-tint) var(--ease-seat); }
+.head { padding-block:.85rem; }
+.text { gap:.18rem; }
+.state { font-size:.82rem; font-weight:680; }
+.trust { display:inline-flex; align-items:center; gap:.34rem; }
+.trust svg { flex:none; width:1.02rem; height:1.02rem; transition:scale var(--t-lift) var(--ease-lift); }
+.state[data-tone="good"] { color:#1f6a3c; }
+.state[data-tone="source"] { color:var(--st-source-fg); }
+.state[data-tone="stale"] { color:#805208; }
+.until { font-weight:600; }
+.more { text-decoration-color:color-mix(in srgb,var(--ink) 40%,transparent); }
+.mark { border-radius:11px; box-shadow:inset 0 1px 0 rgb(255 252 238 / .6), inset 0 0 0 1px rgb(var(--shade) / .08); transition:transform var(--t-lift) var(--ease-lift); }
+.turn { transition:rotate var(--t-lift) var(--ease-lift), translate var(--t-lift) var(--ease-lift); }
+.call { right:var(--gutter,0rem); top:.95rem; }
+.row .call { border-radius:50%; }
+.number { display:none; }
+@media (min-width:700px) {
+  .head { padding-right:12.6rem; }
+  .row .call { width:11.4rem; height:2.95rem; display:inline-flex; align-items:center; justify-content:center; gap:.55rem; border-radius:var(--r-key); }
+  .call svg { width:19px; height:19px; }
+  .number { display:inline; font-size:.96rem; font-weight:760; font-variant-numeric:tabular-nums; white-space:nowrap; }
+}
+@media (hover:hover) and (pointer:fine) {
+  .row:not([data-open]):hover { z-index:1; background-color:var(--leaf-lit); transform:translateY(-2px); box-shadow:var(--lift-2); }
+  .row:hover::before { transform:none; }
+  .head:hover .name { text-decoration:none; color:var(--enamel-ink); }
+  .row:hover .trust svg { scale:1.16; }
+  .row:not([data-open]):hover .turn { translate:0 3px; }
+  .row:hover .mark { transform:rotate(-4deg) scale(1.05); }
+  .call:hover { scale:none; }
+}
+.call:active { scale:none; }
+.row:not([data-open]):has(.head:active) { transform:translateY(0); box-shadow:var(--lift-1); }
+@media (prefers-reduced-motion:reduce) { .row, .row *, .row::before { transition:none !important; } .row:hover { transform:none !important; } }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .row { --muted: #c6ccc8; }
 :global(:where(html[data-theme="dark"])) .state[data-tone="good"] { color: #c8dbd1; }
 :global(:where(html[data-theme="dark"])) .state[data-tone="source"] { color: #c6ccc8; }
 :global(:where(html[data-theme="dark"])) .state[data-tone="stale"] { color: #dcd2be; }
+:global(:where(html[data-theme="dark"])) .state[data-tone="good"] { color: #c4dfcf; }
+:global(:where(html[data-theme="dark"])) .state[data-tone="stale"] { color: #e0d5c4; }
 /* @generated dark-theme:end */

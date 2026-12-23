@@ -564,7 +564,6 @@
 .recordLinks a:last-child:not(:first-child) { color:var(--muted); }
 .recordActions :global(.btn), .profileActions :global(.btn), .contactPanel :global(.btn) { border-radius:5px; }
 .recordActions :global(.btn-ghost), .profileActions :global(.btn-ghost) { border-color:var(--folio-edge); }
-.recordActions a[href^="tel:"] { box-shadow: inset 0 1px 0 #ffffff38, var(--folio-shadow); }
 .recordActions a[href^="tel:"] svg { color:var(--atlas-ochre); }
 :global(html[data-theme=dark]) .recordActions a[href^="tel:"] svg { color:var(--folio-sheet); }
 .dialNumber { font-size:clamp(.9rem,4.05vw,1.09rem); letter-spacing:.01em; }
@@ -604,7 +603,7 @@
   background:var(--folio-sheet); border-color:var(--folio-edge); border-radius:5px;
 }
 .profile .quickActions :global(.btn) { min-height:3.15rem; }
-.profile .quickActions a[href^="tel:"] { flex:1 0 auto; box-shadow:var(--folio-shadow); }
+.profile .quickActions a[href^="tel:"] { flex:1 0 auto; }
 .profile .quickActions a[href^="tel:"] + a { flex:0 1 auto; padding-inline:.9rem; }
 .profile .quickActions .dialNumber { white-space:normal; }
 @media (max-width:679px) {
@@ -650,6 +649,51 @@
 
 /* One sentence per category: how many of these we checked lately (1.70). */
 .kindFreshness { margin:.45rem 0 .5rem; font-size:.84rem; line-height:1.4; color:#4b5e52; text-wrap:pretty; }
+
+/* 1.71: the list is a sheet laid on the desk; everything around it stays desk. */
+.records { --gutter:1.05rem; border-radius:var(--r-sheet); background:var(--leaf); box-shadow:var(--lift-1); padding-inline:var(--gutter); }
+.records:empty { display:none; }
+.records .recordAnchor { border-bottom:1px solid color-mix(in srgb,var(--leaf-edge) 62%,transparent); }
+.records .recordAnchor:last-child { border-bottom:0; }
+.records .recordAnchor[data-selected="true"] { padding-inline-start:0; box-shadow:none; }
+.records .recordAnchor[data-selected="true"] > article { background-color:color-mix(in srgb,var(--mark) 17%,var(--leaf)); }
+@media (min-width:880px) { .records { --gutter:1.35rem; } }
+@media (max-width:679px) { .records { --gutter:.95rem; margin-inline:-.35rem; } }
+.viewSwitch { padding:3px; gap:2px; border:0; border-radius:12px; background:color-mix(in srgb,var(--folio-wash) 82%,rgb(var(--shade))); background:var(--folio-wash); box-shadow:var(--sunk); }
+.viewSwitch .viewButton { min-height:44px; }
+.viewSwitch .viewButton[aria-pressed="false"] { background-color:transparent; box-shadow:none; }
+.viewSwitch .viewButton[aria-pressed="false"]:hover { background-color:color-mix(in srgb,var(--leaf) 70%,transparent); transform:none; }
+.viewSwitch .viewButton[aria-pressed="true"] { box-shadow:inset 0 0 0 1px var(--enamel-rim), -1px 3px 6px -2px rgb(var(--shade) / .45); }
+.searchForm { border:0; border-radius:12px; padding:4px; background:var(--folio-sheet); box-shadow:var(--sunk); }
+.resultCount { border-block:0; }
+.directory .resultCount { border-top:0; }
+.resultCount p { font-family:var(--font-atlas-display),Georgia,serif; font-size:1.2rem; font-weight:660; letter-spacing:-.02em; }
+.directory:not([data-urgent]) .filterTrigger { --key-r:999px; border:0; }
+.advanced > div:has(button[aria-controls="nearby-advanced-filters"]), .advanced [id="nearby-advanced-filters"], .advanced > div { background:none; }
+.advanced :is(select, input:not([type="checkbox"])) { border-color:var(--leaf-edge); border-radius:var(--r-key); }
+.nearMeIcon { transition:rotate var(--t-lift) var(--ease-lift); }
+.showMore { margin-top:.35rem; padding-inline:.3rem; border-bottom-width:3px; transition:letter-spacing var(--t-tint) var(--ease-seat), color var(--t-tint) var(--ease-seat); }
+.recordActions :global(.btn), .profileActions :global(.btn), .contactPanel :global(.btn) { border-radius:var(--r-key); }
+.recordActions a[href^="tel:"]:not(#_) svg { color:#f3cf86; }
+@media (hover:hover) and (pointer:fine) { .showMore:hover { color:var(--enamel-ink); } .nearMeIcon:hover { rotate:90deg; } }
+@media (min-width:880px) { .directory .searchRail { border:0; border-radius:var(--r-sheet); box-shadow:var(--lift-1); background:color-mix(in srgb,var(--folio-wash) 80%,var(--leaf)); } }
+
+/* Urgent: the same desk with the lamp turned warmer. The first clinic lies on top. */
+.directory[data-urgent] { position:relative; isolation:isolate; }
+.directory[data-urgent]::before { content:""; position:absolute; z-index:-1; inset:0 calc(50% - 50vw) auto; height:27rem; pointer-events:none; background:radial-gradient(ellipse 74% 100% at 72% 0, color-mix(in srgb,var(--brick) 15%,transparent), transparent 74%); }
+.directory[data-urgent] .directoryTitle { font-weight:670; }
+.directory[data-urgent] .records { margin-inline:0; background:none; box-shadow:none; padding-inline:0; --gutter:0rem; }
+.directory[data-urgent] .records .recordAnchor { --gutter:1rem; margin-bottom:.6rem; border:0; }
+.directory[data-urgent] .records .recordAnchor > article { margin-inline:0; padding-inline:var(--gutter); border-radius:var(--r-sheet); background-color:var(--leaf); box-shadow:var(--lift-1); }
+.directory[data-urgent] .records .recordAnchor:first-child > [data-cat]:not([data-open]):not(:has(> details)) { box-shadow:var(--lift-2); }
+@media (hover:hover) and (pointer:fine) { .directory[data-urgent] .records .recordAnchor:hover > article:has(> details:not([open])) { background-color:var(--leaf-lit); box-shadow:var(--lift-2); } }
+
+/* 1.71: the folded script keeps its margin inside the sheet, and the city row is one line, not two pieces of one. */
+.phoneHelp details[data-compact]:nth-child(n) > summary:nth-child(n) { padding-left:.8rem; }
+@media (max-width:679px) {
+  .triggerRow { margin-top:.35rem; }
+  .triggerRow .triggerCity:nth-child(n), .triggerRow .filterTrigger:nth-child(n) { border-block:0; }
+}
 
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .directory, :global(:where(html[data-theme="dark"])) .profile { --rule: #4a625a; --muted: #c6ccc8; }

@@ -55,3 +55,18 @@
 @keyframes route-walk { to { stroke-dashoffset: -1; } }
 @keyframes route-stop { from { opacity: 0; transform: translateY(8px); } }
 @keyframes route-north { 0% { transform: rotate(-60deg); } 70% { transform: rotate(6deg); } 100% { transform: rotate(0); } }
+
+/* 1.71: the plate hangs with the rooms above it, so it shares their corner and their lamp. */
+.panel { border-radius:var(--r-room); background-image:radial-gradient(ellipse 60% 90% at 84% -10%, rgb(255 226 160 / .13), transparent 70%); box-shadow:inset 0 0 0 1px rgb(226 190 116 / .3), -14px 24px 34px -22px rgb(var(--shade) / .6); }
+.spread h2 { font-weight:650; }
+.link { border-radius:var(--r-key); transition:translate var(--t-lift) var(--ease-lift), background-color var(--t-tint) var(--ease-seat); }
+.arrow { transition:transform var(--t-lift) var(--ease-lift); }
+@media (hover:hover) and (pointer:fine) { .link:hover { background-color:rgb(255 240 205 / .07); translate:5px 0; } .link:hover strong { text-decoration:none; color:#ffe2a2; } .link:hover .arrow { transform:translate(4px,-4px); } }
+.link:active { translate:2px 0; }
+@media (prefers-reduced-motion:reduce) { .link, .link:hover { translate:none; transition:none; } }
+
+/* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
+@media (hover:hover) and (pointer:fine) {
+  :global(:where(html[data-theme="dark"])) .link:hover { background-color: #2b271e12; }
+}
+/* @generated dark-theme:end */

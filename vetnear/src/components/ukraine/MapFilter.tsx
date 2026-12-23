@@ -61,7 +61,7 @@ export function MapFilter({ category, counts, total, only, onCategory, onToggle 
       <div id="map-kinds" className={s.panel}>
         <div className={s.kinds} role="group" aria-label="Що показати">
           {kinds.map((k, i) => (
-            <button key={k.id} type="button" className={s.kind} aria-pressed={category === k.id} style={{ "--i": i } as CSSProperties} onClick={() => pick(k.id)}>
+            <button key={k.id} type="button" data-key="paper" className={s.kind} aria-pressed={category === k.id} style={{ "--i": i } as CSSProperties} onClick={() => pick(k.id)}>
               <span className={s.kindIcon}><AtlasGlyph name={glyphOf(k.id)} /></span>
               <span className={s.kindLabel}>{k.label}</span>
               <small>{k.count}</small>
@@ -70,7 +70,7 @@ export function MapFilter({ category, counts, total, only, onCategory, onToggle 
         </div>
         <div className={s.toggles} role="group" aria-label="Показати лише">
           {MAP_TOGGLES.map(({ key, label }, i) => (
-            <button key={key} type="button" className={s.toggle} aria-pressed={only[key]} style={{ "--i": kinds.length + i } as CSSProperties} onClick={() => onToggle(key)}>
+            <button key={key} type="button" data-key="paper" className={s.toggle} aria-pressed={only[key]} style={{ "--i": kinds.length + i } as CSSProperties} onClick={() => onToggle(key)}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{label}
             </button>
           ))}

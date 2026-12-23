@@ -78,7 +78,7 @@ export function NearestShelterButton({ alert, onAlertStatus, onRefresh, shelterI
   }
   if (!active) {
     return (
-      <div className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-2xl border border-brand-100/80 bg-white px-2.5 py-1.5">
+      <div className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-[14px] border border-brand-200/70 bg-surface px-2.5 py-1.5">
         <button
           type="button"
           aria-label="Укриття"

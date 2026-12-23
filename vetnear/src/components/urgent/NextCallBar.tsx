@@ -71,7 +71,7 @@ export function NextCallBar({ groups, alert, now, mode, hasDistance, reportable,
         data-call-place={place.id}
         data-call-name={place.name}
         data-callbar=""
-        className={styles.barCall}
+        data-key="enamel" className={styles.barCall}
         aria-label={`Подзвонити у ${place.name}, ${displayPhone(phone)}`}
         onClick={() => {
           track("call_clicked", { placeId: place.id, source: "call_bar" });

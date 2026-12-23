@@ -34,8 +34,8 @@ const config: Config = {
         "3xl": "1.5rem",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(11,80,72,0.04), 0 14px 30px -22px rgba(11,80,72,0.22)",
-        pop: "0 26px 58px -32px rgba(11,80,72,0.32)",
+        card: "0 1px 2px rgba(62,42,14,0.04), 0 14px 30px -22px rgba(62,42,14,0.22)",
+        pop: "0 26px 58px -32px rgba(62,42,14,0.32)",
       },
       keyframes: {
         ping2: {

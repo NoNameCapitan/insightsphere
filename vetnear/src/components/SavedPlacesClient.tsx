@@ -55,14 +55,14 @@ export function SavedPlacesClient() {
       ) : issue ? (
         <section className={styles.note} role="alert">
           <p>{issue === "unavailable" ? "Браузер не дозволив прочитати список. Перевірте налаштування зберігання й відкрийте сторінку ще раз." : favoritePlacesMessage(issue)}</p>
-          {issue === "corrupt" && <button type="button" className={styles.plate} onClick={() => recover(resetFavoritePlaces)}>Очистити пошкоджений список місць</button>}
+          {issue === "corrupt" && <button type="button" data-key="paper" className={styles.plate} onClick={() => recover(resetFavoritePlaces)}>Очистити пошкоджений список місць</button>}
           <Link href="/nearby" className={styles.textLink}>Перейти до пошуку</Link>
         </section>
       ) : ids.length === 0 ? (
         <section className={styles.empty}>
           <h2>Залиште потрібні місця під рукою.</h2>
           <p>Натисніть сердечко біля закладу — тут з’явиться його картка й прямий контакт. Можна почати зі свого ветеринара або грумера.</p>
-          <Link href="/nearby" className={styles.inkAction}>Знайти місце <span aria-hidden>→</span></Link>
+          <Link href="/nearby" data-key="enamel" className={styles.inkAction}>Знайти місце <span aria-hidden>→</span></Link>
         </section>
       ) : (
         <>
@@ -71,7 +71,7 @@ export function SavedPlacesClient() {
           {catalogReady && unavailable.length > 0 && (
             <section className={styles.note} aria-label="Місця без доступної картки">
               <p>Не вдалося знайти в поточному каталозі: {unavailable.length}. Це не означає, що заклади закрилися. Збереження залишаться у списку, поки ви їх не приберете.</p>
-              <button type="button" className={styles.plate} onClick={() => recover(() => removeFavoritePlaces(unavailable))}>Прибрати ці збереження</button>
+              <button type="button" data-key="paper" className={styles.plate} onClick={() => recover(() => removeFavoritePlaces(unavailable))}>Прибрати ці збереження</button>
             </section>
           )}
           <p className={styles.small}>Збереження не підтверджує прийом зараз. Перед візитом зателефонуйте до закладу.</p>

@@ -8,6 +8,7 @@ import "./theme-dark.generated.css";
 import "./theme.css";
 import "./motion.css";
 import "./binding.css";
+import "./material.css";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { THEME_BOOTSTRAP_SCRIPT, THEME_COLOR } from "@/lib/theme/theme";
 import { t } from "@/lib/i18n";

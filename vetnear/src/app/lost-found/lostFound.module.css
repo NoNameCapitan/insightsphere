@@ -105,6 +105,12 @@
   .form { padding: 1rem .9rem; }
 }
 
+.posterLink { border:0; border-radius:var(--r-sheet); background:var(--leaf); box-shadow:var(--lift-1); transition:transform var(--t-lift) var(--ease-lift), box-shadow var(--t-lift) var(--ease-seat), background-color var(--t-tint) var(--ease-seat); }
+.posterLink > span:last-child { transition:translate var(--t-lift) var(--ease-lift); }
+@media (hover:hover) and (pointer:fine) { .posterLink:hover { transform:translateY(-3px); background:var(--leaf-lit); box-shadow:var(--lift-2); } .posterLink:hover > span:last-child { translate:5px 0; } }
+.posterLink:active { transform:translateY(1px); box-shadow:var(--sunk); }
+@media (prefers-reduced-motion:reduce) { .posterLink, .posterLink:hover { transform:none; transition:none; } }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }
 :global(:where(html[data-theme="dark"])) .intro > p:last-child { color: #c9cfca; }

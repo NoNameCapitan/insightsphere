@@ -46,8 +46,8 @@ export function Landing({
       <JsonLd data={itemListJsonLd(places.slice(0, 30), pageUrl)} />
 
       <KindScene category={kind} title={h1} line={intro}>
-        <Link href={ctaHref} className={kinds.near} transitionTypes={emergencyMode ? URGENT_TRANSITION : undefined}>{ctaLabel}</Link>
-        <Link href={kind === "all" || emergencyMode ? "/map?city=kyiv" : `/map?city=kyiv&category=${kind}`} className={kinds.city}>На мапі</Link>
+        <Link href={ctaHref} data-key={emergencyMode ? "urgent" : "enamel"} className={kinds.near} transitionTypes={emergencyMode ? URGENT_TRANSITION : undefined}>{ctaLabel}</Link>
+        <Link href={kind === "all" || emergencyMode ? "/map?city=kyiv" : `/map?city=kyiv&category=${kind}`} data-key="paper" className={kinds.city}>На мапі</Link>
       </KindScene>
 
       {emergencyMode && places.length === 0 ? (

@@ -419,6 +419,63 @@
   .tile[data-wide] .tileProp { width:12rem; right:-.2rem; bottom:-1rem; }
 }
 
+/* 1.71: the front page under its lamp. */
+.endpaper { background:radial-gradient(ellipse 62rem 40rem at 78% -6rem, var(--lamp), transparent 72%) no-repeat; }
+.heading h1 { font-weight:670; letter-spacing:-.043em; }
+.sectionHeader h2, .districtPanel h2 { font-weight:660; letter-spacing:-.045em; }
+.lead { line-height:1.58; }
+.cityChip a { transition:color var(--t-tint) var(--ease-seat), text-underline-offset var(--t-tint) var(--ease-seat); }
+.helpActions { gap:.75rem; }
+@media (min-width:1000px) { .scenarioSlot a { font-size:.94rem; padding-inline:.8rem; } }
+.helpActions a { --key-r:11px; }
+.helpActions .nearby { border-width:0; }
+.urgentMain .cross { --dark-keep:1; border:0; background:#fff6df; color:#97291f; font-size:1.16rem; line-height:1.3rem; transition:rotate var(--t-lift) var(--ease-lift); }
+.nearby svg path { transform-origin:12px 12px; transition:rotate .28s var(--ease-lift); }
+.tools .search { border:0; border-radius:12px; padding:4px 5px 4px 1rem; background:var(--folio-sheet); box-shadow:var(--sunk); transition:box-shadow var(--t-tint) var(--ease-seat); }
+.tools .search:focus-within { outline-offset:3px; }
+.search button svg { transition:translate var(--t-lift) var(--ease-lift); }
+.guided svg:first-child { transition:rotate var(--t-lift) var(--ease-lift), scale var(--t-lift) var(--ease-lift); }
+.textLink svg { transition:translate var(--t-lift) var(--ease-lift); }
+@media (hover:hover) and (pointer:fine) {
+  .helpActions .nearby:hover { background-color:var(--leaf-lit); color:var(--atlas-ink); }
+  .urgentMain:hover .cross { rotate:90deg; }
+  .nearby:hover svg path { rotate:42deg; }
+  .tools .search:hover { box-shadow:inset -1px 2px 5px rgb(var(--shade) / .2), inset 0 0 0 1px rgb(var(--shade) / .36), 0 1px 0 var(--rim); }
+  .search button:hover svg, .textLink:hover svg { translate:4px 0; }
+  .guided:hover svg:first-child { rotate:-7deg; scale:1.12; }
+}
+@media (min-width:700px) { .heading h1 { font-size:clamp(2.45rem,5.2vw,4.5rem); line-height:1; } .cover { padding-top:clamp(2.2rem,4vw,3.6rem); } .categories { margin-top:clamp(3rem,6vw,5rem); } }
+
+/* Five rooms you could reach into: the room lifts, its lamp follows, the object steps forward. */
+.categories .tile {
+  border-radius:var(--r-room); box-shadow:var(--lift-1);
+  transition:transform .28s var(--ease-lift), box-shadow .28s var(--ease-seat);
+}
+.categories .tile::after { content:""; position:absolute; inset:0; z-index:2; border-radius:inherit; pointer-events:none; box-shadow:inset 0 1px 0 var(--rim), inset 0 0 0 1px color-mix(in srgb,var(--set-ink) 9%,transparent); transition:box-shadow .28s var(--ease-seat); }
+.tileText { transition:translate .28s var(--ease-lift); }
+.tileProp { transform-origin:50% 92%; transition:transform .28s var(--ease-lift); }
+.tileMap { left:.7rem; bottom:.7rem; width:44px; height:44px; z-index:3; }
+.categories .tileMap { --key-r:50%; }
+@media (hover:hover) and (pointer:fine) {
+  .categories .tile:hover { transform:translateY(-5px); box-shadow:var(--lift-3); }
+  .categories .tile:hover::after { box-shadow:inset 0 1px 0 var(--rim), inset 0 0 0 1.5px color-mix(in srgb,var(--set-ink) 26%,transparent), inset 0 0 38px var(--inner-lamp); }
+  .categories .tile:hover .tileProp { transform:translate(-3px,3px) scale(1.07); }
+  .categories .tile:hover .tileText { translate:3px 0; }
+  .tileMap:hover { background:var(--leaf-lit); }
+}
+.categories .tile:has(.tileLink:active) { transform:translateY(0) scale(.988); box-shadow:var(--lift-1); transition-duration:var(--t-seat); }
+@media (prefers-reduced-motion:reduce) { .categories .tile, .categories .tile .tileProp, .categories .tile .tileText { transform:none !important; translate:none !important; transition:none; } }
+
+/* Three ways into the guides: one sheet folded in three. The part you point at opens a little. */
+.careLinks { border:0; border-radius:var(--r-sheet); background:var(--leaf); box-shadow:var(--lift-1); }
+.careLinks li { display:grid; }
+.careLinks li + li { border-left:1px solid color-mix(in srgb,var(--leaf-edge) 60%,transparent); }
+.careLinks a { align-content:start; padding:1.25rem 1.35rem 1.4rem; border-radius:var(--r-sheet); translate:none; transition:transform var(--t-lift) var(--ease-lift), box-shadow var(--t-lift) var(--ease-seat), background-color var(--t-tint) var(--ease-seat); }
+.careLinks strong { font-size:clamp(1.14rem,1.7vw,1.38rem); font-weight:660; }
+@media (hover:hover) and (pointer:fine) { .careLinks a:hover { translate:none; background:var(--leaf-lit); transform:translateY(-3px); box-shadow:var(--lift-2); } .careLinks a:hover strong { text-decoration:none; color:var(--enamel-ink); } }
+.careLinks a:active { transform:none; box-shadow:var(--sunk); }
+@media (max-width:699px) { .careLinks li + li { border-left:0; border-top:1px solid color-mix(in srgb,var(--leaf-edge) 60%,transparent); } .careLinks a { padding:1rem 1.05rem 1.1rem; } }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .wrap { --ink: #e0ecea; --paper: #1a2823; --secondary: #c7cdca; --rule: #4f6860; }
 :global(:where(html[data-theme="dark"])) .search { background: #16221e; }

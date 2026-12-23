@@ -49,6 +49,17 @@
 
 .recent { margin-top: 2.4rem; }
 
+.heart { border:0; background:var(--leaf); box-shadow:inset 0 0 0 1px var(--leaf-edge), -1px 2px 4px rgb(var(--shade) / .1); transition:transform var(--t-lift) var(--ease-lift), box-shadow var(--t-lift) var(--ease-seat), background-color var(--t-tint) var(--ease-seat), color var(--t-tint) var(--ease-seat); }
+.heart svg { transition:scale var(--t-lift) var(--ease-lift); }
+.heart:active:not(:disabled) { transform:scale(.92); box-shadow:var(--sunk); }
+@media (hover:hover) and (pointer:fine) {
+  .heart:hover:not(:disabled) { transform:translateY(-2px); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brick) 45%,var(--leaf-edge)), -5px 9px 13px -6px rgb(var(--shade) / .34); }
+  .heart:not([aria-pressed="true"]):hover { color:var(--brick); }
+  .heart:hover svg { scale:1.12; }
+}
+@media (prefers-reduced-motion:no-preference) { .heart[data-beat] svg { animation:beat .46s var(--ease-seat) 1; } }
+@keyframes beat { 0% { transform:scale(.72); } 38% { transform:scale(1.3); } 62% { transform:scale(.94); } 80% { transform:scale(1.07); } 100% { transform:none; } }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .back { color: #ceded7; }
 :global(:where(html[data-theme="dark"])) .kicker { color: #cdd4d0; }

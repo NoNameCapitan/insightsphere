@@ -74,6 +74,26 @@
 .districtRow button span { font-variant-numeric:tabular-nums; font-weight:550; opacity:.78; }
 @media (min-width:880px) { .districtRow { flex-wrap:wrap; mask-image:none; padding-right:0; } }
 
+/* 1.71: the lamp can be moved. Registered, so it glides instead of jumping. */
+.set { --lx:78%; --ly:30%; --lamp-at:var(--lx) var(--ly); }
+.set:not([data-prop="boarding"],[data-prop="partners"])::before { background:radial-gradient(ellipse 58% 74% at var(--lx) var(--ly), rgb(255 251 234 / .84), transparent 70%); }
+@media (prefers-reduced-motion:no-preference) { .set { transition:--lx .24s ease-out, --ly .24s ease-out; } }
+.scene { border-radius:var(--r-room); box-shadow:var(--lift-1); }
+.sceneFoot > button, .sceneFoot > a { border-radius:var(--r-key); }
+.scene h1 { font-weight:670; }
+.city { border:0; }
+.kindSet { border-radius:13px; outline:0; box-shadow:var(--lift-1); transition:transform var(--t-lift) var(--ease-lift), box-shadow var(--t-lift) var(--ease-seat); }
+.kindProp { transition:transform var(--t-lift) var(--ease-lift); transform-origin:50% 90%; }
+.kind[aria-pressed="true"] .kindSet { box-shadow:0 0 0 2px var(--atlas-paper), 0 0 0 4.5px var(--enamel); }
+.kind[aria-pressed="true"] > span:last-child { text-decoration:none; color:var(--c-ink-strong,var(--ink)); font-weight:820; }
+@media (hover:hover) and (pointer:fine) {
+  .kind:not([aria-pressed="true"]):hover .kindSet { transform:translateY(-3px); box-shadow:var(--lift-2); }
+  .kind:hover .kindProp { transform:scale(1.1); }
+}
+.kind:active { transform:none; }
+.kind:active .kindSet { scale:none; transform:translateY(1px) scale(.97); box-shadow:var(--lift-1); }
+.districtRow button { border-radius:var(--r-key); }
+
 /* @generated dark-theme:start — do not edit; run `npm run theme:dark` */
 :global(:where(html[data-theme="dark"])) .set { --set-ink: #e0ecea; }
 /* @generated dark-theme:end */

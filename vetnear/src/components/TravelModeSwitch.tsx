@@ -11,7 +11,7 @@ export function TravelModeSwitch({ className = "" }: { className?: string }) {
     <div className={`${styles.switch} ${className}`} role="group" aria-label="Як ви добираєтесь">
       <span className={styles.label} aria-hidden="true">Маршрут:</span>
       {TRAVEL_MODES.map((option) => (
-        <button key={option.value} type="button" aria-pressed={mode === option.value} className={styles.option} onClick={() => setMode(option.value)}>
+        <button key={option.value} type="button" aria-pressed={mode === option.value} data-key="paper" className={styles.option} onClick={() => setMode(option.value)}>
           {option.label}
         </button>
       ))}

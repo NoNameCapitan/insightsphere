@@ -44,7 +44,7 @@ export function AuthForm({ next, initialError }: { next: string; initialError?: 
         <p className={styles.kicker}>Акаунт</p>
         <h1 className={styles.title}>Акаунти ще не ввімкнено</h1>
         <p className={styles.lead}>{AUTH_ERROR_TEXT.config}</p>
-        <div className={styles.stack}><Link href="/nearby" className={styles.action}>Знайти клініку</Link></div>
+        <div className={styles.stack}><Link href="/nearby" data-key="enamel" className={styles.action}>Знайти клініку</Link></div>
       </div>
     );
   }
@@ -56,8 +56,8 @@ export function AuthForm({ next, initialError }: { next: string; initialError?: 
         <h1 className={styles.title}>Ви вже увійшли</h1>
         <p className={`${styles.lead} break-all`}>{session.user.email}</p>
         <div className={styles.stack}>
-          <Link href={next} className={styles.action}>Продовжити</Link>
-          <Link href="/account" className={styles.ghost}>Акаунт</Link>
+          <Link href={next} data-key="enamel" className={styles.action}>Продовжити</Link>
+          <Link href="/account" data-key="paper" className={styles.ghost}>Акаунт</Link>
         </div>
       </div>
     );
