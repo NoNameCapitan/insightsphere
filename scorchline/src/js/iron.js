@@ -55,19 +55,19 @@ window.Iron=(()=>{
   return t===0?L('Зрив постачання · випуск бойових машин −26% на 25 с','Supply disruption · combat vehicle production −26% for 25s','Срыв поставок · выпуск боевых машин −26% на 25 с'):L('Удар по постачанню ворога','Enemy supply disrupted','Снабжение противника нарушено');
  }
  function halt(u){
-  if(AshDynamics.mass(u.type)<.7||!u.moving||!(u.driveSpeed>.1)||!Number.isFinite(u.motionX+u.motionY))return;
+  if(AshDynamics.mass(u.type)<.7||!(u.driveSpeed>.1)||!Number.isFinite(u.motionX+u.motionY))return;
   u.braking={v:u.driveSpeed,x:u.motionX,y:u.motionY};
  }
  function coast(u,dt,clear){
   const b=u.braking;if(!b)return;
-  if(!u.hold||u.hp<=0||u.order||u.braced||u.evacuated){delete u.braking;return}
+  if(u.moving||u.hp<=0||u.braced||u.evacuated){delete u.braking;return}
   const v=Math.max(0,b.v-AshDynamics.profile(u.type)[1]*(u.groundGrip||1)*dt),d=(b.v+v)*.5*dt;
   const x=u.x+b.x*d,y=u.y+b.y*d;
   if(Number.isFinite(x+y)&&clear(u,x,y)){
    u.x=x;u.y=y;u.walk+=d/u.speed;u.brakePitch=v/u.speed;
    if(v>.01){b.v=v;return}
   }
-  delete u.braking;
+  delete u.braking;u.motionX=u.motionY=0
  }
  return {restore,grip,impact,loss,supply,halt,coast};
 })();

@@ -182,8 +182,29 @@ function newGame(start=false,deferCivilization=false,size=104){if(start)normalSp
  if(deferCivilization){$('resultModal').hidden=true;$('pauseModal').hidden=true;$('helpModal').hidden=true;$('factionLabel').textContent=factionName();$('difficultyLabel').textContent={easy:T("game.090"),normal:T("game.091"),hard:T("game.092")}[state.difficulty];$$('.tabs button').forEach(b=>{const yes=b.dataset.tab===currentTab;b.classList.toggle('active',yes);b.setAttribute('aria-selected',String(yes))});return;}
  expandTheatre();window.ScorchTheatre.relocate(state,steelApi);if(!deferCivilization)window.ScorchRemnants?.setup(state,B);state.blocked=new Uint8Array(N*N);rebuildBlocked();settleSpawns();renderTerrain();focusBase();updateVision();renderCards();updateUI(true);log(state.classic?T("game.084"):T("game.085"),'success');log(state.classic?T("game.086"):T("game.087"));$('factionLabel').textContent=factionName();$('difficultyLabel').textContent={easy:T("game.090"),normal:T("game.091"),hard:T("game.092")}[state.difficulty];$('resultModal').hidden=true;$('pauseModal').hidden=true;$('helpModal').hidden=true;setStatus(T("game.093"),T("game.094"));$$('.tabs button').forEach(b=>{const active=b.dataset.tab==='buildings';b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});}
 function settleSpawns(){for(const u of state.units){if(U[u.type].flying||openTile(Math.round(u.x),Math.round(u.y)))continue;const p=nearestFree(u.x,u.y);if(p){u.x=p.x;u.y=p.y}}}
-function rebuildBlocked(){Flow.reset();wallIndex.clear();cachedRegions=null;state.blocked.set(state.tiles);for(const b of state.buildings){if(b.hp<=0)continue;if(b.type==='wall')wallIndex.set(at(Math.round(b.x),Math.round(b.y)),b);const s=B[b.type].size;for(let y=Math.ceil(b.y-s/2);y<=Math.floor(b.y+s/2);y++)for(let x=Math.ceil(b.x-s/2);x<=Math.floor(b.x+s/2);x++)if(inMap(x,y))state.blocked[at(x,y)]=1;}}
+function rebuildBlocked(){Flow.reset();wallIndex.clear();cachedRegions=null;narrow=null;state.blocked.set(state.tiles);for(const b of state.buildings){if(b.hp<=0)continue;if(b.type==='wall')wallIndex.set(at(Math.round(b.x),Math.round(b.y)),b);const s=B[b.type].size;for(let y=Math.ceil(b.y-s/2);y<=Math.floor(b.y+s/2);y++)for(let x=Math.ceil(b.x-s/2);x<=Math.floor(b.x+s/2);x++)if(inMap(x,y))state.blocked[at(x,y)]=1;}}
 function openTile(x,y){return inMap(x,y)&&!state.blocked[at(x,y)];}
+// Passages up to three tiles wide. Derived once per map change, never saved.
+let narrow=null;
+function tight(x,y){
+ if(!narrow||narrow.length!==N*N){
+  narrow=new Uint8Array(N*N);
+  const run=(x,y,dx,dy)=>{let n=1;for(const k of [1,-1])for(let j=1;j<4&&openTile(x+dx*j*k,y+dy*j*k);j++)n++;return n};
+  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(openTile(x,y)&&(run(x,y,1,0)<4||run(x,y,0,1)<4))narrow[at(x,y)]=1;
+ }
+ const a=Math.round(x),b=Math.round(y);return inMap(a,b)&&narrow[at(a,b)]===1;
+}
+// Straight, hull-wide and roughly level: safe to cut the grid corners of a route.
+function openLine(u,x,y,r){
+ const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy);if(d<.01)return true;
+ const px=-dy/d*r,py=dx/d*r,n=Math.ceil(d/.32),top=Math.max(Ridge.height(u.x,u.y),Ridge.height(x,y))+5;
+ for(let i=1;i<=n;i++){
+  const a=u.x+dx*i/n,b=u.y+dy*i/n;
+  if(!openTile(Math.round(a+px),Math.round(b+py))||!openTile(Math.round(a-px),Math.round(b-py)))return false;
+  if(i%3===0&&Ridge.height(a,b)>top)return false;
+ }
+ return true;
+}
 function nearestFree(x,y,from){let xx=Math.round(x),yy=Math.round(y);if(openTile(xx,yy))return{x:xx,y:yy};let best=null,bestScore=1e9;for(let r=1;r<=7;r++){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const nx=xx+dx,ny=yy+dy;if(!openTile(nx,ny))continue;const score=Math.hypot(dx,dy)+(from?Math.hypot(nx-from.x,ny-from.y)*.15:0);if(score<bestScore){bestScore=score;best={x:nx,y:ny};}}if(best)return best;}return null;}
 let navBuffers;function findPath(sx,sy,tx,ty,avoid=null){const start=nearestFree(sx,sy),end=nearestFree(tx,ty,{x:sx,y:sy});if(!start||!end)return[];const startI=at(start.x,start.y),endI=at(end.x,end.y);if(startI===endI)return[end];if(!navBuffers||navBuffers.score.length!==N*N)navBuffers={score:new Float32Array(N*N),came:new Int32Array(N*N),closed:new Uint8Array(N*N)};
  const {score,came,closed}=navBuffers,heap=[];score.fill(Infinity);came.fill(-1);closed.fill(0);function push(idx,f){heap.push({idx,f});let i=heap.length-1;while(i){let p=(i-1)>>1;if(heap[p].f<=heap[i].f)break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p;}}function pop(){const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;while(true){let a=i*2+1,b=a+1,j=i;if(a<heap.length&&heap[a].f<heap[j].f)j=a;if(b<heap.length&&heap[b].f<heap[j].f)j=b;if(j===i)break;[heap[j],heap[i]]=[heap[i],heap[j]];i=j;}}return top.idx;}
@@ -304,6 +325,8 @@ const Crowd=(()=>{
   if(!goal||!Number.isFinite(goal.x)||u.braced)return;
   const dx=goal.x-u.x,dy=goal.y-u.y,len=Math.hypot(dx,dy)||1,fx=dx/len,fy=dy/len;
   const key=(u.x>>1)+128*(u.y>>1),air=!!U[u.type].flying,ru=radius(u);
+  const mu=Motion.mass(u),big=mu>=5&&!air,near=!air&&(tight(u.x,u.y)||tight(u.x+fx*1.3,u.y+fy*1.3));
+  const left=u.pathGoal?Math.hypot(u.pathGoal.x-u.x,u.pathGoal.y-u.y):len;
   let side=0,pushX=0,pushY=0;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
    const cell=cells[key+i+j*128];if(!cell)continue;
@@ -314,22 +337,39 @@ const Crowd=(()=>{
     const rv=radius(v),gap=ru+rv,R=rv<.2?1.28:1.8,d=Math.sqrt(q);
     if(d>=R||u.order?.crush&&u.team!==v.team&&rv<.2)continue;
     const ahead=x*fx+y*fy,cross=y*fx-x*fy;
-    const weight=Math.min(1.15,.28+.13*Motion.mass(v)),repel=weight*Math.min(1,(R-d)/(R-gap))**2/d;
+    const mv=Motion.mass(v),light=big&&mv<5&&u.team===v.team;
+    // Light crews keep clear of armour; armour hardly notices them.
+    const weight=Math.min(1.35,.28+.15*mv)*(light?.35:1)*(near&&big?.45:1),repel=weight*Math.min(1,(R-d)/(R-gap))**2/d;
     pushX-=x*repel;pushY-=y*repel;
+    // A column asks the light troops in its lane to step aside instead of queueing behind them.
+    if(light&&!v.braced&&ahead>-.1&&ahead<1.75&&Math.abs(cross)<gap+.2){
+     const s=cross>=0?1:-1,free=k=>openTile(Math.round(v.x-fy*k*.75),Math.round(v.y+fx*k*.75));
+     const k=free(s)?s:free(-s)?-s:0;
+     v.asideX=k?-fy*k+fx*.25:fx;v.asideY=k?fx*k+fy*.25:fy;v.asideT=.4;
+    }
+    // Zipper merge: in a narrow place the heavier hull goes first, then whoever is closer to the exit.
+    if(near&&v.moving&&u.team===v.team&&v.path?.length){
+     const g=v.path[0],gl=Math.hypot(g.x-v.x,g.y-v.y)||1;
+     if(((g.x-v.x)*fx+(g.y-v.y)*fy)/gl>.25){
+      const rest=v.pathGoal?Math.hypot(v.pathGoal.x-v.x,v.pathGoal.y-v.y):left;
+      const first=(mv>=5)-(mu>=5)||(Math.abs(left-rest)>.12?Math.sign(left-rest):v.id<u.id?1:-1);
+      if(first>0&&ahead>-.35&&Math.abs(cross)>gap*.45&&Math.abs(cross)<gap+.3&&d<gap+.34){u.pace=Math.min(u.pace,.22);u.trafficWait=true;}
+     }
+    }
     if(ahead<=.02||Math.abs(cross)>gap+.09)continue;
     const p=v.path?.[0],follows=p&&v.moving&&((p.x-v.x)*fx+(p.y-v.y)*fy)>.6*Math.hypot(p.x-v.x,p.y-v.y);
     const clearance=ahead-Math.sqrt(Math.max(0,gap*gap-cross*cross));
     if(follows){
      const braking=Math.max(0,(u.driveSpeed||0)-(v.driveSpeed||0));
-     const buffer=Math.min(.23,braking*braking/(2*Dynamics.profile(u.type)[1]));
+     const buffer=Math.min(.55,braking*braking/(2*Dynamics.profile(u.type)[1]));
      u.pace=Math.min(u.pace,clamp((clearance+.05-buffer)*3,.08,1));
      u.trafficWait ||= clearance<.12;
     }else{
      // Keep right in a head-on encounter, preserve an existing lateral offset.
      const turn=Math.abs(cross)<.14?1:-Math.sign(cross);
-     const yieldToMass=clamp((Motion.mass(v)-Motion.mass(u))*.12,-.25,.38);
-     side+=turn*(1+yieldToMass)*(1-Math.abs(cross)/(gap+.1))*clamp((R-ahead)*1.5,0,1);
-     u.pace=Math.min(u.pace,clamp(.52+clearance,.45,1));
+     const yieldToMass=clamp((mv-mu)*.12,-.25,.38);
+     side+=turn*(1+yieldToMass)*(light?.3:near&&big?.4:1)*(1-Math.abs(cross)/(gap+.1))*clamp((R-ahead)*1.5,0,1);
+     u.pace=Math.min(u.pace,clamp(.52+clearance,light?.8:.45,1));
     }
    }
   }
@@ -397,7 +437,7 @@ function clearStep(u,x,y){
  const x0=Math.round(u.x),y0=Math.round(u.y),x1=Math.round(x),y1=Math.round(y);
  return openTile(x1,y1)&&(x0===x1||y0===y1||openTile(x1,y0)&&openTile(x0,y1));
 }
-function drive(u,dx,dy,d,remaining,dt){
+function drive(u,dx,dy,d,remaining,dt,limit=Infinity){
  const fx=dx/d,fy=dy/d,blend=clamp((remaining-.28)*1.5,0,1);
  const ax=(u.avoidX||0)*blend,ay=(u.avoidY||0)*blend;
  const forward=clamp(1+fx*ax+fy*ay,.58,1.12),side=clamp(fx*ay-fy*ax,-1.08,1.08);
@@ -405,7 +445,7 @@ function drive(u,dx,dy,d,remaining,dt){
  const k=d/Math.hypot(x,y);
  if(!U[u.type].flying&&!clearStep(u,u.x+x*.55,u.y+y*.55)){x=dx;y=dy;}
  else{x*=k;y*=k;}
- return Dynamics.step(u,x,y,d,remaining,dt)*(1-blend*(1-(u.pace??1)));
+ return Dynamics.step(u,x,y,d,remaining,dt,Math.min(limit,u.speed*(1-blend*(1-(u.pace??1)))));
 }
 function stepMobility(dt){
  const list=state.units,frame=state.mobilityFrame=((state.mobilityFrame||0)+1)%3;
@@ -414,7 +454,10 @@ function stepMobility(dt){
  for(const u of list){
   let p=startXY.get(u);if(!p){p={};startXY.set(u,p);}
   p.x=u.x;p.y=u.y;
-  tickUnit(u,dt);if(u.braking)Iron.coast(u,dt,clearStep);
+  tickUnit(u,dt);
+  if(!u.moving&&!u.braking&&(u.driveSpeed||0)>.6&&Dynamics.mass(u.type)>=.7)Dynamics.stop(u);
+  if(u.braking)Iron.coast(u,dt,clearStep);
+  if(u.asideT>0)stepAside(u,dt);
  }
  unitLookup=null;Crowd.impulses(dt);Crowd.solve();
  for(const u of list){
@@ -426,6 +469,19 @@ function stepMobility(dt){
   Motion.settle(state,u,dt,x,y,visual);
   recoverNavigation(u,dt);
  }
+}
+// Light troops clear the lane on foot; wheels and skirts roll along their own axis where they can.
+function stepAside(u,dt){
+ u.asideT-=dt;if(u.hp<=0||u.braced||u.stunned>0||U[u.type].flying)return;
+ let x=u.asideX,y=u.asideY;
+ if(!u.moving&&u.type==='scout'){
+  const c=Math.cos(u.angle),s=Math.sin(u.angle),ax=c+1.2*s,ay=-c+1.2*s,l=Math.hypot(ax,ay)||1,k=Math.sign(ax*x+ay*y)||1;
+  x=x*.45+ax/l*k*.7;y=y*.45+ay/l*k*.7;
+ }
+ const l=Math.hypot(x,y)||1,step=Math.min(2.4,u.speed)*(u.moving?.4:.8)*dt;
+ const a=u.x+x/l*step,b=u.y+y/l*step;if(!clearStep(u,a,b))return;
+ u.x=a;u.y=b;
+ if(!u.moving){u.moving=true;u.walk=(u.walk||0)+step/u.speed;u.stride=(u.stride||0)+step/.42;if(u.type!=='scout'&&!u.target)u.angle+=Dynamics.wrap(Dynamics.heading(x,y)-u.angle)*Math.min(1,dt*9);}
 }
 function recoverNavigation(u,dt){
  if(!u.order||u.hp<=0||u.hold||u.braced||u.stunned>0||U[u.type].flying){u.navWatch=null;return;}
@@ -448,11 +504,26 @@ function moveUnit(u,target,dt){
  if(u.repath<=0&&(!u.path.length||!u.navRequest||Math.abs(target.x-u.navRequest.x)+Math.abs(target.y-u.navRequest.y)>.45)||!u.path.length&&(!u.navRequest||Math.hypot(target.x-u.navRequest.x,target.y-u.navRequest.y)>.25))setPath(u,target);
  if(!u.path.length){Dynamics.stop(u);return false;}
  if(u.path.length>1&&Math.round(u.x)===u.path[0].x&&Math.round(u.y)===u.path[0].y&&clearStep(u,u.path[1].x,u.path[1].y))u.path.shift();
+ u.lookT=(u.lookT||0)-dt;
+ if(u.lookT<=0&&u.path.length>1){
+  u.lookT=.13;const r=Math.min(.34,Crowd.radius(u));let k=0;
+  while(k<u.path.length-1&&k<7&&Math.hypot(u.path[k+1].x-u.x,u.path[k+1].y-u.y)<5.2&&openLine(u,u.path[k+1].x,u.path[k+1].y,r))k++;
+  if(k)u.path.splice(0,k);
+ }
  const p=u.path[0],dx=p.x-u.x,dy=p.y-u.y,d=Math.hypot(dx,dy);
  if(d<.015){u.path.shift();return false;}
- u.grade=Ridge.grade(u,dx,dy);const goal=u.pathGoal||target,remaining=Math.max(d,Math.hypot(goal.x-u.x,goal.y-u.y)),step=drive(u,dx,dy,d,remaining,dt),nx=u.x+(d<.34?dx/d:u.motionX??dx/d)*step,ny=u.y+(d<.34?dy/d:u.motionY??dy/d)*step;
- const x0=Math.round(u.x),y0=Math.round(u.y),x1=Math.round(nx),y1=Math.round(ny),safe=openTile(x1,y1)&&(x0===x1||y0===y1||openTile(x1,y0)&&openTile(x0,y1));
- if(!safe){if(!u.pivoting){u.path=[];u.repath=0;}Dynamics.stop(u);return false;}
+ u.grade=Ridge.grade(u,dx,dy);const goal=u.pathGoal||target,remaining=Math.max(d,Math.hypot(goal.x-u.x,goal.y-u.y));
+ let limit=u.order?.convoy&&!u.target?u.order.convoy:Infinity;
+ if(u.path.length>1){const q=u.path[1],a=Math.abs(Dynamics.wrap(Math.atan2(q.y-p.y,q.x-p.x)-Math.atan2(dy,dx)));if(a>.3)limit=Math.min(limit,Dynamics.bend(u,a,d));}
+ const step=drive(u,dx,dy,d,remaining,dt,limit);
+ let nx=u.x+(d<.34?dx/d:u.motionX??dx/d)*step,ny=u.y+(d<.34?dy/d:u.motionY??dy/d)*step;
+ if(!clearStep(u,nx,ny)){
+  // Scrape along the wall instead of throwing the route away.
+  if(clearStep(u,nx,u.y)&&Math.abs(nx-u.x)>step*.2)ny=u.y;
+  else if(clearStep(u,u.x,ny)&&Math.abs(ny-u.y)>step*.2)nx=u.x;
+  else{if(!u.pivoting){u.path=[];u.repath=0;}Dynamics.stop(u,true);return false;}
+  u.driveSpeed*=Math.max(0,1-2.2*dt);
+ }
  u.x=nx;u.y=ny;if(d<=step+.0001)u.path.shift();return false;
 }
 function revealAround(x,y,r){const rr=r*r;for(let yy=Math.max(0,Math.floor(y-r));yy<Math.min(N,Math.ceil(y+r));yy++)for(let xx=Math.max(0,Math.floor(x-r));xx<Math.min(N,Math.ceil(x+r));xx++)if((xx-x)**2+(yy-y)**2<rr){const i=at(xx,yy);state.visible[i]=1;state.explored[i]=1;}}
@@ -556,6 +627,12 @@ function executeOrder(x,y,explicitTarget=null,modifiers={}){
   if(kind==='attack'&&U[u.type].damage>0){u.order={kind,target:target.id};u.target=target.id;}
   else{const pos=slot(u)||{x:u.x,y:u.y};u.order={kind:kind==='attack'?'move':kind,...pos,crush:!!modifiers.forceMove};anchorOrder(u,pos);}
   index++;
+ }
+ // A mixed column travels together: fast hulls hold back to the pace of the slowest, until contact.
+ if(['move','attackmove'].includes(kind)&&!modifiers.forceMove){
+  const ground=units.filter(u=>!U[u.type].flying&&u.order?.kind===kind&&!u.convoy),far=ground.filter(u=>Math.hypot(u.order.x-u.x,u.order.y-u.y)>9);
+  const slow=Math.min(...ground.map(u=>u.speed)),fast=Math.max(...ground.map(u=>u.speed));
+  if(ground.length>=5&&far.length*2>ground.length&&fast>slow*1.3)for(const u of ground)if(u.speed>slow*1.22)u.order.convoy=slow*1.22;
  }
  state.effects.push({kind:['attack','forcefire'].includes(kind)?'attackping':'ping',x:target?.x??x,y:target?.y??y,life:.8,max:.8});attackMode=false;mobileMode=null;$$('#mobileOrders button').forEach(b=>b.classList.remove('active'));setStatus(kind==='attack'?T("game.111"):waypointHeld?T("game.112"):T("game.113"),waypointHeld?T("game.114"):kind==='attack'?T("game.115"):T("game.116"));updateSelection();
 }
