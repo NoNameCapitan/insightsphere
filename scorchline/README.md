@@ -10,13 +10,14 @@ Single-file browser RTS. `src/` holds the sources, `assets/` the art, music and 
 They drive a real browser (Playwright with Chromium). The instrumented page is the normal build plus one hook.
 
     node -e "import('./tests/harness.mjs').then(h=>h.testBuild('dist/test.html'))"
-    node tests/missions.mjs dist/test.html [12]        # missions 08-14: every route wins, the named mistake loses
+    node tests/missions.mjs dist/test.html [12] [hard] # missions 08-14: every route wins, the named mistake loses
     node tests/saves.mjs dist/test.html [old.html]     # save, reload, continue; old saves with an older test build
     node tests/sound.mjs dist/test.html                # live mixer output near and far from a battle
     node tests/foe.mjs dist/test.html 5                # what the enemy commanders do
     node tests/metrics.mjs dist/test.html              # movement, choke point and frame cost
     node tests/shots.mjs dist/test.html jobs.json      # screenshots
 
+On hard the simple scripted commanders are expected to lose two risky routes: `10 mast` and `13 sluice`.
 `tests/run-metrics.sh` rebuilds the page first, so do not run it next to another test.
 
 ## Where things live

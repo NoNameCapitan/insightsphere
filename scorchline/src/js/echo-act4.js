@@ -107,7 +107,8 @@ const hill={
   pave(s,a,[h.start,{x:66,y:78},{x:75,y:76},h.crest],1.6);pave(s,a,[{x:66,y:78},{x:69,y:67},{x:81,y:65},h.power[1]],1.5);pave(s,a,[{x:66,y:78},{x:70,y:88},{x:77,y:85},{x:83,y:80}],1.5);pave(s,a,[h.crest,h.relief],1.5);
   const b=a.building('lab',0,h.station.x,h.station.y);b.maxHp=b.hp=2400;b.offGrid=true;d.station=b.id;
   d.guns=h.guns.map(p=>{const g=a.building('turret',1,p.x,p.y);g.maxHp=g.hp=1700;return g.id});d.power=h.power.map(p=>a.building('power',1,p.x,p.y).id);
-  post(a,74,75,'tank rifle rocket');post(a,71,85,'scout rifle rocket tank');post(a,88,68,'tank hover rocket');post(a,83,76,'tank mech rifle rocket rocket');post(a,78,85,'rocket rifle scout');
+  const easy=s.difficulty==='easy';
+  post(a,74,75,'tank rifle rocket');post(a,71,85,easy?'scout rifle rocket':'scout rifle rocket tank');post(a,88,68,easy?'hover rocket':'tank hover rocket');post(a,83,76,easy?'tank rifle rocket':'tank mech rifle rocket rocket');post(a,78,85,'rocket rifle scout');
   squad(a,h.start.x,h.start.y-2,'tank tank tank mech scout rocket rocket artillery artillery rifle rifle hover',9);
   for(const p of [...h.guns,...h.power,h.crest])s.scans.push({...p,radius:3.2,life:1e8});
   d.next=9;d.hold=0;d.relief=0;d.salvo=0;d.lost=0;
@@ -178,7 +179,7 @@ const water={
   if(d.warn<d.waves&&s.time>=d.next-12){d.warn=d.waves;say(d,a,axis.line,true)}
   if(s.time>=d.next){
    const list=['scout rifle rocket','tank rifle rocket','hover scout rocket rifle','tank tank rocket rifle','tank mech rocket','tank tank hover rocket rifle','tank mech artillery rocket','tank tank mech rocket rocket'][Math.min(7,d.waves)];
-   raid(s,a,axis,w.pumps[axis.to],list);d.waves++;d.next=s.time+({easy:47,normal:40,hard:32}[s.difficulty]||40);
+   raid(s,a,axis,w.pumps[axis.to],list);d.waves++;d.next=s.time+({easy:47,normal:40,hard:38}[s.difficulty]||40);
   }
   // Raiders that lost their target move on to the nearest pump.
   for(const u of s.units)if(u.act4&&u.team===1&&u.hp>0&&!u.order&&!u.target){const list=pumpsOf(s,d);let best=null,k=1e9;for(const b of list){const q=Math.hypot(b.x-u.x,b.y-u.y);if(q<k){k=q;best=b}}const p=best||w.hq;u.hold=false;u.order={kind:'attackmove',x:p.x,y:p.y}}
