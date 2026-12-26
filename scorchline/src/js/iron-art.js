@@ -83,7 +83,7 @@ function coat(c,u,t,a){
 }
 const glyphs={tank:[-4,1,0,-2,4,1],scout:[-3,-2,2,0,-3,2],artillery:[-4,2,3,-3,null,0,0,-3,3,-3,3,0],mcv:[-4,2,-4,-2,4,-2,4,2,-4,2],harvester:[-4,-2,-2,2,2,2,4,-2],mech:[-4,2,-3,-2,0,1,3,-2,4,2],hover:[-4,0,0,-3,4,0,0,3,-4,0]};
 function facade(c,b,size,t,army){
- const hp=b.hp/b.maxHp;if(hp>.78)return;
+ const hp=b.hp/b.maxHp;if(b.type!=='wall'||hp>.78)return;
  const stage=hp>.53?1:hp>.26?2:3,side=b.id%2?-1:1;
  const palette=ink[army]||ink.dawn,scale=Math.min(1.34,size*.52);
  c.save();

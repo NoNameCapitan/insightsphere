@@ -4,7 +4,7 @@
    ducking for big moments, distance = quieter + darker, gentle top-end for long sessions.
    Faction voice: Dawn low, round and long; Legion higher, driven, bright and short. */
 (()=>{'use strict';
-let landscape=null,ac=null,master=null,B=null,noiseBuf=null,brownBuf=null,crackleBuf=null,listener=null,engines=null,enabled=false;
+let altitude=[],view='',landscape=null,ac=null,master=null,B=null,noiseBuf=null,brownBuf=null,crackleBuf=null,listener=null,engines=null,enabled=false;
 const last=Object.create(null),ends=Object.create(null),recentSmall=[];let allEnds=[],volume=.45,focused=true,paused=false,capture=null;const nodes=new Set(),voices=[];
 function node(method){const n=ac[method]();nodes.add(n);if(capture)capture.nodes.push(n);return n;}
 function release(v){const i=voices.indexOf(v);if(i>=0)voices.splice(i,1);for(const n of v.nodes){try{n.stop?.();}catch{}try{n.disconnect();}catch{}nodes.delete(n);}}
@@ -42,8 +42,13 @@ function attach(context){
  const limit=node('createDynamicsCompressor');limit.threshold.value=-3;limit.knee.value=0;limit.ratio.value=20;limit.attack.value=.001;limit.release.value=.1;
  const pre=node('createGain');pre.connect(hp1);hp1.connect(hp2);hp2.connect(shelf);shelf.connect(top);top.connect(glue);glue.connect(limit);limit.connect(master);master.connect(ac.destination);
  const room=node('createConvolver');room.buffer=impulse(.75,3.2);const wet=node('createGain');wet.gain.value=.15;room.connect(wet);wet.connect(pre);
- const bus=(send)=>{const g=node('createGain');g.connect(pre);if(send){const s=node('createGain');s.gain.value=send;g.connect(s);s.connect(room);}return g;};
- B={small:bus(.7),main:bus(1),world:bus(.35),ui:bus(.15)};
+ // Every battlefield bus passes through an "altitude" stage: the higher the camera, the duller and thinner the ground.
+ const bus=(send,high)=>{const g=node('createGain');let out=pre;if(high){const lp=node('createBiquadFilter'),lv=node('createGain');lp.type='lowpass';lp.frequency.value=15000;lp.Q.value=.4;lv.gain.value=1;lp.connect(lv);lv.connect(pre);out=lp;altitude.push({lp,lv,low:high[0],drop:high[1]});}
+  g.connect(out);if(send){const s=node('createGain');s.gain.value=send;g.connect(s);s.connect(room);}return g;};
+ altitude=[];view='';
+ B={small:bus(.7,[2100,.58]),main:bus(1,[3400,.26]),world:bus(.35,[1300,.62]),ui:bus(.15)};
+ // Weight of heavy guns and charges. Kept apart so nearby blasts press on the mix without muddying it.
+ const sub=node('createGain'),subTop=node('createBiquadFilter');subTop.type='lowpass';subTop.frequency.value=150;subTop.Q.value=.7;sub.connect(subTop);subTop.connect(pre);B.sub=sub;
  // Two filtered, non-feedback returns for heavy weapons only. No additional nodes per shot.
  const cut=node('createBiquadFilter');cut.type='lowpass';cut.frequency.value=1600;cut.Q.value=.56;
  B.main.connect(cut);
@@ -73,6 +78,11 @@ function setSpace(theatre,storm,air){
  });
  landscape.signature=sig;landscape.theatre=theatre
 }
+// height: 0 above the fighting, 1 high over the map or far from the front.
+function setView(height){
+ if(!ac||!altitude.length)return;const h=Math.round(clamp(Number(height)||0,0,1)*24)/24,sig=String(h);if(sig===view)return;view=sig;const now=ac.currentTime;
+ for(const a of altitude){a.lp.frequency.setTargetAtTime(15000*Math.pow(a.low/15000,h),now,.35);a.lv.gain.setTargetAtTime(1-a.drop*h,now,.35);}
+}
 function setEnabled(on){enabled=!!on;output();if(!enabled)silence();}
 function setListener(fn){listener=typeof fn==='function'?fn:null;}
 /* Local recordings are decoded only after the user has created the AudioContext.
@@ -101,17 +111,26 @@ function duck(names,amount,hold){const now=ac.currentTime;for(const n of names){
 /* ---------- spatial ---------- */
 function place(opts){
  // Listener returns pan (-1..1) and d: 0 at screen centre, 1 at the screen edge.
- let pan=0,d=0;if(listener&&opts&&Number.isFinite(opts.x)){const l=listener(opts.x,opts.y);if(l){pan=l.pan;d=Math.max(0,l.d??0);}}
+ let pan=0,d=0,near=0;if(listener&&opts&&Number.isFinite(opts.x)){const l=listener(opts.x,opts.y);if(l){pan=l.pan;d=Math.max(0,l.d??0);near=clamp(l.near??0,0,1);}}
  // Off-screen events recede smoothly: quieter and darker, never cut dead until far away.
  const gain=d<=1?1:clamp(1/(1+(d-1)*1.5),0,1)*(d>4.5?clamp(1-(d-4.5)/1.5,0,1):1);
  const cutoff=d<=1?15000:Math.max(700,15000/(1+(d-1)*5));
- return {gain,pan:clamp(pan,-.9,.9),cutoff,d};
+ return {gain,pan:clamp(pan,-.95,.95),cutoff,d,near};
 }
 function voice(bus,opts,volume){
  const p=place(opts),g=node('createGain');g.gain.value=volume*p.gain;let tail=g;
  if(p.cutoff<14000){const lp=node('createBiquadFilter');lp.type='lowpass';lp.frequency.value=p.cutoff;lp.Q.value=.5;g.connect(lp);tail=lp;}
  if(ac.createStereoPanner){const pn=node('createStereoPanner');pn.pan.value=p.pan;tail.connect(pn);tail=pn;}
- tail.connect(B[bus]);return {node:g,gain:p.gain,d:p.d};
+ tail.connect(B[bus]);return {node:g,gain:p.gain,d:p.d,near:p.near};
+}
+// Pressure wave of a heavy gun or charge. Only the closest ones carry it: [seconds, start Hz, end Hz, level, onset].
+const WEIGHT={cannon:[.42,64,34,.34,0],artillery:[.95,54,28,.78,.012],explosion:[.8,58,30,.6,.01],secondary:[.6,62,34,.42,0],cookoff:[1.15,52,27,.85,.02],collapse:[1.7,46,26,.95,.35],volley:[1.2,50,28,.8,0],pulse:[1.3,48,27,.9,0],brace:[.5,58,36,.4,0]};
+function pressure(type,t,near,opts,volume){
+ const w=WEIGHT[type];if(!w||near<.12)return;const k=near*near*w[3]*volume*(type==='explosion'&&opts.size>1?1.35:1);
+ tone(B.sub,t+w[4],w[0],{f:w[1],f2:w[2],v:k,attack:.008});
+ // Second, slower push: the ground answers after the air.
+ if(w[3]>.5)tone(B.sub,t+w[4]+.11,w[0]*1.35,{f:w[1]*.72,f2:w[2],v:k*.5,attack:.06});
+ noise(B.sub,t+w[4],w[0]*.8,{type:'lowpass',f:120,f2:50,v:k*.8,buf:'brown',attack:.012});
 }
 /* ---------- primitives ---------- */
 function noise(dest,t,dur,{type='lowpass',f=1000,f2=null,q=.7,v=1,attack=.002,buf='white'}){
@@ -285,6 +304,7 @@ function play(type,opts={}){
  last[type]=now;let density=1;if(bus==='small'){recentSmall.push(now);while(recentSmall.length&&now-recentSmall[0]>.25)recentSmall.shift();density=1/Math.sqrt(1+recentSmall.length*.3);}
  const delay=clamp(Number(opts.delay)||0,0,2),record={type,prio,end:now+delay+len+.2,nodes:[]};capture=record;
  try{const v=voice(bus,opts,vol*clamp(opts.volume??1,0,2)*density);voices.push(record);const duration=recording(type,v.node,now+.005+delay,opts);if(duration)record.end=now+delay+duration+.2;else L[type](v.node,now+.005+delay,opts);
+  if(WEIGHT[type]&&!opts.force)pressure(type,now+.005+delay,v.near,opts,clamp(opts.volume??1,0,1.5));
   if(!opts.force&&v.d<1.6){if(type==='collapse'||type==='cookoff'||type==='explosion'&&opts.size>1)duck(['small','world'],.45,.5);else if(['explosion','secondary','brace','pulse'].includes(type))duck(['small'],.3,.3);}
   if(!opts.force&&bus==='ui'&&['radio','contact','allclear','stinger','horn','intercept'].includes(type))duck(['small','main','world'],.32,.55);
  }catch{release(record);return false;}finally{capture=null;}
@@ -317,6 +337,9 @@ function buildEngines(){
  const legion=mk(.15),ld=drive(5),lgf=node('createBiquadFilter');lgf.type='lowpass';lgf.frequency.value=420;const lgIn=inner(legion.g,.8);ld.connect(lgf);lgf.connect(lgIn);const l1=osc(58,'sawtooth',ld,.35),l2=osc(87,'square',ld,.18);lfo(11,.2,lgIn.gain);const lr=inner(legion.g,.22);lfo(12.5,.2,lr.gain);loop(noiseBuf,520,'bandpass',1.4,lr);legion.osc=[l1,l2];legion.base=[58,87];engines.legion=legion;
  // Fire bed: burning wrecks crackle and roar, audible at a moderate distance.
  const fire=mk(.32);loop(crackleBuf,1800,'bandpass',.6,inner(fire.g,.7));const roar=inner(fire.g,.5);loop(brownBuf,320,'lowpass',.6,roar);lfo(.7,.18,roar.gain);engines.fire=fire;
+ // The unseen front: a slow, uneven roll of guns beyond the horizon, heard once the camera leaves the fighting.
+ const front=mk(.5),fg=inner(front.g,.55);loop(brownBuf,92,'lowpass',.9,fg);lfo(.23,.3,fg.gain);lfo(.61,.22,fg.gain);const thud=inner(front.g,.3);loop(brownBuf,58,'bandpass',1.6,thud);lfo(1.3,.28,thud.gain,'triangle');lfo(.37,.2,thud.gain);
+ if(ac.createStereoPanner){const p=node('createStereoPanner');front.output.disconnect();front.output.connect(p);p.connect(ac&&B.ui?B.main:B.world);front.pan=p;}engines.front=front;
  // Ambience: low wind over the industrial front, slowly breathing.
  const amb=mk(.07),ag=inner(amb.g,.6);const af=loop(brownBuf,380,'bandpass',.5,ag);lfo(.11,120,af.frequency);lfo(.07,.3,ag.gain);engines.ambience=amb;
 }
@@ -330,10 +353,11 @@ function setEngines(levels){
  engines.heavy.osc.forEach((o,i)=>o.frequency.setTargetAtTime(engines.heavy.base[i]*(1+rh*.38),now,.35));for(const [l,b,k] of engines.heavy.rates)l.frequency.setTargetAtTime(b+rh*k,now,.35);
  engines.light.osc.forEach((o,i)=>o.frequency.setTargetAtTime(engines.light.base[i]*(1+rl*.5),now,.2));engines.light.extra.gain.setTargetAtTime(.04+rl*.22,now,.2);
  engines.hover.osc.forEach((o,i)=>o.frequency.setTargetAtTime(engines.hover.base[i]*(1+rv*.25),now,.3));engines.hover.extra.gain.setTargetAtTime(.04+rv*.25,now,.3);engines.hover.rushF.frequency.setTargetAtTime(900+rv*900,now,.3);
+ engines.front.pan?.pan.setTargetAtTime(clamp(levels.frontPan||0,-.85,.85),now,.5);
  // Somewhere out of sight the front is still working: a rare, distant clank.
  if(levels.ambience>0&&now-lastDistant>9&&Math.random()<.04){lastDistant=now;play('distant',{x:levels.distantX,y:levels.distantY});}
 }
 
-window.AshSound={attach,setSpace,loadSamples,setSamples,setEnabled,setVolume,focus,pause,silence,destroy,setListener,play,setEngines,get stats(){return {voices:ac?live(ac.currentTime):0,nodes:nodes.size,loops:engines?Object.keys(engines).length:0,recordings:Object.keys(samples).length}},get ready(){return !!ac},get enabled(){return enabled},get activeVoices(){return ac?live(ac.currentTime):0},version:6};
+window.AshSound={attach,setSpace,setView,loadSamples,setSamples,setEnabled,setVolume,focus,pause,silence,destroy,setListener,play,setEngines,get stats(){return {voices:ac?live(ac.currentTime):0,nodes:nodes.size,loops:engines?Object.keys(engines).length:0,recordings:Object.keys(samples).length}},get ready(){return !!ac},get enabled(){return enabled},get activeVoices(){return ac?live(ac.currentTime):0},version:6};
 })();
 

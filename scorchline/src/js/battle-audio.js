@@ -1,6 +1,7 @@
 
 /* Command-facing adapter for the single 10.3-derived battlefield mixer. Lazy, remembered and focus aware. */
 (()=>{'use strict';
+const clamp01=x=>Math.max(0,Math.min(1,x));
 function create(options={}){
  const sound=window.AshSound,Context=options.Context||window.AudioContext||window.webkitAudioContext;
  let context=null,enabled=false,volume=.45,focused=true,paused=false,levels=null;
@@ -33,8 +34,10 @@ function create(options={}){
   if(s.levels)levels=s.levels;
   Score.mix(playing&&(s.started||s.menu||s.over),volume,s);
   const on=playing&&s.started&&!s.menu&&!s.over;
-  if(on)sound.setSpace(s.theatre,s.storm,Score.atmosphere);
-  sound.setEngines(on&&levels?{...levels,ambience:levels.ambience*Score.atmosphere*.55}:null)
+  const air=Score.atmosphere,far=on?Score.distance:0;
+  if(on){sound.setSpace(s.theatre,s.storm,air);sound.setView(far)}
+  // Leaving the fight trades engines and steel for wind and a rumble over the horizon.
+  sound.setEngines(on&&levels?{...levels,ambience:levels.ambience*air*(.45+.55*far),front:far*air*clamp01((s.shots||0)/4.5),frontPan:s.fightPan||0}:null)
  }
  function setListener(fn){sound.setListener(fn);}
  function reset(){Score.reset();cancelSpeech();lastSpeech=-Infinity;levels=null;sound.silence();}

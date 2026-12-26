@@ -108,18 +108,21 @@ function bake(c,ox,oy){
     const q=bx/10,a=upper[q],b=upper[q+1],e=lower[q],f=lower[q+1];
     const ds=(f-b-e+a)*.0125;
     // Interpolate the western ridge shadow over this cached terrain block.
-    const shade=t=>clamp((upper[Math.max(0,t-4)]-upper[t]-3)*.012,0,.16);
+    const at=t=>upper[clamp(t,0,cols-1)],shade=t=>clamp((Math.max(at(t-3),at(t-6)-3,at(t-9)-8)-at(t)-2)*.017,0,.31);
+    // Crests catch light, the foot of a slope loses it.
+    const bend=clamp((2*a-at(q-3)-at(q+3))*.0085,-.11,.13);
     const ob=shade(q),os=(shade(q+1)-ob)*.1;
     for(let j=0;j<8&&j+by<rows;j++){
      let z=a+(e-a)*j/8,step=(b+(f-b)*j/8-z)*.1,slope=(e-a)*.125,idx=(by+j)*stride+(bx-left)*4;
      for(let k=0;k<10&&bx+k<right;k++,z+=step,slope+=ds,idx+=4){
       const iz=z|0,o=idx+iz*stride,t=z-iz,face=(slope+.92*step)/(1+Math.max(-.45,slope));
       const ripple=sine[((z*1.45+(bx+k)*.025)*rad)&8191]*.13+sine[(z*.55*rad)&8191]*.1;
-      const light=clamp(.935+z*.00362-ob-os*k+face*1.17+Math.min(.35,Math.abs(face))*ripple,.44,1.5);
+      const band=z*.0667,near=Math.abs(band-Math.round(band)),line=z>7&&near<.055?(.055-near)*1.9:0;
+      const light=clamp(.90+z*.0046+bend-line-ob-os*k+face*1.42+Math.min(.35,Math.abs(face))*ripple,.36,1.56),warm=z*.0011;
       const lo=(1-t)*light,hi=t*light,v=o+stride;
-      dst[idx]=src[o]*lo+src[v]*hi;
+      dst[idx]=(src[o]*lo+src[v]*hi)*(.985+warm);
       dst[idx+1]=src[o+1]*lo+src[v+1]*hi;
-      dst[idx+2]=src[o+2]*lo+src[v+2]*hi+Math.max(0,1-light)*13
+      dst[idx+2]=(src[o+2]*lo+src[v+2]*hi)*(1.03-warm)+Math.max(0,1-light)*17
      }
     }
    }
