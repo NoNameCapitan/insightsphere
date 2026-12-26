@@ -1,5 +1,5 @@
 
-#briefing .acts{grid-template-columns:repeat(3,minmax(0,1fr))}
+#briefing .acts{grid-template-columns:repeat(2,minmax(0,1fr))}
 #briefing #sorties button{min-height:clamp(44px,7.6vh,78px)}
 #duel{color:#f4e6cb;width:min(880px,96vw);max-height:95dvh;box-sizing:border-box;background:linear-gradient(122deg,#121b1afc,#172020ed),url("{{data:image/webp:assets/inline/briefing-03.webp}}") center/cover;border:1px solid #a88d5b;padding:clamp(14px,3vw,34px);font:15px/1.5 system-ui,sans-serif;box-shadow:0 22px 90px #000a;margin:auto}
 #duel::backdrop{background:#050906eb}

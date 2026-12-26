@@ -15,7 +15,7 @@ const mid=10,op={
  duration:'11  /  2–4 '+L('хв','min','мин'),
  brief:L('Стрілку переведено. На переїзді Лада рахує вагони. Три порожні. Нічну зміну зняли з потяга перед підривом мосту. За річкою відповіли три водії.','The switch is set. Lada counts three empty carriages. The night shift got off before the bridge blew. Three drivers answer from the far bank.','Стрелку перевели. Лада насчитала три пустых вагона. Ночную смену сняли с поезда перед взрывом моста. За рекой ответили три водителя.'),
  goal:L('Утримайте A або B протягом 7 с. Доведіть 2 з 3 машин до R за 4 хв.','Hold A or B for 7s. Get 2 of 3 trucks to R in 4 min.','Удерживайте A или B 7 с. Доведите 2 из 3 машин до R за 4 мин.'),
- intel:L('Потрібні двоє бійців у радіусі 3 клітинок без ворогів. На A знищте реактор P, щоб вимкнути гармати. На B бережіть тил. Колона рушить сама.','Keep two fighters within 3 tiles and clear enemy troops. On A, destroy reactor P to silence the guns. On B, cover the rear. Trucks move automatically.','Нужны двое бойцов в радиусе 3 клеток без врагов. На A уничтожьте реактор P, чтобы отключить пушки. На B прикройте тыл. Колонна тронется сама.'),
+ intel:L('Потрібні двоє бійців у радіусі 3 клітинок без ворогів. На A знищте реактор P, щоб вимкнути гармати. На B бережіть тил. Під прикриттям колона їде швидше, а без нього зупиняється.','Keep two fighters within 3 tiles and clear enemy troops. On A, destroy reactor P to silence the guns. On B, cover the rear. Trucks drive faster under escort and stop without one.','Нужны двое бойцов в радиусе 3 клеток без врагов. На A уничтожьте реактор P, чтобы отключить пушки. На B прикройте тыл. Под прикрытием колонна едет быстрее, а без него останавливается.'),
  debrief:L('У журналі рейсу 517 замість прізвищ стояли номери. Всю ніч Лада й Мір переписували список. Вранці на станції вперше оголосили імена.','The manifest for 517 held numbers. Lada and Mir rewrote the list through the night. At daybreak the station called out names for the first time.','В журнале рейса 517 вместо фамилий стояли номера. Всю ночь Лада и Мир переписывали список. Утром на станции впервые объявили имена.')
 };
 op.label=op.region;C.missions.push(op);
@@ -107,7 +107,8 @@ E.tick=(s,a,dt)=>{
    if(d.saved.length>=2)return 1;
    speak(d,a,3);continue
   }
-  if(elapsed<d.cars.indexOf(u)*2.6)continue;
+  if(elapsed<d.cars.indexOf(u.id)*2.6)continue;
+  if(!E.cover(s,u)){const k=E.ext+5;if(!d.history.includes(k)){d.history.push(k);const [i,text]=E.lines[k];a.voice(C.characters[i].name,text,k)}continue}
   if(u.leg<path.length-1&&near(u,path[u.leg],2.2)){u.leg++;u.order=null;u.path=[];u.repath=0}
   if(!u.order){u.hold=false;u.order={kind:'move',...path[u.leg]}}
  }
@@ -124,7 +125,7 @@ E.marks=(s,a)=>{
  if(!d.phase)for(const [j,label] of ['A','B'].entries())v.push({...routes[j][0],label:label+' '+Math.floor(d.progress[j])+'/7',focus:true});
  if(d.lane!==1&&a.entity(d.plant)?.hp>0&&a.entity(d.plant)?.team===1)v.push({x:67,y:63,id:d.plant,label:'P'});
  v.push({...exit,label:'R',focus:!!d.phase});
- if(d.phase)for(const id of d.cars){const u=a.entity(id);if(u?.hp>0&&!u.evacuated)v.push({x:u.x,y:u.y,id,label:'517'})}
+ if(d.phase)for(const id of d.cars){const u=a.entity(id);if(u?.hp>0&&!u.evacuated)v.push({x:u.x,y:u.y,id,label:u.waits?'517 !':'517',focus:!!u.waits})}
  return v
 };
 E.status=(s,a)=>{
@@ -140,7 +141,7 @@ E.validate=(m,s)=>{
  !(d.phase?[0,1]:[-1]).includes(d.lane)||!Number.isFinite(d.depart)||!Number.isInteger(d.plant)||
  !Number.isInteger(d.raids)||d.raids<0||d.raids>2||
  !Array.isArray(d.progress)||d.progress.length!==2||d.progress.some(n=>!Number.isFinite(n)||n<0||n>7)||
- !Array.isArray(d.history)||d.history.length>6||d.history.some(k=>!Number.isInteger(k)||k<first||k>first+5)||
+ !Array.isArray(d.history)||d.history.length>7||d.history.some(k=>!Number.isInteger(k)||(k<first||k>first+5)&&k!==E.ext+5)||
  !Array.isArray(d.cars)||d.cars.length!==3||new Set(d.cars).size!==3||!d.cars.every(Number.isInteger)||
  !Array.isArray(d.saved)||new Set(d.saved).size!==d.saved.length||d.saved.some(id=>!d.cars.includes(id))||
  s.units.some(u=>d.cars.includes(u.id)&&(!u.convoy||u.type!=='harvester'||u.team!==0||!Number.isInteger(u.leg)||u.leg<0||u.leg>=(routes[d.lane]?.length??1))))throw Error('Invalid last mile checkpoint')
