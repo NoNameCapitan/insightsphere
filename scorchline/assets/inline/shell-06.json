@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "directions": 16,
+  "poses": [
+    "idle",
+    "walk-0",
+    "walk-1",
+    "walk-2",
+    "walk-3",
+    "fire"
+  ],
+  "width": 80,
+  "height": 96,
+  "anchor": [
+    40,
+    82
+  ],
+  "scale": 0.5,
+  "types": [
+    "rifle",
+    "rocket",
+    "engineer"
+  ],
+  "source": "Original editable procedural volumetric human geometry; no external assets"
+}

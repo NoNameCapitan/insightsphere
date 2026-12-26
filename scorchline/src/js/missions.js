@@ -1,0 +1,53 @@
+
+/* 12.3 continuation objectives. Legacy checkpoints without this record retain their old rules. */
+(()=>{'use strict';const T=(k,p)=>window.AshI18n.t('deep.'+k,p),ids=['beachhead','blackout','iron_line','zero_protocol'];
+const alive=e=>!!e&&e.hp>0,done=e=>!alive(e)||e.team===0;
+function setup(s,a){const m=s.mission;if(!ids.includes(m?.id)||s.mapSize<80)return;const d=m.frontline={v:1,phase:0,ids:{},convoys:[],rescued:[],spawned:0,archive:[],phaseAt:0,cargoAt:0};
+ const b=(key,t,x,y)=>{const e=a.building(t,1,x,y);d.ids[key]=e.id;return e;},guard=(t,x,y)=>{const u=a.unit(t,1,x,y);u.hold=true;u.opGarrison=true;return u;};
+ if(m.id==='beachhead'){b('blockade','turret',32,29);guard('rocket',34,31);guard('rifle',33,32);}
+ if(m.id==='blackout'){b('archivePower','power',58,16);b('archive','lab',55,20);b('sentry','turret',53,24);guard('scout',51,30);guard('rifle',55,26);guard('rocket',57,17);}
+ if(m.id==='iron_line'){b('battery','turret',39,36);guard('scout',34,40);guard('rifle',35,39);d.exit={x:47,y:44};}
+ if(m.id==='zero_protocol'){b('coolant','power',61,31);b('archive','lab',69,17);b('rearFactory','factory',65,24);b('rearCoil','coil',65,19);b('rearGun','turret',61,27);guard('mech',63,30);guard('hover',66,22);guard('rocket',68,21);}
+}
+function hydrate(d,s){if(!d||d.v!==1||!Number.isInteger(d.phase)||d.phase<0||d.phase>2||!d.ids||!ids.includes(s.mission?.id))throw Error('Invalid frontline checkpoint');for(const id of Object.values(d.ids))if(!Number.isInteger(id))throw Error('Invalid objective id');for(const k of ['convoys','rescued'])if(!Array.isArray(d[k])||d[k].some(x=>!Number.isInteger(x)))throw Error('Invalid convoy checkpoint');for(const k of ['spawned','phaseAt','cargoAt'])if(!Number.isFinite(d[k])||d[k]<0)throw Error('Invalid mission counter');d.archive=Array.isArray(d.archive)?d.archive.filter(k=>typeof k==='string').slice(-12):[];return d;}
+function next(s,a){const d=s.mission.frontline;d.phase++;d.phaseAt=s.time;d.cargoAt=s.mission.delivered;const key='story.'+s.mission.id+'.'+d.phase;d.archive.push(key);a.radio(key);a.checkpoint?.();}
+function tick(s,a){const m=s.mission,d=m?.frontline;if(!d)return null;const get=k=>a.entity(d.ids[k]),own=t=>s.buildings.some(b=>b.team===0&&alive(b)&&b.type===t),base=own('hq')||s.units.some(u=>alive(u)&&u.team===0&&u.type==='mcv');
+ if(m.id!=='blackout'&&!base)return'defeat';
+ if(m.id==='beachhead'){
+  if(d.phase===0&&own('refinery')&&own('barracks')&&m.delivered>=1600)next(s,a);
+  else if(d.phase===1&&a.entity(m.director?.cache)?.owner===0&&done(get('blockade')))next(s,a);
+  else if(d.phase===2&&['refinery','factory','power'].every(t=>s.buildings.some(b=>b.team===0&&alive(b)&&b.type===t&&b.x>=25))&&m.delivered-d.cargoAt>=1600&&(s.field?.trained||0)>=3)return'victory';
+ }
+ if(m.id==='blackout'){
+  const radar=a.entity(m.target),archive=get('archive');
+  if(!alive(radar)||!alive(archive))return'defeat';
+  if(d.phase<2&&!s.units.some(u=>u.team===0&&alive(u)&&u.type==='engineer')&&archive.team!==0)return'defeat';
+  if(d.phase===0&&radar.team===0&&done(a.entity(m.director?.substation))){next(s,a);for(const [t,x,y]of [['engineer',31,15],['rocket',32,16],['tank',33,17]])a.unit(t,0,x,y);}
+  else if(d.phase===1&&archive.team===0){const courier=a.unit('engineer',0,57,22);courier.hold=true;d.ids.courier=courier.id;next(s,a);}
+  else if(d.phase===2){const u=get('courier');if(!alive(u))return'defeat';if(Math.hypot(u.x-61,u.y-43)<2.2)return'victory';}
+ }
+ if(m.id==='iron_line'){
+  if(m.protected.some(id=>!alive(a.entity(id))||a.entity(id).team!==0))return'defeat';
+  if(d.spawned<3&&s.time>=[75,165,255][d.spawned]){const u=a.unit('harvester',0,15+d.spawned,40);u.convoy=true;u.hold=true;u.order=null;u.waypoints=[];u.speed*=.55;d.convoys.push(u.id);d.spawned++;a.radio('story.iron_line.convoy');}
+  for(const id of d.convoys){const u=a.entity(id);if(alive(u)&&!d.rescued.includes(id)&&Math.hypot(u.x-47,u.y-44)<2.3){d.rescued.push(id);u.hold=true;u.order=null;u.path=[];u.evacuated=true;u.hp=0;s.credits+=700;s.earned+=700;a.radio('story.iron_line.arrived');}}
+  const lost=d.convoys.filter(id=>!d.rescued.includes(id)&&!alive(a.entity(id))).length;if(lost>=2)return'defeat';
+  if(d.phase===0&&d.rescued.length){next(s,a);}if(s.time>=360&&d.rescued.length>=2&&done(get('battery')))return'victory';
+ }
+ if(m.id==='zero_protocol'){
+  if(d.phase===0&&window.AshMissionDirector.won(s,a)){next(s,a);s.enemyRebuildTimer=1e9;}
+  else if(d.phase===1&&done(get('coolant'))&&done(get('rearFactory'))&&done(get('archive'))){d.records=get('archive')?.team===0;a.radio(d.records?'story.zero_protocol.saved':'story.zero_protocol.burned');return'victory';}
+ }
+ return null;
+}
+function objective(s,a){const m=s.mission,d=m?.frontline;if(!d)return null;const tick=v=>v?'✓':'—',get=k=>a.entity(d.ids[k]);let key=m.id+'.'+d.phase,p={};
+ if(m.id==='beachhead'){p={cargo:Math.min(1600,Math.floor(d.phase===0?m.delivered:Math.max(0,m.delivered-d.cargoAt))),relay:tick(a.entity(m.director?.cache)?.owner===0),blockade:tick(done(get('blockade'))),army:Math.min(3,s.field?.trained||0)};}
+ if(m.id==='blackout'){p={radar:tick(a.entity(m.target)?.team===0),power:tick(done(a.entity(m.director?.substation)))};}
+ if(m.id==='iron_line'){key='iron_line';p={saved:d.rescued.length,departed:d.spawned,time:Math.max(0,Math.ceil(360-s.time)),battery:tick(done(get('battery')))};}
+ if(m.id==='zero_protocol')p={power:window.AshMissionDirector.gridCount(s,a),hq:tick(done(a.entity(m.director?.command))),coolant:tick(done(get('coolant'))),factory:tick(done(get('rearFactory'))),archive:tick(done(get('archive')))};
+ return T('objective.'+key,p);
+}
+function focus(s,a){const m=s.mission,d=m?.frontline;if(!d)return null;const get=k=>a.entity(d.ids[k]);if(m.id==='beachhead')return [m.start||{x:10,y:34},a.entity(m.director?.cache)?.owner!==0?a.entity(m.director?.cache):get('blockade'),{x:27,y:29}][d.phase];if(m.id==='blackout')return [a.entity(m.target),get('archive'),{x:61,y:43}][d.phase];if(m.id==='iron_line')return d.convoys.map(a.entity).find(u=>alive(u)&&!d.rescued.includes(u.id))||get('battery')||{x:47,y:44};return d.phase===0?window.AshMissionDirector.focus(s,a):['coolant','rearFactory','archive'].map(get).find(e=>!done(e));}
+function detail(s){return T('detail.'+s.mission.id+'.'+s.mission.frontline.phase);}
+window.ScorchMissions={setup,hydrate,tick,objective,focus,detail};
+})();
+

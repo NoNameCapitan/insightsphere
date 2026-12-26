@@ -1,0 +1,26 @@
+
+#briefing .acts{grid-template-columns:repeat(3,minmax(0,1fr))}
+#briefing #sorties button{min-height:clamp(44px,7.6vh,78px)}
+#duel{color:#f4e6cb;width:min(880px,96vw);max-height:95dvh;box-sizing:border-box;background:linear-gradient(122deg,#121b1afc,#172020ed),url("{{data:image/webp:assets/inline/briefing-03.webp}}") center/cover;border:1px solid #a88d5b;padding:clamp(14px,3vw,34px);font:15px/1.5 system-ui,sans-serif;box-shadow:0 22px 90px #000a;margin:auto}
+#duel::backdrop{background:#050906eb}
+#duel button{font:700 14px system-ui,sans-serif;min-height:42px;color:#eadabe;background:#101814;border:1px solid #99835e;cursor:pointer;padding:8px 14px}
+#duel button:disabled{opacity:.45;cursor:default}
+#duel button:enabled:hover,#duel button:focus-visible{outline:2px solid #efcd7b;outline-offset:2px}
+#duel header,#duel .duel-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 14px monospace;color:#d4bc91}
+#duel header{border-bottom:1px solid #8d805f77;padding-bottom:12px}
+#duel h2{font:800 clamp(19px,3vw,30px)/1.2 system-ui;margin:20px 0 16px;letter-spacing:-.02em}
+#duel .duel-mask{display:grid;justify-items:center;text-align:center;padding:4%}
+#duel .duel-mask p{max-width:48ch;margin:20px auto 32px}
+#duel .duel-mask b{font:900 86px/1 monospace;color:#f2c472}
+#duel .duel-go{background:#ecbf72;color:#1c1d13;border-color:#ffe0a4}
+#duel .duel-key{font:600 14px monospace;color:#eac281;white-space:pre-wrap}
+#duel .duel-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px auto}
+#duel section{padding:13px 8px;display:grid;text-align:center;border:1px solid #80795e99;background:#0c121299}
+#duel section.double{background:#a6853922;border-color:#d9b56e}
+#duel h3{font:750 18px system-ui;margin:3px 0}
+#duel small{color:#d1ba92}
+#duel .duel-rack{display:flex;min-height:84px;align-items:center;justify-content:center;margin:6px 0;background:repeating-linear-gradient(125deg,#a8bf9110 0 1px,transparent 1px 10px)}
+#duel .duel-rack canvas{width:33%;height:auto;max-width:110px}
+#duel .win{color:#ffce7b}
+@media(max-width:630px){#duel h3,#duel header,#duel button,#duel small{font-size:11px}#duel button{padding:5px}#duel .duel-lanes{gap:4px}#duel section{padding:6px 2px}#duel .duel-rack{min-height:54px}#duel p,#duel .duel-key{font-size:12px}}
+

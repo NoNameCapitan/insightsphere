@@ -1,0 +1,258 @@
+[
+ {
+  "path": "assets/ruins/station.png",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/ruins/garage.png",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/ruins/apartment.png",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/ruins/clinic.png",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/harvester.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/gunship-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/scout-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/scout-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/artillery-body-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/hover-body-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/mech-walk.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/gunship.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/tank-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/scout-turret-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/tank-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/scout-body-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/bastion-turret64-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/mech-walk-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/mech-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/mcv.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/tank-body-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/bastion-body64.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/bastion-body64-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/tank-turret-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/bastion-barrel64-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/bastion-turret64.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/mcv-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/harvester-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/hover-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/hover-turret-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/bastion-barrel64.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/hover-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/artillery-turret-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/mech.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/artillery-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/models/artillery-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/classic/terrain-props-v3.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/classic/buildings-v3.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/audio/armor-plate.wav",
+  "mime": "audio/x-wav"
+ },
+ {
+  "path": "assets/audio/rifle-shot.wav",
+  "mime": "audio/x-wav"
+ },
+ {
+  "path": "assets/audio/cannon-b.wav",
+  "mime": "audio/x-wav"
+ },
+ {
+  "path": "assets/audio/mechanical-thud.wav",
+  "mime": "audio/x-wav"
+ },
+ {
+  "path": "assets/audio/diesel-loop.wav",
+  "mime": "audio/x-wav"
+ },
+ {
+  "path": "assets/audio/blast-b.wav",
+  "mime": "audio/x-wav"
+ },
+ {
+  "path": "assets/audio/rotor-loop.wav",
+  "mime": "audio/x-wav"
+ },
+ {
+  "path": "assets/audio/cannon-a.wav",
+  "mime": "audio/x-wav"
+ },
+ {
+  "path": "assets/audio/blast-a.wav",
+  "mime": "audio/x-wav"
+ },
+ {
+  "path": "assets/infantry/rocket-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/infantry/rifle.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/infantry/rifle-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/infantry/rocket.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/infantry/engineer.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/infantry/engineer-mark.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/materials/surface104.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/materials/battlefield.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/materials/ground.jpg",
+  "mime": "image/jpeg"
+ },
+ {
+  "path": "assets/materials/metal.jpg",
+  "mime": "image/jpeg"
+ },
+ {
+  "path": "assets/materials/surface46.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/soundscape/night.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/signal.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/furnace.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/mill.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/wet.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/dust.mp3",
+  "mime": "audio/mpeg"
+ }
+]
