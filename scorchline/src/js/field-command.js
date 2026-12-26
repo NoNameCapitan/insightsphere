@@ -6,15 +6,15 @@ const armored=new Set(['tank','artillery','harvester','mcv','mech','hover']);
 const profiles={
  rifle:{infantry:1,armor:.5,structure:.35},
  scout:{infantry:1.5,armor:.65,structure:.65},
- rocket:{infantry:.5,armor:1.32,structure:1},
- tank:{infantry:.7,armor:1,structure:1.12,light:1.28},
- artillery:{infantry:1,armor:1,structure:1.25},
- hover:{infantry:.8,armor:1.15,structure:1},
- mech:{infantry:1,armor:1,structure:1},
+ rocket:{infantry:.45,armor:1.44,structure:1},
+ tank:{infantry:.72,armor:1,structure:1.3,light:1.22},
+ artillery:{infantry:1.05,armor:.95,structure:1.4},
+ hover:{infantry:.7,armor:1.32,structure:.85},
+ mech:{infantry:1.05,armor:1,structure:1.18},
  gunship:{infantry:1,armor:1,structure:1}
 };
 function targetClass(e){return e.kind==='building'?'structure':infantry.has(e.type)?'infantry':armored.has(e.type)?'armor':'light';}
-function multiplier(type,target){if(type==="rocket"&&target.type==="tank")return 1.44;if(type==="scout"&&target.type==="rocket")return 1.68;return profiles[type]?.[targetClass(target)]??1;}
+function multiplier(type,target){if(type==="rocket"&&target.type==="tank")return 1.6;if(type==="scout"&&target.type==="rocket")return 1.68;return profiles[type]?.[targetClass(target)]??1;}
 function fresh(){return {version:1,seen:{},first:{},trained:0,orders:0,deliveries:0,ackSerial:0,quietUntil:0};}
 function hydrate(saved){const p=fresh();if(!saved||typeof saved!=='object')return p;for(const k of ['trained','orders','deliveries','ackSerial'])if(Number.isFinite(saved[k]))p[k]=Math.max(0,Math.floor(saved[k]));for(const k of Object.keys(saved.seen||{}))if(saved.seen[k]===true)p.seen[k]=true;for(const [k,v]of Object.entries(saved.first||{}))if(Number.isFinite(v)&&v>=0)p.first[k]=v;if(Number.isFinite(saved.quietUntil))p.quietUntil=Math.max(0,saved.quietUntil);if(saved.advisor&&typeof saved.advisor.key==='string'&&Number.isFinite(saved.advisor.shownAt))p.advisor={key:saved.advisor.key,shownAt:Math.max(0,saved.advisor.shownAt),read:!!saved.advisor.read};if(Number.isFinite(saved.veteran))p.veteran=Math.max(0,Math.min(100,Math.floor(saved.veteran)));if(saved.pending&&typeof saved.pending.key==='string'&&Number.isFinite(saved.pending.since))p.pending={key:saved.pending.key,since:Math.max(0,saved.pending.since),shown:!!saved.pending.shown};if(Number.isFinite(saved.underFireAt))p.underFireAt=saved.underFireAt;if(saved.firstArmor===true)p.firstArmor=true;return p;}
 function mark(p,event,time){if(p.first[event]===undefined)p.first[event]=time;}

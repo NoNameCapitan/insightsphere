@@ -112,10 +112,16 @@ window.Motion=(()=>{
   const size=p.scale??(p.type==='shell'?1.3:.74);
   if(r.hit)a.damage(r.hit,p.damage,from);
   const zone=p.short?(p.pin?.53:0):p.splash;
+  // Heavy shells punish crowds: every extra hull or squad inside the blast adds to it.
+  let packed=1;
+  if(zone>0&&!p.short&&!p.toAir&&(p.weapon==='tank'||p.weapon==='artillery'||p.weapon==='mech')){
+   let n=0;for(const e of s.units)if(e.hp>0&&e.team!==p.team&&!a.air(e)&&Math.abs(e.x-p.x)<zone&&Math.abs(e.y-p.y)<zone)n++;
+   packed=1+.1*Math.max(0,Math.min(5,n-1));
+  }
   if(zone>0)for(const group of [s.units,s.buildings])for(const e of group){
     if(e===r.hit||e.hp<=0||(!p.force&&e.team===p.team)||!!a.air(e)!==!!p.toAir)continue;
     const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>=zone)continue;
-    const w=sat(1-d/zone);a.damage(e,p.damage*(p.short?1:.2+.48*w*w*(3-2*w))*transmission(p,r,e,a,d),from);
+    const w=sat(1-d/zone);a.damage(e,p.damage*packed*(p.short?1:.2+.48*w*w*(3-2*w))*transmission(p,r,e,a,d),from);
   }
   if(!p.short&&!p.toAir)for(const u of s.units){
     if(!u.hp||u.hp<0||u.braced||a.air(u))continue;
