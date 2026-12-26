@@ -284,7 +284,8 @@ function setPath(u,target){u.navRequest={x:target.x,y:target.y};u.path=Flow.path
 const startXY=new WeakMap();
 const Crowd=(()=>{
  const cells=[],used=[],contacts=[],blasts=[],nearby=[],ids=new Map();
- const radius=u=>U[u.type].flying?.5:U[u.type].producer==='barracks'?.18:u.type==='mech'?.43:.35;
+ const RADIUS={};for(const t in U)RADIUS[t]=U[t].flying?.5:U[t].producer==='barracks'?.18:t==='mech'?.43:.35;
+ const radius=u=>RADIUS[u.type];
  const strength=u=>u.shoveX**2+u.shoveY**2;
  function targets(u,r){
   if(!unitLookup)return state.units;

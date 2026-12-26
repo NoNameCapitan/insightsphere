@@ -114,7 +114,7 @@ window.Score=(()=>{
   const goal=menu||over||!depth.checked?0:clamp(s.far||0);
   distance+=(goal-distance)*(1-Math.exp(-delta/(goal>distance?1.5:.75)));if(Math.abs(goal-distance)<.004)distance=goal;
   const far=Math.round(distance*40)/40,tide=menu||over||!depth.checked?0:Math.round((Math.sin(now*.37)*.6+Math.sin(now*.151+1.7)*.4)*20)/20;
-  ramp(veil.frequency,16000*Math.pow(.075,far)*(1+.16*tide*far),.5);ramp(bass.gain,4.5*far,.6);
+  ramp(veil.frequency,16000*Math.pow(.045,far)*(1+.16*tide*far),.5);ramp(bass.gain,4.5*far,.6);
   ramp(master.gain,vol,.09);ramp(score.gain,musical*(1-.3*far+.09*tide*(.35+far)),.45);ramp(bed.gain,environmental,.12);
   const dip=voice||now<duckUntil?.35:now<blastUntil?.62:1;
   ramp(duckBus.gain,dip,dip===1?.49:.047);

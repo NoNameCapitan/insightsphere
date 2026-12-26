@@ -46,7 +46,7 @@ function attach(context){
  const bus=(send,high)=>{const g=node('createGain');let out=pre;if(high){const lp=node('createBiquadFilter'),lv=node('createGain');lp.type='lowpass';lp.frequency.value=15000;lp.Q.value=.4;lv.gain.value=1;lp.connect(lv);lv.connect(pre);out=lp;altitude.push({lp,lv,low:high[0],drop:high[1]});}
   g.connect(out);if(send){const s=node('createGain');s.gain.value=send;g.connect(s);s.connect(room);}return g;};
  altitude=[];view='';
- B={small:bus(.7,[2100,.58]),main:bus(1,[3400,.26]),world:bus(.35,[1300,.62]),ui:bus(.15)};
+ B={small:bus(.7,[1500,.72]),main:bus(1,[1700,.56]),world:bus(.35,[1100,.66]),ui:bus(.15)};
  // Weight of heavy guns and charges. Kept apart so nearby blasts press on the mix without muddying it.
  const sub=node('createGain'),subTop=node('createBiquadFilter');subTop.type='lowpass';subTop.frequency.value=150;subTop.Q.value=.7;sub.connect(subTop);subTop.connect(pre);B.sub=sub;
  // Two filtered, non-feedback returns for heavy weapons only. No additional nodes per shot.
