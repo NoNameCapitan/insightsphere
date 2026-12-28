@@ -82,7 +82,7 @@ function drawLift(c,e,quality){
 }
 // ---- Debrief --------------------------------------------------------------
 const PAR={beachhead:780,blackout:540,iron_line:430,zero_protocol:900,hill73:215,low_water:280,return_run:260},STORE='scorchline-grades-v1';
-const grades=()=>{try{const g=JSON.parse(localStorage.getItem(STORE)||'{}');return g&&typeof g==='object'?g:{}}catch{return {}}};
+const grades=()=>{const out={};try{for(const [k,v]of Object.entries(JSON.parse(localStorage.getItem(STORE)||'{}')||{}))if(/^[SABCD]$/.test(v?.grade)&&Number.isFinite(v.score))out[k]={grade:v.grade,score:Math.round(v.score)}}catch{}return out};
 function assess(state,id,index){
  const par=PAR[id]||[0,0,0,0,420,560,780,250,190,330,300][index]||900;
  const pace=clamp(par/Math.max(1,state.time),0,1),toll=clamp(1-1.15*state.lost/Math.max(1,state.lost+state.kills+2),0,1),nerve={easy:.4,normal:.75,hard:1}[state.difficulty]||.75;

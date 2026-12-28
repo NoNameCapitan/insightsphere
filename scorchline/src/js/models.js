@@ -44,12 +44,19 @@
   if(type==='gunship'){const p=project(type,-.5,0,army==='legion'?3.75:3.85,angle);rotor(c,p[0],p[1],37,20,t*30,army==='legion'?3:4,'#23282a');if(army==='dawn'){const q=project(type,-5.6,.16,3.9,angle);rotor(c,q[0],q[1],3.4,4.4,t*43,3,'#2c3230')}}
   c.restore();return true
  }
+ // Aircraft throw their own outline on the ground, not a disc.
+ const dusk=new Map();
+ function shade(c,type,team,angle){
+  const base=models[team===1?'legion':'dawn'][type]?.body;if(!base)return;let a=dusk.get(base);
+  if(!a){a=document.createElement('canvas');a.width=base.width/2;a.height=base.height/2;const g=a.getContext('2d');g.drawImage(base,0,0,a.width,a.height);g.globalCompositeOperation='source-in';g.fillStyle='#04080a';g.fillRect(0,0,a.width,a.height);dusk.set(base,a)}
+  const f=frame(angle,count(type)),w=widths[type],h=w*fh/fw;c.save();c.globalAlpha*=.42;c.transform(1,0,.18,.7,20,15);c.drawImage(a,f%cols*fw/2,Math.floor(f/cols)*fh/2,fw/2,fh/2,-w/2,-h*.6,w,h);c.restore()
+ }
  function piece(c,type,team,side,angle,key){
   const m=models[team===1?'legion':'dawn'][type];if(!m)return false;
   if(key==='top'){if(!m.turret)return false;if(m.barrel)layer(c,m.barrel,type,team,side,angle);layer(c,m.turret,type,team,side,angle)}
   else{layer(c,m.body,type,team,side,angle);if(m.turret&&type!=='tank'&&type!=='artillery')layer(c,m.turret,type,team,side,angle)}
   return true
  }
- const api={load,draw,piece,supports,load01:0,get ready(){return ready},framesFor:count};
+ const api={load,draw,piece,shade,supports,load01:0,get ready(){return ready},framesFor:count};
  window.AshModels=api
 })();

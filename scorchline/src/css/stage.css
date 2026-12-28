@@ -37,3 +37,5 @@ body.in-stage #lensBar{display:none!important}
 @keyframes grade-fill{from{transform:scaleX(0)}}
 @media(max-width:650px){.stage-bottom{height:auto;min-height:92px;padding-block:12px}.stage-bottom span{display:none}.objective-banner{top:58px;max-width:calc(100% - 24px)}.objective-banner b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.stage-top,.stage-bottom,.objective-banner.show,.grade-rows i::after{animation:none}}
+
+.mission-choice em.best-grade{font:900 20px/1 system-ui,sans-serif;font-style:normal;color:#a9d676}.mission-choice em[data-grade=S]{color:#ffd35c}.mission-choice em[data-grade=B]{color:#9fc3d6}.mission-choice em:is([data-grade=C],[data-grade=D]){color:#e09a63}

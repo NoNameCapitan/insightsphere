@@ -132,8 +132,8 @@ window.Score=(()=>{
   const goal=menu||over||!depth.checked?0:clamp(s.far||0);
   distance+=(goal-distance)*(1-Math.exp(-delta/(goal>distance?1.5:.75)));if(Math.abs(goal-distance)<.004)distance=goal;
   const far=Math.round(distance*40)/40,tide=menu||over||!depth.checked?0:Math.round((Math.sin(now*.37)*.6+Math.sin(now*.151+1.7)*.4)*20)/20;
-  ramp(veil.frequency,16000*Math.pow(.045,far)*(1+.16*tide*far),.5);ramp(bass.gain,4.5*far,.6);
-  ramp(master.gain,vol,.09);ramp(score.gain,musical*(1-.3*far+.09*tide*(.35+far)),.45);ramp(bed.gain,environmental,.12);
+  ramp(veil.frequency,16000*Math.pow(.085,far)*(1+.16*tide*far),.5);ramp(bass.gain,4.5*far,.6);
+  ramp(master.gain,vol,.09);ramp(score.gain,musical*(1-.2*far+.09*tide*(.35+far)),.45);ramp(bed.gain,environmental,.12);
   const dip=lanes.crew||lanes.hq||now<duckUntil?.35:now<blastUntil?.62:1;
   ramp(duckBus.gain,dip,dip===1?.49:.047);
   // A brief contact raises the pulse, sustained overlapping attacks bring up the full rhythm.
@@ -152,16 +152,16 @@ window.Score=(()=>{
   const night=over?(s.won?.12:.84):menu?0:1-.79*k*(1-.62*far);
   const front=main&&mode.value==='front'&&!['iron-base','iron-heat'].some(x=>errors.has(x)),old=main&&!front;
   const march=channel('horizon',score);march.beats=HORIZON;
-  layer('horizon',score,front&&menu?.86:0,.98);
+  layer('horizon',score,front&&menu?1.1:0,.98);
   layer('signal',score,old||over?(main?title:0):0,.98);
   // A camera pulled back from the line hears the night theme; near the guns the score takes over.
-  layer('night',score,old?night:front&&!menu?(over?night:.62*far*(1-.6*k)):0,menu?.65:1.15);
+  layer('night',score,old?night:front&&!menu?(over?night:.5*far*(1-.6*k)):0,menu?.65:1.15);
   layer('furnace',score,old&&normal?.80*k*(1-.56*far):0,.66);
   if(front&&normal){
    if(tune<0){tune=((s.mission||0)*2+(s.army==='legion'?1:0))%TRACKS.length;tuneAt=now}
    else if(now-tuneAt>TRACKS[tune][1]*2-3&&channel(TRACKS[tune][0]+'-base',score).src){tune=(tune+1)%TRACKS.length;tuneAt=now}
   }
-  TRACKS.forEach((_,i)=>{const on=front&&normal&&i===tune;song(i,on?(.80-.10*k)*(1-.55*far):0,on?.98*Math.min(1,k*1.25)*(1-.45*far):0,on?(k>.02?.55:1.6):1.5)});
+  TRACKS.forEach((_,i)=>{const on=front&&normal&&i===tune;song(i,on?(1.32-.16*k)*(1-.32*far):0,on?1.5*Math.min(1,k*1.25)*(1-.3*far):0,on?(k>.02?.55:1.6):1.5)});
   if(classicOn&&musical>0)startClassic();
   const archive=[.6-.19*k,.08+.52*k+(s.storm||s.mission===1?.13:0),.68*k+(s.army==='legion'?.045:0)];
   classic.forEach((c,i)=>ramp(c.g.gain,classicOn?(normal?archive[i]:i===0?.52:0):0,.6));
@@ -185,7 +185,7 @@ window.Score=(()=>{
   if(!clips.has(data))clips.set(data,ac.decodeAudioData(bytes(data)));
   clips.get(data).then(buffer=>{
    if(id!==serials[lane]||!ac)return;
-   const b=ac.createBufferSource();b.buffer=buffer;const g=gain(radio,lane==='hq'?(as==='story'?1.05:1.18):lanes.hq ? .42 : .94);
+   const b=ac.createBufferSource();b.buffer=buffer;const g=gain(radio,lane==='hq'?(as==='story'?.72:.82):lanes.hq ? .42 : .94);
    if(lane==='hq'&&lanes.crew)ramp(lanes.crew.g.gain,.36,.05);
    b.connect(g);lanes[lane]={b,g};duck(Math.min(buffer.duration,as==='story'?9:2.5));b.onended=()=>{if(lanes[lane]?.b===b)delete lanes[lane];b.disconnect();g.disconnect()};b.start();spoken++
   }).catch(()=>clips.delete(data));return length;

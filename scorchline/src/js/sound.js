@@ -111,11 +111,12 @@ function duck(names,amount,hold){const now=ac.currentTime;for(const n of names){
 /* ---------- spatial ---------- */
 function place(opts){
  // Listener returns pan (-1..1) and d: 0 at screen centre, 1 at the screen edge.
- let pan=0,d=0,near=0;if(listener&&opts&&Number.isFinite(opts.x)){const l=listener(opts.x,opts.y);if(l){pan=l.pan;d=Math.max(0,l.d??0);near=clamp(l.near??0,0,1);}}
+ let pan=0,d=0,near=0,lift=0;if(listener&&opts&&Number.isFinite(opts.x)){const l=listener(opts.x,opts.y);if(l){pan=l.pan;d=Math.max(0,l.d??0);near=clamp(l.near??0,0,1);lift=clamp(l.lift??0,0,1);}}
  // Off-screen events recede smoothly: quieter and darker, never cut dead until far away.
  const gain=d<=1?1:clamp(1/(1+(d-1)*1.5),0,1)*(d>4.5?clamp(1-(d-4.5)/1.5,0,1):1);
  const cutoff=d<=1?15000:Math.max(700,15000/(1+(d-1)*5));
- return {gain,pan:clamp(pan,-.95,.95),cutoff,d,near};
+ // A camera raised over the field puts air between the player and the guns: softer, duller.
+ return {gain:gain*(1-.36*lift),pan:clamp(pan,-.95,.95),cutoff:Math.min(cutoff,15000*Math.pow(.14,lift)),d,near};
 }
 function voice(bus,opts,volume){
  const p=place(opts),g=node('createGain');g.gain.value=volume*p.gain;let tail=g;

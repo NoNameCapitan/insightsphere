@@ -16,7 +16,7 @@ def palette(army):
     paint('rubber', '#2b2a28', rough=.85, metal=0, wear=.25, edge='#7a705e'); paint('track', '#4a453d', metal=.5, rough=.6, wear=.8, edge='#b3a78e', grime=.7)
     paint('canvas', '#7c6a48', rough=.95, metal=0, wear=0, bump=.4); paint('brass', '#a87b35', metal=.7, rough=.4); paint('rust', '#7b4526', rough=.9, metal=.1, second='#4c2f1e')
     paint('glass', '#16323c', rough=.12, metal=.3, wear=0, grime=0, bump=0)
-    glow('lamp', c['lamp'], 3); glow('eye', c['eye'], 4); glow('ore', '#7dff3a', 1.6)
+    glow('lamp', c['lamp'], 3); glow('eye', c['eye'], 4); glow('ore', '#7dff3a', 1.6); glow('shard', '#3f9a1c', .22)
 
 
 def S(f):
@@ -199,7 +199,11 @@ def harvester(a, full=1):
         S(lambda s: [box(-3.0 + i * .95, s * 2.06, 1.45, .16, .14, 1.35, 'steel', .02, rot=(-s * 5, 0, 0)) for i in range(4)]); S(lambda s: box(-1.35, s * 2.1, 1.72, 2.7, .07, .62, 'team', .02, rot=(-s * 5, 0, 0)))
         S(lambda s: box(-1.38, s * 2.02, 2.74, 4.2, .2, .14, 'steel', .03)); box(-3.52, 0, 2.72, .2, 4.1, .16, 'steel', .03); box(.76, 0, 2.72, .2, 4.1, .16, 'steel', .03)
         import random as R; R.seed(4)
-        for i in range(46 if full else 5): box(-3.0 + R.random() * 3.2, -1.5 + R.random() * 3.0, 2.45 + R.random() * .22, .34 + R.random() * .3, .3 + R.random() * .2, .3 + R.random() * .3, 'ore', .05, rot=(R.random() * 70, R.random() * 70, R.random() * 180), top=(.4, .4))
+        # A real heap: leaning crystal shards, highest in the middle of the bin, dark at the roots.
+        for i in range(120 if full else 9):
+            x, y = -3.05 + R.random() * 3.35, -1.55 + R.random() * 3.1; crown = max(0, 1 - ((x + 1.38) / 1.9) ** 2) * max(0, 1 - (y / 1.75) ** 2)
+            h = (.42 + R.random() * .5 + .75 * crown) if full else .32 + R.random() * .2; lean = ((x + 1.38) * .16 + (R.random() - .5) * .5, y * .2 + (R.random() - .5) * .5); z = 2.45 + (crown * .35 if full else 0)
+            cyl((x, y, z), (x + lean[0] * h, y + lean[1] * h, z + h), .1 + R.random() * .09, 'shard' if i % 5 else 'ore', r2=.015, n=5, b=0)
         prism([(1.0, 1.35), (1.0, 2.75), (2.1, 2.75), (2.85, 2.05), (2.95, 1.35)], 2.6, 'hull', .07); box(2.48, 0, 2.12, .08, 2.1, .62, 'glass', .01, rot=(0, -43, 0)); S(lambda s: box(1.75, s * 1.3, 1.95, .8, .05, .55, 'glass', .01)); box(1.5, 0, 2.74, .7, 1.7, .08, 'team', .02); S(lambda s: exhaust(.95, s * 1.6, 2.5, (0, 0, .75), .13))
     else:
         # Armoured crawler: closed vault, plough jaw.
@@ -258,7 +262,7 @@ def hover_turret(a):
 # ---------------------------------------------------------------- walker
 def mech(a, step=0):
     def leg(s):
-        d = .75 * s * (1 if step else .18); hy = 1.0
+        d = .75 * s * (step or .18); hy = 1.0
         hip, knee, foot = (0, s * hy, 3.1), (.55 + d * .5, s * 1.35, 1.95), (d, s * 1.3, .42)
         cyl((0, s * .4, 3.1), (0, s * 1.35, 3.1), .42, 'dark', n=16); cyl(hip, knee, .3, 'hull2', r2=.26, n=12); ball(*knee, .34, 'steel'); cyl(knee, foot, .25, 'steel', r2=.2, n=12)
         box(knee[0] + .1, s * 1.36, 1.95, .55, .5, .75, 'hull', .06, top=(.7, .8)); box(knee[0] + .38, s * 1.36, 2.05, .06, .34, .45, 'team', .02); box((knee[0] + foot[0]) / 2 + .22, s * 1.33, .95, .36, .42, .85, 'hull', .05, rot=(0, 16, 0))
