@@ -66,8 +66,8 @@ const CASES = [
 async function play([name, begin, limit, plan]) {
   const g = await open(page, { width: 700, height: 460, quality: 'low', lang: 'uk' });
   try {
-    await start(g, `AshCampaign.unlocked=()=>true;document.getElementById('difficulty').value='${level}';${begin}`);
-    await g.t('state.paused=true;' + LIB + ';' + MORE);
+    await start(g, `AshCampaign.unlocked=()=>true;document.getElementById('difficulty').value='${level}';${begin};state.paused=true`);
+    await g.t(LIB + ';' + MORE);
     let out, last = '';
     const beats = [];
     for (let t = 0; t < limit; t += 20) {

@@ -11,7 +11,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
 
     node -e "import('./tests/harness.mjs').then(h=>h.testBuild('dist/test.html'))"
     node tests/campaign.mjs dist/test.html [02] [hard]    # missions 01-07 and the first operation, played from the first order to victory
-    node tests/missions.mjs dist/test.html [12] [hard] [0,2,4] # missions 08-14: every route wins, the named mistake loses
+    node tests/missions.mjs dist/test.html [12] [hard] [0,2,4] # missions 08-14: each named route wins its own way, the named mistake loses
     node tests/rules.mjs dist/test.html                # crushing, elite crews, air drops, the enemy strike and its save data
     node tests/battle.mjs dist/test.html               # armour sides, pressure, cover, fire, rams, clutter, incidents, crews
     node tests/saves.mjs dist/test.html [old.html]     # save, reload, continue; old saves with an older test build
@@ -21,8 +21,10 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
     node tests/shots.mjs dist/test.html jobs.json      # screenshots
 
 `missions.mjs` and `campaign.mjs` share their orders through `commander.mjs`; `JOBS=1` runs one page at a time, `TRACE=1` prints a campaign run step by step.
-The simulation is deterministic, so one run says little about a close route. The last argument of `missions.mjs` delays the scripted
-commander by that many seconds; on hard, `10 broadcast`, `10 mast`, `11 route A`, `13 sluice` and `14 reactor` win some of the starts, not all.
+The tests pause the game in the same turn a mission starts, so equal orders give equal battles; one run therefore says little about a
+close route. The last argument of `missions.mjs` delays the scripted commander by that many seconds. A named route of missions 12 and 14
+counts only if it is the one that won. With delays 0, 1 and 2 on the 17.0 build, 82 of 84 runs pass on normal (`12 crest` and `14 breach`
+each lose one start) and 80 of 84 on hard (`10 broadcast`, `12 crest`, `13 sluice` and `14 breach` each lose one).
 Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 `tests/run-metrics.sh` rebuilds the page first, so do not run it next to another test.
 
