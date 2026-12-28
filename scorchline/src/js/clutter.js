@@ -107,7 +107,7 @@ window.Clutter=(()=>{
  function stamp(c,name,im=sheet,k=K){const f=FRAMES[name];if(f)c.drawImage(im,f[0],f[1],f[2],f[3],-f[4]*k,-f[5]*k,f[2]*k,f[3]*k)}
  // Mineral clusters share the sheet. They shrink as the harvesters cut them down.
  const GEMS=['gemA','gemB','gemC','gemD'];
- function gem(c,k,amount){if(!sheet||!FRAMES.gemA||amount<=0)return false;const s=clamp(amount/1100,.42,1.08),i=Math.min(3,Math.floor(k*4));stamp(c,GEMS[i],sheet,(.23+hash(i,Math.floor(k*997))*.13)*s);return true}
+ function gem(c,k,amount){if(!sheet||!FRAMES.gemA||amount<=0)return false;const s=clamp(amount/1100,.42,1.08),i=Math.min(3,Math.floor(k*4));stamp(c,GEMS[i],sheet,(.15+hash(i,Math.floor(k*997))**1.6*.24)*s);return true}
  let busy=new Set();
  function begin(s,units){busy.clear();for(const u of units)if(u.hp>0)for(let i=0;i<3;i++)busy.add(Math.round(u.x-i)+512*Math.round(u.y-i)+(u.team?0:0))}
  function draw(c,e,s,t,o){

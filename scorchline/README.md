@@ -22,7 +22,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
 
 `missions.mjs` and `campaign.mjs` share their orders through `commander.mjs`; `JOBS=1` runs one page at a time, `TRACE=1` prints a campaign run step by step.
 The simulation is deterministic, so one run says little about a close route. The last argument of `missions.mjs` delays the scripted
-commander by that many seconds; on hard, `10 mast`, `11 route A`, `13 sluice` and `14 breach` win most or some of the starts, not all.
+commander by that many seconds; on hard, `10 broadcast`, `10 mast`, `11 route A`, `13 sluice` and `14 reactor` win some of the starts, not all.
 Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 `tests/run-metrics.sh` rebuilds the page first, so do not run it next to another test.
 

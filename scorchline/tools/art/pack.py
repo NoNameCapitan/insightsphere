@@ -38,6 +38,13 @@ def calm(a, spread=14.0):
     out = a.copy(); out[..., :3] = np.clip(total / weight + .5, 0, 255); return out
 
 
+def steep(a):
+    # Minerals: deeper green, glints kept, feet sinking into the shade of the soil.
+    f = a[..., :3].astype(np.float32) / 255; l = f @ np.array([.3, .59, .11], np.float32); low = np.linspace(1.08, .62, len(a), dtype=np.float32)[:, None]
+    k = (.66 + .42 * l + np.clip(l - .82, 0, 1))[..., None]; sat = l[..., None] + (f - l[..., None]) * 1.25
+    out = a.copy(); out[..., :3] = np.clip(sat * k * low[..., None] * np.array([.8, 1.12, .92], np.float32) * 255, 0, 255); return out
+
+
 def sheet_of(job):
     name, parts, q = job; frames = []; index = {}
     for part, (a, ox, oy) in parts.items():
@@ -64,6 +71,7 @@ if mode == 'fleet':
     print('fleet', len(groups), 'sheets', total // 1024, 'KB', round(area / 1e6, 1), 'Mpx, table', len(text) // 1024, 'KB')
 elif mode == 'brush':
     names = [os.path.basename(f)[:-4] for f in sorted(glob.glob(os.path.join(src, '*.npy')))]; frames = [trimmed(np.load(os.path.join(src, n + '.npy'))[0], 110, 250) for n in names]
+    frames = [(steep(f), x, y) if n.startswith('gem') else (f, x, y) for n, (f, x, y) in zip(names, frames)]
     spots, height = shelf(frames, 1024); sheet = np.zeros((height, 1024, 4), np.uint8)
     for (f, _, _), (x, y) in zip(frames, spots): sheet[y:y + f.shape[0], x:x + f.shape[1]] = f
     out = 'assets/props/brush.webp'; Image.fromarray(sheet, 'RGBA').save(out, quality=87, method=6, alpha_quality=90)
