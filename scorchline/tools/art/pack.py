@@ -54,7 +54,10 @@ def steep(a):
 def sheet_of(job):
     name, parts, q = job; frames = []; index = {}
     for part, (a, ox, oy) in parts.items():
-        a = np.load(a); index[part] = (len(frames), len(a) if a.ndim == 4 else a.shape[0] * a.shape[1]); frames += [trimmed(f, ox, oy) for f in a.reshape(-1, *a.shape[-3:])]
+        a = np.load(a)
+        if part == 'all':  # long infantry shadows end softly instead of at the frame border
+            a = a.copy(); ramp = np.clip((a.shape[-2] - 1 - np.arange(a.shape[-2])) / 22, 0, 1); dark = a[..., :3].max(-1) < 40; a[..., 3] = np.where(dark, a[..., 3] * ramp, a[..., 3])
+        index[part] = (len(frames), len(a) if a.ndim == 4 else a.shape[0] * a.shape[1]); frames += [trimmed(f, ox, oy) for f in a.reshape(-1, *a.shape[-3:])]
     need = sum((f[0].shape[0] + 4) * (f[0].shape[1] + 4) for f in frames); width = int(min(4096, max(512, (need * 1.06) ** .5))) & ~3; spots, height = shelf(frames, width)
     sheet = np.zeros((height, width, 4), np.uint8)
     for (f, _, _), (x, y) in zip(frames, spots): sheet[y:y + f.shape[0], x:x + f.shape[1]] = f
