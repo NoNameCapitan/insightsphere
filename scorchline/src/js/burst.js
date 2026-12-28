@@ -201,28 +201,63 @@ window.Burst=(()=>{
   }
   return true
  }
+ // Living fire for hulks and burning roofs: overlapping puffs climb, cool from white-yellow to soot.
+ function flame(c,x,y,h,seed,time,power,low){
+  const n=low?2:4;c.save();c.globalCompositeOperation='lighter';stamp(c,ember,x,y,h*1.35,h*.62,power*.5*(.8+.2*sin(time*13+seed)));c.globalCompositeOperation='source-over';
+  for(let i=0;i<n;i++){
+   const q=((time*(1.15+noise(seed+i)*.5)+i/n)%1+1)%1,w=h*(.42-.2*q)*(.8+noise(seed+i*3)*.4);
+   puff(c,'fire',seed+i+(time*9|0),x+sin(time*5+seed+i*2)*h*.1*q,y-h*q*.95,w,w*1.35,power*sin(Math.PI*min(1,q*1.25+.12))*.95)
+  }
+  if(!low){const q=(time*.42+noise(seed))%1;puff(c,'coal',seed,x+q*h*.5,y-h*(.9+q*1.5),h*(.24+q*.5),h*(.22+q*.46),power*.5*(1-q)*sat(q*6))}
+  c.restore()
+ }
+ // The orbital weapon: a column of light, a wall of dust, then a fire cloud that climbs on its own heat.
+ function orbital(s,x,y,foe,r){
+  s.effects.push({kind:'strike',x,y,foe:!!foe,life:4.2,max:4.2,seed:(x*37+y*91)|0});
+  for(let i=0;i<6;i++){const a=TAU*i/6+noise(i+x)*.8,d=1.6+noise(i*5+y)*2.4;const e=blast(s,x+cos(a)*d,y+sin(a)*d,1.1+noise(i)*.7,8,{hot:true,big:true,loss:i<3});if(i<4)scatter(s,e,20,r)}
+ }
+ function strike(c,e,age,low,calm,r){
+  const glow=e.foe?'255,96,52':'150,255,176',core=e.foe?'255,226,190':'236,255,224',k=e.seed|0;
+  r?.addLight(e.x,e.y,30,340,e.foe?'#ff6a38':'#c9ffb4',exp(-age*1.5)*.95);
+  // Shock front across the ground.
+  if(age<1.2&&!calm){const q=ease(age/1.2),R=36+q*250;c.save();c.scale(1,.5);c.lineWidth=16*(1-q)+1;c.strokeStyle='rgba('+core+','+(.7*(1-q))+')';c.beginPath();c.arc(0,0,R,0,TAU);c.stroke();c.restore();
+   for(let i=0,n=low?10:26;i<n;i++){const a=TAU*i/n+noise(k+i)*.2,d=R*(.86+.2*noise(k+i*3)),w=(18+30*q)*(.8+.5*noise(k+i*7));puff(c,'dust',k+i,cos(a)*d,sin(a)*d*.5-6*q,w*1.3,w*.62,(1-q)*.72)}}
+  stamp(c,shade,0,2,150,74,.75*(1-age/e.max));
+  // Fire cloud: many cells start together and rise at their own pace.
+  const n=calm?5:low?9:20;
+  for(let i=0;i<n;i++){
+   const t0=age-noise(k+i)*.28;if(t0<0)continue;const a=noise(k+i*11)*TAU,rr=noise(k+i*13),lift=(26+rr*44)*ease(t0/2.2)*1.9,q=sat(t0/(e.max-.35));
+   const x=cos(a)*(18+66*rr)*ease(t0*1.9)*(1-.3*q),y=sin(a)*(9+30*rr)*ease(t0*1.9)-lift,w=(26+30*rr)*(.4+.8*ease(t0*2.2)+.5*q);
+   puff(c,'coal',k+i,x+t0*7,y,w*1.12,w,(1-q)**1.2*.86);const hot=sat(1-t0/(.75+rr*.7));if(hot>0)puff(c,'fire',k+i*3,x,y+3,w*.86,w*.84,hot**.9)
+  }
+  // Column of light, widest at the instant of impact.
+  if(age<1.15){const q=age/1.15,w=(1-q)**1.6*46+2,a=(1-q)**1.2;c.save();c.globalCompositeOperation='lighter';
+   for(const [m,col,op]of [[3.4,glow,.2],[1.7,glow,.42],[.62,core,1]]){const g=c.createLinearGradient(-w*m,0,w*m,0);g.addColorStop(0,'rgba('+col+',0)');g.addColorStop(.5,'rgba('+col+','+op*a+')');g.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g;c.fillRect(-w*m,-1600,w*m*2,1606)}
+   stamp(c,flash,0,-6,190*(1-q*.5),104*(1-q*.5),a);stamp(c,ember,0,-10,280,170,a*.8);c.restore()}
+ }
  function collapse(c,e,sprite){
-  const pic=sprite(e.type,e.team),t=e.max-e.life,w=pic.width,h=pic.height,n=10,band=w/n;
+  const pic=sprite(e.type,e.team),t=e.max-e.life,w=240,h=190,n=10,band=w/n,q2=pic.width/w;
   for(let j=0;j<n;j++){
    const k=e.seed+j*19,delay=.08+noise(k)*.38,q=sat((t-delay)/(.52+.5*noise(k+1))),drop=q*q;
    if(q>=1)continue;
    const x=(j+.5)*band-120,dir=noise(k+3)-.5;
    c.save();c.globalAlpha=1-q**4;
    c.translate(x+(x*.12+dir*11)*drop,drop*18);c.rotate(dir*.48*drop);c.scale(1,1-drop*.9);
-   c.drawImage(pic,j*band,0,band,h,-band*.5,-135,band+.38,h);c.restore()
+   c.drawImage(pic,j*band*q2,0,band*q2,h*q2,-band*.5,-135,band+.38,h);c.restore()
   }
   for(let i=0;i<7;i++){
    const k=e.seed+i,z=sat((t-.28-noise(k)*.4)/1.1),x=(i-3)*11*e.size*.52;
    puff(c,'dust',k,x+z*18,sin(k)*10-z*23,14+z*31,8+z*25,sin(z*Math.PI)*.86)
   }
  }
- const kinds=new Set(['burst','explosion','muzzle','dust','soot','groundpuff','blastdust','dustwave','shockwave','settle','clod','debris']);
+ const kinds=new Set(['burst','explosion','muzzle','dust','soot','groundpuff','blastdust','dustwave','shockwave','settle','clod','debris','strike']);
  function draw(c,e,iso,r,now){
   if(!kinds.has(e.kind))return false;
   if(['dustwave','shockwave','settle','clod','debris'].includes(e.kind))return true;
   const q=iso(e.x,e.y),age=max(0,e.max-e.life),t=sat(age/e.max),low=r?.resolvedQuality==='low',calm=r?.reducedMotion;
   c.save();c.translate(q.x,q.y);
-  if(e.kind==='burst'||e.kind==='explosion')cloud(c,e,age,t,low,calm,r);
+  if(e.kind==='strike')strike(c,e,age,low,calm,r);
+  else if(e.kind==='burst'||e.kind==='explosion')cloud(c,e,age,t,low,calm,r);
   else if(e.kind==='muzzle')muzzle(c,e,age,t,low,calm,r);
   else if(e.kind==='soot'){
    const f=sat((age-(e.delay||0))/max(.1,e.max-(e.delay||0))),w=(6+f*17)*(e.size||1);
@@ -234,6 +269,6 @@ window.Burst=(()=>{
   }
   c.restore();return true
  }
- return {tick,loss,hit,tracer,draw,particles,remains,collapse,energy}
+ return {flame,orbital,tick,loss,hit,tracer,draw,particles,remains,collapse,energy}
 })();
 

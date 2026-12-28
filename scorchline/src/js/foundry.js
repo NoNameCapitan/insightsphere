@@ -32,16 +32,6 @@ function draw(c,b,time,options={}){
  for(let i=0;i<130;i++){const x=-43+(i*17.137%48),y=-43+(i*11.713%55);c.fillStyle=i%3?'#171d1640':'#b5ad7833';c.fillRect(x,y,i%5===0?2.5:1,.6);}line(c,-43,-13,5,5,accent,1.6);for(let j=0;j<6;j++){const x=-42+j*9,y=-9+(x+45)*19/54;line(c,x,y,x+5,y+1.8,j%2?'#1c231a':accent,3);}c.restore();c.restore();
  // Heavy side guides and a moving crane hook tie the mechanism to the original gantry.
  line(c,-44,-41,-44,-12,'#1b241b',2);line(c,6,-24,6,6,'#252d22',2);line(c,-44,-41,6,-23,edge,1.1);line(c,-44,-41,-44,-12,accent,.5);
- const hx=-34+Math.sin(phase*.65)*14,hy=-63+(hx+34)*.35;line(c,hx,hy,hx,hy+12+(b.bayWorking?Math.sin(phase*.8)*4:0),'#1b211a',1);line(c,hx,hy+12,hx-2,hy+15,edge,1.6);line(c,hx-2,hy+15,hx+2,hy+16,edge,1.6);
- if(enemy){
-  // Legion's factory receives an armored roof cowl and canted blast baffles, a different outline.
-  poly(c,[[-13,-67],[12,-78],[47,-61],[22,-48]],'#222c28','#6c7769');poly(c,[[22,-48],[47,-61],[47,-51],[22,-38]],'#17231f','#536052');
-  for(let i=0;i<5;i++)line(c,-4+i*8,-64+i*3,11+i*8,-69+i*3,'#101a16',3);line(c,22,-46,45,-57,accent,2.5);
-  for(const x of [-69,61]){poly(c,[[x-8,15],[x+6,9],[x+4,-12],[x-6,-7]],'#202d27','#65725f');line(c,x-5,8,x+4,4,accent,2);}
- }else{
-  for(const [x,y]of [[7,-58],[30,-49]]){c.fillStyle='#1c271e';c.beginPath();c.ellipse(x,y,8,4.2,0,0,TAU);c.fill();c.strokeStyle='#9aab85';c.lineWidth=.8;c.stroke();for(let j=0;j<4;j++){const a=(options.reducedMotion?0:(b.fanPhase||0))+j*Math.PI/2;line(c,x,y,x+Math.cos(a)*6,y+Math.sin(a)*3.1,'#647454',1.8);}}
-  line(c,-62,-57,-62,-32,accent,1.3);line(c,-62,-57,-34,-48,accent,1.3);
- }
  // Status is an actual machine state: offline, idle, assembly, rollout.
  c.fillStyle=!b.bayPowered?'#703b2e':b.bayWorking?'#f0c45e':(b.rolloutUntil||0)>options.simTime?'#a8d688':'#71865c';c.fillRect(17,-21,3,4);c.fillRect(22,-19,3,4);c.restore();return true;
 }

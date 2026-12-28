@@ -188,5 +188,5 @@ window.Front=(()=>{
   if(heavy<4||units.reduce((n,u)=>n+Math.hypot(u.x-x,u.y-y),0)/units.length<11)return;
   const f=data(s);if(s.time-(f.said.pushN??-99)<60)return;f.said.pushN=s.time;note(s,'push');say(s,'push',api);
  }
- return {restore,power,heat,hurt,danger,arc,say,note,story,loss,tick,ordered,reset,HIGH,blind:s=>(s.front?.blind||0)>s.time||(s.front?.dark?.[0]||0)>s.time};
+ return {LINES,restore,power,heat,hurt,danger,arc,say,note,story,loss,tick,ordered,reset,HIGH,blind:s=>(s.front?.blind||0)>s.time||(s.front?.dark?.[0]||0)>s.time};
 })();

@@ -1,0 +1,39 @@
+/* Opening flight, objective banner and the graded debrief. */
+.stage{position:fixed;inset:0;z-index:400;cursor:pointer;color:#f0ead6;font-family:inherit;pointer-events:none}
+.stage[hidden]{display:none}
+.stage-top,.stage-bottom{position:absolute;left:0;right:0;background:#050807;display:flex;align-items:center;gap:18px;padding:0 max(28px,5vw);height:clamp(62px,12vh,118px)}
+.stage-top{top:0;animation:stage-down .5s cubic-bezier(.2,.8,.2,1)}
+.stage-bottom{bottom:0;justify-content:space-between;animation:stage-up .5s cubic-bezier(.2,.8,.2,1)}
+.stage-top{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.stage-top small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d8b25a}
+.stage-top strong{font-size:clamp(20px,2.6vw,34px);line-height:1.1;font-weight:800;letter-spacing:.01em}
+.stage-bottom p{margin:0;font-size:clamp(14px,1.35vw,19px);line-height:1.35;max-width:62ch}
+.stage-bottom span{flex:none;font-size:12px;color:#a9b3a4;border:1px solid #3c4a42;padding:7px 11px;border-radius:3px}
+.stage-bottom::before{content:"";position:absolute;left:0;top:-3px;height:3px;width:100%;background:#d8b25a;transform-origin:left;transform:scaleX(calc(1 - var(--left,1)));transition:transform .12s linear}
+.stage-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-112px);font-style:normal;font-weight:700;font-size:14px;padding:6px 12px;background:#0a110ee0;border:1px solid #d8b25a;border-radius:3px;white-space:nowrap}
+.stage-mark:empty{display:none}
+.stage-mark::after{content:"";position:absolute;left:50%;top:100%;height:46px;width:1px;background:#d8b25a}
+@keyframes stage-down{from{transform:translateY(-100%)}}@keyframes stage-up{from{transform:translateY(100%)}}
+body.in-stage #lensBar{display:none!important}
+.objective-banner{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:9;display:grid;gap:3px;width:max-content;max-width:min(560px,calc(100% - 150px));padding:10px 20px 11px;text-align:center;color:#f3ecd8;background:linear-gradient(#0c1512ee,#0c1512d9);border:0;border-top:3px solid #d8b25a;border-radius:0 0 4px 4px;font:inherit;cursor:pointer;opacity:0;transition:opacity .25s}
+.objective-banner[hidden]{display:none}
+.objective-banner.show{opacity:1;animation:banner-in .45s cubic-bezier(.2,.9,.25,1)}
+.objective-banner small{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e2bd63}
+.objective-banner b{font-size:16px;line-height:1.35;font-weight:600;text-wrap:balance}
+.objective-banner:hover{background:#13201bf2}
+@keyframes banner-in{from{transform:translate(-50%,-26px)}}
+.result-modal{width:min(560px,100%)!important;max-width:none!important}.result-modal .result-emblem{margin-block:0 6px!important}.result-modal .result-emblem svg{width:44px;height:44px}
+.grade{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:14px 0 4px;padding:14px 16px;background:#0c1411;border:1px solid #2f3d36;border-radius:4px;text-align:left}
+.grade-stamp{display:grid;justify-items:center;gap:0;width:92px;color:var(--grade)}
+.grade-stamp b{font-size:62px;line-height:.95;font-weight:900}
+.grade-stamp small{font-size:12px;color:#b9c2b4}
+.grade{--grade:#c9c2ab}.grade[data-grade=S]{--grade:#f4cf62}.grade[data-grade=A]{--grade:#a9d37c}.grade[data-grade=B]{--grade:#8fc3c9}.grade[data-grade=D]{--grade:#d98a6a}
+.grade-rows{flex:1;min-width:230px;display:grid;gap:7px}
+.grade-rows p{margin:0;display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;font-size:13px}
+.grade-rows i{height:8px;background:#22302a;border-radius:1px;overflow:hidden}
+.grade-rows i::after{content:"";display:block;height:100%;width:100%;background:var(--grade);transform-origin:left;transform:scaleX(var(--k,0));animation:grade-fill .9s .25s cubic-bezier(.2,.8,.2,1) backwards}
+.grade-rows em{font-style:normal;color:#b9c2b4;font-variant-numeric:tabular-nums}
+.grade-best{flex-basis:100%;font-size:12px;color:var(--grade)}
+@keyframes grade-fill{from{transform:scaleX(0)}}
+@media(max-width:650px){.stage-bottom{height:auto;min-height:92px;padding-block:12px}.stage-bottom span{display:none}.objective-banner{top:58px;max-width:calc(100% - 24px)}.objective-banner b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.stage-top,.stage-bottom,.objective-banner.show,.grade-rows i::after{animation:none}}

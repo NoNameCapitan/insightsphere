@@ -66,7 +66,7 @@ function tick(s,a,dt){
  if(d.i!==1&&!s.buildings.some(b=>own(b)&&b.type==='hq')&&!s.units.some(u=>own(u)&&u.type==='mcv'))return -1;
  if(d.i===0){
   const online=linked===2&&!s.units.some(u=>live(u)&&u.team===1&&M.some(n=>Math.hypot(u.x-n.x,u.y-n.y)<2.4));
-  if(linked&&!d.phase){d.phase=1;const n=M.find(own);for(const [j,t]of ['tank','engineer','rocket','mech'].entries()){const p=a.free(n.x-2+j,n.y+2);if(p)a.spawn(t,0,p.x,p.y)}d.next=s.time+36;call(1);a.checkpoint()}
+  if(linked&&!d.phase){d.phase=1;const n=M.find(own);const list=[];for(const [j,t]of ['tank','engineer','rocket','mech'].entries()){const p=a.free(n.x-2+j,n.y+2);if(p)list.push(a.spawn(t,0,p.x,p.y))}window.Stage?.deliver(s,list);d.next=s.time+36;call(1);a.checkpoint()}
   if(online&&d.phase===1){d.phase=2;d.next=s.time+6;call(2);a.checkpoint()}
   if(d.online&&!online)call(9);d.online=online;d.clock=Math.max(0,d.clock+(online?dt:-dt*.25));
   if(s.time>=d.next){const k=d.wave++%2;raid(k?96:78,k?81:51,M[k],d.wave%3===0?['tank','rocket','scout']:['scout','rifle','rocket']);d.next=s.time+(d.phase===2?23:55)}
@@ -87,7 +87,7 @@ function tick(s,a,dt){
   return moving+d.saved.length+3-d.picked.length<2||!s.units.some(u=>own(u)&&!u.convoy)&&moving+d.saved.length<2?-1:0
  }
  const tower=M[2],offline=M.slice(0,2).every(e=>!live(e)||own(e));
- if(offline&&!d.phase){d.phase=1;call(7);a.checkpoint()}
+ if(offline&&!d.phase){d.phase=1;const list=[];for(const [j,t]of ['engineer','rocket','tank'].entries()){const p=a.free(s.mission.start.x+4+j*1.4,s.mission.start.y-2);if(p)list.push(a.spawn(t,0,p.x,p.y))}window.Stage?.deliver(s,list);call(7);a.checkpoint()}
  if(!live(tower)){if(!offline||d.phase===2)return -1;d.burn=true;return 1}
  if(offline&&own(tower)&&d.phase===1){d.phase=2;d.next=s.time+3;call(8);a.checkpoint()}
  if(d.phase===2){d.clock+=dt;if(d.clock>=60)return 1}

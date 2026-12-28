@@ -16,134 +16,6 @@
   "mime": "image/webp"
  },
  {
-  "path": "assets/models/harvester.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/gunship-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/scout-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/scout-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/artillery-body-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/hover-body-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/mech-walk.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/gunship.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/tank-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/scout-turret-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/tank-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/scout-body-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/bastion-turret64-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/mech-walk-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/mech-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/mcv.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/tank-body-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/bastion-body64.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/bastion-body64-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/tank-turret-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/bastion-barrel64-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/bastion-turret64.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/mcv-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/harvester-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/hover-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/hover-turret-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/bastion-barrel64.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/hover-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/artillery-turret-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/mech.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/artillery-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/models/artillery-turret.webp",
-  "mime": "image/webp"
- },
- {
   "path": "assets/classic/terrain-props-v3.webp",
   "mime": "image/webp"
  },
@@ -212,24 +84,12 @@
   "mime": "image/webp"
  },
  {
-  "path": "assets/materials/surface104.webp",
-  "mime": "image/webp"
- },
- {
   "path": "assets/materials/battlefield.webp",
   "mime": "image/webp"
  },
  {
-  "path": "assets/materials/ground.jpg",
-  "mime": "image/jpeg"
- },
- {
   "path": "assets/materials/metal.jpg",
   "mime": "image/jpeg"
- },
- {
-  "path": "assets/materials/surface46.webp",
-  "mime": "image/webp"
  },
  {
   "path": "assets/soundscape/night.mp3",
@@ -253,6 +113,166 @@
  },
  {
   "path": "assets/soundscape/dust.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/units/dawn-tank-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-tank-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-tank-barrel.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-scout-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-scout-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-artillery-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-artillery-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-hover-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-hover-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-harvester-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-harvester-full.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-mcv-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-mech-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-mech-walk.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-mech-walk2.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-gunship-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-tank-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-tank-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-tank-barrel.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-scout-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-scout-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-artillery-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-artillery-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-hover-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-hover-turret.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-harvester-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-harvester-full.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-mcv-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-mech-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-mech-walk.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-mech-walk2.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-gunship-body.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/props/scenery.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/soundscape/iron-base.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/iron-heat.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/cinder-base.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/cinder-heat.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/furnace-base.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/furnace-heat.mp3",
+  "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/soundscape/horizon.mp3",
   "mime": "audio/mpeg"
  }
 ]

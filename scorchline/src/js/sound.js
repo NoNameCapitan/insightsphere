@@ -274,6 +274,8 @@ const L={
  alert(d,t){for(let i=0;i<2;i++)tone(d,t+i*.22,.18,{f:420,f2:300,v:.13,w:'triangle'});},
  error(d,t){tone(d,t,.14,{f:140,f2:110,v:.16,w:'square'});},
  victory(d,t){[523,659,784,1047].forEach((f,i)=>tone(d,t+i*.12,.5,{f,v:.11,w:'triangle'}));},
+ // Heavy lifter: two turbines and a rotor wash that swells, idles and climbs away.
+ lifter(d,t){for(const [f,g]of [[62,.34],[93,.2]])tone(d,t,4.3,{f,f2:f*1.35,v:g,w:'sawtooth',attack:1.2});noise(d,t,2.4,{type:'lowpass',f:240,f2:900,v:.5,buf:'brown',attack:1.1});noise(d,t+2.2,2.2,{type:'lowpass',f:900,f2:160,v:.5,buf:'brown',attack:.2});plate(d,t+1.55,.6,.42,.8)},
  horn(d,t){tone(d,t,.55,{f:196,v:.12,w:'sawtooth',attack:.03});tone(d,t,.55,{f:247,v:.09,w:'sawtooth',attack:.03});body(d,t,.4,60,40,.3);},
  distant(d,t){plate(d,t,.5,rnd(.35,.6),1.5);noise(d,t+.05,.8,{type:'lowpass',f:300,v:.3,buf:'brown'});},
 // Massed volley: several heavy guns within a fraction of a second become one punishing crump.
@@ -291,7 +293,7 @@ const MIX={
  step:['world',1,.36,.07,3,.6],brace:['main',2,.5,.2,2,1.2],charge:['main',1,.55,.2,2,.6],pulse:['main',2,.5,.15,2,1.2],
  launch:['world',1,.5,.12,2,.7],halt:['world',0,.45,.12,2,.4],rev:['world',1,.6,.1,2,.6],distant:['world',0,.18,2,1,1],
  select:['ui',3,.9,.05,1,.6],groupset:['ui',3,.9,.1,1,.3],order:['ui',3,.7,.05,1,.1],radio:['ui',3,.75,.12,2,.6],contact:['ui',3,.85,1,1,.6],allclear:['ui',3,.8,1,1,.6],stinger:['ui',3,.7,.8,1,1.1],
- ready:['ui',2,.85,.3,1,.3],deploy:['main',2,.5,.3,1,1.1],alert:['ui',3,.75,.6,1,.5],error:['ui',2,.55,.15,1,.2],victory:['ui',3,.65,1,1,1],horn:['ui',3,.85,1,1,.6],impact:['main',0,.38,.05,4,.7],volley:['main',2,.55,.6,1,3.2],intercept:['ui',3,.7,1,1,.7]
+ ready:['ui',2,.85,.3,1,.3],deploy:['main',2,.5,.3,1,1.1],alert:['ui',3,.75,.6,1,.5],error:['ui',2,.55,.15,1,.2],victory:['ui',3,.65,1,1,1],lifter:['main',3,.62,2,2,4.6],horn:['ui',3,.85,1,1,.6],impact:['main',0,.38,.05,4,.7],volley:['main',2,.55,.6,1,3.2],intercept:['ui',3,.7,1,1,.7]
 };
 const MAX_VOICES=30;
 function play(type,opts={}){

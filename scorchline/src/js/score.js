@@ -5,12 +5,12 @@ window.Score=(()=>{
  const el=id=>document.getElementById(id),clamp=x=>Math.min(1,Math.max(0,x));
  const music=el('scoreVol'),atmos=el('airVol'),mode=el('musicStyle'),depth=el('soundDepth');
  const root=new URL('assets/soundscape/',document.currentScript?.src||location.href);
- let ac,master,bed,score,veil,bass,radio,duckBus,distance=0,decoder,voice=null,serial=0,spoken=0,last=null,recent=0;
+ let ac,master,bed,score,veil,bass,radio,duckBus,distance=0,decoder,lanes={},serials={},spoken=0,last=null,recent=0;
  let stress=0,pressure=0,duckUntil=0,blastUntil=0,scene='silent',active=false,legacy=false;
  const channels=new Map(),clips=new Map(),errors=new Set(),previous=new WeakMap();
  const settings=[[music,'scorchline-music'],[atmos,'scorchline-air'],[mode,'scorchline-score-mode']];
  for(const [input,key] of settings){
-  try{const s=localStorage.getItem(key);if(s!=null&&(input!==mode||['front','classic'].includes(s)))input.value=s}catch{}
+  try{const s=localStorage.getItem(key);if(s!=null&&(input!==mode||['front','night','classic'].includes(s)))input.value=s}catch{}
   input.addEventListener(input===mode?'change':'input',()=>{
    try{localStorage.setItem(key,input.value)}catch{}
    if(last)mix(...last)
@@ -48,9 +48,14 @@ window.Score=(()=>{
   }
   return channels.get(id)
  }
+ // Battle tracks come in two loops of equal length, "base" and "heat". They always start on the same sample.
+ const TRACKS=[['iron',48*240/126],['cinder',96],['furnace',48*240/138]],HORIZON=32*240/108;
+ let tune=-1,tuneAt=0;
  function launch(c,at=ac.currentTime+.012){
   if(c.src||!c.buffer)return;
   const b=ac.createBufferSource();b.buffer=c.buffer;b.loop=true;b.connect(c.to);
+  // Encoder padding would open a gap at the seam, so loop the exact musical length.
+  if(c.beats&&c.buffer.duration>c.beats+.02){const pad=Math.min(1105/32000,c.buffer.duration-c.beats);b.loopStart=pad;b.loopEnd=pad+c.beats}
   c.src=b;c.at=at;b.start(at,c.offset%c.buffer.duration);
  }
  function stop(c){
@@ -69,8 +74,21 @@ window.Score=(()=>{
    const buffer=await decoder.decodeAudioData(data);
    if(!ac)return;
    c.buffer=buffer;
-   if(active&&c.weight>0)launch(c);
+   if(active&&c.weight>0&&!c.paired)launch(c);
   }catch{errors.add(c.id)}finally{c.pending=false}
+ }
+ function song(i,base,heat,time){
+  const [id,beats]=TRACKS[i],a=channel(id+'-base',score),b=channel(id+'-heat',score);
+  a.weight=base;b.weight=heat;a.paired=b.paired=true;a.beats=b.beats=beats;
+  if(base+heat>.001){
+   a.quiet=0;if(!a.buffer)fetchLoop(a);if(!b.buffer)fetchLoop(b);
+   if(a.buffer&&b.buffer&&!a.src&&!b.src){const at=ac.currentTime+.05;launch(a,at);launch(b,at);tuneAt=at}
+  }else if(a.src){
+   a.quiet||=ac.currentTime;
+   // Forty megabytes of samples are not worth keeping for a silent track.
+   if(ac.currentTime-a.quiet>7){stop(a);stop(b);a.offset=b.offset=0;a.buffer=b.buffer=null}
+  }
+  ramp(a.g.gain,base,time);ramp(b.g.gain,heat,time);
  }
  function layer(id,bus,v,time=.9){
   const c=channel(id,bus);c.weight=v;
@@ -116,7 +134,7 @@ window.Score=(()=>{
   const far=Math.round(distance*40)/40,tide=menu||over||!depth.checked?0:Math.round((Math.sin(now*.37)*.6+Math.sin(now*.151+1.7)*.4)*20)/20;
   ramp(veil.frequency,16000*Math.pow(.045,far)*(1+.16*tide*far),.5);ramp(bass.gain,4.5*far,.6);
   ramp(master.gain,vol,.09);ramp(score.gain,musical*(1-.3*far+.09*tide*(.35+far)),.45);ramp(bed.gain,environmental,.12);
-  const dip=voice||now<duckUntil?.35:now<blastUntil?.62:1;
+  const dip=lanes.crew||lanes.hq||now<duckUntil?.35:now<blastUntil?.62:1;
   ramp(duckBus.gain,dip,dip===1?.49:.047);
   // A brief contact raises the pulse, sustained overlapping attacks bring up the full rhythm.
   if(menu||over){pressure=stress=0}
@@ -132,9 +150,18 @@ window.Score=(()=>{
   const title=menu?.88:over?(s.won?.8:.12):0;
   // Seen from afar even a hard battle sinks under the night theme.
   const night=over?(s.won?.12:.84):menu?0:1-.79*k*(1-.62*far);
-  layer('signal',score,main?title:0,.98);
-  layer('night',score,main?night:0,menu?.65:1.15);
-  layer('furnace',score,main&&normal?.80*k*(1-.56*far):0,.66);
+  const front=main&&mode.value==='front'&&!['iron-base','iron-heat'].some(x=>errors.has(x)),old=main&&!front;
+  const march=channel('horizon',score);march.beats=HORIZON;
+  layer('horizon',score,front&&menu?.86:0,.98);
+  layer('signal',score,old||over?(main?title:0):0,.98);
+  // A camera pulled back from the line hears the night theme; near the guns the score takes over.
+  layer('night',score,old?night:front&&!menu?(over?night:.62*far*(1-.6*k)):0,menu?.65:1.15);
+  layer('furnace',score,old&&normal?.80*k*(1-.56*far):0,.66);
+  if(front&&normal){
+   if(tune<0){tune=((s.mission||0)*2+(s.army==='legion'?1:0))%TRACKS.length;tuneAt=now}
+   else if(now-tuneAt>TRACKS[tune][1]*2-3&&channel(TRACKS[tune][0]+'-base',score).src){tune=(tune+1)%TRACKS.length;tuneAt=now}
+  }
+  TRACKS.forEach((_,i)=>{const on=front&&normal&&i===tune;song(i,on?(.80-.10*k)*(1-.55*far):0,on?.98*Math.min(1,k*1.25)*(1-.45*far):0,on?(k>.02?.55:1.6):1.5)});
   if(classicOn&&musical>0)startClassic();
   const archive=[.6-.19*k,.08+.52*k+(s.storm||s.mission===1?.13:0),.68*k+(s.army==='legion'?.045:0)];
   classic.forEach((c,i)=>ramp(c.g.gain,classicOn?(normal?archive[i]:i===0?.52:0):0,.6));
@@ -146,24 +173,27 @@ window.Score=(()=>{
   layer('dust',bed,air*(menu?.41:rain?.14:mill?.18:storm?.82:.60),1.4);
   layer('wet',bed,air*(menu?0:storm?.78:rain?.55:0),1.75);
  }
- function cut(){
-  serial++;
-  if(voice){voice.b.onended=null;try{voice.b.stop()}catch{}voice.b.disconnect();voice.g.disconnect();voice=null}
+ // Two lanes of speech: crews answer in one, headquarters reports in the other.
+ function silence(lane){
+  const v=lanes[lane];serials[lane]=(serials[lane]||0)+1;delete lanes[lane];
+  if(v){v.b.onended=null;try{v.b.stop()}catch{}v.b.disconnect();v.g.disconnect()}
  }
- function play(key,lang,vol){
-  const data=RadioBank[lang.split('-')[0]]?.[key];if(!data||!ac||!vol)return false;
-  cut();const id=serial;
+ function cut(){silence('crew');silence('hq')}
+ function play(key,lang,vol,as='crew'){
+  const data=RadioBank[lang.split('-')[0]]?.[key];if(!data||!ac||!vol)return 0;
+  const lane=as==='crew'?'crew':'hq';silence(lane);const id=serials[lane],length=data.length*.75/(lane==='hq'?3000:5000);
   if(!clips.has(data))clips.set(data,ac.decodeAudioData(bytes(data)));
   clips.get(data).then(buffer=>{
-   if(id!==serial||!ac)return;
-   const b=ac.createBufferSource();b.buffer=buffer;const g=gain(radio,.94);
-   b.connect(g);voice={b,g};duck(Math.min(buffer.duration,2.5));b.onended=()=>{if(voice?.b===b)voice=null;b.disconnect();g.disconnect()};b.start();spoken++
-  }).catch(()=>clips.delete(data));return true;
+   if(id!==serials[lane]||!ac)return;
+   const b=ac.createBufferSource();b.buffer=buffer;const g=gain(radio,lane==='hq'?(as==='story'?1.05:1.18):lanes.hq ? .42 : .94);
+   if(lane==='hq'&&lanes.crew)ramp(lanes.crew.g.gain,.36,.05);
+   b.connect(g);lanes[lane]={b,g};duck(Math.min(buffer.duration,as==='story'?9:2.5));b.onended=()=>{if(lanes[lane]?.b===b)delete lanes[lane];b.disconnect();g.disconnect()};b.start();spoken++
+  }).catch(()=>clips.delete(data));return length;
  }
- function reset(){cut();distance=stress=pressure=duckUntil=blastUntil=0;last=null}
+ function reset(){cut();distance=stress=pressure=duckUntil=blastUntil=0;last=null;tune=-1}
  function destroy(){reset();if(!ac)return;channels.forEach(c=>{stop(c);c.g.disconnect();c.pan?.disconnect()});channels.clear();classic.length=0;clips.clear();master.disconnect();errors.clear();ac=decoder=null;legacy=false}
  return {attach,mix,play,cut,reset,destroy,mute,duck,accent,get atmosphere(){return Number(atmos.value)/100},get distance(){return distance},
   get stats(){return {active,ready:[...channels.values()].filter(c=>c.buffer).length,spoken,scene,stress:+stress.toFixed(3),far:+distance.toFixed(3),veil:veil?Math.round(veil.frequency.value):0,mode:mode.value,
-   playing:[...channels.values()].filter(c=>c.src&&c.g.gain.value>.01).map(c=>c.id),errors:[...errors],ducked:!!voice||!!ac&&duckUntil>ac.currentTime}}};
+   playing:[...channels.values()].filter(c=>c.src&&c.g.gain.value>.01).map(c=>c.id),errors:[...errors],ducked:!!lanes.crew||!!lanes.hq||!!ac&&duckUntil>ac.currentTime}}};
 })();
 

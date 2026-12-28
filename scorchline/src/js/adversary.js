@@ -32,6 +32,7 @@ window.Adversary=(()=>{
    n.prior=PLANS.includes(f.prior)?f.prior:null;n.strikeAt=num(f.strikeAt,0,0,t);
    n.trade=(Array.isArray(f.trade)?f.trade:[]).filter(e=>Number.isFinite(e?.t+e?.v)&&e.t<=t).slice(-24).map(e=>({t:e.t,v:e.v}));
   }
+  const o=f?.orbit;if(o&&Number.isFinite(o.at)){n.orbit={at:Math.max(0,Math.min(o.at,t+400)),shot:null};if(Number.isFinite(o.shot?.x+o.shot?.y+o.shot?.until)&&o.shot.until<=t+12)n.orbit.shot={x:clamp(o.shot.x,0,s.mapSize-1),y:clamp(o.shot.y,0,s.mapSize-1),until:o.shot.until}}
   return s.foe=n;
  }
  const plan=s=>s.foe?.v===1?s.foe:restore(s);
@@ -212,7 +213,7 @@ window.Adversary=(()=>{
  function tick(s,dt,api){
   if(!active(s))return;
   clock-=dt;if(clock>0)return;clock=1;
-  const p=plan(s);
+  const p=plan(s);orbit(s,p,api);
   if(!p.next)decide(s,api);
   if(p.alarm&&p.alarm.until<s.time)p.alarm=null;
   if(s.difficulty==='easy'||s.time-p.strikeAt<95||s.time<120||p.alarm)return;
@@ -226,6 +227,29 @@ window.Adversary=(()=>{
   if(sees(s)&&!api.power(0).ok&&api.power(0).demand>0){
    p.strikeAt=s.time;decide(s,api,p.kind==='harass'?'raid':'assault');s.nextWave=Math.min(s.nextWave,s.time+13);Front.say(s,'blackout',api);
   }
+ }
+ // The Legion has the same orbital weapon as the player and the same weakness: it needs a radar and a live grid.
+ // Losing the radar throws the whole charge away, a blackout only delays it.
+ function orbit(s,p,api){
+  const o=p.orbit??={at:0,shot:null},hard=s.difficulty==='hard';
+  if(o.shot&&s.time>=o.shot.until){const {x,y}=o.shot;o.shot=null;api.impact(x,y,hard?620:460)}
+  if(s.difficulty==='easy'||s.time<300)return;
+  if(!sees(s)){o.at=0;return}
+  if(!o.at){o.at=s.time+(hard?150:215);return}
+  if(!api.power(1).ok){o.at+=1;return}
+  if(s.time<o.at)return;
+  const mark=dense(s,p,api);if(!mark){o.at=s.time+20;return}
+  o.shot={x:mark.x,y:mark.y,until:s.time+8};o.at=s.time+(hard?195:260);api.launch(o.shot);
+ }
+ // The most valuable crowded place: a packed base or a parked army invites the strike.
+ function dense(s,p,api){
+  let best=null;const all=[...live(s,0).filter(b=>b.type!=='wall'),...s.units.filter(u=>u.team===0&&u.hp>0&&!u.landing)];
+  for(const e of all){
+   if(e.type==='hq')continue;
+   let v=0;for(const q of all){const d=D(e,q);if(d<5)v+=(q.type==='hq'?500:api.cost(q.type)||700)*(1-d/7)}
+   v*=.8+.4*roll(p);if(!best||v>best.v)best={x:Math.round(e.x),y:Math.round(e.y),v};
+  }
+  return best&&best.v>900?best:null;
  }
  // Rebuild order: what was just lost first, then what the current character depends on.
  function rebuild(s,sites){

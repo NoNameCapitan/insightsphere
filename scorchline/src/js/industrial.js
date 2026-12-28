@@ -15,30 +15,15 @@ for(const [x,y]of [[5,33],[10,28],[14,37],[29,10],[34,16]]){const p=iso(x,y);edg
 for(const [x,y]of [[17,31],[18,30],[29,20],[30,19]]){const p=iso(x,y);c.save();c.translate(...p);path(c,[[-14,-6],[5,-6],[5,-11],[17,0],[5,11],[5,6],[-14,6]],'#c3b48166');c.restore();}
 for(let j=0;j<6;j++){slab(c,6+j*.55,37.4,.22,1.1,'#b2a37399',null);slab(c,27+j*.55,9.2,.22,1.1,'#9a7d5d99',null);}
 }
-function foundation(c,b,size){if(b.type==='wall')return;const key=size+':'+(b.team===0?'a':'b');let tile=cache.get(key);if(!tile){tile=document.createElement('canvas');tile.width=256;tile.height=152;const g=tile.getContext('2d');g.translate(128,74);slab(g,0,0,size+.65,size+.65,'#333d3d88','#b0ad8277');slab(g,0,0,size+.35,size+.35,'#757973','#b9b7a077');const s=(size+.35)/2;for(let i=-s+.08;i<s;i+=.34){const a=iso(i,s),bb=iso(Math.min(i+.17,s),s);edge(g,a,bb,b.team===0?'#d0b35f':'#b97760',3);const aa=iso(s,i),bc=iso(s,Math.min(i+.17,s));edge(g,aa,bc,i%1<.5?'#b0a15f':'#282e2e',3);}for(const x of [-s+.18,s-.18])for(const y of [-s+.18,s-.18]){const p=iso(x,y);g.fillStyle='#252f30';g.fillRect(p[0]-1,p[1]-1,2,2);}cache.set(key,tile);}const p=iso(b.x,b.y);c.drawImage(tile,p[0]-128,p[1]-74);}
+function foundation(c,b,size){if(b.type==='wall')return;const p=iso(b.x,b.y);c.save();c.translate(p[0],p[1]);AshProps.scenery(c,'slab'+Math.max(1,Math.min(3,Math.round(size))));c.restore();}
 // Functional mechanisms use simulation time and actual deliveries, never the render clock.
 function tick(state,dt,power){for(const b of state.buildings){if(b.hp<=0)continue;const powered=b.type==='power'||power(b.team).ok,ratio=power(b.team).ratio;
  b.servicePowered=powered;b.serviceWorking=b.type==='refinery'&&(b.unloadUntil||0)>state.time;
  if((powered||b.type==='refinery')&&!(b.stunned>0))b.servicePhase=((Number.isFinite(b.servicePhase)?b.servicePhase:0)+dt*(b.type==='refinery'?(b.serviceWorking?ratio:.12):1))%4096;
 }}
-function mechanisms(c,b,reduced){if(!['power','refinery','radar'].includes(b.type))return;const t=reduced?0:b.servicePhase||0,enemy=b.team===1,light=enemy?'#b8836b':'#a7a98a',accent=enemy?'#aa5140':'#bb9e48',steel='#4c5350';
- if(b.type==='power')for(const [x,y,r]of [[-27,-59,8],[24,-45,7]]){c.save();c.translate(x,y);c.scale(1,.48);c.fillStyle='#17221e';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.strokeStyle=steel;c.lineWidth=1.3;c.stroke();
-  for(let i=0;i<5;i++){const a=t*1.5+i*Math.PI*2/5;c.beginPath();c.moveTo(Math.cos(a)*2,Math.sin(a)*2);c.lineTo(Math.cos(a+.3)*(r-1),Math.sin(a+.3)*(r-1));c.lineTo(Math.cos(a+.7)*(r-1),Math.sin(a+.7)*(r-1));c.closePath();c.fillStyle=i%2?steel:light;c.fill();}c.fillStyle='#8c8c73';c.fillRect(-1.2,-1.2,2.4,2.4);c.restore();}
- if(b.type==='refinery'){
-  // A small piston and crusher rollers sit on the front service platform.
-  const stroke=b.serviceWorking?Math.sin(t*5)*2.2:0;edge(c,[25,7],[41,15],'#1a221f',5);edge(c,[25,6],[41,14],steel,3);edge(c,[26+stroke,6+stroke*.5],[36+stroke,11+stroke*.5],light,1.5);
-  for(let i=0;i<4;i++){const x=14+i*5,y=15+i*2.2;edge(c,[x-3,y+1],[x+3,y-2],steel,3.3);const a=t*3+i;edge(c,[x-2+Math.cos(a),y+.3],[x+2+Math.cos(a),y-1.7],light,.7);}
-  if(b.serviceWorking&&!reduced){c.save();c.globalAlpha=.17;for(let j=0;j<3;j++){const p=(t*.7+j/3)%1;c.fillStyle='#abb3a5';c.beginPath();c.ellipse(-23+p*7,-61-p*22,2+p*4,3+p*6,-.25,0,Math.PI*2);c.fill();}c.restore();}
- }
- if(b.type==='radar'){
-  // Shielded relay repeater and an oscilloscope on the front control cabinet.
-  path(c,[[-16,-16],[-5,-11],[-5,-5],[-16,-10]],'#17211d','#73796a');if(b.servicePowered){for(let i=0;i<6;i++){const x=-15+i*1.4,y=-14+i*.61,k=reduced?1:Math.sin(t*3+i*.7)*1.2;edge(c,[x,y],[x,y+2+k],enemy?'#cc745d':'#9abf84',.75);}}edge(c,[-17,-18],[-4,-12],accent,.8);
- }
+function building(c,b,t,active,working,reduced){
+ if(!active||!working||b.type!=='barracks')return;c.save();c.strokeStyle='#e0bb6988';c.lineWidth=.8;for(let i=0;i<3;i++){const yy=((reduced?0:t*8)+i*5)%15;c.beginPath();c.moveTo(17,-11+yy);c.lineTo(35,-20+yy);c.stroke()}c.restore();
 }
-function building(c,b,t,active,working,reduced){c.save();mechanisms(c,b,reduced);c.restore();if(!active)return;c.save();const phase=reduced?0:t;
-if(['factory','refinery','barracks'].includes(b.type)){const x=b.type==='refinery'?22:31,y=b.type==='barracks'?1:7;for(let i=0;i<3;i++){c.fillStyle=working&&((Math.floor(phase*4)+i)%3===0)?'#ffe39d':'#9d8d5a';c.fillRect(x+i*3,y-i*1.5,2,1.3);}if(working&&b.type==='barracks'){c.strokeStyle='#e0bb6988';c.lineWidth=.8;for(let i=0;i<3;i++){const yy=(phase*8+i*5)%15;c.beginPath();c.moveTo(x-14,y-12+yy);c.lineTo(x+4,y-21+yy);c.stroke();}}}
-if(b.type==='power'){c.strokeStyle='#dce8a84d';c.lineWidth=.8;for(let i=0;i<3;i++){const a=phase*1.2+i*2.09;c.beginPath();c.moveTo(3,-48);c.lineTo(3+Math.cos(a)*7,-48+Math.sin(a)*3);c.stroke();}}
-if(b.type==='radar'){c.fillStyle=b.team===0?'#abd9a5':'#ed977b';const a=phase*.8;c.globalAlpha=.6;c.beginPath();c.ellipse(Math.cos(a)*8,-64+Math.sin(a)*2,1.2,.8,0,0,Math.PI*2);c.fill();}c.restore();}
 const routes=[[[5,32],[32,32],[39,28],[43,28]],[[12,32],[12,24],[15,17],[15,4]],[[20,32],[20,25],[25,20],[35,10],[41,10]],[[35,31],[28,24],[26,20],[24,18],[15,18]]];
 function pave(s){s.surfaces=Array(s.mapSize**2).fill(0);for(const r of routes)ScorchTheatre.road(s,r,1.1)}
 function depot(c){
@@ -66,6 +51,6 @@ function depot(c){
  c.restore()
 }
 
-window.AshIndustrial={pave,depot,terrain,foundation,building,tick,get cacheSize(){return cache.size;}};
+window.AshIndustrial={pave,depot,terrain,foundation,building,tick,get cacheSize(){return 0;}};
 })();
 

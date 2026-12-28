@@ -22,6 +22,10 @@ function create(options={}){
   const line=new Utterance(text);line.voice=voice;line.lang=voice.lang;line.volume=volume;line.rate=tuning[0];line.pitch=tuning[1];
   try{speech.speak(line);Score.duck(Math.min(3,text.length*.076));lastSpeech=now;return true;}catch{return false;}
  }
+ const tongue=()=>(window.AshI18n?.language||'en').split('-')[0];
+ const has=key=>!!RadioBank[tongue()]?.[key];
+ // Headquarters and scripted radio have their own channel: they never cut a crew off, the crew steps back instead.
+ function herald(key,story){return context&&enabled&&focused&&!paused&&volume>0?Score.play(key,tongue(),volume,story?'story':'hq'):0}
  function setVolume(value){volume=Math.max(0,Math.min(1,Number(value)||0));sound.setVolume(volume);if(!volume){Score.mute();cancelSpeech();}}
  function focus(value){focused=!!value;sound.focus(focused);if(!focused){Score.mute();cancelSpeech();}}
  function cue(type,opts={}){if(!enabled||!focused||paused)return false;const aliases={rifle:'shot',armor:'metal',foot:'step',ack:'radio'},name=aliases[type]||type;const played=sound.play(name,{...opts,team:opts.army==='legion'?1:opts.army?0:opts.team,cls:opts.cls||(opts.heavy?'mech':undefined)});if(played)Score.accent(name);return played;}
@@ -42,7 +46,7 @@ function create(options={}){
  function setListener(fn){sound.setListener(fn);}
  function reset(){Score.reset();cancelSpeech();lastSpeech=-Infinity;levels=null;sound.silence();}
  function destroy(){cancelSpeech();enabled=false;Score.destroy();sound.destroy();context?.close?.();context=null;}
- return {setCrew,speak,cancelSpeech,unlock,setEnabled,setVolume,focus,cue,scene,setListener,reset,destroy,get enabled(){return enabled},get volume(){return volume},get stats(){return sound.stats}};
+ return {setCrew,speak,has,herald,cancelSpeech,unlock,setEnabled,setVolume,focus,cue,scene,setListener,reset,destroy,get enabled(){return enabled},get volume(){return volume},get stats(){return sound.stats}};
 }
 window.AshBattleAudio={create};
 })();

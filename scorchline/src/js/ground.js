@@ -40,10 +40,13 @@ window.Ground=(()=>{
  }
  const reach=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=sat(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)};
  // Distance to the nearest road edge, positive on the pavement, four samples per cell.
+ const looseEnd=routes=>(q,r)=>!routes.some(o=>o!==r&&o.line.some((p,i)=>i&&reach(q[0],q[1],o.line[i-1],p)<o.half+.8));
+ // The last five cells break into islands of asphalt.
+ const ragged=(at,hw,x,y)=>{const q=1-at/6.5;return hw*q*(.3+3.4*(noise(x*.36,y*.36,21)-.34)+.9*(noise(x*.95,y*.95,22)-.4)+2.1*q*q)};
  function roadField(n,routes){
   const w=n*4,f=new Float32Array(w*w).fill(-9);
   // An end that meets no other carriageway crumbles into a track instead of stopping in a round cap.
-  const loose=(q,r)=>!routes.some(o=>o!==r&&o.line.some((p,i)=>i&&reach(q[0],q[1],o.line[i-1],p)<o.half+.8));
+  const loose=looseEnd(routes);
   for(const r of routes){const p=r.line,hw=r.half,pad=hw+2.4;let run=0;const total=p.reduce((a,q,i)=>i?a+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0),e0=loose(p[0],r),e1=loose(p[p.length-1],r);
    for(let k=1;k<p.length;k++){
     const [ax,ay]=p[k-1],[bx,by]=p[k],dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy||1;
@@ -51,7 +54,7 @@ window.Ground=(()=>{
     const y0=Math.max(0,Math.floor((Math.min(ay,by)-pad+.5)*4)),y1=Math.min(w-1,Math.ceil((Math.max(ay,by)+pad+.5)*4));
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
      const px=x/4-.5-ax,py=y/4-.5-ay,t=sat((px*dx+py*dy)/len),at=run+t*Math.sqrt(len),i=y*w+x;let d=hw-Math.hypot(px-dx*t,py-dy*t);
-     if(e0&&at<3.4)d-=(3.4-at)*hw*.4*(1+noise(x*.6,y*.6,21)*.5);if(e1&&total-at<3.4)d-=(3.4-total+at)*hw*.4*(1+noise(x*.6,y*.6,21)*.5);if(d>f[i])f[i]=d
+     if(e0&&at<6.5)d-=ragged(at,hw,x,y);if(e1&&total-at<6.5)d-=ragged(total-at,hw,x,y);if(d>f[i])f[i]=d
     }run+=Math.sqrt(len)
    }
   }return f
@@ -172,12 +175,14 @@ window.Ground=(()=>{
    if(r.half>1.05){
     // Centre dashes stop where another carriageway crosses.
     const busy=(x,y)=>routes.some(o=>o!==r&&o.line.some((p,i)=>i&&reach(x,y,o.line[i-1],p)<o.half+.35));
+    const loose=looseEnd(routes),total=r.line.reduce((a,q,i)=>i?a+Math.hypot(q[0]-r.line[i-1][0],q[1]-r.line[i-1][1]):0,0),e0=loose(r.line[0],r)?4:0,e1=loose(r.line.at(-1),r)?total-4:total;let run=0;
     let left=.6,on=false;c.lineWidth=.085;
     for(let k=1;k<r.line.length;k++){
      const [x,y]=r.line[k-1],[u,v]=r.line[k],len=Math.hypot(u-x,v-y);let d=0;
      while(d<len){const go=Math.min(left,len-d);
-      if(on){const a=d/len,b=(d+go)/len,m=(a+b)/2;if(!busy(x+(u-x)*m,y+(v-y)*m)){c.beginPath();c.moveTo(x+(u-x)*a,y+(v-y)*a);c.lineTo(x+(u-x)*b,y+(v-y)*b);c.strokeStyle=roll()<.24?'#a3946d4d':'#d9bd7a8f';c.stroke()}}
+      if(on&&run+d>=e0&&run+d+go<=e1){const a=d/len,b=(d+go)/len,m=(a+b)/2;if(!busy(x+(u-x)*m,y+(v-y)*m)){c.beginPath();c.moveTo(x+(u-x)*a,y+(v-y)*a);c.lineTo(x+(u-x)*b,y+(v-y)*b);c.strokeStyle=roll()<.24?'#a3946d4d':'#d9bd7a8f';c.stroke()}}
       d+=go;left-=go;if(left<1e-6){on=!on;left=on?1.15:.95}}
+     run+=len
     }
    }
    for(let k=1;k<r.line.length;k++){
