@@ -520,10 +520,18 @@ function recoverNavigation(u,dt){
  }
  w.x=u.x;w.y=u.y;w.t=0;
 }
+// Several units sent to one spot cannot all stand on it: whoever is close and gains no more ground has arrived.
+function settled(u,to,left,dt){
+ if(left>2.6){u.settle=null;return false;}
+ const w=u.settle;if(!w||w.x!==to.x||w.y!==to.y||!(state.time-w.at<.3)){u.settle={x:to.x,y:to.y,best:left,t:0,at:state.time};return false;}w.at=state.time;
+ if(left<w.best-.04){w.best=left;w.t=0;return false;}
+ w.t+=dt;if(w.t>3||w.t>.7&&left<1.2){u.settle=null;return true;}return false;
+}
 function moveUnit(u,target,dt){
  if(!target)return false;u.groundGrip=(window.ScorchTheatre?.grip(state,u)??1)*Iron.grip(state,u);Spear.unbrace(u);const finalDistance=dist(u,target);
  if(finalDistance<.16){u.path=[];Dynamics.stop(u);return true;}
  if(U[u.type].flying){const dx=target.x-u.x,dy=target.y-u.y,step=drive(u,dx,dy,finalDistance,finalDistance,dt);u.x=clamp(u.x+(finalDistance<.5?dx/finalDistance:u.motionX??dx/finalDistance)*step,1,N-2);u.y=clamp(u.y+(finalDistance<.5?dy/finalDistance:u.motionY??dy/finalDistance)*step,1,N-2);return false;}
+ if(target===u.order&&['move','attackmove','patrol'].includes(target.kind)&&settled(u,target,finalDistance,dt)){u.path=[];Dynamics.stop(u);return true;}
  u.repath-=dt;
  if(u.pathGoal&&!u.path.length&&Math.hypot(target.x-u.pathGoal.tx,target.y-u.pathGoal.ty)<.1&&target===u.order&&['move','attackmove','patrol'].includes(u.order?.kind)&&dist(u,u.pathGoal)<.16){Dynamics.stop(u);return true;}
  if(u.path?.length&&!openTile(u.path[0].x,u.path[0].y)){u.path=[];u.repath=0;}
