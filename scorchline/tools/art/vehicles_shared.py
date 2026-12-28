@@ -1,4 +1,4 @@
-# Vehicle builders shared by vehicles.py and props.py. Model space: x forward, y to the side, z up.
+# Vehicle builders used by props.py. Model space: x forward, y to the side, z up.
 import math
 from kit import *
 

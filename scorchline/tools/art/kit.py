@@ -1,5 +1,5 @@
 # Blender kit for the game sprites: worn-metal materials, bevelled primitives, fixed game camera, direction atlases.
-# Used by vehicles.py and props.py. Run them with: blender -b -P tools/art/vehicles.py -- <outdir> [filter] [samples]
+# Used by props.py: blender -b -P tools/art/props.py -- <outdir> [filter] [samples]
 import bpy, math, os, random
 import numpy as np
 
