@@ -10,7 +10,7 @@ const text=[
  ['Висота 73|Hill 73|Высота 73','Солончаки  /  Гребінь|Salt flats  /  The ridge|Солончаки  /  Гребень',
   'Імена оголосили на світанку. До полудня Легіон підняв батарею на висоту 73 і почав бити по станції. Лада не вимикає мікрофон: поки вона говорить, люди йдуть на голос.|The names were read at dawn. By noon the Legion had hauled a battery up Hill 73 and opened fire on the station. Lada keeps the microphone on: as long as she talks, people walk towards her voice.|Имена объявили на рассвете. К полудню Легион поднял батарею на высоту 73 и начал бить по станции. Лада не выключает микрофон: пока она говорит, люди идут на голос.',
   'Змусьте батарею замовкнути, поки станція ще стоїть.|Silence the battery while the station still stands.|Заставьте батарею замолчать, пока станция ещё стоит.',
-  'Три шляхи: знищити гармати G, обидва реактори P або втримати гребінь H трьома бійцями 15 с. Кожна знищена гармата послаблює обстріл.|Three ways: destroy the guns G, both reactors P, or hold crest H with three fighters for 15 s. Every gun lost weakens the shelling.|Три пути: уничтожить орудия G, оба реактора P или удержать гребень H тремя бойцами 15 с. Каждое потерянное орудие ослабляет обстрел.',
+  'Три шляхи: знищити гармати G, обидва реактори P або втримати гребінь H трьома бійцями 15 с: на самій вершині гармати вас не дістануть. Кожна знищена гармата послаблює обстріл.|Three ways: destroy the guns G, both reactors P, or hold crest H with three fighters for 15 s: the guns cannot reach you at the very top. Every gun lost weakens the shelling.|Три пути: уничтожить орудия G, оба реактора P или удержать гребень H тремя бойцами 15 с: на самой вершине орудия вас не достанут. Каждое потерянное орудие ослабляет обстрел.',
   'Останній снаряд ліг за двадцять метрів від антени. Лада дочитала список і почала спочатку, для тих, хто щойно прийшов.|The last shell landed twenty metres from the mast. Lada finished the list and started again for those who had just arrived.|Последний снаряд лёг в двадцати метрах от антенны. Лада дочитала список и начала сначала для тех, кто только что пришёл.'],
  ['Низька вода|Low water|Низкая вода','Заплава  /  Укриття 4|Floodplain  /  Shelter 4|Пойма  /  Убежище 4',
   'Під станцією затопило укриття. Три реактори крутять помпи, грошей вистачить на один серйозний загін. Орлов уперше виходить на зв’язок сам і називає напрямок удару.|The shelter under the station is flooding. Three reactors drive the pumps and there is money for one proper squad. For the first time Orlov calls in himself and names the direction of the next attack.|Под станцией затопило убежище. Три реактора крутят помпы, денег хватит на один серьёзный отряд. Орлов впервые выходит на связь сам и называет направление удара.',
@@ -287,5 +287,7 @@ E.validate=(m,s)=>{
  if(i===1&&(!Number.isFinite(d.warn)||typeof d.open!=='boolean'))bad();
  if(i===2&&(!Array.isArray(d.saved)||d.saved.length>4||d.saved.some(id=>!d.cars.includes(id))||s.units.some(u=>d.cars.includes(u.id)&&(u.type!=='harvester'||u.team!==0||!Number.isInteger(u.leg)||u.leg<0||u.leg>=RUN.path.length))))bad();
 };
-E.act4={HILL,WATER,RUN,TOTAL,LIMIT};
+// The siege guns of Hill 73 cannot be lowered onto troops who already stand on the crest between them.
+const under=(s,g,u)=>g.kind==='building'&&s.mission?.id===IDS[0]&&u.kind==='unit'&&near(u,HILL.crest,3.6)&&!!s.mission.echo?.guns?.includes(g.id);
+E.act4={HILL,WATER,RUN,TOTAL,LIMIT,under};
 })();
