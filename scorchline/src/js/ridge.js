@@ -128,7 +128,7 @@ function bake(c,ox,oy){
 }
 function cost(a,b,s){return g?1+Math.max(0,g[b]-g[a])*.034+(s.surfaces[b]===2?0:s.surfaces[b]===1?.35:.12):1}
 function grade(u,x,y){if(u.type==='hover'||u.type==='gunship')return 0;let k=.55/(Math.hypot(x,y)||1);return clamp((height(u.x+x*k,u.y+y*k)-height(u.x-x*k,u.y-y*k))/11,-1,1)}
-function pose(c,u){if(g&&AshDynamics.mass(u.type)&&!['gunship','hover'].includes(u.type))c.transform(1,(height(u.x-.45,u.y+.45)-height(u.x+.45,u.y-.45))*.016,0,1,0,0)}
+function pose(c,u){if(g&&AshDynamics.mass(u.type)&&!['gunship','hover'].includes(u.type))c.transform(1,(height(u.x-.45,u.y+.45)-height(u.x+.45,u.y-.45))*.0185,0,clamp(1-.018*(height(u.x+.45,u.y+.45)-height(u.x-.45,u.y-.45)),.86,1.14),0,0)}
 function flight(p,t){const a=height(p.sx,p.sy)+(p.startHeight||24),b=height(p.tx,p.ty)+(p.endHeight||12);return a+(b-a)*t+4*t*(1-t)*(p.type==='shell'?clamp(p.total**2*52,22,104):p.type==='rocket'?11:3)}
 const damping=new Map();
 function drift(u,dt,free){

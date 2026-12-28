@@ -6,12 +6,11 @@ window.Motion=(()=>{
  const small=t=>t==='rifle'||t==='scout',light=t=>t==='engineer'||t==='rifle'||t==='rocket';
  const dimensions={tank:[.66,26],scout:[.52,19],mech:[.59,42],artillery:[.69,25],harvester:[.78,31],mcv:[.82,33],gunship:[.63,58],hover:[.56,23]};
  function muzzle(u,t){
-  const m=AshDynamics.muzzle(u);
-  const aim=AshDynamics.heading(t.x-u.x,t.y-u.y),a=u.kind==='building'?aim:u.aimAngle??aim;
-  const off=({artillery:38,rocket:10,rifle:9,gunship:16,scout:21,mech:21,hover:26,turret:13})[u.type]??8;
-  const h=({artillery:31,rocket:17,rifle:14,gunship:48,scout:20,mech:32,hover:21,turret:38})[u.type]??23;
-  const x=off*Math.cos(a),y=.6*off*Math.sin(a);
-  let v=m||{x:u.x+x/60+y/30,y:u.y+y/30-x/60,height:h,offset:0,angle:Math.atan2(y,x)};
+  const aim=AshDynamics.heading(t.x-u.x,t.y-u.y),a=u.kind==='building'?aim:u.aimAngle??aim,sin=Math.sin(a),cos=Math.cos(a);
+  // The shell leaves the barrel that is drawn: tables follow the model of each army.
+  const m=u.kind==='building'?null:light(u.type)?AshInfantry.muzzle(u.type,a,u.pinned?'prone':u.type==='rocket'||u.hold||u.id%3===0?'kneel':'aim'):AshModels.muzzle(u.type,u.army||'dawn',a,u.shots||0);
+  const off=u.type==='turret'?13:8,x=m?m.x:off*cos,y=m?m.y:.6*off*sin;
+  let v={x:u.x+x/60+y/30,y:u.y+y/30-x/60,height:(m?m.height:u.type==='turret'?38:23)+(u.type==='gunship'?38:0),offset:0,angle:Math.atan2(sin*.6,cos)};
   const d=Math.hypot(t.x-u.x,t.y-u.y),r=Math.hypot(v.x-u.x,v.y-u.y),k=Math.min(1,d*.64/(r||1));
   v.x=u.x+(v.x-u.x)*k;v.y=u.y+(v.y-u.y)*k;
   v.height+=H(u.x,u.y)-H(v.x,v.y);return v
@@ -110,7 +109,7 @@ window.Motion=(()=>{
  function apply(s,p,r,a){
   const from=a.entity(p.source)||{type:p.weapon,team:p.team,x:p.sx,y:p.sy,army:p.army};
   const size=p.scale??(p.type==='shell'?1.3:.74);
-  if(r.hit)a.damage(r.hit,p.damage,from);
+  r.round=p;if(r.hit)a.damage(r.hit,p.damage,from,false,r);
   const zone=p.short?(p.pin?.53:0):p.splash;
   // Heavy shells punish crowds: every extra hull or squad inside the blast adds to it.
   let packed=1;
@@ -121,7 +120,7 @@ window.Motion=(()=>{
   if(zone>0)for(const group of [s.units,s.buildings])for(const e of group){
     if(e===r.hit||e.hp<=0||(!p.force&&e.team===p.team)||!!a.air(e)!==!!p.toAir)continue;
     const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>=zone)continue;
-    const w=sat(1-d/zone);a.damage(e,p.damage*packed*(p.short?1:.2+.48*w*w*(3-2*w))*transmission(p,r,e,a,d),from);
+    const w=sat(1-d/zone);a.damage(e,p.damage*packed*(p.short?1:.2+.48*w*w*(3-2*w))*transmission(p,r,e,a,d),from,false,{splash:true,above:1,x:p.x,y:p.y});
   }
   if(!p.short&&!p.toAir)for(const u of s.units){
     if(!u.hp||u.hp<0||u.braced||a.air(u))continue;
@@ -132,6 +131,7 @@ window.Motion=(()=>{
     u.shoveX=clamp((u.shoveX||0)+Math.cos(angle)*power,3.4);u.shoveY=clamp((u.shoveY||0)+Math.sin(angle)*power,3.4);
     u.rollV=clamp((u.rollV||0)+Math.sin(Math.atan2(Math.sin(angle)+Math.cos(angle),Math.cos(angle)-Math.sin(angle))-(u.angle||0))*power*(4+Math.abs(u.grade||0)+Math.min(1,(u.driveSpeed||0)*.36)),10);AshDynamics.kick(u,power*2.4)
   }
+  Arms.near(s,p,r);
   ScorchPacks.emit('impact',{time:s.time,x:p.x,y:p.y,kind:r.where,team:p.team,unit:p.weapon,target:r.hit?.id??null});
  }
  const mass=u=>AshDoctrine.mass(u.type)*(u.type==='harvester'?1+.44*sat((u.cargo||0)/400):1);

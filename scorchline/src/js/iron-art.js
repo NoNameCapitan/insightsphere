@@ -28,13 +28,17 @@ function wake(c,u,t,a){
  const f=Math.min(1,(u.driveSpeed||0)/u.speed),dir=u.reversing?1:-1;
  const dx=Math.cos(a),dy=Math.sin(a),sz=body[u.type];
  c.save();
- if(u.type!=='mech'&&u.type!=='hover'){
-  const x=-sz*dx-6*dy,y=(-sz*dy+6*dx)*.6-9;
-  for(let j=0;j<3;j++){
-   const p=(t*(leg?1.07:1.47)+u.id*.3+j/3)%1,r=3+p*(leg?10:7);
-   vapor(c,x+p*(6-11*dx),y-p*((leg?22:15)+5*dy),r,r,palette[0],(.36+.45*f)*(1-p));
+ if(u.type!=='hover'){
+  // Smoke leaves the real pipes of this hull; twin and quad stacks take turns.
+  const from=AshModels.stacks(u.type,u.army,a),n=from.length;
+  if(n){
+   const puffs=u.army==='spectre'?1:Math.max(3,Math.min(4,n));
+   for(let j=0;j<puffs;j++){
+    const [x,y]=from[j%n],p=(t*(leg?1.07:1.47)+u.id*.3+j/puffs)%1,r=2.4+p*(leg?10:7);
+    vapor(c,x+p*(6-11*dx),y-p*((leg?22:15)+5*dy),r,r,palette[0],(u.army==='spectre'?.16:.36+.45*f)*(1-p));
+   }
+   if(leg)for(const [x,y] of from)vapor(c,x,y,2.6,2,palette[1],.5*f);
   }
-  vapor(c,x,y,3,2,palette[1],.45*f);
  }
  for(let j=0;j<4;j++){
   const p=(t*1.22+u.id*.213+j*.25)%1,off=j%2?9:-9,x=dir*(sz+p*24*f);
@@ -49,27 +53,9 @@ function coat(c,u,t,a){
  c.save();c.translate(0,-h);
  const dx=Math.cos(a),dy=Math.sin(a);
  if(zoom>.74){
-  if(u.soot>.03){
-   const side=(u.id%2?-1:1)*.37*sz;
-   vapor(c,side*dx,side*dy*.6,sz*.8,sz*.52,'#171510',.67*u.soot);
-   c.globalAlpha=.73*u.soot;
-   for(let j=0;j<11;j++){
-    c.fillStyle=j%4?'#161515':'#ab9771';
-    c.fillRect(Math.sin(u.id+j*44.1)*sz*.48,Math.cos(j*4.1+u.id)*4,1.7,1.25)
-   }
-  }
   if(u.recoil>.7&&!reduced){
    const aim=u.aimAngle??a;
    vapor(c,Math.cos(aim)*sz,Math.sin(aim)*sz*.6,sz,11,palette[1],.38*(u.recoil-.7)/.3);
-  }
-  if(u.type!=='mech'){
-   // Hazard paint at the two forward track guards, foreshortened with the hull.
-   c.globalAlpha=1;c.transform(dx,dy*.6,-dy,dx*.6,0,3);
-   for(const y of [-8,8]){
-    c.fillStyle='#141815';c.fillRect(sz*.53-2,y-2,5,4);
-    c.fillStyle=palette[2];c.fillRect(sz*.53-1,y-1.6,leg?3:1.8,3.2);
-    if(!leg)c.fillRect(sz*.53-3.4,y-1.6,1.25,3.2);
-   }
   }
  }else{
   // At strategic zoom the chassis reads as one of seven distinct silhouettes.

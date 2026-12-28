@@ -59,12 +59,14 @@ function follow(state,text){
  if(known.key!==key&&!state.over){known.key=key;announce(text());window.Herald?.report('goal')}
 }
 // ---- Air delivery ---------------------------------------------------------
+// Duct centres of the transports in model space; the game spins their blades.
+const FANS=[[[-3.25,3.42,2.1],[-3.25,-3.42,2.1],[2.9,3.42,2.1],[2.9,-3.42,2.1]],[[-3.5,3.35,1.95],[-3.5,-3.35,1.95],[2.5,3.35,1.95],[2.5,-3.35,1.95]]];
 const TRIP=4.4,DOWN=1.55,UP=2.5;
 function deliver(state,units){
  units=units.filter(Boolean);if(!units.length)return;
  const x=units.reduce((a,u)=>a+u.x,0)/units.length,y=units.reduce((a,u)=>a+u.y,0)/units.length;
  for(const u of units)u.landing=state.time+DOWN+.35;
- state.effects.push({kind:'airlift',x,y,life:TRIP,max:TRIP,army:units[0].army==='legion'?1:0});
+ state.effects.push({kind:'airlift',x,y,life:TRIP,max:TRIP,army:Math.max(0,['dawn','legion','spectre'].indexOf(units[0].army))});
  window.Herald?.report('help');host?.sound(x,y);
 }
 const away=(state,u)=>u.landing>state.time;
@@ -77,7 +79,8 @@ function drawLift(c,e,quality){
   const a=i*2.399,p=(t*1.5+i*.37)%1,r=30+p*96;c.globalAlpha=wash*(1-p)*.17;c.fillStyle='#b9ab8d';c.beginPath();c.ellipse(Math.cos(a)*r,Math.sin(a)*r*.5,9+p*17,5+p*9,0,0,7);c.fill();
  }
  c.save();c.globalAlpha=1;c.translate(x,y-height+Math.sin(t*3.1)*2);
- if(!window.AshProps?.scenery(c,'lifter'+(e.army?'L':'D'),1)){c.scale(1.7,1.7);window.AshModels?.piece?.(c,'gunship',e.army?'legion':'dawn','body',0)}
+ if(!window.AshProps?.scenery(c,'lifter'+('DLS'[e.army]||'D'),1)){c.scale(1.7,1.7);window.AshModels?.piece?.(c,'gunship',['dawn','legion','spectre'][e.army]||'dawn','body',0)}
+ else if(e.army!==2)for(const [mx,my,mz] of FANS[e.army]||FANS[0])window.AshModels?.blades(c,(mx+my)*9.9,(mx-my)*5.94-mz*11.2,17.5,10.5,t*38+mx,4,'#1d2122',2)
  c.restore();c.globalAlpha=1;
 }
 // ---- Debrief --------------------------------------------------------------

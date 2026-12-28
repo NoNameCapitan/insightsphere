@@ -1,0 +1,158 @@
+/* SCORCHLINE / Arms. What decides a firefight besides numbers: armour angle, cover, pressure on infantry,
+   and one plain trait per army. Dawn carries thicker plates, Legion rounds set hulls alight,
+   the first Spectre shot from a halt goes through any plate. Passive rules only, simulation time only. */
+window.Arms=(()=>{
+ 'use strict';
+ const L=Echo.L,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2;
+ const FOOT=new Set(['rifle','rocket','engineer']),HULLS=new Set(['tank','artillery','harvester','mcv','mech']),PLATED=new Set(['tank','mech']);
+ const GUN=new Set(['tank','turret','mech']),FIRE=new Set(['tank','mech','artillery','rocket']);
+ ScorchPacks.add({id:'arms',api:1,revision:1});
+
+ // ---- Pressure on infantry -------------------------------------------------
+ const pressure=(s,u)=>u.press?u.press*Math.exp(-(s.time-(u.pressAt||0))/2.6):0;
+ function scare(s,u,amount){
+  if(!FOOT.has(u.type)||u.hp<=0||!(amount>0))return;
+  u.press=Math.min(1.5,pressure(s,u)+amount*(1-.22*(u.rank||0)));u.pressAt=s.time;
+  if(u.press>.62)u.pinned=true;
+ }
+ // Every round that lands among infantry keeps their heads down, whoever it was meant for.
+ function near(s,p,event){
+  if(p.toAir)return;const r=p.short?.95:1.25+p.splash*.55,k=p.short?.075:p.type==='shell'?.62:.34;
+  for(const u of s.units)if(u.team!==p.team&&u.hp>0&&FOOT.has(u.type)){
+   const x=u.x-p.x,y=u.y-p.y;if(Math.abs(x)>r||Math.abs(y)>r)continue;const d=Math.hypot(x,y);
+   if(d<r)scare(s,u,k*(1-.55*d/r)*(u===event.hit&&p.short?1.3:1));
+  }
+ }
+ const pace=u=>u.pinned?.42:1,reload=u=>u.pinned?1.3:1;
+
+ // ---- Cover ----------------------------------------------------------------
+ // Wrecks are indexed by cell twice a second; walls and rocks come from the map itself.
+ let wrecks=new Map(),indexed=-9,owner=null;
+ const key=(x,y)=>Math.round(x)+512*Math.round(y);
+ const centre=d=>{const f=d.fall;if(!f||d.type==='tank'||d.type==='artillery')return d;const t=Math.min(f.at,Math.max(0,120-d.life));return {x:d.x+f.vx*t,y:d.y+f.vy*t}};
+ function index(s){
+  if(owner===s&&s.time-indexed<.5&&s.time>=indexed)return;owner=s;indexed=s.time;wrecks.clear();
+  for(const d of s.decals||[])if(d.kind==='unit'&&d.life>8&&!FOOT.has(d.type)&&d.type!=='gunship'&&AshModels.supports(d.type)){const p=centre(d);wrecks.set(key(p.x,p.y),d)}
+ }
+ const solid=(s,x,y)=>{const n=s.mapSize,i=Math.round(y)*n+Math.round(x);return x<0||y<0||x>n-1||y>n-1?false:s.tiles[i]===1||!!s.blocked?.[i]};
+ function covered(s,e,from){
+  if(e.kind!=='unit'||e.type==='gunship'||!Number.isFinite(from?.x+from?.y))return false;
+  const dx=from.x-e.x,dy=from.y-e.y,d=Math.hypot(dx,dy);if(d<1.7||from.type==='artillery'||from.type==='gunship')return false;
+  const x=e.x+dx/d*.95,y=e.y+dy/d*.95;if(Math.round(x)===Math.round(e.x)&&Math.round(y)===Math.round(e.y))return false;
+  if(FOOT.has(e.type)&&wrecks.has(key(x,y)))return true;
+  return solid(s,x,y)&&Ridge.height(from.x,from.y)-Ridge.height(e.x,e.y)<34;
+ }
+
+ // ---- Armour ---------------------------------------------------------------
+ // Angle off the nose: front plates hold, a slanted front throws shells aside, flanks and rear give way.
+ function face(e,from){
+  if(e.kind!=='unit'||!HULLS.has(e.type)||e.braced||!Number.isFinite(from?.x+from?.y)||!from.type||from.type==='radiation'||from.type==='orbital'||from.type==='fire')return null;
+  const dx=from.x-e.x,dy=from.y-e.y;if(Math.abs(dx)+Math.abs(dy)<.2)return null;
+  return Math.abs(AshDynamics.wrap(AshDynamics.heading(dx,dy)-(e.angle||0)));
+ }
+ const plate=army=>army==='dawn'?.82:.9;
+ function strike(s,e,from,shot){
+  const army=e.army||'dawn',a=face(e,from),direct=shot&&shot.hit===e,p=shot?.round;let scale=1,tag=null;
+  if(a!=null){
+   if(a>2.25){scale=1.28;tag='rear'}
+   else if(a>1.3){scale=1.1;tag='side'}
+   else if(PLATED.has(e.type)&&a<.96&&from.type!=='artillery'){
+    scale=plate(army);
+    const slope=army==='dawn'?.46:.56;
+    if(direct&&p&&GUN.has(p.weapon)&&!p.pierce&&a>slope){scale=.42;tag='bounce';const side=Math.sign(AshDynamics.wrap(AshDynamics.heading(from.x-e.x,from.y-e.y)-(e.angle||0)))||1;shot.skip=Math.atan2(shot.dy,shot.dx)+side*.95}
+   }
+   if(p?.pierce&&direct){scale=Math.max(1,scale);tag=tag==='rear'?'rear':'pierce'}
+  }
+  if(FOOT.has(e.type)&&e.pinned&&from?.type)scale*=direct?.72:.66;
+  if(from?.type&&from.type!=='fire'&&!shot?.above&&covered(s,e,from)){scale*=FOOT.has(e.type)?.7:.86;tag=tag||'cover'}
+  return {scale,tag};
+ }
+ // Fuel, oil and paint: a tenth of the hit comes back as fire over the next seconds.
+ function ignite(s,e,from,amount){
+  if(e.kind!=='unit'||FOOT.has(e.type)||e.hp<=0||from?.army!=='legion'||!FIRE.has(from.type))return;
+  const left=Math.max(0,(e.burnEnd||0)-s.time)*(e.burn||0);
+  e.burnEnd=s.time+3.2;e.burn=Math.min(e.maxHp*.02,(left+amount*.1)/3.2);e.burnTeam=from.team;
+ }
+ // A body leaves the ground when the blast is close; it lands where the ground is open.
+ function fling(s,e,from,shot,amount,open){
+  if(!shot)return from&&from.type!=='radiation'?{flat:from.type!=='fire'&&!GUN.has(from.type)||undefined}:null;
+  const blast=shot.splash||shot.round&&!shot.round.short;if(!blast)return null;
+  const x=shot.splash?shot.x:from?.x,y=shot.splash?shot.y:from?.y;if(!Number.isFinite(x+y))return null;
+  const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1,k=clamp(.25+amount/e.maxHp*.35,.3,1.15),tx=dx/d*k,ty=dy/d*k;
+  const ok=open(Math.round(e.x+tx),Math.round(e.y+ty));return ok?{x:e.x+tx,y:e.y+ty,toss:[tx,ty,7+k*22],angle:AshDynamics.heading(-tx,-ty)}:{toss:[0,0,6+k*14]};
+ }
+ const burning=(s,e)=>!!(e.burn&&e.burnEnd>s.time);
+ // A Spectre crew that has stood still and held its fire opens with an aimed shot.
+ const steady=(s,u)=>u.army==='spectre'&&u.kind==='unit'&&GUN.has(u.type)&&!u.moving&&s.time-(u.stillAt||0)>1.6&&s.time-(u.attackAt??-9)>4.5;
+
+ // ---- Fixed step -----------------------------------------------------------
+ const rams=[];
+ function bump(u,v){
+  const mu=Motion.mass(u),mv=Motion.mass(v),[a,b]=mu>mv?[u,v]:[v,u],speed=a.driveSpeed||0;
+  if(a.team===b.team||FOOT.has(b.type)||speed<.75||Math.max(mu,mv)<5||Math.max(mu,mv)<Math.min(mu,mv)*1.6)return;
+  rams.push(a,b);
+ }
+ function tick(s,dt,api){
+  index(s);
+  for(const u of s.units){
+   if(u.hp<=0)continue;
+   if(u.moving||u.stillAt==null)u.stillAt=s.time;
+   if(u.pinned&&pressure(s,u)<.27)u.pinned=false;
+   if(u.burn){if(u.burnEnd>s.time)api.damage(u,u.burn*dt,{type:'fire',team:u.burnTeam??2},true);else{u.burn=0;u.burnEnd=0}}
+  }
+  // Collisions: the heavier hull goes through, the light one is thrown aside and pays for it.
+  for(let i=0;i<rams.length;i+=2){
+   const a=rams[i],b=rams[i+1];if(a.hp<=0||b.hp<=0||s.time-(b.rammedAt??-9)<.8)continue;
+   const x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y)||1,fx=a.motionX||0,fy=a.motionY||0;if((x*fx+y*fy)/d<.35)continue;
+   b.rammedAt=s.time;const k=Math.min(3,(a.driveSpeed||0)*Motion.mass(a)/Motion.mass(b)*.42);
+   b.shoveX=clamp((b.shoveX||0)+x/d*k*1.5+fx*k*.6,-3.4,3.4);b.shoveY=clamp((b.shoveY||0)+y/d*k*1.5+fy*k*.6,-3.4,3.4);b.rollV=clamp((b.rollV||0)+k*2.6*(b.id&1?1:-1),-10,10);
+   a.driveSpeed*=.72;AshDynamics.kick(a,2.4);api.clash(a,b,k);
+   api.damage(b,24*k,a);
+  }
+  rams.length=0;
+ }
+ // Hulks do not stop armour: it shoves them out of the lane. Wheels have to pick their way round.
+ function plough(s,u,dt,open){
+  if(!u.moving||!wrecks.size||u.type==='gunship'||FOOT.has(u.type)||u.type==='hover')return;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+   const d=wrecks.get(key(u.x+i,u.y+j));if(!d||d.life<2)continue;const p=centre(d),x=p.x-u.x,y=p.y-u.y,q=Math.hypot(x,y);if(q>.78||q<.001)continue;
+   const m=Motion.mass(u);if((x*(u.motionX||0)+y*(u.motionY||0))/q<.1)continue;
+   if(m<5){u.driveSpeed*=Math.max(0,1-2.6*dt);continue}
+   const w=Motion.mass(d)||5,push=(.78-q)*.5+(u.driveSpeed||0)*dt*.6,nx=x/q*push,ny=y/q*push;
+   if(open(Math.round(d.x+nx),Math.round(d.y+ny))){d.x+=nx;d.y+=ny;d.angle=(d.angle||0)+((d.wreckSeed||0)&1?1:-1)*push*.5;d.scrape=s.time}
+   u.driveSpeed*=Math.max(0,1-clamp(w/m,.3,2)*1.5*dt);
+  }
+ }
+
+ // ---- Pictures -------------------------------------------------------------
+ function stance(s,u){
+  if(!FOOT.has(u.type))return null;if(u.pinned)return 'prone';if(u.moving)return null;
+  if(u.type==='engineer'){const k=u.order?.kind;return k==='repair'||k==='capture'||k==='captureBuilding'&&u.captureTime>0?'kneel':null}
+  const t=(s?.time??0)-(u.attackAt??-9);if(t<2.4||u.target)return u.type==='rocket'||u.hold||u.id%3===0?'kneel':'aim';
+  return null;
+ }
+ const LABEL={bounce:['рикошет','ricochet','рикошет','#e9e3c4'],rear:['у корму','rear hit','в корму','#ffb35c'],pierce:['пробиття','pierced','пробитие','#a9f3ec']};
+ function label(c,tag,t){
+  const q=LABEL[tag];if(!q)return;c.globalAlpha=Math.min(1,(1-t)*2.2);c.font='700 9.5px ui-monospace,monospace';c.textAlign='center';c.lineWidth=2.6;c.lineJoin='round';c.strokeStyle='#0d120dd9';const y=-36-t*10,text=L(q[0],q[1],q[2]);c.strokeText(text,0,y);c.fillStyle=q[3];c.fillText(text,0,y);
+ }
+ // One plain line in the unit panel: what the ground and the enemy are doing to this unit now.
+ function badge(s,u){
+  if(u.pinned)return L('Притиснуті вогнем','Pinned down','Прижаты огнём')+' · ';
+  if(burning(s,u))return L('Горить','On fire','Горит')+' · ';
+  const t=s.time-(u.heatAt??-9)<4&&u.lastFrom?s.units.find(e=>e.id===u.lastFrom)||s.buildings.find(e=>e.id===u.lastFrom):null;
+  if(t&&covered(s,u,t))return L('В укритті','In cover','В укрытии')+' · ';
+  return steady(s,u)?L('Прицільний постріл готовий','Aimed shot ready','Прицельный выстрел готов')+' · ':''
+ }
+ // Old saves have none of these fields; damaged ones return to a calm unit.
+ const NUMBERS=['press','pressAt','burn','burnEnd','stillAt','shots','rammedAt','burnTeam','lastFrom'];
+ function restore(s){
+  for(const u of s.units||[]){
+   for(const k of NUMBERS)if(k in u&&!Number.isFinite(u[k]))delete u[k];
+   if(u.pressAt>s.time||u.press<0||u.press>1.5){delete u.press;delete u.pressAt}
+   if(u.burn&&!(u.burn>0&&u.burn<=u.maxHp*.02&&u.burnEnd<=s.time+3.3)){delete u.burn;delete u.burnEnd}
+   if(u.stillAt>s.time)delete u.stillAt;if('pinned'in u)u.pinned=u.pinned===true&&FOOT.has(u.type);
+  }
+  owner=null;
+ }
+ return {foot:t=>FOOT.has(t),pressure,scare,near,pace,reload,covered,strike,ignite,fling,burning,steady,bump,tick,plough,stance,badge,label,restore,face,index}
+})();

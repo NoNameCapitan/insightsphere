@@ -29,7 +29,7 @@ export async function open(file, { lang = 'uk', quality = 'balanced', width = 14
     localStorage.setItem('ashfall-graphics-v1', quality);
     for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, v);
   }, [lang, quality, storage]);
-  await page.goto(pathToFileURL(resolve(file)).href);
+  await page.goto(pathToFileURL(resolve(file)).href, { timeout: 90000 });
   await page.waitForFunction(() => typeof window.__t === 'function', null, { timeout: 60000 });
   const t = code => page.evaluate(c => window.__t(c), code);
   return { browser, page, errors, t, close: () => browser.close() };

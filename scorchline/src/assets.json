@@ -60,30 +60,6 @@
   "mime": "audio/x-wav"
  },
  {
-  "path": "assets/infantry/rocket-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/infantry/rifle.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/infantry/rifle-mark.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/infantry/rocket.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/infantry/engineer.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/infantry/engineer-mark.webp",
-  "mime": "image/webp"
- },
- {
   "path": "assets/materials/battlefield.webp",
   "mime": "image/webp"
  },
@@ -116,134 +92,6 @@
   "mime": "audio/mpeg"
  },
  {
-  "path": "assets/units/dawn-tank-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-tank-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-tank-barrel.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-scout-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-scout-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-artillery-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-artillery-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-hover-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-hover-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-harvester-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-harvester-full.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-mcv-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-mech-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-mech-walk.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-mech-walk2.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-gunship-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-tank-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-tank-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-tank-barrel.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-scout-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-scout-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-artillery-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-artillery-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-hover-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-hover-turret.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-harvester-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-harvester-full.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-mcv-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-mech-body.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-mech-walk.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-mech-walk2.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-gunship-body.webp",
-  "mime": "image/webp"
- },
- {
   "path": "assets/props/scenery.webp",
   "mime": "image/webp"
  },
@@ -274,5 +122,141 @@
  {
   "path": "assets/soundscape/horizon.mp3",
   "mime": "audio/mpeg"
+ },
+ {
+  "path": "assets/props/brush.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-tank.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-scout.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-artillery.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-harvester.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-mcv.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-hover.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-mech.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-gunship.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-rifle.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-rocket.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/dawn-engineer.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-tank.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-scout.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-artillery.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-harvester.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-mcv.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-hover.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-mech.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-gunship.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-rifle.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-rocket.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/legion-engineer.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-tank.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-scout.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-artillery.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-harvester.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-mcv.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-hover.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-mech.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-gunship.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-rifle.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-rocket.webp",
+  "mime": "image/webp"
+ },
+ {
+  "path": "assets/units/spectre-engineer.webp",
+  "mime": "image/webp"
  }
 ]

@@ -47,7 +47,7 @@ function step(u,dx,dy,distance,remaining,dt,limit=Infinity){
  u.driveSpeed=Math.max(0,prior+clamp(wanted-prior,-brake*dt,accel*surface*cargo*dt)-Math.abs(u.slip)*prior*.55*dt);
  // Residual forward travel during a sharp pivot.
  const coast=tracked&&Math.abs(delta)>.85?.42:1;
- const amount=Math.min(distance,Math.max(0,u.driveSpeed)*dt*coast);const drift=u.slip;const ca=Math.cos(u.angle+drift)*(reverse?-1:1),sa=Math.sin(u.angle+drift)*(reverse?-1:1),vx=ca+1.2*sa,vy=-ca+1.2*sa,vl=Math.hypot(vx,vy);u.motionX=(tracked||wheeled||u.type==='gunship')?vx/vl:dx/Math.max(.0001,distance);u.motionY=(tracked||wheeled||u.type==='gunship')?vy/vl:dy/Math.max(.0001,distance);if(u.pivoting)u.walk=(u.walk||0)+dt*.23*Math.sign(delta);
+ const amount=Math.min(distance,Math.max(0,u.driveSpeed)*dt*coast);const drift=u.slip;const ca=Math.cos(u.angle+drift)*(reverse?-1:1),sa=Math.sin(u.angle+drift)*(reverse?-1:1),vx=ca+1.2*sa,vy=-ca+1.2*sa,vl=Math.hypot(vx,vy);u.motionX=(tracked||wheeled||u.type==='gunship')?vx/vl:dx/Math.max(.0001,distance);u.motionY=(tracked||wheeled||u.type==='gunship')?vy/vl:dy/Math.max(.0001,distance);if(u.pivoting){u.walk=(u.walk||0)+dt*.23*Math.sign(delta);if(u.type==='mech')u.stride=(u.stride||0)+dt*.8;}
  // A walk cycle follows distance, not wall time; weight shifts stop when a foot is planted.
  u.moving=amount>.00001;u.walk=(u.walk||0)+amount/Math.max(.1,u.speed);u.stride=(u.stride||0)+amount/(u.type==='mech'?.94:.42);
  u.bank=(u.bank||0)+(clamp(u.turnRate/Math.max(.1,turn),-1,1)*Math.min(1,u.driveSpeed/u.speed)-(u.bank||0))*Math.min(1,dt*4);
@@ -66,8 +66,7 @@ function aim(u,target,dt){
  let turn=u.turretRate*dt;if(Math.sign(turn)===Math.sign(err)&&Math.abs(turn)>Math.abs(err)){turn=err;u.turretRate=0;}
  u.aimAngle=wrap(current+turn);u.aimError=wrap(goal-u.aimAngle);return Math.abs(u.aimError)<.1;
 }
-function muzzle(u){const a=u.aimAngle??u.angle??0,k=u.type==='tank'?14*120/192:0;if(!k)return null;const x=Math.cos(a)*5.26*k,y=Math.sin(a)*5.26*k*.6;return {x:u.x+x/60+y/30,y:u.y+y/30-x/60,height:(1.45+(3-1.45)*1.18)*.8*k,angle:Math.atan2(Math.sin(a)*.6,Math.cos(a)),offset:0};}
 function recoilDuration(type){return type==='artillery'?.48:type==='mech'?.38:['tank','turret'].includes(type)?.32:type==='rocket'?.28:.20;}
-window.AshDynamics={step,stop,bend,tracked:t=>TRACKED.has(t),settle,profile,mass,kick,recoilDuration,heading,aim,muzzle,wrap,turret:t=>TURRETS.has(t)};
+window.AshDynamics={step,stop,bend,tracked:t=>TRACKED.has(t),settle,profile,mass,kick,recoilDuration,heading,aim,wrap,turret:t=>TURRETS.has(t)};
 })();
 

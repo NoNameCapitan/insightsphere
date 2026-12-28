@@ -4,7 +4,6 @@ window.Front=(()=>{
  'use strict';
  const L=Echo.L,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),H=(x,y)=>Ridge.height(x,y);
  const DARK=9,HIGH=46,KEYS=new Set(['hq','power','refinery','factory','radar','lab']);
- const HULLS=new Set(['tank','artillery','harvester','mcv','mech']);
  ScorchPacks.add({id:'front-line',api:1,revision:1});
 
  const fresh=()=>({v:1,dark:[0,0],blind:0,crests:[],said:{},saidAt:-30,log:[]});
@@ -40,15 +39,6 @@ window.Front=(()=>{
  function danger(s,e){
   const h=heat(s,e);if(h<.11)return 0;
   return h>.34||e.hp/e.maxHp<h*1.35?2:1;
- }
-
- // ---- Combined arms ------------------------------------------------------
- // Thin rear armour rewards flanking; it applies to every heavy hull on both sides.
- function arc(e,from){
-  if(e.kind!=='unit'||!HULLS.has(e.type)||e.braced||!Number.isFinite(from?.x+from?.y)||!from.type||from.type==='radiation'||from.type==='orbital')return 1;
-  const dx=from.x-e.x,dy=from.y-e.y;if(Math.abs(dx)+Math.abs(dy)<.2)return 1;
-  const a=Math.abs(AshDynamics.wrap(AshDynamics.heading(dx,dy)-(e.angle||0)));
-  return a>2.25?1.24:a>1.3?1.08:1;
  }
 
  // ---- Radio --------------------------------------------------------------
@@ -100,6 +90,7 @@ window.Front=(()=>{
   raid:[-1,'Рейд противника','Enemy raid','Рейд противника'],counter:[-1,'Контратака противника','Enemy counter-attack','Контратака противника'],
   breakin:[1,'Прорив у базу ворога','Break-in to the enemy base','Прорыв на базу врага'],breach:[-1,'Ворог прорвався до бази','Enemy broke into the base','Враг прорвался на базу'],
   heavy:[-1,'Втрачено важкі машини','Heavy vehicles lost','Потеряны тяжёлые машины'],heavyKill:[1,'Знищено важкі машини','Heavy vehicles destroyed','Уничтожены тяжёлые машины'],
+  prize:[1,'Здобич наша','Prize taken','Добыча наша'],prizeLost:[-1,'Здобич дісталась ворогу','Prize lost to the enemy','Добыча досталась врагу'],
   goal:[1,'Ціль виконано','Objective complete','Цель выполнена']
  };
  function note(s,k){
@@ -188,5 +179,5 @@ window.Front=(()=>{
   if(heavy<4||units.reduce((n,u)=>n+Math.hypot(u.x-x,u.y-y),0)/units.length<11)return;
   const f=data(s);if(s.time-(f.said.pushN??-99)<60)return;f.said.pushN=s.time;note(s,'push');say(s,'push',api);
  }
- return {LINES,restore,power,heat,hurt,danger,arc,say,note,story,loss,tick,ordered,reset,HIGH,blind:s=>(s.front?.blind||0)>s.time||(s.front?.dark?.[0]||0)>s.time};
+ return {LINES,restore,power,heat,hurt,danger,say,note,story,loss,tick,ordered,reset,HIGH,blind:s=>(s.front?.blind||0)>s.time||(s.front?.dark?.[0]||0)>s.time};
 })();

@@ -1,9 +1,9 @@
-# Scorchline 16.0
+# Scorchline 17.0
 
 Single-file browser RTS. `src/` holds the sources, `assets/` the art, music and voices; the build inlines everything into one HTML file.
 
     node tools/build.mjs [out.html]     # dist/index.html
-    node tools/release.mjs              # dist/Scorchline-16.0-Play: index.html, START.txt, SHA256.txt
+    node tools/release.mjs              # dist/Scorchline-17.0-Play: index.html, START.txt, SHA256.txt
 
 ## Tests
 
@@ -12,6 +12,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
     node -e "import('./tests/harness.mjs').then(h=>h.testBuild('dist/test.html'))"
     node tests/missions.mjs dist/test.html [12] [hard] [0,2,4] # missions 08-14: every route wins, the named mistake loses
     node tests/rules.mjs dist/test.html                # crushing, elite crews, air drops, the enemy strike and its save data
+    node tests/battle.mjs dist/test.html               # armour sides, pressure, cover, fire, rams, clutter, incidents, crews
     node tests/saves.mjs dist/test.html [old.html]     # save, reload, continue; old saves with an older test build
     node tests/sound.mjs dist/test.html                # live mixer output near and far from a battle
     node tests/foe.mjs dist/test.html 5                # what the enemy commanders do
@@ -30,12 +31,18 @@ Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 | `dynamics.js`, `motion.js`, `iron.js` | inertia, drift, craters and their grip |
 | `front.js` | power failures, rear armour, heavy fire, radio lines, battle chronicle |
 | `adversary.js` | enemy commanders: economy pressure, hold and counter-attack, harassment |
-| `warpaint.js` | crater, dust, exhaust and wreck rendering with per-quality budgets |
+| `arms.js` | armour angle, cover, pressure on infantry, fire, rams and thrown bodies, one trait per army |
+| `clutter.js`, `brush-frames.js` | trees, poles, fences and drums: planted from the map hash, crushed, felled, blown up |
+| `incidents.js` | skirmish prizes: downed transport, abandoned column, enemy convoy |
+| `crews.js` | names of ranked crews and the roster carried through the campaign |
+| `warpaint.js` | crater, dust, flames and damage fitted to each hull, with per-quality budgets |
+| `optics.js` | WebGL post stage on high quality: bloom, relief light, pressure rings; suspends itself when frames are slow |
 | `signals.js` | who is under fire, height, power and intercept indicators |
 | `sound.js`, `score.js`, `battle-audio.js` | mixer, music and how both follow the camera |
 | `herald.js` | headquarters: which event is spoken, priorities and pauses between lines |
 | `ground.js` | the terrain painter: soil, roads, concrete, rock, water, shroud |
-| `models.js`, `prop-frames.js` | vehicle atlases and scenery sprites |
+| `atlas.js`, `unit-frames.js` | loads trimmed sprite sheets per army, drops unused ones |
+| `models.js`, `infantry.js`, `prop-frames.js` | vehicles, soldiers and scenery sprites |
 | `burst.js` | explosions, flames and the orbital strike |
 | `stage.js` | mission fly-over, air deliveries, grades |
 | `css/front.css`, `css/stage.css` | side panel, orders, mission staging |
@@ -45,12 +52,16 @@ Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 
 Nothing below is needed to build the game; the results are committed under `assets/`.
 
-    blender -b -P tools/art/vehicles.py -- <rawdir> [filter] [samples]   # vehicle atlases, raw pixels
-    python3 tools/art/pack.py units <rawdir> assets/units                # to webp
+    blender -b -P tools/art/fleet.py -- <vehicles> [filter] [samples]     # vehicles of three armies, raw pixels
+    blender -b -P tools/art/troops.py -- <troops> [filter] [samples]      # soldiers
+    python3 tools/art/pack.py fleet <vehicles> <troops>                  # assets/units and src/js/unit-frames.js
+    blender -b -P tools/art/brush.py -- <rawdir>                         # trees, poles, drums; then pack.py brush <rawdir>
+    blender -b -P tools/art/props.py -- <rawdir>                         # large scenery
+    blender -b -P tools/art/transport.py -- <rawdir>                     # transports and civil wrecks into the same rawdir; then pack.py props <rawdir>
     python3 tools/audio/music.py <outdir>                                # the Iron March parts
     node tools/audio/lines.mjs dist/test.html lines.json                 # every spoken line
     python3 tools/audio/voice.py lines.json <workdir>                    # RHVoice clips and src/radio.json
 
-`assets/models` holds the vehicle sprites used up to 15.0. The build no longer reads them.
+`assets/models`, `assets/infantry` and `src/js/fieldkit.js` belong to versions up to 16.0. The build no longer reads them.
 
 Saves are version 3. `migrateLive` in `game.js` accepts versions 1 and 2.

@@ -44,16 +44,16 @@ window.Salvage=(()=>{
   const a=Math.round((angle||0)*16/Math.PI),key=[d.type,which,a,team,side].join('/');
   let image=frames.get(key);
   if(!image){
-   image=document.createElement('canvas');image.width=224;image.height=208;
-   const ctx=image.getContext('2d');ctx.scale(2,2);ctx.translate(56,70);
+   image=document.createElement('canvas');image.width=304;image.height=260;
+   const ctx=image.getContext('2d');ctx.scale(2.1,2.1);ctx.translate(72,88);
    if(!AshModels.piece(ctx,d.type,team,side,a*Math.PI/16,which))return;
-   ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#1e1713a7';ctx.fillRect(-56,-70,112,104);
+   ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#1e1713a7';ctx.fillRect(-72,-88,145,124);
    for(let i=1;i<=27;i++){
     ctx.fillStyle=i%3?'#0a0c0e99':'#e09c4780';ctx.fillRect((i*137%57)-28,-(i*73%33),i%5+1,i%3+.45)
    }
    if(frames.size>=72)frames.delete(frames.keys().next().value);frames.set(key,image)
   }
-  c.drawImage(image,-56,-70,112,104)
+  c.drawImage(image,-72,-88,304/2.1,260/2.1)
  }
  function draw(c,d,s,r,team,side,seen){
   const f=d.fall;

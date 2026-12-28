@@ -99,7 +99,7 @@ function tick(state,dt,{visible,near,sound,explode,say}){
     if(u.moving){state.effects.push({kind:'groundpuff',x:u.x,y:u.y,angle:u.angle,back:true,life:.7,max:.7,size:u.type==='mcv'||u.type==='harvester'?1.3:1});pushSoot(state,{kind:'soot',x:u.x,y:u.y,size:.42,rise:42,life:1.5,max:1.5,seed:Math.random()*999,dark:1});}
     else if((m.speed||0)>.5){state.effects.push({kind:'groundpuff',x:u.x,y:u.y,angle:u.angle,back:false,life:.6,max:.6,size:u.type==='mcv'||u.type==='harvester'?1.2:.9});if(near(u.x,u.y)>.2)sound('halt',{x:u.x,y:u.y,cls:'heavy',weight:u.type==='tank'?.8:1.1});}
    }
-   if(u.type==='mech'&&u.moving){const ph=((u.walk||0)*1.1)%1,prev=m.phase;if((prev<.5&&ph>=.5)||(ph<prev)){const n=near(u.x,u.y);state.decals.push({kind:'stepmark',x:u.x,y:u.y,angle:u.angle||0,side:ph>=.5?1:-1,life:16,max:16});if(n>0){sound('step',{x:u.x,y:u.y,weight:1,team:u.team});shake(.75*n);}}m.phase=ph;}
+   if(u.type==='mech'&&u.moving){const ph=(u.stride||0)%1,prev=m.phase;if((prev<.5&&ph>=.5)||(ph<prev)){const n=near(u.x,u.y);state.decals.push({kind:'stepmark',x:u.x,y:u.y,angle:u.angle||0,side:ph>=.5?1:-1,life:16,max:16});if(n>0){sound('step',{x:u.x,y:u.y,weight:1,team:u.team});shake(.75*n);}}m.phase=ph;}
    if(u.hp<u.maxHp*.62){m.smoke=(m.smoke??0)-dt;if(m.smoke<=0){m.smoke=u.hp<u.maxHp*.25?.3:.55;pushSoot(state,{kind:'soot',x:u.x,y:u.y,size:u.hp<u.maxHp*.25?.7:.5,rise:34,life:1.8,max:1.8,seed:Math.random()*999,dark:1});}}
   }
   m.moving=!!u.moving;m.speed=u.driveSpeed||0;motion.set(u.id,m);
@@ -148,17 +148,6 @@ function pose(c,e,time=0,sel=false){
  // Legion drivers throw their hulls into turns; Dawn crews hold them steady.
  if(e.type==='gunship'||e.type==='hover'){c.rotate((e.bank||0)*(e.type==='gunship'?.075:.035));c.translate(0,(e.pitchDrive||0)*(e.type==='gunship'?1.5:.6));}if(INFANTRY.has(e.type)&&e.moving)c.translate(0,-Math.abs(Math.sin((e.stride||0)*Math.PI))*.7);if(e.turnLean)c.rotate(e.turnLean*(e.army==='legion'?.011:-.004));
  if(running.size>600)running.clear();
-}
-function damageOverlay(c,e,time){
- if(INFANTRY.has(e.type)||!e.maxHp||e.hp>=e.maxHp*.76)return;
- const severity=1-clamp(e.hp/e.maxHp),a=e.angle||0,ca=Math.cos(a),sa=Math.sin(a),heavy=HEAVY.has(e.type),w=heavy?21:15;
- c.save();c.globalAlpha=Math.min(.88,severity*.95);const count=severity>.65?5:severity>.42?3:1;
- for(let i=0;i<count;i++){const x=(noise(i,e.id)-.5)*w*1.4,y=-11+(noise(i+9,e.id)-.5)*12;
-  c.fillStyle='#171712';c.beginPath();c.ellipse(x,y,3+i*.3,1.4+i*.2,(i+e.id)%3,0,TAU);c.fill();seg(c,x-3,y+2,x+2,y,'#a09779',.7,.6);
- }
- if(severity>.55){const side=e.id%2?1:-1,xx=-sa*w*side,yy=ca*w*.42*side-4;seg(c,xx-4,yy-3,xx+3,yy+2,'#161713',3,.9);seg(c,xx+3,yy+2,xx+6,yy+5,'#9b8b69',1,.7);}
- if(e.type==='mech'&&severity>.7){seg(c,-12,3,-17,10,'#242822',3,.9);seg(c,-17,10,-9,12,'#8a8066',1,.7);}
- c.restore();
 }
 function unitOverlay(c,e,time){
  if(e.stunned>0&&!reduced){c.save();c.globalCompositeOperation='lighter';const air=e.type==='gunship'?-38:0,big=HEAVY.has(e.type)?1.25:1;for(let i=0;i<4;i++){if(Math.sin(time*37+i*2.1+e.id)<-.35)continue;c.beginPath();let a=noise(i+Math.floor(time*14),e.id)*TAU;c.moveTo(Math.cos(a)*22*big,Math.sin(a)*9*big-14+air);for(let j=0;j<6;j++){a+=.45+noise(j+i*4,Math.floor(time*20))*.7;const r=(12+noise(j,i+Math.floor(time*20))*14)*big;c.lineTo(Math.cos(a)*r,Math.sin(a)*r*.42-14-(noise(j+2,i)-.5)*14+air);}c.strokeStyle='#7fd6ff';c.globalAlpha=.35;c.lineWidth=3.2;c.stroke();c.strokeStyle='#e4fbff';c.globalAlpha=.95;c.lineWidth=1.3;c.stroke();}oval(c,0,-14+air,16*big,9*big,'#7fd6ff',.12+.06*Math.sin(time*30));c.restore();}
@@ -272,6 +261,6 @@ function ambient(c,crystals,iso,time,show){
  c.globalAlpha=1;
 }
 function reset(){idle.clear();motion.clear();shoves.clear();running.clear();kills.length=0;volley.length=0;shakeAmp=0;shakePhase=0;flash=0;sootCount=0;lastEngineCalc=-1;fight.kills=0;fight.lastCombat=-99;fight.announced=true;kill.last=-9;fired.last=-9;}
-window.AshFeel={reset,engineClass:t=>ENGINE_CLASS[t]||(INFANTRY.has(t)?'infantry':null),configure,shake,flashScreen,frame,offset,overlay,impact,death,kill,fired,hit,spurts,brace,selected,ordered,tick,engines,aim,pose,unitOverlay,damageOverlay,building,draw,decal,wreckFire,ambient,version:12};
+window.AshFeel={reset,engineClass:t=>ENGINE_CLASS[t]||(INFANTRY.has(t)?'infantry':null),configure,shake,flashScreen,frame,offset,overlay,impact,death,kill,fired,hit,spurts,brace,selected,ordered,tick,engines,aim,pose,unitOverlay,building,draw,decal,wreckFire,ambient,version:12};
 })();
 

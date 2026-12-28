@@ -1,62 +1,72 @@
-/* Vehicle sprites of both armies: direction atlases rendered from our own Blender models (tools/art/vehicles.py). */
+/* Vehicles of three armies. Each army has its own machines; no sheet is shared or recoloured. */
 (function(){'use strict';
- const TAU=Math.PI*2,fw=192,fh=160,cols=8,PX=14;
- const parts={tank:['body','turret','barrel'],scout:['body','turret'],artillery:['body','turret'],hover:['body','turret'],harvester:['body','full'],mcv:['body'],mech:['body','walk','walk2'],gunship:['body']};
- const widths={tank:120,scout:112,artillery:128,harvester:132,mcv:138,hover:120,mech:116,gunship:120};
- const turrets=new Set(['tank','scout','artillery','hover']),models={dawn:{},legion:{}},teal=new WeakMap();let started=null,ready=0;
- const count=type=>type==='tank'?64:32;
- function img(path){return new Promise(resolve=>{const i=new Image();i.onload=async()=>{try{resolve(await createImageBitmap(i))}catch{resolve(i)}};i.onerror=()=>resolve(null);i.src=window.__ashfrontAsset('assets/units/'+path+'.webp')})}
- function load(){return started??=Promise.all(Object.keys(models).flatMap(army=>Object.keys(parts).map(async type=>{
-  const list=await Promise.all(parts[type].map(p=>img(army+'-'+type+'-'+p)));if(!list[0])return;
-  models[army][type]=Object.fromEntries(parts[type].map((p,i)=>[p,list[i]]));ready++
- })))}
- // Spectre fields Dawn hulls in cold grey with cyan panels. Repainted once per atlas.
- function repaint(base){
-  let c=teal.get(base);if(c)return c;c=document.createElement('canvas');c.width=base.width;c.height=base.height;const g=c.getContext('2d');g.drawImage(base,0,0);
-  try{const im=g.getImageData(0,0,c.width,c.height),d=im.data;
-   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i],v=d[i+1],b=d[i+2],sat=r-b,l=.3*r+.58*v+.12*b;
-    if(r>70&&sat>r*.52){d[i]=l*.28;d[i+1]=Math.min(255,l*1.12);d[i+2]=Math.min(255,l*1.1)}else if(l>16){d[i]=l*.86;d[i+1]=l*.99;d[i+2]=l*1.04}}
-   g.putImageData(im,0,0)}catch{}
-  teal.set(base,c);return c
- }
+ const TAU=Math.PI*2,K=.405,UNIT=24.5*K,ARMIES=['dawn','legion','spectre'];
+ const parts={tank:['body','turret','barrel'],scout:['body','turret'],artillery:['body','turret'],hover:['body','turret'],harvester:['body','full'],mcv:['body'],mech:['body','walk1','walk2','walk3','walk4'],gunship:['body']};
+ const FOOT=['rifle','rocket','engineer'],turrets=new Set(['tank','scout','artillery','hover']);
+ const armyOf=(team,faction)=>ARMIES.includes(team)?team:team===1?'legion':faction==='spectre'?'spectre':'dawn';
+ // Gun muzzles in model space: x forward, y to the side, z up. Several entries fire in turn.
+ const MUZZLE={
+  dawn:{tank:[[5.02,0,1.99]],scout:[[2.35,0,2.10]],artillery:[[5.42,0,3.47]],hover:[[2.56,0,1.61]],mech:[[3.06,1.42,3.76]],gunship:[[.80,2.05,1.62],[.80,-2.05,1.62]]},
+  legion:{tank:[[4.85,.30,1.87],[4.85,-.30,1.87]],scout:[[1.62,.15,2.68],[1.62,-.15,2.68]],artillery:[[1.55,.70,2.95],[1.45,-.35,3.25],[1.55,-.70,2.95],[1.45,.35,3.25],[1.5,0,3.1]],hover:[[2.75,0,1.68]],mech:[[2.76,.98,2.83],[2.76,-.98,2.83]],gunship:[[1.2,.98,1.72],[1.2,-.98,1.72]]},
+  spectre:{tank:[[5.36,0,1.82]],scout:[[1.42,.47,1.67],[1.42,-.47,1.67]],artillery:[[5.28,0,3.24]],hover:[[2.45,0,1.76]],mech:[[3.25,1.14,3.86]],gunship:[[1.12,1.05,1.74],[1.12,-1.05,1.74]]}
+ };
+ // Exhaust openings in the same space. Spectre hulls are electric: they only shed heat.
+ const STACKS={
+  dawn:{tank:[[-2.75,.45,1.3],[-2.75,-.45,1.3]],scout:[[-2.45,-1.16,1.5]],artillery:[[-2.9,-1.1,1.35]],harvester:[[.9,1.18,2.95]],mcv:[[1.0,1.2,2.5]],mech:[[-1.35,.5,4.9],[-1.35,-.5,4.9]]},
+  legion:{tank:[[-2.95,.74,2.2],[-2.95,-.74,2.2],[-3.06,.38,2.04],[-3.06,-.38,2.04]],scout:[[-2.2,.4,2.1],[-2.2,-.4,2.1]],artillery:[[-2.85,1.34,2.12],[-2.85,-1.34,2.12]],harvester:[[.46,1.16,3.05],[.46,-1.16,3.05]],mcv:[[-3.05,.62,4],[-3.05,-.62,4]],mech:[[-1.55,.5,3],[-1.55,-.5,3]]},
+  spectre:{tank:[[-2.5,0,1.2]],artillery:[[-2.5,0,1.4]],harvester:[[-2.4,0,1.6]],mcv:[[-2.6,0,1.8]]}
+ };
+ function stacks(type,army,angle){return (STACKS[army]?.[type]||[]).map(([x,y,z])=>project(x,y,z,angle))}
+ const FANS={legion:[[-.05,2.18,2.45,.98],[-.05,-2.18,2.45,.98]],spectre:[[-.15,1.72,2.27,.70],[-.15,-1.72,2.27,.70]]};
  const supports=type=>Object.prototype.hasOwnProperty.call(parts,type);
- const frame=(a,n)=>((Math.round((a%TAU)/TAU*n)%n)+n)%n;
- function layer(c,base,type,team,faction,angle,dx=0,dy=0){
-  if(!base)return;if(team!==1&&faction==='spectre')base=repaint(base);
-  const f=frame(angle,count(type)),w=widths[type],h=w*fh/fw;c.drawImage(base,f%cols*fw,Math.floor(f/cols)*fh,fw,fh,-w/2+dx,-h*.76+dy,w,h)
+ const frame=(a,n)=>((Math.round((a%TAU)/TAU*n)%n)+n)%n,count=type=>type==='tank'?64:32;
+ const project=(x,y,z,a)=>[(x*Math.cos(a)+y*Math.sin(a))*UNIT,((x*Math.sin(a)-y*Math.cos(a))*.6-z*.8)*UNIT];
+ function muzzle(type,army,angle,shot=0){const list=MUZZLE[army]?.[type];if(!list)return null;const [x,y,z]=list[shot%list.length],ca=Math.cos(angle),sa=Math.sin(angle);return {x:(x*ca+y*sa)*UNIT,y:(x*sa-y*ca)*.6*UNIT,height:z*.8*UNIT}}
+ // ---- Loading ------------------------------------------------------------
+ const sheetsOf=army=>[...Object.keys(parts),...FOOT].map(t=>army+'-'+t);
+ let fielded=['dawn','legion'];
+ const field=(faction='dawn')=>faction==='legion'?['legion','dawn']:faction==='spectre'?['spectre','legion']:['dawn','legion'];
+ function load(faction){if(faction)fielded=field(faction);return Promise.all(fielded.flatMap(a=>sheetsOf(a).map(SpriteBank.need)))}
+ function trim(){SpriteBank.keep(fielded.flatMap(sheetsOf))}
+ // ---- Drawing ------------------------------------------------------------
+ function blades(c,x,y,rx,ry,t,n,color,wide=2){
+  c.fillStyle='#c8ccc01c';c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill();
+  c.strokeStyle=color;c.lineWidth=wide;for(let i=0;i<n;i++){const a=t+i*TAU/n;for(let j=0;j<3;j++){c.globalAlpha=.62-j*.21;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a-j*.16)*rx,y+Math.sin(a-j*.16)*ry);c.stroke()}}c.globalAlpha=1
  }
- function project(type,x,y,z,a){const k=PX*widths[type]/fw;return [(x*Math.cos(a)-y*Math.sin(a))*k,((x*Math.sin(a)+y*Math.cos(a))*.6-z*.8)*k]}
- function rotor(c,x,y,rx,ry,t,blades,color){
-  c.fillStyle='#c8ccc01c';c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill();c.strokeStyle='#d8dcc82b';c.lineWidth=.8;c.stroke();
-  c.strokeStyle=color;c.lineWidth=2;for(let i=0;i<blades;i++){const a=t+i*TAU/blades;for(let j=0;j<3;j++){c.globalAlpha=.62-j*.21;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a-j*.16)*rx,y+Math.sin(a-j*.16)*ry);c.stroke()}}c.globalAlpha=1
+ function spin(c,army,angle,t,k=1){
+  if(army==='dawn'){const p=project(-.5,0,3.9,angle),q=project(-5.45,.24,3.8,angle);blades(c,p[0]*k,p[1]*k,46*k,27.6*k,t*30,4,'#23282a',2*k);blades(c,q[0]*k,q[1]*k,4.1*k,5.4*k,t*43,3,'#2c3230',1.4*k);return}
+  for(const [x,y,z,r]of FANS[army]){const p=project(x,y,z,angle);blades(c,p[0]*k,p[1]*k,r*UNIT*.93*k,r*UNIT*.56*k,t*38*(y>0?1:-1),army==='legion'?4:6,army==='legion'?'#1a1b1e':'#c6fff8',army==='legion'?2*k:1.1*k)}
  }
  function draw(c,type,team=0,faction='dawn',angle=0,t=0,aimAngle=null,recoil=0,moving=false){
-  const army=team===1?'legion':'dawn',m=models[army][type];if(!m)return false;if(!Number.isFinite(angle))angle=0;if(aimAngle==null||!Number.isFinite(aimAngle))aimAngle=angle;
-  const run=typeof moving==='number'?moving>.03:!!moving,part=(p,a,x,y)=>layer(c,m[p],type,team,faction,a,x,y);
+  const army=armyOf(team,faction),name=army+'-'+type;if(!supports(type)||!SpriteBank.has(name)){if(supports(type)&&SpriteBank.frames[name])SpriteBank.need(name);return false}
+  if(!Number.isFinite(angle))angle=0;if(aimAngle==null||!Number.isFinite(aimAngle))aimAngle=angle;
+  const run=typeof moving==='number'?moving>.03:!!moving,n=count(type),part=(p,a,x=0,y=0)=>SpriteBank.blit(c,name,p,frame(a,n),K,x,y,api.detail||undefined);
   c.save();c.imageSmoothingEnabled=true;
-  if(type==='hover')c.translate(0,Math.sin(t*3.2)*.8);if(type==='gunship')c.translate(0,Math.sin(t*2.4)*.5);if(type==='mech'&&run)c.translate(0,-Math.abs(Math.sin(t*Math.PI*2.2))*.9);
+  if(type==='hover')c.translate(0,Math.sin(t*3.2)*.8);if(type==='gunship')c.translate(0,Math.sin(t*2.4)*.5);
   if(turrets.has(type)){
    part('body',angle);const kick=type==='tank'?0:recoil*2.4,ox=-Math.cos(aimAngle)*kick,oy=-Math.sin(aimAngle)*kick*.6;
-   const gun=()=>{const age=(1-recoil)*.32,k=recoil>0?(age<.045?age/.045:Math.exp(-(age-.045)/.065)):0;part('barrel',aimAngle,-Math.cos(aimAngle)*k*5.4,-Math.sin(aimAngle)*k*3.24)};
-   if(m.barrel&&Math.sin(aimAngle)<0)gun();part('turret',aimAngle,ox,oy);if(m.barrel&&Math.sin(aimAngle)>=0)gun()
-  }else if(type==='mech')part(run?['walk','body','walk2','body'][Math.floor(t*4.4)&3]:'body',angle);
+   if(type==='tank'){
+    const age=(1-recoil)*.32,k=recoil>0?(age<.045?age/.045:Math.exp(-(age-.045)/.065)):0,gun=()=>part('barrel',aimAngle,-Math.cos(aimAngle)*k*5.4,-Math.sin(aimAngle)*k*3.24);
+    if(Math.sin(aimAngle)<0)gun();part('turret',aimAngle);if(Math.sin(aimAngle)>=0)gun()
+   }else part('turret',aimAngle,ox,oy)
+  }else if(type==='mech')part(run?'walk'+((((Math.floor(t*4)%4)+4)%4)+1):'body',angle);
   else part(type==='harvester'&&api.load01>.3?'full':'body',angle);
-  if(type==='gunship'){const p=project(type,-.5,0,army==='legion'?3.75:3.85,angle);rotor(c,p[0],p[1],37,20,t*30,army==='legion'?3:4,'#23282a');if(army==='dawn'){const q=project(type,-5.6,.16,3.9,angle);rotor(c,q[0],q[1],3.4,4.4,t*43,3,'#2c3230')}}
+  if(type==='gunship')spin(c,army,angle,t);
   c.restore();return true
  }
  // Aircraft throw their own outline on the ground, not a disc.
  const dusk=new Map();
- function shade(c,type,team,angle){
-  const base=models[team===1?'legion':'dawn'][type]?.body;if(!base)return;let a=dusk.get(base);
-  if(!a){a=document.createElement('canvas');a.width=base.width/2;a.height=base.height/2;const g=a.getContext('2d');g.drawImage(base,0,0,a.width,a.height);g.globalCompositeOperation='source-in';g.fillStyle='#04080a';g.fillRect(0,0,a.width,a.height);dusk.set(base,a)}
-  const f=frame(angle,count(type)),w=widths[type],h=w*fh/fw;c.save();c.globalAlpha*=.42;c.transform(1,0,.18,.7,20,15);c.drawImage(a,f%cols*fw/2,Math.floor(f/cols)*fh/2,fw/2,fh/2,-w/2,-h*.6,w,h);c.restore()
+ function shade(c,type,team,angle,faction='dawn'){
+  const name=armyOf(team,faction)+'-'+type;if(!SpriteBank.has(name))return;const f=frame(angle,count(type)),key=name+f;let im=dusk.get(key);
+  if(!im){im=document.createElement('canvas');im.width=136;im.height=112;const g=im.getContext('2d');g.scale(1,1);SpriteBank.blit(g,name,'body',f,K,68,84,.5);g.globalCompositeOperation='source-in';g.fillStyle='#04080a';g.fillRect(0,0,136,112);if(dusk.size>=96)dusk.delete(dusk.keys().next().value);dusk.set(key,im)}
+  c.save();c.globalAlpha*=.42;c.transform(1,0,.18,.7,20,15);c.drawImage(im,-68,-67);c.restore()
  }
  function piece(c,type,team,side,angle,key){
-  const m=models[team===1?'legion':'dawn'][type];if(!m)return false;
-  if(key==='top'){if(!m.turret)return false;if(m.barrel)layer(c,m.barrel,type,team,side,angle);layer(c,m.turret,type,team,side,angle)}
-  else{layer(c,m.body,type,team,side,angle);if(m.turret&&type!=='tank'&&type!=='artillery')layer(c,m.turret,type,team,side,angle)}
+  const name=armyOf(team,side)+'-'+type;if(!SpriteBank.has(name))return false;const p=SpriteBank.parts(name),f=frame(angle,count(type)),put=q=>p[q]&&SpriteBank.blit(c,name,q,f,K,0,0,2);
+  if(key==='top'){if(!p.turret)return false;put('barrel');put('turret')}
+  else{put('body');if(type!=='tank'&&type!=='artillery')put('turret')}
   return true
  }
- const api={load,draw,piece,shade,supports,load01:0,get ready(){return ready},framesFor:count};
+ const api={load,trim,draw,piece,shade,supports,muzzle,stacks,blades,spin,armyOf,load01:0,detail:0,get ready(){return SpriteBank.revision},framesFor:count,UNIT};
  window.AshModels=api
 })();

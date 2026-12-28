@@ -107,6 +107,7 @@ window.Burst=(()=>{
  function blast(s,x,y,size,height,props={}){
   const seed=((s.time*1131+x*149+y*73)|0),duration=props.tiny?.36:props.loss?2.04:props.hot?1.14:.76;
   const e={kind:'burst',x,y,size,height,life:duration,max:duration,seed,soil:surface(s,x,y),...props};
+  if(props.big||props.loss)window.Optics?.shock(x,y,size*(props.loss?1.15:1));
   s.effects.push(e);return e
  }
  function hit(s,p,q,r){

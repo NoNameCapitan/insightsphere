@@ -1,12 +1,22 @@
-
-/* Original volumetric human infantry, 16 facings × six genuine articulated poses. */
-(()=>{'use strict';const types=['rifle','rocket','engineer'],images=new Map(),tinted=new Map(),W=80,H=96,DIRECTIONS=16,POSES=6,SCALE=.5,AX=40,AY=82;let pending=null,ready=false;
-const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Infantry asset unavailable: '+url));im.src=window.__ashfrontAsset(url);});
-function surface(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
-function colored(type,team,faction){const color=team===1?'#c2775c':faction==='spectre'?'#a7b48a':'#c5a85d',key=type+':'+color;if(tinted.has(key))return tinted.get(key);const base=images.get(type),mask=images.get(type+'-mark');if(!base||!mask)return null;
- const result=surface(base.width,base.height),g=result.getContext('2d');g.drawImage(FieldKit.finish(base,FieldKit.index(team,faction)),0,0);const overlay=surface(mask.width,mask.height),o=overlay.getContext('2d');o.drawImage(mask,0,0);o.globalCompositeOperation='multiply';o.fillStyle=color;o.fillRect(0,0,overlay.width,overlay.height);o.globalCompositeOperation='destination-in';o.drawImage(mask,0,0);g.globalAlpha=.91;g.drawImage(overlay,0,0);tinted.set(key,result);return result;}
-const api={frames:DIRECTIONS,poses:POSES,poseNames:['idle','walk-0','walk-1','walk-2','walk-3','fire'],supports:type=>types.includes(type),load(){if(pending)return pending;pending=Promise.all(types.flatMap(type=>[type,type+'-mark']).map(async name=>{images.set(name,await image('assets/infantry/'+name+'.webp'));})).then(()=>{ready=true;for(const type of types)for(const [team,faction]of [[0,'dawn'],[0,'spectre'],[1,'dawn']])colored(type,team,faction);return api;}).catch(error=>{pending=null;throw error;});return pending;},draw(c,type,team=0,faction='dawn',angle=0,t=0,recoil=0){if(!ready||!types.includes(type))return false;const atlas=colored(type,team,faction);if(!atlas)return false;const direction=((Math.round(angle/(Math.PI*2)*DIRECTIONS)%DIRECTIONS)+DIRECTIONS)%DIRECTIONS,pose=recoil>0?5:t!==0?1+((Math.floor(Math.abs(t)*8)%4)+4)%4:0;
- c.save();c.fillStyle='#10170dc0';c.beginPath();c.ellipse(2,1.8,6.8,2.7,0,0,Math.PI*2);c.fill();c.imageSmoothingEnabled=true;c.drawImage(atlas,direction*W,pose*H,W,H,-AX*SCALE,-AY*SCALE,W*SCALE,H*SCALE);c.restore();return true;}};
-Object.defineProperty(api,'ready',{enumerable:true,get:()=>ready});window.AshInfantry=api;
+/* Infantry of three armies: 16 facings, 22 poses. Rendered by tools/art/troops.py. */
+(()=>{'use strict';
+ const TAU=Math.PI*2,types=['rifle','rocket','engineer'],DIRS=16,K=.43,PX=54;
+ const poses=['idle','run0','run1','run2','run3','run4','run5','run6','run7','aim','kick','kneel','kneelkick','prone','pronekick','crawl','fall0','fall1','fall2','fall3'],at=Object.fromEntries(poses.map((p,i)=>[p,i]));
+ // Weapon tip by stance: forward, side, up in metres.
+ const TIP={rifle:{aim:[1.02,-.10,1.44],kneel:[.98,-.10,1.04],prone:[1.60,-.09,.24]},rocket:{aim:[.86,-.15,1.46],kneel:[.83,-.15,1.06],prone:[1.35,-.10,.32]},engineer:{aim:[.9,-.1,1.4],kneel:[.88,-.1,1.03],prone:[1.4,-.1,.22]}};
+ const dir=a=>((Math.round(a/TAU*DIRS)%DIRS)+DIRS)%DIRS;
+ function pose(c,name,key,angle,dx=0,dy=0){return SpriteBank.blit(c,name,'all',(at[key]||0)*DIRS+dir(angle),K,dx,dy,AshModels.detail||undefined)}
+ // t is the run cycle in full strides; stance: aim, kneel, prone.
+ function draw(c,type,team=0,faction='dawn',angle=0,t=0,recoil=0,stance=api.stance){
+  if(!types.includes(type))return false;const name=AshModels.armyOf(team,faction)+'-'+type;
+  if(!SpriteBank.has(name)){SpriteBank.need(name);return false}
+  if(!Number.isFinite(angle))angle=0;const run=t!==0,kick=recoil>.72;
+  const key=stance==='prone'?(run&&!kick?(Math.floor(Math.abs(t)*3)&1?'crawl':'prone'):kick?'pronekick':'prone'):run?'run'+(((Math.floor(t*8)%8)+8)%8):stance==='kneel'?(kick?'kneelkick':'kneel'):stance==='aim'||recoil>0?(kick?'kick':'aim'):'idle';
+  c.imageSmoothingEnabled=true;return pose(c,name,key,angle)
+ }
+ // A body falls, then lies where it fell. age in seconds since the hit.
+ function fallen(c,type,team,faction,angle,age){const name=AshModels.armyOf(team,faction)+'-'+type;if(!SpriteBank.has(name))return false;return pose(c,name,age<.10?'fall0':age<.24?'fall1':age<.40?'fall2':'fall3',angle)}
+ function muzzle(type,angle,stance='aim'){const p=TIP[type]?.[stance]||TIP[type]?.aim;if(!p)return null;const ca=Math.cos(angle),sa=Math.sin(angle),k=PX*K;return {x:(p[0]*ca+p[1]*sa)*k,y:(p[0]*sa-p[1]*ca)*.6*k,height:p[2]*.8*k}}
+ const api={frames:DIRS,poses:poses.length,poseNames:poses,supports:type=>types.includes(type),load:()=>AshModels.load(),draw,fallen,muzzle,stance:null,get ready(){return SpriteBank.revision>0}};
+ window.AshInfantry=api
 })();
-

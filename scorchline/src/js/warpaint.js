@@ -8,7 +8,7 @@ window.Warpaint=(()=>{
  let q='high',reduced=false,zoom=1,sparks=0;
  const dust=[],plume=[],sprites=new Map(),broken=new Map(),views=new WeakMap();
  const limit=i=>(caps[q]||caps.balanced)[i];
- function begin(quality,z,reduce){q=caps[quality]?quality:'balanced';zoom=z;reduced=!!reduce;sparks=reduced?0:limit(4)}
+ function begin(quality,z,reduce){q=caps[quality]?quality:'balanced';zoom=z;reduced=!!reduce;sparks=reduced?0:limit(4);worn=0}
  function reset(){dust.length=plume.length=0}
  function rnd(seed){let s=(seed>>>0)||1;return()=>{s=Math.imul(s^(s>>>15),2246822507);s=Math.imul(s^(s>>>13),3266489909);s^=s>>>16;return(s>>>0)/4294967296}}
 
@@ -178,6 +178,37 @@ window.Warpaint=(()=>{
  }
  const SMOKE={legion:['#4b3c30',1.3],dawn:['#6a7070',1],spectre:['#3f5f5a',1]};
  // Animated part: smoke columns, embers and short circuits at the torn sections.
+ // ---- Battle damage on hulls ---------------------------------------------
+ // The sprite goes through one scratch frame, so soot, holes and bare metal follow the silhouette exactly.
+ const pad=canvas(8,8),pc=pad.getContext('2d'),scars=[];let worn=0;
+ function scar(k){
+  if(scars[k])return scars[k];const im=canvas(150,130),g=im.getContext('2d'),r=rnd(k*5501+77);
+  for(let i=0;i<26;i++){const x=r()*150,y=r()*130,s=5+r()*17,f=g.createRadialGradient(x,y,0,x,y,s);f.addColorStop(0,'#0d0b09d8');f.addColorStop(.45,'#17130f8c');f.addColorStop(1,'#1c181400');g.fillStyle=f;g.fillRect(x-s,y-s,s*2,s*2)}
+  for(let i=0;i<34;i++){const x=r()*150,y=r()*130,s=.7+r()*1.3;g.fillStyle='#080706';g.beginPath();g.ellipse(x,y,s*1.5,s,r()*3,0,TAU);g.fill();g.strokeStyle='#b9ab8f';g.lineWidth=.45;g.beginPath();g.ellipse(x,y+.4,s*1.7,s*1.2,r()*3,.2,2.2);g.stroke()}
+  for(let i=0;i<16;i++){const x=r()*150,y=r()*130,a=r()*TAU,l=3+r()*7;g.strokeStyle=i%2?'#a3978099':'#0b0a08c0';g.lineWidth=.7;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l*.6);g.stroke()}
+  return scars[k]=im
+ }
+ function hull(c,e,paint,scale){
+  const lost=e.maxHp?1-Math.max(0,e.hp)/e.maxHp:0,soot=Math.min(1,Math.max((lost-.18)*1.25,(e.soot||0)*.8)),flash=e.hit||0;
+  if(!(soot>.04||flash>0)||worn>(q==='low'?8:q==='balanced'?22:44)){paint(c);return}
+  worn++;const k=Math.max(.5,Math.min(2.4,scale)),w=Math.ceil(168*k),h=Math.ceil(150*k);
+  if(pad.width<w||pad.height<h){pad.width=Math.max(pad.width,w);pad.height=Math.max(pad.height,h)}
+  pc.setTransform(1,0,0,1,0,0);pc.globalCompositeOperation='source-over';pc.globalAlpha=1;pc.clearRect(0,0,w,h);
+  pc.setTransform(k,0,0,k,84*k,104*k);paint(pc);
+  pc.setTransform(k,0,0,k,84*k,104*k);pc.globalCompositeOperation='source-atop';
+  if(soot>.04){pc.globalAlpha=Math.min(.95,soot);pc.drawImage(scar(e.id%5),-75,-90)}
+  if(flash>0){const f=pc.createRadialGradient(0,-14,2,0,-14,46);f.addColorStop(0,'#fff0cc');f.addColorStop(1,'#ffd08a00');pc.globalAlpha=Math.min(.5,flash*2.8);pc.fillStyle=f;pc.fillRect(-60,-70,120,100)}
+  c.imageSmoothingEnabled=true;c.drawImage(pad,0,0,w,h,-84,-104,w/k,h/k)
+ }
+ // Open flame for burning hulls and spilled fuel.
+ function flame(c,t,seed,size=1,still=false){
+  if(size<=.05)return;c.save();
+  if(!still)for(let j=0;j<(q==='high'?3:2);j++){const p=(t*.42+j*.37+seed*.13)%1,z=(5+13*p)*size;c.globalAlpha=(1-p)*.5*Math.min(1,p*5);c.drawImage(cloud('#1d1a18',j),-z+Math.sin(p*4+seed)*4+p*9,-z-p*34*size-8,z*2,z*2)}
+  c.globalCompositeOperation='lighter';
+  for(let j=0;j<4;j++){const beat=still?.5:.5+.5*Math.sin(t*(8+j*1.9)+j*2.3+seed),x=(j-1.5)*4.6*size+Math.sin(j*5+seed)*2,h=(7+j%2*4)*size*(.6+.6*beat);
+   c.globalAlpha=.5+.25*beat;c.drawImage(cloud('#e2631c',j),x-4*size,3-h*1.6,8*size,h*1.9);c.globalAlpha=.55;c.drawImage(cloud('#ffc25a',j),x-2*size,2-h*.9,4*size,h*1.1)}
+  c.restore()
+ }
  function burning(c,b,t,army,powered){
   const stage=stageOf(b),holes=stage?views.get(b)?.holes:null,smoke=SMOKE[army]||SMOKE.dawn;if(!holes?.length)return;
   const steps=q==='low'?2:q==='balanced'?4:6;
@@ -211,5 +242,5 @@ window.Warpaint=(()=>{
   }
   c.globalAlpha=1;
  }
- return {begin,reset,craters,roll,ground,air,building,burning,stageOf,get stats(){return {dust:dust.length,plume:plume.length,broken:broken.size,quality:q}},caps};
+ return {begin,reset,craters,roll,ground,air,building,burning,flame,hull,stageOf,get stats(){return {dust:dust.length,plume:plume.length,broken:broken.size,quality:q}},caps};
 })();

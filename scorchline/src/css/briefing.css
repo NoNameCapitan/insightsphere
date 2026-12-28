@@ -96,7 +96,7 @@
 #lensButton svg{display:block;width:15px;height:15px;margin:auto}
 #lensButton{width:26px;padding:1px}
 body.in-lens #app{display:block!important}
-body.in-lens #app>.topbar,body.in-lens #app>footer,body.in-lens .command-layout>aside,body.in-lens #battlefield>*:not(#world){display:none!important}
+body.in-lens #app>.topbar,body.in-lens #app>footer,body.in-lens .command-layout>aside,body.in-lens #battlefield>*:not(#world):not(#glass){display:none!important}
 body.in-lens .command-layout,body.in-lens #battlefield{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;transform:none!important;z-index:250!important}
 body.in-lens #world{display:block;width:100%!important;height:100%!important;cursor:grab!important;touch-action:none}
 body.in-lens #world:active{cursor:grabbing!important}

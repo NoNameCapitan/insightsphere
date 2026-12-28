@@ -1,6 +1,6 @@
 
 /* Local battle camera. It operates on the visible battlefield and never disables fog. */
-window.BattleLens=({canvas,L,canOpen,move,zoom,resize,clear,follow,camera,simTime})=>{
+window.BattleLens=({canvas,L,canOpen,move,zoom,resize,clear,follow,camera,simTime,picture=()=>canvas})=>{
  const el=(name,id,root,t='')=>{const b=document.createElement(name);b.id=id;b.textContent=t;root.append(b);return b};
  let on=false,rolling=false,anchor=null,tracing=false,origin=null;
  const keys=new Set(),hint=L('Камера бою','Battle camera','Камера боя');
@@ -33,7 +33,7 @@ window.BattleLens=({canvas,L,canOpen,move,zoom,resize,clear,follow,camera,simTim
  }
  function play(){rolling=!rolling;sync();canvas.focus({preventScroll:true})}
  function capture(){
-  canvas.toBlob(blob=>{
+  picture().toBlob(blob=>{
    if(!blob)return;
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
    a.download='Scorchline-'+Math.floor(simTime()*1000)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)

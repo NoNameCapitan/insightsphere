@@ -228,6 +228,8 @@ const L={
   noise(d,t+1.5,1.2,{type:'lowpass',f:700,f2:120,v:.9,buf:'brown',attack:.12});body(d,t+1.55,.9,48,20,1.2);
   for(let i=0;i<18;i++){const tt=t+1.7+Math.pow(Math.random(),.8)*2;if(i%3===0)plate(d,tt,.3,rnd(.45,1),.8);else noise(d,tt,.06,{type:'bandpass',f:rnd(700,2500),q:1.5,v:.22});}
   noise(d,t+2.6,1.6,{type:'bandpass',f:1500,q:.5,v:.08,attack:.4});},
+ clash(d,t){plate(d,t,1,.7,.9);body(d,t,.55,72,30,.5);grit(d,t+.03,.5,.5,.2);},
+ timber(d,t){grit(d,t,.55,.35,.12);body(d,t+.05,.22,95,48,.25);},
  turretland(d,t){plate(d,t,.8,.55,1.2);body(d,t,.35,60,30,.9);grit(d,t+.05,.4,4,.12);},
  casualty(d,t){noise(d,t,.18,{type:'bandpass',f:500,q:.8,v:.22,buf:'brown'});},
  step(d,t,o){const w=o&&o.weight||1;body(d,t,.28,58,27,1.3*w);noise(d,t,.16,{type:'lowpass',f:900,v:.55,buf:'brown'});tone(d,t,.09,{f:150,f2:80,v:.35*w,w:'triangle'});plate(d,t+.01,.13,.45,.5);
@@ -290,7 +292,7 @@ const MIX={
  shot:['small',0,.6,.03,6,.15],burst:['small',0,.45,.045,4,.25],tink:['small',0,.24,.15,1,.1],casualty:['small',0,.75,.1,2,.2],
  cannon:['main',1,.42,.05,4,.8],artillery:['main',1,.5,.1,3,1.4],rocket:['main',1,.7,.06,4,.6],plasma:['main',1,.42,.08,3,.4],
  metal:['main',1,.48,.045,4,.4],ricochet:['main',2,.42,.1,2,.5],small:['main',0,.38,.05,4,.7],explosion:['main',2,.55,.08,4,4.2],
- cookoff:['main',2,.55,.25,2,4.2],secondary:['main',2,.5,.12,3,1.1],collapse:['main',3,.5,.4,2,7.5],turretland:['main',1,.45,.2,2,.4],
+ cookoff:['main',2,.55,.25,2,4.2],secondary:['main',2,.5,.12,3,1.1],collapse:['main',3,.5,.4,2,7.5],turretland:['main',1,.45,.2,2,.4],clash:['main',2,.62,.12,3,.7],timber:['main',0,.36,.12,3,.3],
  step:['world',1,.36,.07,3,.6],brace:['main',2,.5,.2,2,1.2],charge:['main',1,.55,.2,2,.6],pulse:['main',2,.5,.15,2,1.2],
  launch:['world',1,.5,.12,2,.7],halt:['world',0,.45,.12,2,.4],rev:['world',1,.6,.1,2,.6],distant:['world',0,.18,2,1,1],
  select:['ui',3,.9,.05,1,.6],groupset:['ui',3,.9,.1,1,.3],order:['ui',3,.7,.05,1,.1],radio:['ui',3,.75,.12,2,.6],contact:['ui',3,.85,1,1,.6],allclear:['ui',3,.8,1,1,.6],stinger:['ui',3,.7,.8,1,1.1],
