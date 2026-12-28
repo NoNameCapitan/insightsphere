@@ -174,15 +174,18 @@ def main():
             if want and not any(w in name for w in want): continue
             sheet = []
             for pose in poses:
+                # Every pose is kept on disk, so a stopped render carries on where it was.
+                done = os.path.join(out, f'{name}.{pose}.part.npy')
+                if os.path.exists(done): sheet.append(np.load(done)); continue
                 P = POSES[pose]; reset(spp); scene_ = bpy.context.scene; root = group(name); wardrobe(army); forge.ROOT = root
                 if 'whole' in P:
                     with within(*P['whole']): person(army, role, P)
                 else: person(army, role, P)
                 if pose in ('fall2', 'fall3') and not P.get('drop'):
                     with within((.10, -.50, .05), (90, 0, -20)): {'rifle': rifle, 'rocket': launcher, 'engineer': tool}[role](army)
-                ground_shadow(); tmp = os.path.join(out, name + '.part.npy'); dirs = 16
-                atlas(root, tmp, dirs, only); sheet.append(np.load(tmp))
-            np.save(os.path.join(out, name + '.npy'), np.stack(sheet)); os.remove(tmp); print('DONE', name, flush=True)
+                ground_shadow(); tmp = os.path.join(out, f'{name}.{pose}.tmp.npy'); dirs = 16
+                atlas(root, tmp, dirs, only); os.replace(tmp, done); sheet.append(np.load(done))
+            np.save(os.path.join(out, name + '.npy'), np.stack(sheet)); [os.remove(os.path.join(out, f'{name}.{pose}.part.npy')) for pose in poses]; print('DONE', name, flush=True)
 
 
 if __name__ == '__main__': main()

@@ -91,9 +91,9 @@ function pave(s,a,points,w=1.5){
 }
 const post=(a,x,y,types)=>types.split(' ').forEach((t,j)=>{const u=a.unit(t,1,x+j%3*1.4,y+Math.floor(j/3)*1.4);u.post={x:u.x,y:u.y}});
 function squad(a,x,y,types,pickN=8){types.split(' ').forEach((t,j)=>{const u=a.unit(t,0,x+j%4*1.35,y+Math.floor(j/4)*1.4);if(j<pickN)a.select(u.id)})}
-function raid(s,a,from,to,types){
+function raid(s,a,from,to,types,extra=true){
  const list=types.split(' ');
- if(s.difficulty==='hard')list.push('tank');else if(s.difficulty==='easy')list.pop();
+ if(s.difficulty==='hard'){if(extra)list.push('tank')}else if(s.difficulty==='easy')list.pop();
  list.forEach((t,k)=>{const q=a.free(from.x+k%3,from.y+Math.floor(k/3));if(!q)return;const u=a.spawn(t,1,q.x,q.y);u.order={kind:'attackmove',x:to.x,y:to.y};u.act4=true});
  s.wave++;a.alarm(from);
 }
@@ -213,7 +213,7 @@ const run={
   a.building('turret',1,63,32);a.building('turret',1,63,36);a.building('turret',1,82,52);a.building('turret',1,78,57);
   post(a,57,43,'rifle rocket');post(a,61,45,'tank rifle');post(a,59,26,'tank rocket rifle');post(a,64,34,'tank rocket rifle');post(a,80,49,'tank rocket');post(a,84,58,'hover rocket rifle');
   squad(a,r.start.x+3,r.start.y-5,'tank tank tank mech scout rocket rocket artillery hover rifle rifle rifle',9);
-  d.cars=[];for(let j=0;j<4;j++){const u=a.unit('harvester',0,r.start.x-1+j%2*2,r.start.y+1+Math.floor(j/2)*2);u.order=null;u.convoy=true;u.leg=0;u.speed=1.2;u.hp=u.maxHp=Math.round(u.maxHp*({easy:1.5,normal:1.3}[s.difficulty]||1.25));d.cars.push(u.id)}
+  d.cars=[];for(let j=0;j<4;j++){const u=a.unit('harvester',0,r.start.x-1+j%2*2,r.start.y+1+Math.floor(j/2)*2);u.order=null;u.convoy=true;u.leg=0;u.speed=1.2;u.hp=u.maxHp=Math.round(u.maxHp*({easy:1.5}[s.difficulty]||1.3));d.cars.push(u.id)}
   for(const p of [r.lever,r.power,r.gate[2],r.exit,r.path[6]])s.scans.push({...p,radius:3.4,life:1e8});
   d.saved=[];d.lever=0;d.route='';d.raids=0;d.depart=0;d.lostCars=0;
  },
@@ -247,7 +247,7 @@ const run={
   if(stalled)say(d,a,18);
   const wake={lever:[[26,'scout rocket'],[70,'tank rocket']],power:[[18,'tank scout rocket'],[62,'tank rocket rifle']],breach:[[14,'tank scout rocket'],[44,'tank hover rocket'],[80,'tank tank rocket']]}[d.route]||[];
   if(d.raids<wake.length&&s.time-d.depart>=wake[d.raids][0]&&fleet.length){
-   const tail=fleet.at(-1),from=d.raids%2?{x:97,y:44}:{x:44,y:44};say(d,a,19);raid(s,a,from,tail,wake[d.raids][1]);d.raids++;
+   const tail=fleet.at(-1),from=d.raids%2?{x:97,y:44}:{x:44,y:44};say(d,a,19);raid(s,a,from,tail,wake[d.raids][1],d.raids>0);d.raids++;
   }
   for(const u of s.units)if(u.act4&&u.team===1&&u.hp>0&&!u.order&&!u.target&&fleet.length){const t=fleet.at(-1);u.hold=false;u.order={kind:'attackmove',x:t.x,y:t.y}}
   return 0;

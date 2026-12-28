@@ -69,7 +69,7 @@ if mode == 'fleet':
     for f in sorted(glob.glob(os.path.join(src, '*.npy'))):
         army, kind, part = os.path.basename(f)[:-4].split('-', 2); groups.setdefault(army + '-' + kind, {})[part] = (f, 168, 212.8)
     for f in sorted(glob.glob(os.path.join(sys.argv[3], '*.npy'))):
-        if '.part' not in f: groups[os.path.basename(f)[:-4]] = {'all': (f, 92, 122)}
+        if '.part' not in f and '.tmp' not in f: groups[os.path.basename(f)[:-4]] = {'all': (f, 92, 122)}
     os.makedirs('assets/units', exist_ok=True)
     with Pool(3) as pool: done = pool.map(sheet_of, [(n, p, q) for n, p in groups.items()], 1)
     table = {n: t for n, _, _, t in done}; total = sum(d[1] for d in done); area = sum(d[2] for d in done)
