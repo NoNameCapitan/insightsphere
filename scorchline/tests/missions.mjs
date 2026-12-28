@@ -1,8 +1,8 @@
-// node tests/missions.mjs <page> [name filter] [easy|normal|hard]
+// node tests/missions.mjs <page> [name filter] [easy|normal|hard] [commander delay, seconds: 0 or a list 0,1,2]
 // Plays Act III and IV missions with simple scripted commanders: every advertised route must win,
 // and the specific mistake must lose. Each case runs in its own page; pages run a few at a time.
 import { open, start } from './harness.mjs';
-const [page, filter = '', level = 'normal'] = process.argv.slice(2);
+const [page, filter = '', level = 'normal', delays = '0'] = process.argv.slice(2);
 
 // Helpers injected once. `go` sends fighters with attack-move and re-sends the idle ones.
 const LIB = `window.K={
@@ -51,21 +51,22 @@ const CASES = [
   ['14 rule cars', 13, 15, -1, `if(!window.z){window.z=1;for(const id of state.mission.echo.cars.slice(0,2))damage(entity(id),1e6,null,true)}`, 'cars'],
 ].filter(c => c[0].includes(filter));
 
-async function play([name, index, limit, want, plan, route]) {
+async function play([name, index, limit, want, plan, route, delay]) {
   const g = await open(page, { width: 700, height: 460, quality: 'low', lang: 'uk' });
   try {
     await start(g, `AshCampaign.unlocked=()=>true;document.getElementById('difficulty').value='${level}';startMission(${index})`);
     await g.t('state.paused=true;' + LIB);
     let out;
     for (let t = 0; t < limit; t += 15) {
-      out = JSON.parse(await g.t(`(()=>{state.paused=false;for(let i=0;i<450&&!state.over;i++){if(i%15===0){${plan}}tick(1/30)}const o=state.over;if(!o)state.paused=true;return JSON.stringify({level:state.difficulty,over:o,won:!!state.mission.completed,t:Math.round(state.time),status:Echo.status(state,echoApi),left:K.fight().length,why:state.mission.echo.fail||state.mission.echo.why||state.mission.echo.route||'',said:state.mission.echo.history.length,saved:(()=>{try{Echo.validate(JSON.parse(JSON.stringify(state.mission)),JSON.parse(JSON.stringify(state)));return true}catch(e){return String(e)}})()})})()`));
+      out = JSON.parse(await g.t(`(()=>{state.paused=false;for(let i=0;i<450&&!state.over;i++){if(i%15===0&&state.time>=${delay}){${plan}}tick(1/30)}const o=state.over;if(!o)state.paused=true;return JSON.stringify({level:state.difficulty,over:o,won:!!state.mission.completed,t:Math.round(state.time),status:Echo.status(state,echoApi),left:K.fight().length,why:state.mission.echo.fail||state.mission.echo.why||state.mission.echo.route||'',said:state.mission.echo.history.length,saved:(()=>{try{Echo.validate(JSON.parse(JSON.stringify(state.mission)),JSON.parse(JSON.stringify(state)));return true}catch(e){return String(e)}})()})})()`));
       if (out.over) break;
     }
     // A checkpoint taken at the end of play must survive validation.
     const ok = (out.over ? out.won ? 1 : -1 : 0) === want && out.saved === true && !g.errors.length && (!route || out.why === route) && out.level === level;
-    console.log((ok ? 'PASS ' : 'FAIL ') + name.padEnd(14), JSON.stringify(out), g.errors.length ? 'ERRORS ' + g.errors.slice(0, 3) : '');
+    console.log((ok ? 'PASS ' : 'FAIL ') + name.padEnd(14), delay ? '+' + delay + 's' : '', JSON.stringify(out), g.errors.length ? 'ERRORS ' + g.errors.slice(0, 3) : '');
   } catch (e) { console.log('FAIL ' + name, String(e).slice(0, 300), g.errors.slice(0, 2)); }
   await g.close();
 }
-const queue = [...CASES];
+// The simulation is deterministic: a commander who hesitates a little shows how much luck a route needs.
+const queue = delays.split(',').flatMap(d => CASES.map(c => [...c.slice(0, 5), c[5], Number(d)]));
 await Promise.all(Array.from({ length: 5 }, async () => { while (queue.length) await play(queue.shift()); }));

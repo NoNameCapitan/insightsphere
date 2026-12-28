@@ -174,14 +174,14 @@ E.tick=(s,a,dt)=>{
    call(d,a,8);X.silent+=dt;if(X.silent>SILENCE-20)tell(d,a,4);
    if(X.silent>=SILENCE){d.why='silence';return -1}
   }
-  if(!X.up){if(clear(MAST)){X.mast+=dt;if(X.mast>=6){X.up=true;tell(d,a,3);progress(s,'mast')}}else X.mast=Math.max(0,X.mast-dt)}
+  if(!X.up){if(clear(MAST)){X.mast+=dt;if(X.mast>=6){X.up=true;d.next=Math.max(d.next,d.clock+18);tell(d,a,3);progress(s,'mast')}}else X.mast=Math.max(0,X.mast-dt)}
   else if(s.units.some(u=>u.team===1&&alive(u)&&u.type!=='gunship'&&len(u,MAST)<2.2)&&!clear(MAST)){X.up=false;X.mast=0}
   if(d.clock>=duration(d,a))return 1;
   if(!fight.length&&d.phase)for(const v of s.units)if(v.team===1&&alive(v)&&!v.order&&len(v,M[0])<9){v.hold=false;v.order={kind:'attackmove',...s.mission.start}}
 
   if(d.phase&&d.next<=d.clock){
    const [x,y]=[[89,45],[82,32],[81,59]][d.sent%3];
-   raid(s,a,x,y,M[0],d.sent%2?'tank rocket hover':'tank rifle scout rocket');d.sent++;d.next=d.clock+(s.difficulty==='hard'?12:16);
+   raid(s,a,x,y,M[0],d.sent%2?'tank rocket hover':'tank rifle scout rocket');d.sent++;d.next=d.clock+(s.difficulty==='hard'?12:16)*(X.up?1.5:1); // the mast shortens the broadcast, not the pause between raids
   }
  }
  return 0;
