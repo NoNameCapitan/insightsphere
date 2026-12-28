@@ -26,7 +26,7 @@
  const sheetsOf=army=>[...Object.keys(parts),...FOOT].map(t=>army+'-'+t);
  let fielded=['dawn','legion'];
  const field=(faction='dawn')=>faction==='legion'?['legion','dawn']:faction==='spectre'?['spectre','legion']:['dawn','legion'];
- function load(faction){if(faction)fielded=field(faction);return Promise.all(fielded.flatMap(a=>sheetsOf(a).map(SpriteBank.need)))}
+ function load(faction){if(faction)fielded=field(faction);return Promise.all(fielded.flatMap(a=>sheetsOf(a).map(n=>SpriteBank.need(n))))}
  function trim(){SpriteBank.keep(fielded.flatMap(sheetsOf))}
  // ---- Drawing ------------------------------------------------------------
  function blades(c,x,y,rx,ry,t,n,color,wide=2){
