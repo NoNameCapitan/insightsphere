@@ -25,6 +25,6 @@ function terrain(c){
  // Ruined substation footprints and rail sleepers give the new sectors purpose and scale.
  for(const [x,y]of [[33,43],[48,39],[51,49]]){const p=iso(x,y);c.save();c.translate(...p);c.fillStyle='#303b3688';c.beginPath();c.moveTo(0,-47);c.lineTo(95,0);c.lineTo(0,47);c.lineTo(-95,0);c.closePath();c.fill();c.strokeStyle='#8b92705c';c.lineWidth=1;c.stroke();for(let j=0;j<9;j++){c.strokeStyle=j%2?'#857c5966':'#232f2d88';c.beginPath();c.moveTo(-62+j*9,13+j*2);c.lineTo(-42+j*9,3+j*2);c.stroke();}c.restore();}
 }
-window.AshFrontier={fresh,hydrate,mark,evaluate,line,optional,terrain,events};
+window.AshFrontier={routes:[[[20,38],[26,43],[33,43],[41,41],[48,39],[51,31],[49,23],[39,18]],[[48,39],[49,45],[54,49]]],pads:[[33,43],[48,39],[51,49]],fresh,hydrate,mark,evaluate,line,optional,terrain,events};
 })();
 

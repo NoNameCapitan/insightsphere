@@ -57,43 +57,43 @@ function plan(s,hash){
 function roads(c){
  if(!g||n<104)return;c.save();c.transform(30,15,-30,15,0,0);c.lineCap='round';c.lineJoin='round';
  for(const r of routes){
-  c.beginPath();for(const p of r)c.lineTo(...p);
-  for(const [width,color] of [[3.26,'#14181150'],[2.68,'#aea07a75'],[2.5,'#343938'],[2.24,'#50504a'],[1.86,'#3e423f'],[1.42,'#292e2b60'],[1.08,'#454846']]){c.strokeStyle=color;c.lineWidth=width;c.stroke()}
-  c.setLineDash([.7,1.2]);c.lineWidth=.066;c.strokeStyle='#e7c6757d';c.stroke();c.setLineDash([]);
- }
- for(const r of routes)for(let k=1;k<r.length;k++){
+  for(let k=1;k<r.length;k++){
   const [x,y]=r[k-1],[u,v]=r[k],len=Math.hypot(u-x,v-y);
-  c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));let seed=(x*987+y*37)|0;const roll=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
-  for(let j=0;j<len*22;j++){const e=j%3===0,p=roll()*len,q=(roll()-.5)*(e?3.65:2.5);c.fillStyle=roll()<.51?'#b0997242':'#100f1245';c.fillRect(p,q,roll()*(e?.16:.59)+.026,.018+roll()*.085)}
-  for(let j=2;j<len;j+=3.5){c.beginPath();c.moveTo(j,-1.2);c.lineTo(j+.06,-.25);c.lineTo(j,.4);c.lineTo(j+.03,1.19);c.strokeStyle='#13181570';c.lineWidth=.037;c.stroke()}
+  c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
   for(let j=1.5;j<len-1;j+=5.6)if(height(x+(u-x)*j/len,y+(v-y)*j/len)>27)for(let h=0;h<3;h++){
    c.beginPath();c.moveTo(j+.22*h,-1);c.lineTo(j+.22*h+.13,-.84);c.lineTo(j+.22*h,-.68);c.strokeStyle='#ecbd67b8';c.lineWidth=.063;c.stroke()}
   c.restore()
+  }
  }
  for(const off of [-.58,.58]){
   c.beginPath();for(const [x,y]of [[7,80],[28,80],[42,92],[53,87],[68,86],[87,78],[98,62]])c.lineTo(x,y+off);
   for(const [w,col,dash]of [[1.03,'#211e1966',[.18,.37]],[.2,'#1b1e1b',[]],[.075,'#baa989',[]]]){c.strokeStyle=col;c.setLineDash(dash);c.lineWidth=w;c.stroke()}
  }
- c.restore();Yard.paint(c,routes)
+ c.restore()
+}
+// Low sun from the left edge of the screen: slope shading, soft valley occlusion and a short cast shadow.
+function lampAt(x,y,h){
+ const s=(height(x-.55,y+.5)-height(x+.55,y-.5))*.9,f=height(x+.6,y+.6)-height(x-.6,y-.6);
+ const ring=(height(x-2,y)+height(x+2,y)+height(x,y-2)+height(x,y+2))*.25-h;
+ let cast=0;for(let d=1;d<6;d+=1.2){const over=height(x-.72*d,y+.6*d)-h-d*5.2;if(over>cast)cast=over}
+ return clamp(1.01+h*.0028-s*.046+f*.013-clamp(ring,-9,11)*.013-Math.min(.2,cast*.02),.5,1.45)
 }
 // Vertical displacement in horizontal strips, with terrain-normal lighting and cliff strata.
 // Terrain projection. Compute each shared vertex once. Read only the visible width of each band.
 function bake(c,ox,oy){
  if(!g)return;
  const w=c.canvas.width,h=c.canvas.height,B=128,cols=Math.ceil(w/10)+1;
- let upper=new Float32Array(cols),lower=new Float32Array(cols);
- function row(y,z){
+ let upper=new Float32Array(cols),lower=new Float32Array(cols),lampA=new Float32Array(cols),lampB=new Float32Array(cols);
+ function row(y,z,lamp){
   const cy=(y-oy)/30;
   for(let q=0;q<cols;q++){
    const dx=(q*10-ox)/60,a=dx+cy,b=cy-dx;
    let v=0;
    for(let j=0;j<7;j++){let next=height(a+v/30,b+v/30);if(Math.abs(next-v)<.001){v=next;break}v=next}
-   z[q]=v
+   z[q]=v;lamp[q]=lampAt(a+v/30,b+v/30,v)
   }
  }
- const sine=new Float32Array(8192),rad=sine.length/(2*Math.PI);
- for(let i=0;i<sine.length;i++)sine[i]=Math.sin(i/rad);
- row(0,upper);
+ row(0,upper,lampA);
  for(let top=0;top<h;top+=B){
   const rows=Math.min(B,h-top),extent=Math.min(top+rows+120,h-top+120)*2+10;
   const left=Math.max(0,Math.floor((ox-extent)/10)*10),right=Math.min(w,Math.ceil((ox+extent)/10)*10);
@@ -102,31 +102,26 @@ function bake(c,ox,oy){
   dst.set(src.subarray(0,dst.length));
   for(let by=0;by<rows;by+=8){
    const sy=top+by,limit=Math.min(sy+120,h-sy+120)*2;
-   row(sy+8,lower);
+   row(sy+8,lower,lampB);
    for(let bx=left;bx<right;bx+=10){
     if(Math.abs(bx-ox)>limit)continue;
     const q=bx/10,a=upper[q],b=upper[q+1],e=lower[q],f=lower[q+1];
     const ds=(f-b-e+a)*.0125;
-    // Interpolate the western ridge shadow over this cached terrain block.
-    const at=t=>upper[clamp(t,0,cols-1)],shade=t=>clamp((Math.max(at(t-3),at(t-6)-3,at(t-9)-8)-at(t)-2)*.017,0,.31);
-    // Crests catch light, the foot of a slope loses it.
-    const bend=clamp((2*a-at(q-3)-at(q+3))*.0085,-.11,.13);
-    const ob=shade(q),os=(shade(q+1)-ob)*.1;
+    const l0=lampA[q],l1=lampA[q+1],l2=lampB[q],l3=lampB[q+1];
     for(let j=0;j<8&&j+by<rows;j++){
-     let z=a+(e-a)*j/8,step=(b+(f-b)*j/8-z)*.1,slope=(e-a)*.125,idx=(by+j)*stride+(bx-left)*4;
-     for(let k=0;k<10&&bx+k<right;k++,z+=step,slope+=ds,idx+=4){
-      const iz=z|0,o=idx+iz*stride,t=z-iz,face=(slope+.92*step)/(1+Math.max(-.45,slope));
-      const ripple=sine[((z*1.45+(bx+k)*.025)*rad)&8191]*.13+sine[(z*.55*rad)&8191]*.1;
-      const band=z*.0667,near=Math.abs(band-Math.round(band)),line=z>7&&near<.055?(.055-near)*1.9:0;
-      const light=clamp(.90+z*.0046+bend-line-ob-os*k+face*1.42+Math.min(.35,Math.abs(face))*ripple,.36,1.56),warm=z*.0011;
-      const lo=(1-t)*light,hi=t*light,v=o+stride;
-      dst[idx]=(src[o]*lo+src[v]*hi)*(.985+warm);
+     let z=a+(e-a)*j/8,step=(b+(f-b)*j/8-z)*.1,slope=(e-a)*.125,idx=(by+j)*stride+(bx-left)*4,lit=l0+(l2-l0)*j/8;const ls=(l1+(l3-l1)*j/8-lit)*.1;
+     for(let k=0;k<10&&bx+k<right;k++,z+=step,slope+=ds,lit+=ls,idx+=4){
+      const iz=z|0,o=idx+iz*stride,t=z-iz;
+      // Strata only where the ground is steep enough to be a face.
+      const band=z*.0667,near=Math.abs(band-Math.round(band)),steep=slope>.12?Math.min(1,(slope-.12)*3):0,light=near<.11&&steep?lit-(.11-near)*2.1*steep:lit;
+      const lo=(1-t)*light,hi=t*light,v=o+stride,cool=light<1?(1-light)*9:0;
+      dst[idx]=src[o]*lo+src[v]*hi;
       dst[idx+1]=src[o+1]*lo+src[v+1]*hi;
-      dst[idx+2]=(src[o+2]*lo+src[v+2]*hi)*(1.03-warm)+Math.max(0,1-light)*17
+      dst[idx+2]=src[o+2]*lo+src[v+2]*hi+cool
      }
     }
    }
-   const swap=lower;lower=upper;upper=swap
+   const swap=lower;lower=upper;upper=swap;const lamp=lampB;lampB=lampA;lampA=lamp
   }
   c.putImageData(out,left,top)
  }
@@ -144,6 +139,6 @@ function drift(u,dt,free){
  if(k===undefined){k=Math.exp(exponent);if(damping.size>=64)damping.clear();damping.set(exponent,k)}
  u.shoveX*=k;u.shoveY*=k;if(u.shoveX*u.shoveX+u.shoveY*u.shoveY<.0004)u.shoveX=u.shoveY=0
 }
-window.Ridge={build,plan,height,inv,roads,bake,cost,grade,pose,drift,flight}
+window.Ridge={routes,build,plan,height,inv,roads,bake,cost,grade,pose,drift,flight}
 })();
 
