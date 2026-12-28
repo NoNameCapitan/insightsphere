@@ -143,7 +143,30 @@ def tyres():
         for k in range(n): turned([(.22, 0), (.38, .0), (.41, .06), (.41, .17), (.38, .23), (.22, .23)], 'rubber', at=(x + R.uniform(-.05, .05), y + R.uniform(-.05, .05), k * .24), n=20)
 
 
-ITEMS = dict(treeA=tree(11, 'bark', ('leaf', 'leaf2', 'leaf3')), treeB=tree(24, 'bark', ('leaf2', 'leaf', 'leaf3'), h=2.5, r=.17), treeC=tree(31, 'ash', None, h=2.7, r=.19), treeD=tree(47, 'bark', None, h=2.3, r=.17), treeE=tree(52, 'bark', ('dry', 'dry2', 'dry3'), h=2.4, r=.17, n=260),
+def gem_paint(name, deep, body, light, power):
+    """Clouded mineral: dark inside, lit from the root, with sharp glossy facets."""
+    n = forge.Net(name); fog = n.ramp(n.noise(2.6, 6), .5, .95); low = n.ramp(n.z(), .1, 1.5)
+    col = n.mix(low, rgb(body), rgb(deep)); col = n.mix(fog, col, rgb(light)); n.link(col, n.b.inputs['Base Color'])
+    n.b.inputs['Roughness'].default_value = .13; n.b.inputs['Specular IOR Level'].default_value = 1; n.b.inputs['Coat Weight'].default_value = .25; n.b.inputs['Coat Roughness'].default_value = .05
+    n.link(n.mix(low, rgb(light), rgb(deep)), n.b.inputs['Emission Color']); n.b.inputs['Emission Strength'].default_value = power
+
+
+def shard(at, lean, l, r, mat):
+    """A six-sided prism with a chisel point, slightly thicker above the root."""
+    p = Vector(at); d = Vector((lean[0], lean[1], 1)).normalized(); q = p + d * l * .72; cyl(p - d * .15, q, r * .82, mat, r2=r, n=6, b=.012, smooth=False)
+    cyl(q, p + d * l + Vector((R.uniform(-.3, .3) * r, R.uniform(-.3, .3) * r, 0)), r, mat, r2=r * .1, n=6, b=.012, smooth=False)
+
+
+def gems(seed, n, h, spread):
+    def build():
+        R.seed(seed); gem_paint('gem', '#04240f', '#0a5c22', '#2fc254', .16); gem_paint('gem2', '#021a0c', '#07431b', '#1f9c44', .08)
+        for i in range(n):
+            a = i * 2.4 + R.uniform(-.4, .4); k = spread * (i / n) ** .7; l = h * (1 - .62 * i / n) * R.uniform(.85, 1.12); shard((math.cos(a) * k, math.sin(a) * k, .02), (math.cos(a) * (.12 + k * .62), math.sin(a) * (.12 + k * .62)), l, l * R.uniform(.125, .17) + .035, 'gem' if i % 3 else 'gem2')
+        for i in range(22): a = R.random() * 6.283; k = spread * R.uniform(.5, 1.45); g = R.uniform(.06, .17); box(math.cos(a) * k, math.sin(a) * k, g * .2, g * 1.6, g * 1.2, g, 'gem2' if i % 3 == 0 else 'soil', .015, rot=(R.uniform(-30, 30), R.uniform(-30, 30), R.uniform(0, 180)))
+    return build
+
+
+ITEMS = dict(gemA=gems(71, 11, 2.0, .78), gemB=gems(83, 9, 1.7, .85), gemC=gems(97, 13, 1.45, .95), gemD=gems(105, 7, 2.3, .6), treeA=tree(11, 'bark', ('leaf', 'leaf2', 'leaf3')), treeB=tree(24, 'bark', ('leaf2', 'leaf', 'leaf3'), h=2.5, r=.17), treeC=tree(31, 'ash', None, h=2.7, r=.19), treeD=tree(47, 'bark', None, h=2.3, r=.17), treeE=tree(52, 'bark', ('dry', 'dry2', 'dry3'), h=2.4, r=.17, n=260),
              bushA=bush(3, ('leaf', 'leaf2', 'leaf3')), bushB=bush(6, ('dry', 'dry2', 'dry3'), .6), bushC=bush(9, ('dry3', 'leaf2', 'dry'), .5), stump=stump, pole=pole(), polestump=polestump,
              fenceX=fence('x'), fenceY=fence('x'), drums=drums, drumsburnt=drumsburnt, sign=sign, sandbags=sandbags, sandbagsB=sandbags, bagsflat=bagsflat, tyres=tyres)
 TURN = dict(pole=28, fenceX=40, fenceY=140, sign=50, sandbags=40, sandbagsB=220, drums=30)
@@ -154,7 +177,8 @@ def main():
     forge.FW, forge.FH, forge.PX, forge.ORIGIN = W, H, PX2, (OX, OY)
     for name, build in ITEMS.items():
         if want not in name: continue
-        reset(spp); paints_root = group(name); paints(); forge.ROOT = paints_root; build(); ground_shadow(); frame(W, H, (OX, OY), PX2); atlas(paints_root, os.path.join(out, name + '.npy'), 360, [TURN.get(name, 0)]); print('DONE', name, flush=True)
+        px = PX2 * (1.9 if name.startswith('gem') else 1); forge.PX = px # minerals are drawn larger, so they get more pixels
+        reset(spp); paints_root = group(name); paints(); forge.ROOT = paints_root; build(); ground_shadow(); frame(W, H, (OX, OY), px); atlas(paints_root, os.path.join(out, name + '.npy'), 360, [TURN.get(name, 0)]); print('DONE', name, flush=True)
 
 
 main()

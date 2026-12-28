@@ -9,7 +9,7 @@ function setup(s,a){const m=s.mission;if(!ids.includes(m?.id)||s.mapSize<80)retu
  if(m.id==='iron_line'){b('battery','turret',39,36);guard('scout',34,40);guard('rifle',35,39);d.exit={x:47,y:44};}
  if(m.id==='zero_protocol'){b('coolant','power',61,31);b('archive','lab',69,17);b('rearFactory','factory',65,24);b('rearCoil','coil',65,19);b('rearGun','turret',61,27);guard('mech',63,30);guard('hover',66,22);guard('rocket',68,21);}
 }
-function hydrate(d,s){if(!d||d.v!==1||!Number.isInteger(d.phase)||d.phase<0||d.phase>2||!d.ids||!ids.includes(s.mission?.id))throw Error('Invalid frontline checkpoint');for(const id of Object.values(d.ids))if(!Number.isInteger(id))throw Error('Invalid objective id');for(const k of ['convoys','rescued'])if(!Array.isArray(d[k])||d[k].some(x=>!Number.isInteger(x)))throw Error('Invalid convoy checkpoint');for(const k of ['spawned','phaseAt','cargoAt'])if(!Number.isFinite(d[k])||d[k]<0)throw Error('Invalid mission counter');d.archive=Array.isArray(d.archive)?d.archive.filter(k=>typeof k==='string').slice(-12):[];return d;}
+function hydrate(d,s){if(!d||d.v!==1||!Number.isInteger(d.phase)||d.phase<0||d.phase>2||!d.ids||!ids.includes(s.mission?.id))throw Error('Invalid frontline checkpoint');for(const id of Object.values(d.ids))if(!Number.isInteger(id))throw Error('Invalid objective id');for(const k of ['convoys','rescued'])if(!Array.isArray(d[k])||d[k].some(x=>!Number.isInteger(x)))throw Error('Invalid convoy checkpoint');for(const k of ['spawned','phaseAt','cargoAt'])if(!Number.isFinite(d[k])||d[k]<0)throw Error('Invalid mission counter');d.chaseAt=Number.isFinite(d.chaseAt)?Math.max(0,d.chaseAt):0;d.archive=Array.isArray(d.archive)?d.archive.filter(k=>typeof k==='string').slice(-12):[];return d;}
 function next(s,a){const d=s.mission.frontline;d.phase++;d.phaseAt=s.time;d.cargoAt=s.mission.delivered;const key='story.'+s.mission.id+'.'+d.phase;d.archive.push(key);a.radio(key);a.checkpoint?.();}
 // Reinforcements always come by air and always near something the player has just taken or still holds.
 function reinforce(s,a,at,types){const list=[];types.split(' ').forEach((t,i)=>{const p=a.free(at.x+(i%3)*1.5-1.5,at.y+Math.floor(i/3)*1.5);if(p)list.push(a.unit(t,0,p.x,p.y))});window.Stage?.deliver(s,list);return list}
@@ -28,8 +28,9 @@ function tick(s,a){const m=s.mission,d=m?.frontline;if(!d)return null;const get=
   if(!alive(radar)||!alive(archive))return'defeat';
   if(d.phase<2&&!s.units.some(u=>u.team===0&&alive(u)&&u.type==='engineer')&&archive.team!==0)return'defeat';
   if(d.phase===0&&radar.team===0&&done(a.entity(m.director?.substation))){window.Stage?.deliver(s,[['engineer',31,15],['rocket',32,16],['tank',33,17]].map(([t,x,y])=>a.unit(t,0,x,y)));next(s,a);}
-  else if(d.phase===1&&archive.team===0){const courier=a.unit('engineer',0,57,22);courier.hold=true;d.ids.courier=courier.id;pursue(s,a,{x:66,y:14},{x:58,y:26},'rifle scout');next(s,a);}
-  else if(d.phase===2){const u=get('courier');if(!alive(u))return'defeat';if(Math.hypot(u.x-61,u.y-43)<2.2)return'victory';}
+  else if(d.phase===1&&archive.team===0){const courier=a.unit('engineer',0,57,22);courier.hold=true;courier.maxHp=courier.hp=Math.round(courier.maxHp*1.8);d.ids.courier=courier.id;d.chaseAt=s.time+16;next(s,a);}
+  // The pursuit leaves a while after the archive falls silent: time to form an escort before it arrives.
+  else if(d.phase===2){if(d.chaseAt&&s.time>=d.chaseAt){d.chaseAt=0;pursue(s,a,{x:66,y:14},{x:58,y:26},'rifle scout')}const u=get('courier');if(!alive(u))return'defeat';if(Math.hypot(u.x-61,u.y-43)<2.2)return'victory';}
  }
  if(m.id==='iron_line'){
   if(m.protected.some(id=>!alive(a.entity(id))||a.entity(id).team!==0))return'defeat';

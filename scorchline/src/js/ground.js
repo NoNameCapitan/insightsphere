@@ -201,5 +201,35 @@ window.Ground=(()=>{
   }
   c.restore()
  }
- return {load,paint,smooth,noise,get ready(){return !!mats}}
+ // Close view. The painted ground holds one pixel per map pixel; past that a fine layer of grit, chips and
+ // pebbles takes over, squashed to the tilt of the camera and fixed to the map.
+ const GRAIN=512,FINE=2.7;let grit=null;
+ function gritTile(){
+  const c=document.createElement('canvas');c.width=c.height=GRAIN;const g=c.getContext('2d'),d=g.createImageData(GRAIN,GRAIN),v=new Float32Array(GRAIN*GRAIN),A=mats[1].lum,B=mats[0].lum;
+  // Two materials crossfaded at the border, so that the tile repeats without a seam.
+  const take=(m,x,y)=>m[(y%side)*side+x%side],wrap=(m,x,y)=>{const p=sat((x-GRAIN+48)/48),q=sat((y-GRAIN+48)/48);return mix(mix(take(m,x+60,y+60),take(m,x+60-GRAIN+side,y+60),p),mix(take(m,x+60,y+60-GRAIN+side),take(m,x+60-GRAIN+side,y+60-GRAIN+side),p),q)};
+  for(let y=0;y<GRAIN;y++)for(let x=0;x<GRAIN;x++)v[y*GRAIN+x]=wrap(A,x,y)*.6+wrap(B,x,y)*.55;
+  // Only the fine part stays: the broad tones belong to the painted ground.
+  const w=GRAIN-1,flat=new Float32Array(v.length),tmp=new Float32Array(v.length);
+  for(let y=0;y<GRAIN;y++)for(let x=0;x<GRAIN;x++){let t=0;for(let k=-5;k<=5;k++)t+=v[y*GRAIN+((x+k)&w)];tmp[y*GRAIN+x]=t/11}
+  for(let y=0;y<GRAIN;y++)for(let x=0;x<GRAIN;x++){let t=0;for(let k=-5;k<=5;k++)t+=tmp[((y+k)&w)*GRAIN+x];flat[y*GRAIN+x]=t/11}
+  for(let i=0,j=0;i<v.length;i++,j+=4){const q=v[i]-flat[i],up=q>0;d.data[j]=up?255:16;d.data[j+1]=up?243:12;d.data[j+2]=up?214:7;d.data[j+3]=Math.min(up?78:128,Math.abs(q)*(up?48:84))}
+  g.putImageData(d,0,0);
+  // Angular chips: a cast shadow, a dull body and one lit facet.
+  const chip=(X,Y,a,t,i,k)=>{g.beginPath();for(let q=0;q<6;q++){const h=q/6*TAU+t,m=a*(.7+R[i*7+q+2000]*.5)*k;q?g.lineTo(X+Math.cos(h)*m,Y+Math.sin(h)*m*.74):g.moveTo(X+Math.cos(h)*m,Y+Math.sin(h)*m*.74)}g.closePath();g.fill()};
+  for(let i=0;i<150;i++){
+   const x=R[i*3]*GRAIN,y=R[i*3+1]*GRAIN,q=R[i*3+2],a=1.2+q*q*q*q*5.4,t=R[i+1200]*3;
+   for(const [ox,oy]of [[0,0],[GRAIN,0],[0,GRAIN],[-GRAIN,0],[0,-GRAIN]]){const X=x+ox,Y=y+oy;if(X< -12||Y< -12||X>GRAIN+12||Y>GRAIN+12)continue;
+    g.fillStyle='#0b080599';chip(X+a*.5,Y+a*.42,a,t,i,1.08);g.fillStyle=i%3?'#6f6756':'#57534b';g.globalAlpha=.85;chip(X,Y,a,t,i,1);
+    g.fillStyle='#b9ae93';g.globalAlpha=.38;chip(X-a*.22,Y-a*.24,a,t,i,.5);g.globalAlpha=1}
+  }
+  return c
+ }
+ function grain(c,x,y,w,h,scale,quality){
+  if(!mats||quality==='low'||scale<1.25)return;
+  grit??=c.createPattern(gritTile(),'repeat');if(!grit)return;
+  grit.setTransform(new DOMMatrix([1/FINE,0,0,.66/FINE,0,0]));
+  c.save();c.globalAlpha=sat((scale-1.25)/.9)*(quality==='high'?.8:.62);c.fillStyle=grit;c.fillRect(x,y,w,h);c.restore()
+ }
+ return {load,paint,grain,smooth,noise,get ready(){return !!mats}}
 })();

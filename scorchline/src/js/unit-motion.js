@@ -8,11 +8,6 @@ function oval(c,x,y,rx,ry,color,alpha=1){if(alpha<=0)return;c.globalAlpha=alpha;
 function stroke(c,x,y,x2,y2,color,width=1,alpha=1){c.globalAlpha=alpha;c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();}
 function dot(c,ca,sa,x,y,z,rx,ry,color,alpha=1){oval(c,x*ca-y*sa,(x*sa+y*ca)*.58-z,rx,ry,color,alpha);}
 function dash(c,ca,sa,x,y,z,dx,dy,color,width=1,alpha=1){const px=x*ca-y*sa,py=(x*sa+y*ca)*.58-z;stroke(c,px,py,px+dx*ca-dy*sa,py+(dx*sa+dy*ca)*.58,color,width,alpha);}
-// Small low-opacity exhaust flecks, not a second large smoke system.
-function exhaust(c,ca,sa,clock,seed,x,y,z,low=false){
- const count=low?1:2;
- for(let j=0;j<count;j++){const a=((clock*.87+seed*.173+j*.49)%1+1)%1,r=.8+a*2.2,drift=a*4.7;dot(c,ca,sa,x-drift,y+a*.7,z+a*3.3,r,r*.62,'#a39b7c',(1-a)*.105);}
-}
 function dust(c,ca,sa,clock,seed,wide=false){for(let side=-1;side<=1;side+=2){const a=((clock*.93+seed*.137+(side+1)*.23)%1+1)%1;dot(c,ca,sa,-15-a*5,side*(wide?13:10),-.3,.9+a*3.1,.35+a*.55,'#b9a475',(1-a)*.105);}}
 function sparks(c,ca,sa,clock,seed,low=false){
  const count=low?1:3;
@@ -35,35 +30,34 @@ function draw(c,e,time=0,options={}){
   if(working){dot(c,ca,sa,7,0,10,.8,.55,'#d6c183',.52);if(active)sparks(c,ca,sa,t,seed,low);}
   break;}
  case 'tank':case 'scout':case 'artillery':
-  if(active&&moving){exhaust(c,ca,sa,t,seed,-18,7,6,low);if(!low)dust(c,ca,sa,t,seed,type==='artillery');}
-  if(active&&recoil>.05){const a=1-recoil,aim=number(e.aimAngle,angle),ac=Math.cos(aim),as=Math.sin(aim);dot(c,ac,as,27+a*6,0,23+a*4,1+a*3,.7+a*1.6,'#a7a38b',recoil*.2);if(type==='artillery'&&!low){for(const side of [-1,1])dot(c,ca,sa,-7,side*12,0,3+a*8,1+a*3,'#b8aa82',recoil*.15);}}
+  if(active&&moving&&!low)dust(c,ca,sa,t,seed,type==='artillery');
+  if(active&&recoil>.05&&type==='artillery'&&!low){const a=1-recoil;for(const side of [-1,1])dot(c,ca,sa,-7,side*12,0,3+a*8,1+a*3,'#b8aa82',recoil*.15);}
   break;
  case 'harvester':
   if(active&&moving){
-   exhaust(c,ca,sa,t,seed,-22,9,9,low);if(!low)dust(c,ca,sa,t,seed,true);
+   if(!low)dust(c,ca,sa,t,seed,true);
   }
   if(active&&options?.harvesting===true&&!e.hold){const a=((t*2.4+seed*.21)%1+1)%1;dot(c,ca,sa,23-a*11,-2,3+a*4,.75,.55,'#abc47b',(1-a)*.5);if(!low)dot(c,ca,sa,24-a*13,3,4+a*3,.6,.45,'#c4d790',(1-a)*.35);}
   break;
  case 'mech':
-  if(e.braced){const deploy=reduced?1:clamp(1-number(e.braceTime)/.8);for(const side of [-1,1]){dash(c,ca,sa,-7,side*9,13,-6*deploy,side*9*deploy,'#a9ae97',2.8,.9);dot(c,ca,sa,-7-6*deploy,side*(9+9*deploy),(1-deploy)*8,4.5,2.1,'#8a8d72',.95);dash(c,ca,sa,-7-6*deploy,side*(9+9*deploy),1+(1-deploy)*8,4,0,'#d5b862',1.5,.9);}}
-  if(active&&moving&&!low){const phase=(number(e.walk)*1.1)%1;for(const side of [-1,1]){const a=(phase+(side>0?.5:0))%1;if(a<.32){dot(c,ca,sa,2,side*11,0,4+a*15,1.5+a*6,'#a69572',(.32-a)*.3);}}}
-  if(active&&moving){const a=((t*1.15+seed*.13)%1+1)%1;if(a<.43){dot(c,ca,sa,-3,-8,15+a*6,1+a*1.8,.7+a,'#b5ad92',(.43-a)*.19);if(!low)dot(c,ca,sa,-3,8,15+a*6,1+a*1.8,.7+a,'#b5ad92',(.43-a)*.19);}}
+  // Outriggers: a ram runs from the hip down to a spade that digs into the ground.
+  if(e.braced){const deploy=reduced?1:clamp(1-number(e.braceTime)/.8);for(const side of [-1,1]){
+   const hx=-3,hy=side*8,hz=17,gx=-3-7*deploy,gy=side*(8+11*deploy),gz=17*(1-deploy),X=(x,y)=>x*ca-y*sa,Y=(x,y,z)=>(x*sa+y*ca)*.58-z;
+   dot(c,ca,sa,gx,gy,gz,4.6,2.3,'#16130d',.55*deploy);
+   stroke(c,X(hx,hy),Y(hx,hy,hz),X(gx,gy),Y(gx,gy,gz),'#24251f',2.8,.95);stroke(c,X(hx,hy)-.5,Y(hx,hy,hz),X(gx,gy)-.5,Y(gx,gy,gz),'#9a9c8c',.9,.9);
+   dot(c,ca,sa,gx,gy,gz+.6,3.4,1.6,'#4c4d44',1);dot(c,ca,sa,gx,gy,gz+1.1,2.2,.9,'#85867a',.9);}}
   break;
  case 'hover':{
-  if(e.pulseArmed>0){const color=e.army==='legion'?'#f0b48b':'#c4f3ee',charge=reduced?1:clamp(1-number(e.pulseWindup)/.32);dash(c,ca,sa,4,-5,16,11*charge,0,color,2.2,active?.65+Math.sin(t*12)*.15:.65);dot(c,ca,sa,15,-5,16,1.6+charge*1.6,1.4,color,.75);}
-  const pulse=active?.45+Math.sin(t*8+seed)*.12:.40;
-  dash(c,ca,sa,-15,-9,4,3,0,'#c3d79a',1.2,pulse);dash(c,ca,sa,-15,9,4,3,0,'#c3d79a',1.2,pulse);
-  if(active&&moving&&!low){const a=((t*1.1+seed*.17)%1+1)%1;dash(c,ca,sa,-19-a*5,-8,2,2,0,'#9db17a',.8,(1-a)*.19);dash(c,ca,sa,-19-a*5,8,2,2,0,'#9db17a',.8,(1-a)*.19);}
+  if(e.pulseArmed>0){const color=e.army==='legion'?'#ffb27a':'#c4f3ee',charge=reduced?1:clamp(1-number(e.pulseWindup)/.32),m=options?.muzzle;if(m){const px=m.x,py=m.y-m.height;oval(c,px,py,3+charge*6,2.4+charge*4.6,color,.2+charge*.2);oval(c,px,py,1.2+charge*1.8,1+charge*1.5,'#ffffff',active?.7+Math.sin(t*12)*.15:.7);}}
   break;}
  case 'gunship':{
   // Ground-anchored API matches the existing +38 px aircraft elevation; adds no rotor/shadow.
   const lift=38+(active?-Math.sin(t*2+seed)*2:0),blink=active?((t+seed*.23)%1.4<.26?1:.25):.5;
   dot(c,ca,sa,-3,-16,lift+7,.75,.55,'#bc6d53',.8*blink);dot(c,ca,sa,-3,16,lift+7,.75,.55,'#9ec081',.8*blink);
   if(!low)dot(c,ca,sa,-20,0,lift+8,.65,.5,'#dbc689',active?(.45+Math.sin(t*4+seed)*.2):.45);
-  if(active&&moving&&!low)exhaust(c,ca,sa,t,seed,-13,-7,lift+5,true);
   break;}
  case 'mcv':
-  if(active&&moving){exhaust(c,ca,sa,t,seed,-23,8,12,low);if(!low)dust(c,ca,sa,t,seed,true);}
+  if(active&&moving&&!low)dust(c,ca,sa,t,seed,true);
   if(e.deploying||order==='deploy'){
    for(let j=0;j<3;j++){const lit=reduced||((Math.floor(t*4)+j)%3===0);dot(c,ca,sa,-3+j*3,-4,31,.8,.7,lit?'#d9c579':'#7c8463',lit?.75:.35);}
   }

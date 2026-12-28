@@ -213,7 +213,7 @@ const run={
   a.building('turret',1,63,32);a.building('turret',1,63,36);a.building('turret',1,82,52);a.building('turret',1,78,57);
   post(a,57,43,'rifle rocket');post(a,61,45,'tank rifle');post(a,59,26,'tank rocket rifle');post(a,64,34,'tank rocket rifle');post(a,80,49,'tank rocket');post(a,84,58,'hover rocket rifle');
   squad(a,r.start.x+3,r.start.y-5,'tank tank tank mech scout rocket rocket artillery hover rifle rifle rifle',9);
-  d.cars=[];for(let j=0;j<4;j++){const u=a.unit('harvester',0,r.start.x-1+j%2*2,r.start.y+1+Math.floor(j/2)*2);u.order=null;u.convoy=true;u.leg=0;u.speed=1.2;u.hp=u.maxHp=Math.round(u.maxHp*({easy:1.4,normal:1.15}[s.difficulty]||1));d.cars.push(u.id)}
+  d.cars=[];for(let j=0;j<4;j++){const u=a.unit('harvester',0,r.start.x-1+j%2*2,r.start.y+1+Math.floor(j/2)*2);u.order=null;u.convoy=true;u.leg=0;u.speed=1.2;u.hp=u.maxHp=Math.round(u.maxHp*({easy:1.5,normal:1.3}[s.difficulty]||1.25));d.cars.push(u.id)}
   for(const p of [r.lever,r.power,r.gate[2],r.exit,r.path[6]])s.scans.push({...p,radius:3.4,life:1e8});
   d.saved=[];d.lever=0;d.route='';d.raids=0;d.depart=0;d.lostCars=0;
  },

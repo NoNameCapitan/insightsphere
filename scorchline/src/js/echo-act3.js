@@ -181,7 +181,7 @@ E.tick=(s,a,dt)=>{
 
   if(d.phase&&d.next<=d.clock){
    const [x,y]=[[89,45],[82,32],[81,59]][d.sent%3];
-   raid(s,a,x,y,M[0],d.sent%2?'tank rocket hover':'tank rifle scout rocket');d.sent++;d.next=d.clock+(s.difficulty==='hard'?12:16)*(X.up?1.5:1); // the mast shortens the broadcast, not the pause between raids
+   raid(s,a,x,y,M[0],d.sent%2?'tank rocket hover':'tank rifle scout rocket');d.sent++;d.next=d.clock+(s.difficulty==='hard'?14:16)*(X.up?1.5:1); // the mast shortens the broadcast, not the pause between raids
   }
  }
  return 0;
