@@ -16,7 +16,7 @@ window.Inspection=(()=>{
   const id=factions[army],team=+(army===1),type=types[ix],accent=['#f5c769','#ff684c','#4ae4d6'][army];
   g.save();g.scale(1,.42);const grad=g.createRadialGradient(0,0,10,0,0,135);grad.addColorStop(0,accent+'43');grad.addColorStop(1,accent+'00');g.fillStyle=grad;g.fillRect(-140,-140,280,280);
   for(let r of [86,113,123]){g.beginPath();g.arc(0,0,r,0,2*Math.PI);g.lineWidth=r===123?7:1;g.setLineDash(r===123?[1.4,4.96]:[]);g.strokeStyle=accent+(r===86?'44':'a1');g.stroke()}g.restore();
-  g.save();let k=ix>7?3.75:({mech:2.12,harvester:2.11,mcv:1.94,gunship:2.21,scout:3.4})[type]||2.54;g.scale(k,k);
+  g.save();let k=ix>7?3.15:({mech:1.8,harvester:2.11,mcv:1.94,gunship:2.21,scout:3.4})[type]||2.54;g.translate(0,ix>7?30:type==='mech'?26:0);g.scale(k,k); // Tall figures stand lower on the disc so that their heads stay in the frame.
   AshModels.detail=2*k;if(ix>7)AshInfantry.draw(g,type,team,id,angle,0,0,null);else AshModels.draw(g,type,team,id,angle,t,angle+(calm.matches?0:Math.sin(t*.57)*.48),0,false);AshModels.detail=0;g.restore()
  }
  return {draw}

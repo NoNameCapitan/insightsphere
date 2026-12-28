@@ -10,6 +10,7 @@ Single-file browser RTS. `src/` holds the sources, `assets/` the art, music and 
 They drive a real browser (Playwright with Chromium). The instrumented page is the normal build plus one hook.
 
     node -e "import('./tests/harness.mjs').then(h=>h.testBuild('dist/test.html'))"
+    node tests/campaign.mjs dist/test.html [02] [hard]    # missions 01-07 and the first operation, played from the first order to victory
     node tests/missions.mjs dist/test.html [12] [hard] [0,2,4] # missions 08-14: every route wins, the named mistake loses
     node tests/rules.mjs dist/test.html                # crushing, elite crews, air drops, the enemy strike and its save data
     node tests/battle.mjs dist/test.html               # armour sides, pressure, cover, fire, rams, clutter, incidents, crews
@@ -19,6 +20,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
     node tests/metrics.mjs dist/test.html              # movement, choke point and frame cost
     node tests/shots.mjs dist/test.html jobs.json      # screenshots
 
+`missions.mjs` and `campaign.mjs` share their orders through `commander.mjs`; `JOBS=1` runs one page at a time, `TRACE=1` prints a campaign run step by step.
 The simulation is deterministic, so one run says little about a close route. The last argument of `missions.mjs` delays the scripted
 commander by that many seconds; on hard, `10 mast`, `11 route A`, `13 sluice` and `14 breach` win most or some of the starts, not all.
 Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
@@ -32,7 +34,7 @@ Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 | `front.js` | power failures, rear armour, heavy fire, radio lines, battle chronicle |
 | `adversary.js` | enemy commanders: economy pressure, hold and counter-attack, harassment |
 | `arms.js` | armour angle, cover, pressure on infantry, fire, rams and thrown bodies, one trait per army |
-| `clutter.js`, `brush-frames.js` | trees, poles, fences and drums: planted from the map hash, crushed, felled, blown up |
+| `clutter.js`, `brush-frames.js` | trees, poles, fences and drums: planted from the map hash, crushed, felled, blown up; mineral clusters |
 | `incidents.js` | skirmish prizes: downed transport, abandoned column, enemy convoy |
 | `crews.js` | names of ranked crews and the roster carried through the campaign |
 | `warpaint.js` | crater, dust, flames and damage fitted to each hull, with per-quality budgets |
@@ -40,7 +42,7 @@ Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 | `signals.js` | who is under fire, height, power and intercept indicators |
 | `sound.js`, `score.js`, `battle-audio.js` | mixer, music and how both follow the camera |
 | `herald.js` | headquarters: which event is spoken, priorities and pauses between lines |
-| `ground.js` | the terrain painter: soil, roads, concrete, rock, water, shroud |
+| `ground.js` | the terrain painter: soil, roads, concrete, rock, water, shroud; the fine grit layer for close zoom |
 | `atlas.js`, `unit-frames.js` | loads trimmed sprite sheets per army, drops unused ones |
 | `models.js`, `infantry.js`, `prop-frames.js` | vehicles, soldiers and scenery sprites |
 | `burst.js` | explosions, flames and the orbital strike |
@@ -55,7 +57,7 @@ Nothing below is needed to build the game; the results are committed under `asse
     blender -b -P tools/art/fleet.py -- <vehicles> [filter] [samples]     # vehicles of three armies, raw pixels
     blender -b -P tools/art/troops.py -- <troops> [filter] [samples]      # soldiers
     python3 tools/art/pack.py fleet <vehicles> <troops>                  # assets/units and src/js/unit-frames.js
-    blender -b -P tools/art/brush.py -- <rawdir>                         # trees, poles, drums; then pack.py brush <rawdir>
+    blender -b -P tools/art/brush.py -- <rawdir>                         # trees, poles, drums, minerals; then pack.py brush <rawdir>
     blender -b -P tools/art/props.py -- <rawdir>                         # large scenery
     blender -b -P tools/art/transport.py -- <rawdir>                     # transports and civil wrecks into the same rawdir; then pack.py props <rawdir>
     python3 tools/audio/music.py <outdir>                                # the Iron March parts
