@@ -4,6 +4,7 @@
 window.Salvage=(()=>{
  'use strict';
  const H=Ridge.height,{sin,cos,max,min,sqrt,hypot,exp}=Math;
+ let soot=null;
  const sat=x=>min(1,max(0,x)),air=t=>t==='gunship',split=t=>t==='tank'||t==='artillery';
  function bind(d,u,from,s){
   if(d.kind!=='unit'||!AshModels.supports(u.type))return;
@@ -67,13 +68,14 @@ window.Salvage=(()=>{
   const roll=(d.type==='mech'?.75:burn*.43)*sat(age*2.4);
   c.save();c.globalAlpha=min(.99,d.life/12);
   function shadow(u,v,w,h){
-   c.fillStyle='#09090bd4';c.beginPath();c.ellipse(u,v,w,h,0,0,2*Math.PI);c.fill()
+   if(!soot){soot=document.createElement('canvas');soot.width=soot.height=64;const g=soot.getContext('2d'),k=g.createRadialGradient(32,32,2,32,32,32);k.addColorStop(0,'#070708e6');k.addColorStop(.5,'#0a0908b8');k.addColorStop(.8,'#0d0a0852');k.addColorStop(1,'#0d0a0800');g.fillStyle=k;g.fillRect(0,0,64,64)}
+   c.drawImage(soot,u-w*1.3,v-h*1.35,w*2.6,h*2.7)
   }
   if(!a){
    c.save();if(!body)c.translate(x,y);
    shadow(1,2,24,10);c.rotate(roll);c.scale(1,d.type==='mech'?.62:.89);
    part(c,d,'base',d.angle,team,side);
-   if(body){shadow(0,-11,9,4);c.strokeStyle='#746656';c.lineWidth=1;c.stroke()}
+   if(body){shadow(0,-11,9,4);}
    c.restore()
   }
   if(a||body){

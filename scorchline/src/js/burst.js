@@ -98,9 +98,12 @@ window.Burst=(()=>{
     streak(c,x-dx,y-dy,x,y,b.blue?'#c5fffc':'#fff5ae',b.size*.72,alpha)
    }else{
     if(b.solid&&z<26)stamp(c,shade,x+z*.11,y+z,b.size*2.3,b.size,alpha*.67);
-    const dx=b.size*cos(b.rot),dy=b.size*sin(b.rot);
-    streak(c,x-dx,y-dy,x+dx,y+dy,b.solid?'#221f1b':'#493d2f',b.size*1.42,alpha);
-    if(b.solid)streak(c,x-dx,y-dy-.73,x+dx,y+dy-.73,'#a9a395',.72,alpha)
+    const w=b.size*(b.solid?1.15:1.2),u=cos(b.rot)*w,v=sin(b.rot)*w;
+    if(!b.solid){streak(c,x-u*.7,y-v*.7,x+u*.7,y+v*.7,'#493d2f',b.size*1.2,alpha);continue}
+    // Torn plate: an uneven four-cornered scrap that turns edge-on and catches the light as it tumbles.
+    const face=cos(b.rot*1.7+b.k),n=(.2+abs(face)*.55)*(.6+noise(b.k+3)*.6),p=-v*n,q=u*n,j=.45+noise(b.k+11)*.7;
+    c.globalAlpha=alpha;c.fillStyle=face>.45?'#8d877a':face>-.2?'#4f4a42':'#25221e';c.beginPath();
+    c.moveTo(x-u,y-v);c.lineTo(x-u*.2+p,y-v*.2+q);c.lineTo(x+u+p*j,y+v+q*j);c.lineTo(x+u*.5-p,y+v*.5-q);c.closePath();c.fill()
    }
   }c.restore()
  }

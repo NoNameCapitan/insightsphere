@@ -222,22 +222,19 @@ function decal(c,d,time){
  if(d.kind==='stepmark'){const a=Math.min(.45,d.life/(d.max||16)*.6),ca=Math.cos(d.angle),sa=Math.sin(d.angle)*.58,px=-sa*7*d.side*1.5,py=ca*7*d.side*.5;c.globalAlpha=a;c.fillStyle='#16140e';c.beginPath();c.ellipse(px,py,5,2.3,0,0,TAU);c.fill();c.fillStyle='#2a261b';c.beginPath();c.ellipse(px+ca*4,py+sa*4,2.2,1.2,0,0,TAU);c.fill();return true;}
  return false;
 }
-function polyWreck(c,p,color){c.fillStyle=color;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
+// Heat on the plates under a fire: a soft pool, never a flat disc.
+let heatPool=null;
+function heat(c,x,y,rx,ry,alpha){
+ if(!heatPool){heatPool=document.createElement('canvas');heatPool.width=heatPool.height=48;const g=heatPool.getContext('2d'),q=g.createRadialGradient(24,24,1,24,24,24);q.addColorStop(0,'#ffc27ae0');q.addColorStop(.3,'#ff7a2c96');q.addColorStop(.65,'#c2380f38');q.addColorStop(1,'#7a1c0000');g.fillStyle=q;g.fillRect(0,0,48,48)}
+ c.globalAlpha=alpha;c.globalCompositeOperation='lighter';c.drawImage(heatPool,x-rx,y-ry,rx*2,ry*2);c.globalCompositeOperation='source-over';
+}
 function wreckFire(c,d,time){
  if((d.kind!=='unit'&&d.kind!=='building')||INFANTRY.has(d.type))return false;
- if(d.kind==='unit'&&!INFANTRY.has(d.type)){
-  c.save();c.rotate((d.angle||0)*.12);const t=d.type;c.globalAlpha=Math.min(.9,d.life/35);
-  if(t==='mech'){seg(c,-17,2,2,-5,'#191d18',6);seg(c,2,-5,20,5,'#20251f',5);seg(c,20,5,25,3,'#726953',1.5);}
-  else if(t==='hover'){polyWreck(c,[[-19,1],[-8,-7],[11,-6],[20,2],[0,9]],'#232b28');seg(c,-14,0,12,3,'#676659',1);}
-  else if(t==='gunship'){seg(c,-26,0,19,6,'#232822',4);seg(c,-10,9,7,-12,'#353c32',4);}
-  else{for(const side of [-1,1]){const y=side*6+1;seg(c,-17,y,14,y+side*2,'#161b16',4);for(let i=0;i<4;i++)seg(c,-13+i*7,y-1,-11+i*7,y+2,'#5c5a49',1);}}
-  c.restore();
- }
  if(d.life<88)return true;
  // Flame tongues on a fresh wreck, then a slow ember glow. Drawn at ground level over the hulk.
  if((d.kind!=='unit'&&d.kind!=='building')||INFANTRY.has(d.type))return false;const b=d.kind==='building',burn=clamp((d.life-100)/20),glow=clamp((d.life-88)/32),seed=(d.x*13+d.y*7)%10;
  const n=b?5:3;for(let i=0;i<n;i++){const x=(noise(i,seed)-.5)*(b?60:24),y=(noise(i+5,seed)-.5)*(b?20:9)-(b?14:9),f=Math.sin(time*11+i*2.3+seed)*.5+.5,g=Math.sin(time*17.3+i*1.7)*.5+.5,h=(b?17:10)*(.55+f*.55)*burn*(.7+noise(i+11,seed)*.5),w=(b?5:3.2)*(.8+g*.3),sway=Math.sin(time*6+i*1.9+seed)*w*.45;
-  oval(c,x,y+1,w*1.9,w*.8,'#ff8a3d',glow*.4*(.7+f*.3));
+  heat(c,x,y+1,w*3.4,w*1.7,glow*.75*(.7+f*.3));
   if(burn>0)Burst.flame(c,x,y,h*1.55,(seed*31+i*17)|0,time,burn,low());}
  c.globalAlpha=1;return true;
 }
