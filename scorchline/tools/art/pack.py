@@ -38,6 +38,12 @@ def calm(a, spread=14.0):
     out = a.copy(); out[..., :3] = np.clip(total / weight + .5, 0, 255); return out
 
 
+def overcast(a):
+    # Pale Spectre plate sits a stop lower; cyan light keeps its strength.
+    f = a[..., :3].astype(np.float32); hi = f.max(2, keepdims=True); sat = (hi - f.min(2, keepdims=True)) / (hi + 1); l = hi / 255
+    k = 1 - .24 * np.clip(l - .25, 0, 1) * np.clip(1.25 - sat * 2.2, 0, 1); out = a.copy(); out[..., :3] = np.clip(f * k, 0, 255); return out
+
+
 def steep(a):
     # Minerals: deeper green, glints kept, feet sinking into the shade of the soil.
     f = a[..., :3].astype(np.float32) / 255; l = f @ np.array([.3, .59, .11], np.float32); low = np.linspace(1.08, .62, len(a), dtype=np.float32)[:, None]
@@ -52,6 +58,7 @@ def sheet_of(job):
     need = sum((f[0].shape[0] + 4) * (f[0].shape[1] + 4) for f in frames); width = int(min(4096, max(512, (need * 1.06) ** .5))) & ~3; spots, height = shelf(frames, width)
     sheet = np.zeros((height, width, 4), np.uint8)
     for (f, _, _), (x, y) in zip(frames, spots): sheet[y:y + f.shape[0], x:x + f.shape[1]] = f
+    if name.startswith('spectre'): sheet = overcast(sheet)
     out = f'assets/units/{name}.webp'; Image.fromarray(calm(sheet), 'RGBA').save(out, quality=q, method=5, alpha_quality=70)
     return name, os.path.getsize(out), width * height, {'parts': {part: [v if isinstance(v, int) else round(float(v), 1) for i in range(s, s + n) for v in (*map(int, spots[i]), int(frames[i][0].shape[1]), int(frames[i][0].shape[0]), frames[i][1], frames[i][2])] for part, (s, n) in index.items()}}
 
