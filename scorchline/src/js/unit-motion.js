@@ -40,15 +40,20 @@ function draw(c,e,time=0,options={}){
   if(active&&options?.harvesting===true&&!e.hold){const a=((t*2.4+seed*.21)%1+1)%1;dot(c,ca,sa,23-a*11,-2,3+a*4,.75,.55,'#abc47b',(1-a)*.5);if(!low)dot(c,ca,sa,24-a*13,3,4+a*3,.6,.45,'#c4d790',(1-a)*.35);}
   break;
  case 'mech':
-  // Outriggers: a ram runs from the hip down to a spade that digs into the ground.
-  if(e.braced){const deploy=reduced?1:clamp(1-number(e.braceTime)/.8);for(const side of [-1,1]){
+  // Braced to fire. Dawn drops two rams from the hips, Legion drives its four claws into the soil, Spectre locks itself with a field.
+  if(e.braced){const deploy=reduced?1:clamp(1-number(e.braceTime)/.8),army=options?.army||'dawn';
+   if(army==='legion'){for(const [fx,fy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){dot(c,ca,sa,fx*19.3,fy*19.3,-.6,6.2*deploy,2.9*deploy,'#1a130d',.6);for(let k=0;k<(low?3:6);k++){const a=k*1.05+seed+fx,r=4.6*deploy;dot(c,ca,sa,fx*19.3+Math.cos(a)*r,fy*19.3+Math.sin(a)*r,.6,1.5,.9,k%2?'#6d5a42':'#4c3f30',.95);}}
+    if(!low)dot(c,ca,sa,13,0,19,3.2,1.6,'#ff6a35',(active?.24+Math.sin(t*9+seed)*.08:.24)*deploy);}
+   else if(army==='spectre'){const R=20*deploy;c.lineCap='round';for(let k=0;k<6;k++){const a=angle+k*TAU/6+(active?t*.35:0);c.globalAlpha=.62*deploy;c.strokeStyle='#5fe4dc';c.lineWidth=1.1;c.beginPath();c.ellipse(0,0,R,R*.56,0,a,a+.62);c.stroke();}
+    for(const side of [-1,1])dot(c,ca,sa,1,side*7.2,.3,5.2,2.4,'#7ff3ea',.26*deploy);}
+   else for(const side of [-1,1]){
    const hx=-3,hy=side*8,hz=17,gx=-3-7*deploy,gy=side*(8+11*deploy),gz=17*(1-deploy),X=(x,y)=>x*ca-y*sa,Y=(x,y,z)=>(x*sa+y*ca)*.58-z;
    dot(c,ca,sa,gx,gy,gz,4.6,2.3,'#16130d',.55*deploy);
    stroke(c,X(hx,hy),Y(hx,hy,hz),X(gx,gy),Y(gx,gy,gz),'#24251f',2.8,.95);stroke(c,X(hx,hy)-.5,Y(hx,hy,hz),X(gx,gy)-.5,Y(gx,gy,gz),'#9a9c8c',.9,.9);
    dot(c,ca,sa,gx,gy,gz+.6,3.4,1.6,'#4c4d44',1);dot(c,ca,sa,gx,gy,gz+1.1,2.2,.9,'#85867a',.9);}}
   break;
  case 'hover':{
-  if(e.pulseArmed>0){const color=e.army==='legion'?'#ffb27a':'#c4f3ee',charge=reduced?1:clamp(1-number(e.pulseWindup)/.32),m=options?.muzzle;if(m){const px=m.x,py=m.y-m.height;oval(c,px,py,3+charge*6,2.4+charge*4.6,color,.2+charge*.2);oval(c,px,py,1.2+charge*1.8,1+charge*1.5,'#ffffff',active?.7+Math.sin(t*12)*.15:.7);}}
+  if(e.pulseArmed>0){const color=options?.army==='legion'?'#ffb27a':'#c4f3ee',charge=reduced?1:clamp(1-number(e.pulseWindup)/.32),m=options?.muzzle;if(m){const px=m.x,py=m.y-m.height;oval(c,px,py,3+charge*6,2.4+charge*4.6,color,.2+charge*.2);oval(c,px,py,1.2+charge*1.8,1+charge*1.5,'#ffffff',active?.7+Math.sin(t*12)*.15:.7);}}
   break;}
  case 'gunship':{
   // Ground-anchored API matches the existing +38 px aircraft elevation; adds no rotor/shadow.
