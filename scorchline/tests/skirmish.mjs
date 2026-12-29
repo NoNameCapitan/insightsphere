@@ -1,7 +1,7 @@
 // The same plain commander plays every army against the hard enemy: node tests/skirmish.mjs <page> [minutes=12] [games=2] [hard|normal]
 // Reports who won, the money traded, what the enemy did and how it changed its mind after losses.
 import { open, start } from './harness.mjs';
-import { LIB } from './commander.mjs';
+import { LIB, TACTICS } from './commander.mjs';
 const page = process.argv[2], minutes = +(process.argv[3] || 12), games = +(process.argv[4] || 2), level = process.argv[5] || 'hard';
 const BOT = `window.Bot={value:0,lostValue:0,wants:['power','refinery','barracks','factory','turret','power','radar','turret','refinery','lab','turret','power','factory'],
  step(){
@@ -10,19 +10,45 @@ const BOT = `window.Bot={value:0,lostValue:0,wants:['power','refinery','barracks
   for(const t of this.wants){need[t]=(need[t]||0)+1;if(have(t)<need[t]&&(!B[t].requires||has(B[t].requires))){next=t;break}}
   if(!powerInfo(0).ok&&!state.queue.some(q=>q.type==='power'))next='power';
   const enemy=state.buildings.find(b=>b.team===1&&b.type==='hq')||state.buildings.find(b=>b.team===1),dx=enemy?Math.sign(enemy.x-hq.x):1,dy=enemy?Math.sign(enemy.y-hq.y):-1;
+  // Idle money becomes a third plant, a second barracks and guns at home.
+  if(!next&&state.credits>3500){if(have('factory')<3)next='factory';else if(have('barracks')<2)next='barracks';else if(have('turret')<5)next='turret'}
   if(next||state.queue[0])K.build(state.queue[0]?.type||next,hq.x+(next==='turret'?dx*6:-dx*(2+state.buildings.length%4)),hq.y+(next==='turret'?dy*6:-dy*(1+state.buildings.length%3)));
   const cars=state.units.filter(u=>u.team===0&&u.type==='harvester'&&u.hp>0).length+state.unitQueue.filter(q=>q.type==='harvester').length;
   if(has('refinery')&&has('factory')&&cars<3&&state.unitQueue.length<4)purchase('harvester',true);
   const f=K.fight(),cycle=['tank','rocket','tank','rifle','artillery','tank','rocket','tank','scout','mech'];
-  if(state.unitQueue.length<4&&state.credits>(next?700:250)){const t=cycle[state.built%cycle.length];if(has(U[t].producer)&&(!U[t].tech||has(U[t].tech)))purchase(t,true);else if(has('barracks'))purchase(state.built%2?'rifle':'rocket',true)}
+  if(state.unitQueue.length<(state.credits>4000?9:4)&&state.credits>(next?700:250)){const t=cycle[state.built%cycle.length];if(has(U[t].producer)&&(!U[t].tech||has(U[t].tech)))purchase(t,true);else if(has('barracks'))purchase(state.built%2?'rifle':'rocket',true)}
   const worth=f.reduce((n,u)=>n+U[u.type].cost*u.hp/u.maxHp,0),near=state.units.filter(u=>u.team===1&&u.hp>0&&!u.convoy&&Math.hypot(u.x-hq.x,u.y-hq.y)<24).sort((a,b)=>Math.hypot(a.x-hq.x,a.y-hq.y)-Math.hypot(b.x-hq.x,b.y-hq.y))[0];
   const e=state.incident?.live;
-  if(this.push&&worth<this.push*.4)this.push=0;
+  if(!this.care&&this.push&&worth<this.push*.4)this.push=0;
+  if(this.care)return this.care(f,hq,worth);
   if(near&&!this.push)K.go(f,near.x,near.y,3);
   else if(this.push||worth>(state.time<420?9000:11000)){this.push||=worth;const b=state.buildings.filter(b=>b.team===1&&b.hp>0&&b.type!=='wall').sort((a,b)=>{const m=K.mid(f);return Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y)})[0];if(b)K.go(f,b.x,b.y,2)}
   else if(e&&e.kind!=='courier'&&worth>3000)K.go(f.slice(0,Math.ceil(f.length*.6)),e.x,e.y,2);
   else K.go(f,hq.x+dx*6,hq.y+dy*6,6);
  }}`;
+// The careful commander (MIND=care): a home guard, relays first, spotters next, then bounds towards the base in open order,
+// tubes ahead of tanks against guns, back to the last relay when a third of the group is gone.
+const CARE = `Bot.leg=0;Bot.home=new Set();Bot.care=function(f,hq,worth){
+ const q=Ops.salvo(state);if(q)for(const u of f)if(!(u.dodge>state.time)&&Math.hypot(u.x-q.x,u.y-q.y)<4.6){const a=Math.atan2(u.y-q.y,u.x-q.x)+(u.id%3-1)*.3,p=nearestFree(q.x+Math.cos(a)*6.4,q.y+Math.sin(a)*6.4);if(p){u.dodge=q.until+.3;u.hold=false;u.target=null;u.waypoints=[];u.order={kind:'move',x:p.x,y:p.y};u.path=[];u.repath=0}}
+ for(const id of [...this.home])if(!entity(id)||entity(id).hp<=0)this.home.delete(id);
+ for(const u of f)if(this.home.size<(state.time>200?7:4)&&!this.home.has(u.id)&&u.type!=='artillery'&&Math.hypot(u.x-hq.x,u.y-hq.y)<16)this.home.add(u.id);
+ const H=f.filter(u=>this.home.has(u.id)),A=f.filter(u=>!this.home.has(u.id)&&!(u.order?.back));
+ const near=state.units.filter(u=>u.team===1&&u.hp>0&&!u.convoy&&Math.hypot(u.x-hq.x,u.y-hq.y)<22).sort((a,b)=>Math.hypot(a.x-hq.x,a.y-hq.y)-Math.hypot(b.x-hq.x,b.y-hq.y))[0];
+ near?K.go(H,near.x,near.y,3):Ct.form(H,hq.x+7,hq.y-3,{face:[.8,-.6]});
+ for(const u of f)if(u.order?.back&&(u.hp>u.maxHp*.8||Math.hypot(u.x-hq.x,u.y-hq.y)<9)){u.order=null;u.path=[]}
+ Ct.save(A.filter(u=>u.maxHp>200),hq.x+3,hq.y-4,.3);
+ const v=A.reduce((n,u)=>n+U[u.type].cost*u.hp/u.maxHp,0),R=state.nodes.slice().sort((a,b)=>Math.hypot(a.x-hq.x,a.y-hq.y)-Math.hypot(b.x-hq.x,b.y-hq.y));
+ if(this.peak&&v<this.peak*.5){this.peak=0;this.back=state.time+45}if(this.back>state.time){Ct.form(A,33,42);return}
+ this.peak=Math.max(this.peak||0,v);
+ const eye=state.units.filter(u=>u.team===1&&u.eye&&u.hp>0).sort((a,b)=>Math.hypot(a.x-48,a.y-39)-Math.hypot(b.x-48,b.y-39))[0],r=R.slice(0,4).find(n=>n.owner!==0);
+ if(v<1200)return Ct.form(A,hq.x+10,hq.y-4);
+ if(r&&(R.indexOf(r)<2||v>3600)){Ct.form(A,r.x,r.y,{gap:1.9});return}
+ if(eye&&v>4200){const m=K.mid(A);Math.hypot(m.x-eye.x,m.y-eye.y)<9?K.hit(A,eye.id):Ct.form(A,eye.x,eye.y);return}
+ if(v<8200&&!this.push){Ct.form(A,50,37,{face:[.9,-.4]});return}
+ if(!this.push){this.push=v;this.leg=0}if(v<this.push*.42){this.push=0;this.leg=0;return}
+ const m=K.mid(A),b=state.buildings.filter(b=>b.team===1&&b.hp>0&&b.type!=='wall').map(b=>({b,d:Math.hypot(b.x-m.x,b.y-m.y)-(b.type==='turret'||b.type==='coil'?6:0)})).sort((a,c)=>a.d-c.d)[0]?.b;if(!b)return;
+ if(b.type==='turret'||b.type==='coil'){const d=Math.hypot(m.x-b.x,m.y-b.y)||1;Ct.siege(A,b.id,b.x+(m.x-b.x)/d*9,b.y+(m.y-b.y)/d*9)}else Ct.raze(A,b.id);
+}`;
 const jobs = [];
 for (let n = 0; n < games; n++) for (const army of (process.env.ARMY || 'dawn,legion,spectre').split(',')) jobs.push([army, n]);
 const sum = {};
@@ -32,7 +58,7 @@ async function worker() {
     await g.t(`document.getElementById('difficulty').value='${level}';document.getElementById('startStyle').value='fortified';chooseFaction('${army}')`);
     await start(g, 'newGame(true);state.paused=true');
     if (process.env.PATCH) await g.t(process.env.PATCH);
-    await g.t(LIB); await g.t(BOT);
+    await g.t(LIB); await g.t(TACTICS); await g.t(BOT); if (process.env.MIND === 'care') await g.t(CARE);
     await g.t(`state.runKey='bot-${n * 31 + 7}';state.seed=${1000 + n * 777};state.foe=null;Adversary.restore(state);window.diary=[];window.fell=[];window.dmg=damage;`);
     let r;
     for (let k = 0; k < minutes; k++) {

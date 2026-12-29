@@ -22,7 +22,7 @@ window.Adversary=(()=>{
  function seedOf(s){let h=2166136261;for(const c of String(s.runKey||'scorch'))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0||1}
  function roll(p){p.seed^=p.seed<<13;p.seed^=p.seed>>>17;p.seed^=p.seed<<5;p.seed>>>=0;return p.seed/4294967296}
  function fresh(s){
-  const p={v:1,seed:seedOf(s),kind:'economy',since:0,count:0,poor:0,failed:{economy:0,counter:0,harass:0},danger:{left:0,centre:0,right:0},axis:'centre',next:null,mark:{kills:0,lost:0},alarm:null,strikeAt:0,trade:[],stall:0,panic:0,avoid:null,mix:null,bled:[],hauls:[],rebuy:0,turnAt:-99,cause:null,heard:0};
+  const p={v:1,seed:seedOf(s),kind:'economy',since:0,count:0,poor:0,failed:{economy:0,counter:0,harass:0},danger:{left:0,centre:0,right:0},axis:'centre',next:null,mark:{kills:0,lost:0},alarm:null,strikeAt:0,trade:[],stall:0,panic:0,avoid:null,mix:null,bled:[],hauls:[],rebuy:s.difficulty==='easy'?0:s.difficulty==='hard'?20:45,turnAt:-99,cause:null,heard:0};
   p.kind=KINDS[Math.floor(roll(p)*3)];return p;
  }
  function restore(s){
@@ -182,10 +182,11 @@ window.Adversary=(()=>{
   const go=p.next;if(!go){s.nextWave=s.time+30;return}
   s.wave++;p.count++;if(sees(s))p.heard=s.time;
   const amount=strength(s,go.type);
-  const share=armyShare(s,api),types=pool(s);
+  // Part of the money stays at home for the day a column comes up the road.
+  const share=armyShare(s,api),types=pool(s),purse=s.time<150?0:temper(s,0,500,1400);
   for(let i=0;i<amount&&types.length;i++){
    const type=pick(s,p,types,go.type,share),cost=api.cost(type)*.85;
-   if(s.enemyReserve<cost){if(s.enemyReserve<110)break;continue}
+   if(s.enemyReserve-purse<cost){if(s.enemyReserve-purse<110)break;continue}
    if(api.recruit(type))s.enemyReserve-=cost;
   }
   let army=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.convoy&&!u.opGarrison&&!(u.opReserve&&!u.opReleased)&&!(u.retreatUntil>s.time)&&!u.braced);
@@ -313,9 +314,9 @@ window.Adversary=(()=>{
  function haulers(s,p,api){
   if(!p.rebuy||s.time<p.rebuy||p.stall>s.time)return;
   const refineries=live(s,1,'refinery');if(!refineries.length||!live(s,1,'factory').length){p.rebuy=s.time+20;return}
-  const n=s.units.filter(u=>u.team===1&&u.type==='harvester'&&u.hp>0&&!u.convoy).length;if(n>=refineries.length){p.rebuy=0;return}
+  const n=s.units.filter(u=>u.team===1&&u.type==='harvester'&&u.hp>0&&!u.convoy).length;const want=refineries.length+temper(s,0,0,1);if(n>=want){p.rebuy=0;return}
   const cost=api.cost('harvester')*.7;if(s.enemyReserve<cost){p.rebuy=s.time+8;return}
-  if(api.recruit('harvester')){s.enemyReserve-=cost;p.rebuy=n+1<refineries.length?s.time+20:0}
+  if(api.recruit('harvester')){s.enemyReserve-=cost;p.rebuy=n+1<want?s.time+35:0}
  }
  // The player's army has gone after something else: a hard commander knocks on the open door.
  function tempt(s,api){

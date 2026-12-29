@@ -96,6 +96,8 @@ window.Depth=(()=>{
  }
  const reload=(s,u)=>(shaken(s,u)?MOOD.reload:1)*(u.calmAt?STEADY.reload:1)*(1+.24*(1-supply(s,u.team)));
  const work=(s,team=0)=>.62+.38*supply(s,team);
+ // A second and a third plant of a kind each speed the line up: money turns into force, and a lost plant is felt.
+ const lines=(s,type)=>{let n=0;for(const b of s.buildings)if(b.team===0&&b.hp>0&&b.type===type)n++;return 1+.3*Math.min(2,Math.max(0,n-1))};
 
  // ---- Fixed step -----------------------------------------------------------
  function tick(s,dt,api){
@@ -120,5 +122,5 @@ window.Depth=(()=>{
   s.depth=ok?{v:d.v.slice(),base:d.base.map(Boolean),at:Number.isFinite(d.at)?sat(d.at):0,said:[0,1,2].includes(d.said)?d.said:0,lesson:!!d.lesson}:fresh();
   for(const u of s.units||[]){for(const k of NUMBERS)if(k in u&&!Number.isFinite(u[k]))delete u[k];if(u.shakenUntil>s.time+MOOD.time+.1)delete u.shakenUntil}
  }
- return {shot,blocked,jammed,hurt,crossed,tier,trait,word,fallen,shaken,aim,nerve,supply,counted,reload,work,tick,badge,restore,HIGH,LANE,CROSS,LABEL}
+ return {shot,blocked,jammed,hurt,crossed,tier,trait,word,fallen,shaken,aim,nerve,supply,counted,reload,work,lines,tick,badge,restore,HIGH,LANE,CROSS,LABEL}
 })();

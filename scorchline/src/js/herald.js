@@ -38,6 +38,7 @@ const LINES={
  incoming:[4,6,'Виявлено запуск. Розосередьтеся.|Launch detected. Spread out.|Обнаружен запуск. Рассредоточьтесь.'],
  storm:[1,60,'Попільна буря. Видимість падає.|Ash storm. Visibility is dropping.|Пепельная буря. Видимость падает.'],
  crate:[1,4,'Знайдено запаси.|Supplies recovered.|Найдены припасы.'],
+ reserve:[4,30,'Їхній резерв іде назустріч. Тримайте фланги.|Their reserve is coming to meet us. Watch the flanks.|Их резерв идёт навстречу. Держите фланги.'],
  marked:[4,8,'Нас пристріляли. Розосередьтеся.|They have our range. Spread out.|Нас пристреляли. Рассредоточьтесь.'],
  eyes:[2,10,'Навідника збито. Батарея осліпла.|Their spotter is down. The battery is blind.|Наводчик уничтожен. Батарея ослепла.'],
  flank:[3,25,'Вони заходять з іншого боку.|They are coming from another side.|Они заходят с другой стороны.'],

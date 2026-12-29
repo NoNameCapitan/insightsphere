@@ -95,6 +95,7 @@ window.Front=(()=>{
   breakin:[1,'Прорив у базу ворога','Break-in to the enemy base','Прорыв на базу врага'],breach:[-1,'Ворог прорвався до бази','Enemy broke into the base','Враг прорвался на базу'],
   heavy:[-1,'Втрачено важкі машини','Heavy vehicles lost','Потеряны тяжёлые машины'],heavyKill:[1,'Знищено важкі машини','Heavy vehicles destroyed','Уничтожены тяжёлые машины'],
   prize:[1,'Здобич наша','Prize taken','Добыча наша'],prizeLost:[-1,'Здобич дісталась ворогу','Prize lost to the enemy','Добыча досталась врагу'],
+  muster:[-1,'Ворог підняв резерв назустріч колоні','Enemy raised its reserve against the column','Враг поднял резерв навстречу колонне'],
   goal:[1,'Ціль виконано','Objective complete','Цель выполнена'],beaten:[1,'Рейд відбито','Raid beaten off','Рейд отражён']
  };
  function note(s,k){
@@ -103,7 +104,7 @@ window.Front=(()=>{
   if(last&&s.time-last.t<(k==='heavy'||k==='heavyKill'?25:12)){last.n++;return}
   f.log.push({k,t:Math.round(s.time*10)/10,n:1});if(f.log.length>60)f.log.shift();
  }
- const WEIGHT={hq:9,hqKill:9,factory:6,factoryKill:6,power:6,powerKill:6,refinery:5,refineryKill:5,radar:5,radarKill:5,breach:5,breakin:5,counter:4,goal:4,crestLost:3,crest:3,hauler:3,haulerKill:3,lab:3,labKill:3,wave:2,push:2,raid:2};
+ const WEIGHT={hq:9,hqKill:9,factory:6,factoryKill:6,power:6,powerKill:6,refinery:5,refineryKill:5,radar:5,radarKill:5,breach:5,breakin:5,counter:4,goal:4,crestLost:3,crest:3,hauler:3,haulerKill:3,lab:3,labKill:3,wave:2,push:2,raid:2,muster:4};
  function story(s,max=8){
   const f=data(s),rank=e=>(WEIGHT[e.k]||1)+Math.min(4,e.n*.6)*(e.k.startsWith('heavy')?1.4:.5);
   return f.log.filter(e=>!e.k.startsWith('heavy')||e.n>1).map((e,i)=>({e,i,r:rank(e)})).sort((a,b)=>b.r-a.r||b.i-a.i).slice(0,max).sort((a,b)=>a.i-b.i)
