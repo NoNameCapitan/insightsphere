@@ -11,7 +11,7 @@ const LINES={
  tech:[1,3,'Дослідження завершено.|Research finished.|Исследование завершено.'],
  funds:[1,6,'Бракує коштів.|Not enough credits.|Не хватает средств.'],
  power:[2,24,'Енергії бракує. Виробництво сповільнено.|Power is short. Production slowed.|Энергии не хватает. Производство замедлено.'],
- dark:[3,45,'Критична нестача енергії. Турелі без струму.|Critical power shortage. Turrets have no current.|Критическая нехватка энергии. Турели без тока.'],
+ dark:[3,45,'Критична нестача енергії. Оборона відмовляє.|Critical power shortage. Our defences are failing.|Критическая нехватка энергии. Оборона отказывает.'],
  heard:[1,80,'Їхній план перехоплено. Напрямок на радарі.|Their plan is intercepted. Heading is on the radar.|Их план перехвачен. Направление на радаре.'],
  powerok:[1,24,'Мережу відновлено.|The grid is back.|Сеть восстановлена.'],
  base:[3,26,'Нашу базу атакують.|Our base is taking fire.|Нашу базу атакуют.'],

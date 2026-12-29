@@ -1,9 +1,9 @@
-# Scorchline 18.0
+# Scorchline 19.0
 
 Single-file browser RTS. `src/` holds the sources, `assets/` the art, music and voices; the build inlines everything into one HTML file.
 
     node tools/build.mjs [out.html]     # dist/index.html
-    node tools/release.mjs              # dist/Scorchline-18.0-Play: index.html, START.txt, SHA256.txt
+    node tools/release.mjs              # dist/Scorchline-19.0-Play: index.html, START.txt, SHA256.txt
 
 ## Tests
 
@@ -14,6 +14,8 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
     node tests/missions.mjs dist/test.html [12] [hard] [0,2,4] # missions 08-14: each named route wins its own way, the named mistake loses
     node tests/rules.mjs dist/test.html                # crushing, elite crews, air drops, the enemy strike and its save data
     node tests/battle.mjs dist/test.html               # armour sides, pressure, cover, fire, rams, clutter, incidents, crews
+    node tests/nineteen.mjs dist/test.html [filter]    # army traits, enemy command under losses, energy, supply, craters, radio words, old saves
+    GPU=1 node tests/contrast.mjs dist/test.html [level]  # colour step across unit outlines in smoke, outline pass off and on
     node tests/saves.mjs dist/test.html [old.html]     # save, reload, continue; old saves with an older test build
     node tests/sound.mjs dist/test.html                # live mixer output near and far from a battle
     node tests/optics.mjs dist/test.html [levels]       # GPU stage: every level and theatre, no effect on the simulation, settings, fallbacks
