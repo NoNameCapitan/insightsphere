@@ -16,6 +16,7 @@ window.Incidents=(()=>{
   courier:[['Конвой розбито. Їхні резерви горять.','The convoy is destroyed. Their reserves are burning.','Конвой разбит. Их резервы горят.'],['Конвой дійшов. Чекайте сильнішого удару.','The convoy made it. Expect a harder blow.','Конвой дошёл. Ждите более сильного удара.']],
   none:[['Вантаж згорів. Ніхто не встиг.','The cargo has burned. Nobody made it in time.','Груз сгорел. Никто не успел.']]
  };
+ const LINES=[...['lifter','column'].map(k=>['mir',TEXT[k]]),['orlov',TEXT.courier],...['lifter','column','courier'].flatMap(k=>[['volkova',DONE[k][0]],['mir',DONE[k][1]]]),['mir',DONE.none[0]]];
  const NAME={lifter:['Збитий транспорт','Downed transport','Сбитый транспорт'],column:['Покинута колона','Abandoned column','Брошенная колонна'],courier:['Ворожий конвой','Enemy convoy','Вражеский конвой']};
  const allowed=s=>s.started!==false&&!s.mission&&s.mapSize>=60;
  const seedOf=s=>{let h=2166136261;for(const c of String(s.runKey||s.seed||1)){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h||1};
@@ -65,6 +66,7 @@ window.Incidents=(()=>{
   if(e.kind==='column'&&side>=0){const list=s.time>600?['tank','artillery']:['tank','scout'];list.forEach((t,i)=>{const p=api.free(e.x+i*1.7-.8,e.y+(i?.6:-.6));if(p){const u=api.unit(t,side,p.x,p.y);u.angle=u.aimAngle=e.angle;u.hp=Math.round(u.maxHp*.8);if(side)u.order={kind:'attackmove',x:home(s,0)?.x??e.x,y:home(s,0)?.y??e.y}}})}
   if(e.kind==='courier'){if(side===0)api.pay(800,e.x,e.y);else if(side===1)s.enemyReserve+=Math.round(1100*hard)}
   if(e.kind!=='courier'||side===0||side===1)api.radio(side===0?'volkova':'mir',L(...text),side===0?'command':'warning');
+  if(side>=0)api.crew?.(side===1?'prizelost':e.kind==='courier'?'convoy':'prize',e.x,e.y);
   Front.note(s,side===0?'prize':'prizeLost');q.live=null;q.next=s.time+GAP[0]+roll(q)*GAP[1]
  }
  // The enemy races for the prize with whatever gets there first: distance over speed, not distance alone.
@@ -139,5 +141,5 @@ window.Incidents=(()=>{
   c.save();c.strokeStyle='#120f06';c.lineWidth=4/scale;const cross=()=>{c.beginPath();c.moveTo(p.x-r,p.y);c.lineTo(p.x,p.y-r);c.lineTo(p.x+r,p.y);c.lineTo(p.x,p.y+r);c.closePath();c.stroke()};cross();c.strokeStyle=color(e);c.lineWidth=1.8/scale;cross();c.restore()
  }
  const status=s=>{const e=live(s);return e?L(...NAME[e.kind]):''};
- return {tick,restore,ground,items,draw,marker,minimap,status,live,get kinds(){return KINDS.slice()},begin(s,api){return begin(s,data(s),api)}}
+ return {LINES,tick,restore,ground,items,draw,marker,minimap,status,live,get kinds(){return KINDS.slice()},begin(s,api){return begin(s,data(s),api)}}
 })();

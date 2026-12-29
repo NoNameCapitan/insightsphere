@@ -5,7 +5,7 @@ window.Score=(()=>{
  const el=id=>document.getElementById(id),clamp=x=>Math.min(1,Math.max(0,x));
  const music=el('scoreVol'),atmos=el('airVol'),mode=el('musicStyle'),depth=el('soundDepth');
  const root=new URL('assets/soundscape/',document.currentScript?.src||location.href);
- let ac,master,bed,score,veil,bass,radio,duckBus,distance=0,decoder,lanes={},serials={},spoken=0,last=null,recent=0;
+ let ac,master,bed,score,veil,bass,field,radio,duckBus,distance=0,closeness=0,decoder,lanes={},serials={},spoken=0,last=null,recent=0;
  let stress=0,pressure=0,duckUntil=0,blastUntil=0,scene='silent',active=false,legacy=false;
  const channels=new Map(),clips=new Map(),errors=new Set(),previous=new WeakMap();
  const settings=[[music,'scorchline-music'],[atmos,'scorchline-air'],[mode,'scorchline-score-mode']];
@@ -36,7 +36,9 @@ window.Score=(()=>{
   // Music runs through a veil: far from the fighting it loses its edge and keeps its low end.
   veil=ac.createBiquadFilter();veil.type='lowpass';veil.frequency.value=16000;veil.Q.value=.4;
   bass=ac.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=170;bass.gain.value=0;
-  veil.connect(bass);bass.connect(duckBus);score=gain(veil);radio=gain(master,1);
+  veil.connect(bass);bass.connect(duckBus);score=gain(veil);
+  // Two soft returns: music heard across an open field instead of inside the cabin.
+  field=gain(bass,0);for(const [t,g]of [[.19,.8],[.43,.55]]){const d=ac.createDelay(.6),lv=gain(field,g);d.delayTime.value=t;veil.connect(d);d.connect(lv)}radio=gain(master,1);
   // Keep decoded loops at 32 kHz even on 96 kHz audio hardware.
   try{decoder=new OfflineAudioContext(2,1,32000)}catch{decoder=ac}
  }
@@ -130,10 +132,13 @@ window.Score=(()=>{
   const musical=Number(music.value)*.01,environmental=Number(atmos.value)*.01;
   // Distance follows the camera slowly, like stepping back from a window. Two slow tides keep the calm alive.
   const goal=menu||over||!depth.checked?0:clamp(s.far||0);
-  distance+=(goal-distance)*(1-Math.exp(-delta/(goal>distance?1.5:.75)));if(Math.abs(goal-distance)<.004)distance=goal;
+  distance+=(goal-distance)*(1-Math.exp(-delta/(goal>distance?1.3:.6)));if(Math.abs(goal-distance)<.004)distance=goal;
+  // Right over the guns the score steps forward and the wind steps back.
+  const lean=menu||over||!depth.checked?0:clamp(s.near||0)*(1-distance);closeness+=(lean-closeness)*(1-Math.exp(-delta/.9));if(Math.abs(lean-closeness)<.004)closeness=lean;
+  const near=Math.round(closeness*20)/20;
   const far=Math.round(distance*40)/40,tide=menu||over||!depth.checked?0:Math.round((Math.sin(now*.37)*.6+Math.sin(now*.151+1.7)*.4)*20)/20;
-  ramp(veil.frequency,16000*Math.pow(.085,far)*(1+.16*tide*far),.5);ramp(bass.gain,4.5*far,.6);
-  ramp(master.gain,vol,.09);ramp(score.gain,musical*(1-.2*far+.09*tide*(.35+far)),.45);ramp(bed.gain,environmental,.12);
+  ramp(veil.frequency,16000*Math.pow(.052,far)*(1+.16*tide*far),.5);ramp(bass.gain,5.5*far-1.2*near,.6);ramp(field.gain,.34*far*far,.8);
+  ramp(master.gain,vol,.09);ramp(score.gain,musical*(1-.30*far+.10*near+.10*tide*(.35+far)),.45);ramp(bed.gain,environmental,.12);
   const dip=lanes.crew||lanes.hq||now<duckUntil?.35:now<blastUntil?.62:1;
   ramp(duckBus.gain,dip,dip===1?.49:.047);
   // A brief contact raises the pulse, sustained overlapping attacks bring up the full rhythm.
@@ -166,7 +171,7 @@ window.Score=(()=>{
   const archive=[.6-.19*k,.08+.52*k+(s.storm||s.mission===1?.13:0),.68*k+(s.army==='legion'?.045:0)];
   classic.forEach((c,i)=>ramp(c.g.gain,classicOn?(normal?archive[i]:i===0?.52:0):0,.6));
   const rain=s.theatre==='floodplain',mill=s.theatre==='foundry',storm=s.storm&&!menu;
-  const air=environmental>0?(menu?.4:over?.5:(1-.3*k*(1-far))*(1+.55*far+.12*tide*far)):0;
+  const air=environmental>0?(menu?.4:over?.5:(1-.3*k*(1-far))*(1+.85*far-.34*near+.14*tide*far)):0;
   const close=clamp(s.industry||0);
   const machine=layer('mill',bed,air*(menu?.39:(mill?.34:0)+.36*close),1.4);
   if(machine.pan)ramp(machine.pan.pan,Math.round((s.pan||0)*20)/20,.47);
@@ -190,10 +195,10 @@ window.Score=(()=>{
    b.connect(g);lanes[lane]={b,g};duck(Math.min(buffer.duration,as==='story'?9:2.5));b.onended=()=>{if(lanes[lane]?.b===b)delete lanes[lane];b.disconnect();g.disconnect()};b.start();spoken++
   }).catch(()=>clips.delete(data));return length;
  }
- function reset(){cut();distance=stress=pressure=duckUntil=blastUntil=0;last=null;tune=-1}
+ function reset(){cut();closeness=distance=stress=pressure=duckUntil=blastUntil=0;last=null;tune=-1}
  function destroy(){reset();if(!ac)return;channels.forEach(c=>{stop(c);c.g.disconnect();c.pan?.disconnect()});channels.clear();classic.length=0;clips.clear();master.disconnect();errors.clear();ac=decoder=null;legacy=false}
- return {attach,mix,play,cut,reset,destroy,mute,duck,accent,get atmosphere(){return Number(atmos.value)/100},get distance(){return distance},
-  get stats(){return {active,ready:[...channels.values()].filter(c=>c.buffer).length,spoken,scene,stress:+stress.toFixed(3),far:+distance.toFixed(3),veil:veil?Math.round(veil.frequency.value):0,mode:mode.value,
+ return {attach,mix,play,cut,reset,destroy,mute,duck,accent,get atmosphere(){return Number(atmos.value)/100},get distance(){return distance},get closeness(){return closeness},
+  get stats(){return {active,ready:[...channels.values()].filter(c=>c.buffer).length,spoken,scene,stress:+stress.toFixed(3),far:+distance.toFixed(3),near:+closeness.toFixed(3),veil:veil?Math.round(veil.frequency.value):0,mode:mode.value,
    playing:[...channels.values()].filter(c=>c.src&&c.g.gain.value>.01).map(c=>c.id),errors:[...errors],ducked:!!lanes.crew||!!lanes.hq||!!ac&&duckUntil>ac.currentTime}}};
 })();
 

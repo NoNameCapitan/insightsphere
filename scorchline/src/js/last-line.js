@@ -101,6 +101,7 @@ E.tick=(s,a,dt)=>{
   return 0;
  }
  const path=routes[d.lane],elapsed=s.time-d.depart;
+ if(fleet[0]?.leg>=path.length-1){const k=E.more+5;if(!d.history.includes(k)){d.history.push(k);const [i,text]=E.lines[k];a.voice(C.characters[i].name,text,k)}}
  for(const u of fleet){
   if(near(u,exit,3)){
    u.evacuated=true;u.order=null;u.path=[];d.saved.push(u.id);a.evacuate(u);
@@ -141,7 +142,7 @@ E.validate=(m,s)=>{
  !(d.phase?[0,1]:[-1]).includes(d.lane)||!Number.isFinite(d.depart)||!Number.isInteger(d.plant)||
  !Number.isInteger(d.raids)||d.raids<0||d.raids>2||
  !Array.isArray(d.progress)||d.progress.length!==2||d.progress.some(n=>!Number.isFinite(n)||n<0||n>7)||
- !Array.isArray(d.history)||d.history.length>7||d.history.some(k=>!Number.isInteger(k)||(k<first||k>first+5)&&k!==E.ext+5)||
+ !Array.isArray(d.history)||d.history.length>8||d.history.some(k=>!Number.isInteger(k)||(k<first||k>first+5)&&k!==E.ext+5&&k!==E.more+5)||
  !Array.isArray(d.cars)||d.cars.length!==3||new Set(d.cars).size!==3||!d.cars.every(Number.isInteger)||
  !Array.isArray(d.saved)||new Set(d.saved).size!==d.saved.length||d.saved.some(id=>!d.cars.includes(id))||
  s.units.some(u=>d.cars.includes(u.id)&&(!u.convoy||u.type!=='harvester'||u.team!==0||!Number.isInteger(u.leg)||u.leg<0||u.leg>=(routes[d.lane]?.length??1))))throw Error('Invalid last mile checkpoint')

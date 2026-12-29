@@ -64,6 +64,7 @@ window.Front=(()=>{
   breakin:[2,90,0,'command',[['Колона прорвалась у їхню базу. Бийте по реакторах.','The column has broken into their base. Hit the reactors.','Колонна прорвалась на их базу. Бейте по реакторам.']]],
   breach:[3,70,0,'warning',[['Вони всередині нашої бази. Всіх назад.','They are inside our base. Everyone back.','Они внутри нашей базы. Все назад.']]],
   turn:[2,75,2,'warning',[['Вони кинули цей напрямок. Удар прийде з іншого боку.','They gave up on this road. The next blow comes from another side.','Они бросили это направление. Удар придёт с другой стороны.'],['Ворог міняє склад сил. Розвідайте фланги.','The enemy is changing his forces. Scout the flanks.','Враг меняет состав сил. Разведайте фланги.']]],
+  caught:[2,75,0,'command',[['Перехоплення спрацювало. Вони йшли туди, де ми чекали.','The intercept paid off. They walked right where we were waiting.','Перехват сработал. Они шли туда, где мы ждали.'],['Їхній план був у нас. Колони більше немає.','We had their plan. The column is gone.','Их план был у нас. Колонны больше нет.']]],
   avenge:[2,60,2,'warning',[['За свої харвестери вони прийдуть по наші.','They will come for our harvesters to pay for theirs.','За свои харвестеры они придут за нашими.']]],
   blackout:[1,60,2,'command',[['Противник бачить, що в нас немає енергії. Чекайте удару.','The enemy sees our power is down. Expect a strike.','Противник видит, что у нас нет энергии. Ждите удара.']]]
  };

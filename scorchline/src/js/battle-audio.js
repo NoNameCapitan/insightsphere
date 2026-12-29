@@ -38,10 +38,10 @@ function create(options={}){
   if(s.levels)levels=s.levels;
   Score.mix(playing&&(s.started||s.menu||s.over),volume,s);
   const on=playing&&s.started&&!s.menu&&!s.over;
-  const air=Score.atmosphere,far=on?Score.distance:0;
+  const air=Score.atmosphere,far=on?Score.distance:0,near=on?Score.closeness:0,push=1+.3*near;
   if(on){sound.setSpace(s.theatre,s.storm,air);sound.setView(far)}
   // Leaving the fight trades engines and steel for wind and a rumble over the horizon.
-  sound.setEngines(on&&levels?{...levels,ambience:levels.ambience*air*(.45+.55*far),front:far*air*clamp01((s.shots||0)/4.5),frontPan:s.fightPan||0}:null)
+  sound.setEngines(on&&levels?{...levels,heavy:levels.heavy*push,legion:levels.legion*push,light:levels.light*push,ambience:levels.ambience*air*(.36+.74*far)*(1-.3*near),front:far*air*clamp01((s.shots||0)/3.8),frontPan:s.fightPan||0}:null)
  }
  function setListener(fn){sound.setListener(fn);}
  function reset(){Score.reset();cancelSpeech();lastSpeech=-Infinity;levels=null;sound.silence();}

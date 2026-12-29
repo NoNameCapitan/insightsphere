@@ -11,6 +11,7 @@ CAST = {
     'mir': dict(uk=('Anatol', 70, 1.06), en=('BDL', 40, 1.04), ru=('Evgeniy-Rus', 30, 1.04)),
     'orlov': dict(uk=('Anatol', -210, .96), en=('Alan', -160, 1.0), ru=('Aleksandr', -170, 1.0)),
     'dispatch': dict(uk=('Natalia', 90, 1.08), en=('CLB', 60, 1.06), ru=('Anna', 0, 1.06)),
+    'crew': dict(uk=('Anatol', -40, 1.12), en=('Alan', 60, 1.1), ru=('Aleksandr', 40, 1.12)),
     'engineer': dict(uk=('Anatol', 160, 1.1), en=('BDL', 150, 1.08), ru=('Evgeniy-Rus', 150, 1.1)),
 }
 PRE = 'silence 1 0.02 0.3% reverse silence 1 0.02 0.3% reverse'

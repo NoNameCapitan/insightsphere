@@ -1087,6 +1087,18 @@ function saveGame(silent=false){if(!state.started||state.over)return false;try{
  localStorage.setItem(SAVE_KEY,raw);try{localStorage.setItem(scopeKey,activeSlot)}catch{}if(!silent){log(T('game.201'),'success');alertMsg(T('game.202'));beep('ready');}return true;
  }catch{if(!silent)alertMsg(T('game.203'));else if(state.time-lastSaveWarning>=90){lastSaveWarning=state.time;alertMsg(T('vertical.save.failed'),true);}return false;}}
 function loadGame(){const previous={state,mapSize:N,faction,uid,camera,controlGroups,selected:[...selected]};let installed=false;try{const checkpoint=readCheckpoint();if(!checkpoint)return false;const s=checkpoint.snapshot,size=s.mapSize??46;installed=true;setMapSize(size);chooseFaction(s.faction);uid=s.uid;iconCache.clear();state={...s,tiles:Uint8Array.from(s.tiles),resource:Float32Array.from(s.resource),explored:Uint8Array.from(s.explored),visible:new Uint8Array(N*N),blocked:new Uint8Array(N*N),paused:false,over:false,started:true,logs:[],effects:[],projectiles:Array.isArray(s.projectiles)?s.projectiles.filter(p=>p&&['x','y','sx','sy','tx','ty','damage','total','life','splash'].every(k=>Number.isFinite(p[k]))&&p.total>0&&p.life>=0&&p.life<=p.total&&p.total<=65&&p.damage>=0&&p.damage<10000&&p.splash>=0&&p.splash<=16&&(!p.profile||p.profile===1&&['z0','z1','curve','scale'].every(k=>Number.isFinite(p[k])&&Math.abs(p[k])<900))&&['bullet','shell','rocket'].includes(p.type)).map(p=>({...p,army:Doctrine.side(p.team,faction)})):[]};hydrateExpansion();normalSpeed();$('difficulty').value=s.difficulty;if(state.mission?.watch){if(state.radio?.watchLine!=null)watchLine(state.radio.watchLine,state.radio.expires);if(state.mission.watch.offer)watchOffer(state.mission.watch.offer)}window.AshFeel?.reset();Warpaint.reset();Signals.reset();Herald.reset(faction);audioBus.reset();if(state.mission&&!state.mission.watch){selectedMission=Math.max(0,state.mission.index);$('playMode').value=state.mission.id===window.AshOperation?.id?'operation':'campaign';renderCampaignMenu();}camera={...s.camera};selected.clear();controlGroups={};for(const [key,ids]of Object.entries(s.controlGroups||{})){if(/^[0-9]$/.test(key)&&Array.isArray(ids))controlGroups[key]=[...new Set(ids.filter(id=>{const e=entity(id);return e?.team===0&&e.hp>0;}))];}cancelModes();rebuildBlocked();renderTerrain();updateVision();renderCards();updateUI(true);renderEngine?.reset();renderInterpolation=false;renderAlpha=1;lastMiniTime=-1;$('briefing').hidden=true;$('factionLabel').textContent=factionName();$('difficultyLabel').textContent={easy:T("game.090"),normal:T("game.091"),hard:T("game.092")}[state.difficulty];log(T(checkpoint.backup?'vertical.save.recovered':'game.204'),'success');if(checkpoint.backup)alertMsg(T('vertical.save.recovered'));return true;}catch{if(installed){state=previous.state;setMapSize(previous.mapSize);chooseFaction(previous.faction);uid=previous.uid;camera=previous.camera;controlGroups=previous.controlGroups;selected.clear();for(const id of previous.selected)selected.add(id);try{rebuildBlocked();renderTerrain();updateVision();updateUI(true);}catch{}}alertMsg(T('game.205'));return false;}}
+// A crew near the event says one short thing about it, after headquarters has spoken.
+let crewWord=null;
+function crewCall(kind,x,y,reach=24){
+ if(!Number.isFinite(x+y)||crewWord&&state.time-crewWord.at<0)return;let who=null,d=reach;
+ for(const u of state.units)if(u.team===0&&u.hp>0&&!u.convoy&&U[u.type]?.damage>0){const k=Math.hypot(u.x-x,u.y-y);if(k<d){d=k;who=u}}
+ if(who)crewWord={kind,type:who.type,id:who.id,at:state.time+3.6,run:state.runKey};
+}
+function crewTick(){
+ const w=crewWord;if(!w||state.time<w.at)return;crewWord=null;const u=entity(w.id);if(w.run!==state.runKey||state.time-w.at>5||!u||u.hp<=0)return;
+ const key='v19.crew.'+w.kind,text=T(key),p=fieldState();p.ack={key,until:state.time+4.5};p.ackAt=state.time;$('orderAck').textContent=text;
+ audioBus.speak(text,window.AshI18n.language||'en',w.type,true,Herald.say(text));
+}
 function acknowledgeSpecial(key,params={}){const p=fieldState();p.ack={key,params,until:state.time+4};$('orderAck').textContent=T(key,params);}
 function activateSignature(){if(!state.started||state.paused||state.over)return;const units=selectedOwnUnits().filter(u=>['mech','hover'].includes(u.type));if(!units.length){alertMsg(T('spearhead.special.none'));return;}let changed=false;for(const u of units){const status=Spear.special(u);if(status){changed=true;log(T('spearhead.special.'+status),'success');acknowledgeSpecial('spearhead.special.'+status);if(status==='braced')window.AshFeel?.brace(state,u,feelSound);else if(status==='armed')battleCue('charge',u,.8,true);}else if(u.type==='hover')alertMsg(T('spearhead.special.recharge',{seconds:Math.ceil(u.pulseCooldown||0)}));}if(changed){fieldMark('special');updateUI(true);}}
 function fieldState(){return state.field??=(Field.fresh());}
@@ -1105,7 +1117,8 @@ function updateFieldUI(){
  const grid=Signals.grid(power),plan=radarPlan();$('powerDetail').textContent=grid.state==='dark'?grid.label:tooltip;$('powerDetail').dataset.state=grid.state;
  document.querySelector('.power-resource').dataset.state=grid.state;$('powerRatio').hidden=!grid.short;$('powerRatio').textContent=grid.short;$('powerRatio').title=grid.label;$('app').classList.toggle('grid-down',grid.state==='dark');
  $('radarIntel').hidden=!plan;if(plan)$('radarIntel').textContent=Signals.intel(plan);
- if(state.started&&!state.over&&p.powerWasOk!==undefined&&p.powerWasOk!==power.ok){const key=power.ok?'polish.power.restored':'polish.power.loss';alertMsg(T(key),!power.ok);Herald.report(power.ok?'powerok':'power');log(T(key),power.ok?'success':'warning');}p.powerWasOk=power.ok;
+ if(state.started&&!state.over&&p.powerWasOk!==undefined&&p.powerWasOk!==power.ok){const key=power.ok?'polish.power.restored':'polish.power.loss';alertMsg(T(key),!power.ok);if(power.ok||grid.state!=='dark')Herald.report(power.ok?'powerok':'power');log(T(key),power.ok?'success':'warning');}p.powerWasOk=power.ok;
+ if(state.started&&!state.over){const dark=grid.state==='dark';if(dark&&p.gridWas===false){Herald.report('dark');const b=buildings.find(b=>['turret','coil'].includes(b.type))||buildings[0];crewCall('dark',b?.x,b?.y,60)}p.gridWas=dark;if(plan&&plan.left<50&&plan.left>8)Herald.report('heard');crewTick()}
  const harvesters=units.filter(u=>u.type==='harvester');if(harvesters.length&&!has('refinery'))$('income').textContent=T('polish.harvester.norefinery');else if(harvesters.length&&harvesters.every(u=>u.hold&&!u.order))$('income').textContent=T('polish.harvester.idle');
  const active=[...state.queue,...state.unitQueue,...state.researchQueue],context={B,U,has,classic:state.classic,credits:state.credits,power};
  const reasons=[...state.queue,...unitHeads(state.unitQueue),...state.researchQueue].map(q=>Field.queueReason(q,context));
@@ -1175,7 +1188,7 @@ function updateBattleAudio(dt){
   // How far the listener is from the action: camera height, plus the way to the centre of the fire.
   const height=clamp((.98-camera.zoom)/.56,0,1);let away=0;
   if(fw){const x=(fx/fw-w)/w,y=(fy/fw-h)/h;away=clamp((Math.hypot(x,y)-.95)/2.4,0,1);frame.fightPan=clamp(x*.6,-1,1);}
-  frame.far=Math.max(away,height*.85);frame.shots=Math.min(6,frame.shots);
+  frame.far=Math.max(away,height*.85);frame.near=clamp((camera.zoom-1.05)/.85,0,1);frame.shots=Math.min(6,frame.shots);
  }
  if(state.over||menu)frame.levels=null;
  audioBus.scene(frame);
@@ -1466,7 +1479,7 @@ $('actFour').onclick=()=>{selectedMission=11;renderCampaignMenu()};
 const actOf=i=>i<4?1:i<7?2:i<11?3:4;
 $('actTwo').onclick=()=>{selectedMission=4;renderCampaignMenu()};
 function sameGround(a,b){const r=navigationRegions(),q=p=>r[at(clamp(Math.round(p.x),0,N-1),clamp(Math.round(p.y),0,N-1))];const u=q(a);let v=q(b);if(!v){const p=nearestFree(b.x,b.y);if(p)v=q(p)}return u===v&&u>0}
-const frontApi={
+const frontApi={crew:(kind,x,y)=>crewCall(kind,x,y),
  log,visible:e=>e.team===0||visible(e),power:powerInfo,producer:t=>U[t]?.producer,cost:t=>U[t]?.cost||0,
  armed:t=>U[t]?.damage>0,flying:t=>!!U[t]?.flying,free:nearestFree,reach:sameGround,
  slowdown:()=>1+(1-powerInfo(1).ratio)*1.1,
@@ -1480,7 +1493,7 @@ const frontApi={
   if(state.radio?.text!==text&&!Herald.story(text))audioBus.speak(text,window.AshI18n.language||'en',who==='volkova'?'tank':who==='orlov'?'mcv':'engineer',tone==='warning');
  }
 };
-const incidentApi={free:nearestFree,cost:t=>U[t]?.cost||0,recruit:frontApi.recruit,tempt:()=>Adversary.tempt(state,frontApi),reach:sameGround,armed:t=>U[t]?.damage>0,flying:t=>!!U[t]?.flying,unit:(t,team,x,y)=>addUnit(t,team,x,y),radio:frontApi.radio,
+const incidentApi={free:nearestFree,cost:t=>U[t]?.cost||0,recruit:frontApi.recruit,crew:frontApi.crew,tempt:()=>Adversary.tempt(state,frontApi),reach:sameGround,armed:t=>U[t]?.damage>0,flying:t=>!!U[t]?.flying,unit:(t,team,x,y)=>addUnit(t,team,x,y),radio:frontApi.radio,
  remove(u){selected.delete(u.id);u.hp=0;state.units=state.units.filter(v=>v!==u)},
  pay(n,x,y){state.credits+=n;state.earned+=n;state.effects.push({kind:'income',x,y,amount:n,life:2.4,max:2.4});beep('ready')},
  ping(x,y){state.effects.push({kind:'selectpulse',x,y,life:1.6,max:1.6});state.lastEvent={x,y,time:state.time}},

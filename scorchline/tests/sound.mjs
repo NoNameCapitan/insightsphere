@@ -56,7 +56,7 @@ const set = (id, v) => `$('${id}').value=${v};$('${id}').dispatchEvent(new Event
 const mute = `if($('hqSpeech').checked)$('hqSpeech').click();if($('crewSpeech').checked)$('crewSpeech').click();Score.cut();`;
 const [mix, music, controls, voice] = await Promise.all([
   session('battle, no music', [['near', mute + set('scoreVol', 0) + set('airVol', 0) + 'view_(1.7)', 4000], ['far', 'view_(.42)'], ['near 2', 'view_(1.7)'], ['far 2', 'view_(.42)'], ['away', 'view_(1.2,-22)']]),
-  session('music only', [['near', mute + set('airVol', 0) + set('scoreVol', 80) + 'view_(1.7);state.units.length=0', 4000], ['far', 'view_(.4)', 5000], ['far, depth off', `$('soundDepth').click()`, 4000]]),
+  session('music only', [['near', mute + set('airVol', 0) + set('scoreVol', 80) + 'view_(1);state.units.length=0', 4000], ['close', 'view_(2)', 3500], ['far', 'view_(.4)', 5000], ['far, depth off', `$('soundDepth').click()`, 4000]]),
   session('controls', [['all on', set('scoreVol', 60) + set('airVol', 70)], ['guns only', set('scoreVol', 0) + set('airVol', 0), 4000], ['nothing left', `state.units.length=0;state.projectiles.length=0`, 7000, 2500], ['master zero', set('soundVolume', 0), 1500, 2000]]),
   session('voices', [['silence', mute + set('scoreVol', 0) + set('airVol', 0) + `state.units.length=0;state.projectiles.length=0;state.nextWave=1e9`, 9000, 1000], ['report', `$('hqSpeech').click();Herald.reset('dawn');Herald.report('tech')`, 500, 1000], ['switched off', mute + `Herald.report('hauler')`, 700, 1300]]),
 ]);
@@ -69,6 +69,7 @@ const checks = [
   ['close battle carries low end', mix.out.near.low > .1],
   ['no clipping', mix.out.near.peak <= 1.0],
   ['music loses brightness with height', music.out.far.high < music.out['far, depth off'].high * .8],
+  ['music sinks with height', music.out.far.rms < music.out.close.rms * .92],
   ['ambience and music at zero leave the guns', controls.out['guns only'].rms > .01],
   ['nothing else leaks', controls.out['nothing left'].rms < controls.out['guns only'].rms * .1],
   ['master zero is silent', controls.out['master zero'].rms < .0005],

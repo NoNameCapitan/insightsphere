@@ -22,7 +22,7 @@ window.Adversary=(()=>{
  function seedOf(s){let h=2166136261;for(const c of String(s.runKey||'scorch'))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0||1}
  function roll(p){p.seed^=p.seed<<13;p.seed^=p.seed>>>17;p.seed^=p.seed<<5;p.seed>>>=0;return p.seed/4294967296}
  function fresh(s){
-  const p={v:1,seed:seedOf(s),kind:'economy',since:0,count:0,poor:0,failed:{economy:0,counter:0,harass:0},danger:{left:0,centre:0,right:0},axis:'centre',next:null,mark:{kills:0,lost:0},alarm:null,strikeAt:0,trade:[],stall:0,panic:0,avoid:null,mix:null,bled:[],hauls:[],rebuy:0,turnAt:-99,cause:null};
+  const p={v:1,seed:seedOf(s),kind:'economy',since:0,count:0,poor:0,failed:{economy:0,counter:0,harass:0},danger:{left:0,centre:0,right:0},axis:'centre',next:null,mark:{kills:0,lost:0},alarm:null,strikeAt:0,trade:[],stall:0,panic:0,avoid:null,mix:null,bled:[],hauls:[],rebuy:0,turnAt:-99,cause:null,heard:0};
   p.kind=KINDS[Math.floor(roll(p)*3)];return p;
  }
  function restore(s){
@@ -38,7 +38,7 @@ window.Adversary=(()=>{
    if(f.alarm&&Number.isFinite(f.alarm.x+f.alarm.y+f.alarm.until)&&f.alarm.until<=t+40)n.alarm={x:f.alarm.x,y:f.alarm.y,until:f.alarm.until,type:String(f.alarm.type||'').slice(0,16),called:f.alarm.called!==false};
    n.prior=PLANS.includes(f.prior)?f.prior:null;n.strikeAt=num(f.strikeAt,0,0,t);
    // Fields of 19.0; older saves come back calm.
-   n.stall=num(f.stall,0,0,t+40);n.panic=num(f.panic,0,0,t+12);n.rebuy=num(f.rebuy,0,0,t+90);n.turnAt=num(f.turnAt,-99,-99,t);
+   n.stall=num(f.stall,0,0,t+40);n.panic=num(f.panic,0,0,t+12);n.rebuy=num(f.rebuy,0,0,t+90);n.turnAt=num(f.turnAt,-99,-99,t);n.heard=num(f.heard,0,0,t);
    if(AXES.includes(f.avoid?.axis)&&Number.isFinite(f.avoid.until))n.avoid={axis:f.avoid.axis,until:Math.min(f.avoid.until,t+160)};
    if(ANSWER[f.mix?.k]&&Number.isFinite(f.mix.until))n.mix={k:f.mix.k,out:BASE.economy[f.mix.out]?f.mix.out:null,until:Math.min(f.mix.until,t+190)};
    n.cause=CAUSE[f.cause]?f.cause:null;
@@ -180,7 +180,7 @@ window.Adversary=(()=>{
   // Nobody marches while the headquarters is still counting the dead.
   if(p.stall>s.time){s.nextWave=p.stall+1;return}
   const go=p.next;if(!go){s.nextWave=s.time+30;return}
-  s.wave++;p.count++;
+  s.wave++;p.count++;if(sees(s))p.heard=s.time;
   const amount=strength(s,go.type);
   const share=armyShare(s,api),types=pool(s);
   for(let i=0;i<amount&&types.length;i++){
@@ -305,7 +305,9 @@ window.Adversary=(()=>{
    else if(base){const q=api.free(base.x+(n%5-2)*1.6,base.y+5+(n%3)*1.4,u);n++;if(!q)continue;u.order={kind:'move',x:q.x,y:q.y};u.waypoints=[];u.path=[];u.repath=0;u.target=null;u.post={x:q.x,y:q.y};u.tactic='withdraw';u.busyUntil=s.time+5}
   }
   s.nextWave=Math.max(s.nextWave,s.time+temper(s,20,16,10));
-  Front.say(s,'turn',api);
+  // The player's radar had read this plan: that is an ambush that worked, not luck.
+  const known=p.heard>0&&s.time-p.heard<130;p.heard=0;
+  if(known&&Front.say(s,'caught',api)){const q=s.lastEvent;api.crew?.('caught',q?.x,q?.y)}else Front.say(s,'turn',api);
  }
  // Harvesters are bought back out of the war reserve.
  function haulers(s,p,api){
