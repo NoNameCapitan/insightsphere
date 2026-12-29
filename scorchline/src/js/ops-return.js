@@ -16,15 +16,15 @@
   fail:{station:'Станцію розбито. Найшвидше допоміг би перший реактор або гармата: обстріл відразу слабшає.|The station is gone. The first reactor or gun helps most: the shelling weakens at once.|Станция разбита. Быстрее всего помог бы первый реактор или орудие: обстрел сразу слабеет.'},
   setup(o){
    const st=o.build('st','lab',ST,0,2500);st.offGrid=true;o.squad('tank tank tank tank mech scout scout rocket rocket artillery artillery rifle rifle hover engineer',[36,86],5);
-   GUN.forEach((p,i)=>o.build('G'+i,'turret',p,1,1300).casemate=true);PW.forEach((p,i)=>o.build('P'+i,'power',p,1,1000));for(const p of [...GUN,...PW,CREST])o.scan(p);
+   GUN.forEach((p,i)=>o.build('G'+i,'turret',p,1,1060).casemate=true);PW.forEach((p,i)=>o.build('P'+i,'power',p,1,1000));for(const p of [...GUN,...PW,CREST])o.scan(p);
    o.pack('W1','tank rocket rifle',[66,69],{fall:[79,63]});o.pack('N','rocket rifle',[73,46],{fall:[79,57]});o.pack('E','rocket rifle',[87,82],{fall:[89,68]});
-   o.pack('G',o.hard?'tank mech rocket rifle':'tank rocket rifle',[84,60]);o.pack('P0',o.hard?'tank rocket rocket rifle':'tank rocket rifle',[98,97]);o.pack('P1',o.hard?'tank rocket rocket scout':'tank rocket scout',[77,30]);o.build('p0','turret',[95,92]);o.build('p1','turret',[76,33]);
-   o.pack('R',o.easy?'tank scout':o.hard?'tank tank tank rocket rocket scout':'tank tank rocket rocket scout',[95,58]);
+   o.pack('G',o.hard?'tank rocket rifle rifle':'tank rocket rifle',[84,60]);o.pack('P0','tank rocket rifle',[98,97]);o.pack('P1',o.hard?'tank rocket rocket scout':'tank rocket scout',[77,30]);o.build('p0','turret',[95,92]);o.build('p1','turret',[76,33]);
+   o.pack('R',o.easy?'tank scout':'tank tank rocket rocket scout',[95,58]);
    o.battery({eyes:[[57,75],[62,47],[77,63]],guns:['G0','G1','G2'].map(k=>o.d.ids[k]),self:1,reach:16});o.d.next=12;
   },
   safe:p=>far(p,P(CREST))<4.2,
   // The reserve runs to a threatened reactor: a small feint empties the hill for about a minute.
-  slow(o){const {s,d}=o,R=o.group('R');if(R.length<2||s.time<20||s.time<(d.dir.busy||0))return;const i=[0,1].find(k=>o.up('P'+k)&&o.count(PW[k],14)>0&&!o.n('lured'+k));if(i==null)return;o.set('lured'+i);d.dir.busy=s.time+(o.hard?45:66);d.dir.full=R.length;o.send(R,[PW[i]]);o.say('lure',true)},
+  slow(o){const {s,d}=o,R=o.group('R');if(R.length<2||s.time<20||s.time<(d.dir.busy||0))return;const i=[0,1].find(k=>o.up('P'+k)&&o.count(PW[k],14)>0&&!o.n('lured'+k));if(i==null)return;o.set('lured'+i);d.dir.busy=s.time+(o.hard?58:66);d.dir.full=R.length;o.send(R,[PW[i]]);o.say('lure',true)},
   reserve:o=>{const l=PW.filter((_,i)=>o.up('P'+i));return {at:[95,58],wake:18,feed:{every:80,from:120,types:'tank rocket',at:[112,58]},cap:6,keep:[...(o.n('blow')&&l.length===1?l:[]),...GUN.filter((_,i)=>o.up('G'+i)),...l]}},
   tick(o,dt){
    const {s,a,d}=o,st=o.id('st'),guns=[0,1,2].filter(i=>o.up('G'+i)),pw=[0,1].filter(i=>o.up('P'+i));if(!alive(st)){d.fail='station';return -1}
@@ -67,10 +67,10 @@
    if(d.clock>NEED*.5)o.say('half');if(d.clock>NEED*.75)o.say('most');if(d.clock>=NEED)return 1;
    // Orlov calls the axis 12 s before the column shows up.
    if(s.time>=d.next){
-    const w=o.n('waves'),i=o.n('axis');o.set('waves',w+1);d.next=s.time+(o.hard?37:o.easy?50:42);
+    const w=o.n('waves'),i=o.n('axis');o.set('waves',w+1);d.next=s.time+(o.easy?50:o.hard&&!o.n('open')?45:42);
     const list=[['scout','rocket','rifle'],['tank','scout','rocket','rifle'],['tank','tank','rocket','rocket'],['tank','mech','rocket','scout','rocket'],['mech','tank','tank','rocket','rocket','hover']][Math.min(4,w)];
     o.say(AXIS[i].key,true);this.go(o,i,list,'W');
-    if(w>=(o.n('open')?1:2)&&!(o.easy&&w%2)){const free=[0,1,2].filter(k=>k!==i).sort((p,q)=>o.count(PUMP[p],12)-o.count(PUMP[q],12));o.say(o.n('open')?'pair':'both');this.go(o,free[0],o.n('open')?['tank','rocket','scout','rocket']:w>4?['tank','tank','rocket','scout']:['tank','rocket','rifle'],'X')}
+    if(w>=(o.n('open')?1:o.hard?3:2)&&!((o.easy||o.hard&&!o.n('open'))&&w%2)){const free=[0,1,2].filter(k=>k!==i).sort((p,q)=>o.count(PUMP[p],12)-o.count(PUMP[q],12));o.say(o.n('open')?'pair':'both');this.go(o,free[0],o.n('open')?['tank','rocket','scout','rocket']:w>4?['tank','tank','rocket','scout']:['tank','rocket','rifle'],'X')}
     // The next call follows the weakest bridge, but never the same one twice.
     o.set('axis',[0,1,2].filter(k=>k!==i).sort((p,q)=>o.count(PUMP[p],14)-o.count(PUMP[q],14))[w%3===2?1:0]);
    }
@@ -79,7 +79,7 @@
     if(lead<7){o.set('kept'+g);if(!o.easy&&o.count(k,14)+o.count(PUMP[i],9)>Math.max(6,o.ours.length*.55)){const j=[0,1,2].filter(q=>q!==i).sort((p,q)=>o.count(PUMP[p],12)-o.count(PUMP[q],12))[0];o.say('turn',true);o.set('to'+g,j);const ring=[[[24,68]],[[98,46]],[[68,106]]][j];o.send(l,[...ring,PUMP[j]])}}}
    return 0;
   },
-  go(o,i,types,grp){const {d}=o,q=AXIS[i],list=o.hard?[...types,'tank']:o.easy&&types.length>2?types.slice(0,-1):types,made=[];o.adapt(list).forEach((t,k)=>{const p=o.a.free(q.door.at[0]+k%3*1.3,q.door.at[1]+Math.floor(k/3)*1.3);if(p){const u=o.a.spawn(t,1,p.x,p.y);u.grp=grp;made.push(u)}});d.grp[grp]={n:made.length,fall:null,out:false};o.set('to'+grp,i);o.set('kept'+grp,0);o.send(made,[...q.door.via,PUMP[q.to]]);o.s.wave++;d.wave++;o.a.alarm(P(PUMP[q.to]))},
+  go(o,i,types,grp){const {d}=o,q=AXIS[i],list=o.hard&&o.n('waves')>3?[...types,'tank']:o.easy&&types.length>2?types.slice(0,-1):types,made=[];o.adapt(list).forEach((t,k)=>{const p=o.a.free(q.door.at[0]+k%3*1.3,q.door.at[1]+Math.floor(k/3)*1.3);if(p){const u=o.a.spawn(t,1,p.x,p.y);u.grp=grp;made.push(u)}});d.grp[grp]={n:made.length,fall:null,out:false};o.set('to'+grp,i);o.set('kept'+grp,0);o.send(made,[...q.door.via,PUMP[q.to]]);o.s.wave++;d.wave++;o.a.alarm(P(PUMP[q.to]))},
   marks(o){const r=PUMP.map((p,i)=>pt(p,L('ПОМПА','PUMP','ПОМПА')+' '+(i+1)+(pump(o,i)?'':' ×'),!pump(o,i)));if(!o.n('open'))r.push(pt(V13,'V '+Math.floor(o.n('V'))+'/8'));for(const g of ['W','X'])if(o.group(g).length)r.push(pt(AXIS[o.n('to'+g)].door.via[0],L('УДАР','ATTACK','УДАР')));return r},
   status:o=>L('Відкачано','Pumped','Откачано')+' '+Math.min(100,Math.floor(o.d.clock/NEED*100))+'%  ·  '+L('помпи','pumps','помпы')+' '+[0,1,2].filter(i=>pump(o,i)).length+'/3'+(o.n('dry')?'  ·  '+L('стоять','stopped','стоят')+' '+Math.floor(o.n('dry'))+'/20':'')+(o.n('open')?'  ·  ×1.5':'')
  });
@@ -179,7 +179,7 @@
   setup(o){
    base(o,[['hq',18,68],['power',13,63],['power',13,73],['barracks',24,62],['factory',24,74],['refinery',14,56],['turret',41,37],['turret',47,65],['turret',41,99]]);o.a.unit('harvester',0,12,53);
    o.squad('tank tank tank scout scout hover rocket rocket rocket rifle rifle rifle artillery engineer',[27,66],5);
-   WALLS.forEach(([k,p,c],i)=>{o.build('C'+i,'factory',c,1,1700);o.build('t'+i,'turret',[c[0]-5,c[1]-3]);if(o.hard)o.build('u'+i,'turret',[c[0]-5,c[1]+4]);o.pack('C'+i,o.hard?'tank tank rocket rocket rifle':'tank rocket rocket rifle',[c[0]-3,c[1]+2]);o.scan(p);o.scan(c)});
+   WALLS.forEach(([k,p,c],i)=>{o.build('C'+i,'factory',c,1,1700);o.build('t'+i,'turret',[c[0]-5,c[1]-3]);o.pack('C'+i,o.hard?'tank rocket rocket rifle scout':'tank rocket rocket rifle',[c[0]-3,c[1]+2]);o.scan(p);o.scan(c)});
    o.battery({eyes:[[62,42],[64,62],[62,96]],tubes:[[108,53],[108,87]],need:7,reach:16});o.d.next=34;
   },
   tick(o,dt){
@@ -196,12 +196,13 @@
    }
    if(o.n('hint')&&s.time>=o.n('hint')){o.set('hint',0);o.say('two')}
    // When all attacks are spent, the rest of the last column still has to be driven off.
-   if(w>=last&&s.time>d.next-24&&!o.group('W').some(u=>WALLS.some(([,p])=>far(u,P(p))<20)||far(u,{x:18,y:68})<26))return 1;return 0;
+   if(w>=last&&s.time>d.next-24){const l=this.tail(o);if(!l.length||s.time>d.next+75)return 1}return 0;
   },
+  tail:o=>o.group('W').filter(u=>WALLS.some(([,p])=>far(u,P(p))<20)||far(u,{x:18,y:68})<26),
   // Most of the garrison marches with the column, so the camp stands almost empty for a while.
-  go(o,i,types){const [,p,c]=WALLS[i],l=o.group('C'+i).slice(1);const list=o.adapt(o.hard?[...types,'rocket']:o.easy?types.slice(0,-1):types),made=[...l];list.forEach((t,k)=>{const q=o.a.free(c[0]-4+k%2*1.3,c[1]-1+Math.floor(k/2)*1.3);if(q){const u=o.a.spawn(t,1,q.x,q.y);made.push(u)}});made.forEach(u=>{u.grp='W'});const side=[[[66,36],[56,54]],[[62,68],[60,56]],[[66,102],[58,84]]][i],round=o.d.wave%3===2&&!o.easy;o.send(made,[side[0],...(round&&i!==1?[side[1]]:[]),p]);o.d.wave++;o.s.wave++;o.a.alarm(P(p));o.set('fill'+i,o.s.time+58)},
+  go(o,i,types){const [,p,c]=WALLS[i],l=o.group('C'+i).slice(1);const list=o.adapt(o.hard&&o.n('waves')>3?[...types,'rocket']:o.easy?types.slice(0,-1):types),made=[...l];list.forEach((t,k)=>{const q=o.a.free(c[0]-4+k%2*1.3,c[1]-1+Math.floor(k/2)*1.3);if(q){const u=o.a.spawn(t,1,q.x,q.y);made.push(u)}});made.forEach(u=>{u.grp='W'});const side=[[[66,36],[56,54]],[[62,68],[60,56]],[[66,102],[58,84]]][i],round=o.d.wave%3===2&&!o.easy;o.send(made,[side[0],...(round&&i!==1?[side[1]]:[]),p]);o.d.wave++;o.s.wave++;o.a.alarm(P(p));o.set('fill'+i,o.s.time+58)},
   slow(o){for(const i of [0,1,2])if(o.up('C'+i)&&o.n('fill'+i)&&o.s.time>=o.n('fill'+i)&&o.group('C'+i).length<3){o.set('fill'+i,0);const [,,c]=WALLS[i];for(const t of o.hard?['tank','rocket','rocket']:['tank','rocket'])o.pack('C'+i,t,[c[0]-3,c[1]+2])}},
-  marks(o){const r=[];WALLS.forEach(([k,p,c],i)=>{const v=o.n('f'+k);r.push(pt(p,L('ВАЛ','RAMPART','ВАЛ')+' '+(i+1)+(o.n('x'+k)?' ×':v>1?' '+Math.floor(v)+'/12':''),!!o.n('x'+k)||v>1));if(o.up('C'+i))r.push(at(o.id('C'+i),CAMP[i],o.n('last')===i+1))});return r},
+  marks(o){const r=[];if(o.n('waves')>=LAST-2*o.n('burnt'))for(const u of this.tail(o).slice(0,4))r.push(pt([u.x,u.y],L('ДОБИТИ','FINISH OFF','ДОБИТЬ'),true));WALLS.forEach(([k,p,c],i)=>{const v=o.n('f'+k);r.push(pt(p,L('ВАЛ','RAMPART','ВАЛ')+' '+(i+1)+(o.n('x'+k)?' ×':v>1?' '+Math.floor(v)+'/12':''),!!o.n('x'+k)||v>1));if(o.up('C'+i))r.push(at(o.id('C'+i),CAMP[i],o.n('last')===i+1))});return r},
   status:o=>L('Атаки','Attacks','Атаки')+' '+o.n('waves')+'/'+Math.max(o.n('waves'),LAST-2*o.n('burnt'))+'  ·  '+L('табори','camps','лагеря')+' '+[0,1,2].filter(i=>o.up('C'+i)).length+'  ·  '+L('вали','ramparts','валы')+' '+WALLS.filter(([k])=>!o.n('x'+k)).length+'/3'+(o.n('waves')<LAST-2*o.n('burnt')?'  ·  '+Math.max(0,Math.ceil(o.d.next-o.s.time))+S():'')
  });
 

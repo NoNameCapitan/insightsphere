@@ -57,7 +57,7 @@ window.Bastion=(()=>{
   // Somebody has to see it: a radar, a picket or a building in reach.
   if(!Adversary.sees(s)&&!s.units.some(u=>u.team===1&&u.hp>0&&D(u,q)<13)&&!s.buildings.some(e=>e.team===1&&e.hp>0&&D(e,q)<15))return;
   b.muster=s.time+(s.difficulty==='hard'?15:s.difficulty==='easy'?45:20);
-  const own=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.convoy&&!u.eye&&!u.stand&&D(u,h)<30),have=own.reduce((n,u)=>n+api.cost(u.type)*u.hp/u.maxHp,0);
+  const own=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.convoy&&!u.eye&&!u.stand&&!(u.tactic==='race'&&u.order)&&D(u,h)<30),have=own.reduce((n,u)=>n+api.cost(u.type)*u.hp/u.maxHp,0);
   const m=kinds(s),order=Object.keys(m).sort((x,y)=>m[y]-m[x]),want=[...ANSWER[order[0]]||ANSWER.armor,...m[order[1]]>2?ANSWER[order[1]]||[]:[]];
   let gap=q.v*PAY[s.difficulty]-have;const fresh=[];
   for(let i=0;i<14&&gap>0;i++){const u=hire(s,api,want,i);if(!u)break;gap-=api.cost(u.type);fresh.push(u)}

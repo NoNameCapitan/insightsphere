@@ -168,8 +168,10 @@ window.Adversary=(()=>{
  // Guards take the heights that look down on the road to the base.
  function perches(s,seat,foe,api){
   const list=[],d=D(seat,foe)||1,ux=(foe.x-seat.x)/d,uy=(foe.y-seat.y)/d;
-  for(const side of [0,-1,1]){
-   const at=api.free(clamp(seat.x+ux*10-uy*side*8,5,s.mapSize-6),clamp(seat.y+uy*10+ux*side*8,5,s.mapSize-6));if(!at)continue;
+  // Near the base first; on the large field the hills that matter stand further out.
+  for(const [far,side]of [[10,0],[10,-1],[10,1],[18,0],[18,-1],[18,1]]){
+   if(far>10&&list.length>1)break;
+   const at=api.free(clamp(seat.x+ux*far-uy*side*8,5,s.mapSize-6),clamp(seat.y+uy*far+ux*side*8,5,s.mapSize-6));if(!at)continue;
    const p=rise(s,at,seat,api,8);if(Ridge.height(p.x,p.y)>=Front.HIGH-8&&list.every(q=>D(q,p)>5))list.push(p);
   }
   return list;
