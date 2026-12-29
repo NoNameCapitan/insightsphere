@@ -117,6 +117,9 @@ window.Ops=(()=>{
   const def=DEFS[s.mission.id];if(!def)return old.setup(s,a);
   s.mission.echo={v:2,third:true,i:def.air,phase:0,clock:0,wave:0,next:0,marks:[],history:[],n:{},ids:{},lists:{},grp:{},bat:[],salvo:null,rain:[],dir:{t:0,door:-1,burnt:-1},fail:'',route:''};
   s.classic=false;s.nextWave=1e9;s.weather=def.storm||1e6;const p=P(def.start);s.mission.start={...p};a.clear(p.x,p.y,def.yard||4);kit=null;def.setup(tools(s,a));
+  // A side without a single plant runs its field posts on their own generators; otherwise its turrets would never fire.
+  for(const t of [0,1]){const l=s.buildings.filter(b=>b.team===t&&b.hp>0);if(!l.some(b=>b.type==='power'||b.type==='hq'))for(const b of l)if(b.type==='turret'||b.type==='coil')b.offGrid=true}
+ 
  };
  E.tick=(s,a,dt)=>{
   if(!running(s.mission))return old.tick(s,a,dt);const o=tools(s,a),d=o.d,def=o.def;o.look();
