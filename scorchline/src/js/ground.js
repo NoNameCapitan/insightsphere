@@ -11,7 +11,7 @@ window.Ground=(()=>{
   return m+(R[i|q]-m)*u+(n+(R[j|q]-n)*u-m-(R[i|q]-m)*u)*v
  }
  // Four seamless materials, unpacked to linear arrays: colour and a normalised height taken from brightness.
- let mats=null,side=0,splat=null;
+ let mats=null,side=0,splat=null,water=false;
  function load(image){
   const c=document.createElement('canvas');c.width=c.height=image.width;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);
   side=image.width>>1;mats=[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>{
@@ -62,11 +62,11 @@ window.Ground=(()=>{
  function blur(src,n,passes){let a=src;for(let k=0;k<passes;k++){const b=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0,w=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const xx=x+i,yy=y+j;if(xx<0||yy<0||xx>=n||yy>=n)continue;const q=(2-Math.abs(i))*(2-Math.abs(j));v+=a[yy*n+xx]*q;w+=q}b[y*n+x]=v/w}a=b}return a}
  const CH=9;// grass, gravel, rock, road, track, wet, light, pad, scorch
  function paint(c,s,opt){
-  splat=null;if(!mats)return false;
-  const n=s.mapSize,L=look(s,opt.tint),theatre=s.theatre,wetland=theatre==='floodplain'&&n>=80;
+  splat=null;water=false;if(!mats)return false;
+  const n=s.mapSize,L=look(s,opt.tint),theatre=s.theatre,wetland=theatre==='floodplain'&&n>=80||s.tiles.includes(2);water=wetland;
   const roads=roadField(n,opt.routes),rw=n*4,pads=opt.pads||[];
   const cell=f=>{const a=new Float32Array(n*n);for(let i=0;i<a.length;i++)a[i]=f(i);return a};
-  const wet=blur(cell(i=>s.surfaces?.[i]===1?1:0),n,1),track=blur(cell(i=>s.surfaces?.[i]===2?1:0),n,1);
+  const wet=blur(cell(i=>s.tiles[i]===2?1.6:s.surfaces?.[i]===1?1:0),n,1),track=blur(cell(i=>s.surfaces?.[i]===2?1:0),n,1);
   const stone=blur(cell(i=>s.tiles[i]===1?1:0),n,1),ore=blur(cell(i=>s.resource[i]>0?1:0),n,2);
   const at=(a,w,x,y)=>{if(x<0)x=0;else if(x>w-1.001)x=w-1.001;if(y<0)y=0;else if(y>w-1.001)y=w-1.001;const i=x|0,j=y|0,u=x-i,v=y-j,k=j*w+i;return (a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+w]*(1-u)+a[k+w+1]*u)*v};
   const m=c.getTransform(),ox=m.e,oy=m.f,W=c.canvas.width,H=c.canvas.height,SX=8,SY=4,BAND=128;
@@ -233,5 +233,5 @@ window.Ground=(()=>{
   grit.setTransform(new DOMMatrix([1/FINE,0,0,.66/FINE,0,0]));
   c.save();c.globalAlpha=sat((scale-1.25)/.9)*(quality==='high'?.8:.62);c.fillStyle=grit;c.fillRect(x,y,w,h);c.restore()
  }
- return {load,paint,grain,smooth,noise,get ready(){return !!mats},get splat(){return splat},get materials(){return mats&&{side,list:mats}}}
+ return {load,paint,grain,smooth,noise,get ready(){return !!mats},get splat(){return splat},get water(){return water},get materials(){return mats&&{side,list:mats}}}
 })();

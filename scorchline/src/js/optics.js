@@ -316,7 +316,7 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
   gl.bindTexture(gl.TEXTURE_2D,T.frame);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,world);
   const noise=Gpu.noise,G={tFrame:T.frame,tG0:T.g.t[0],tG1:T.g.t[1],tSee:T.see,tNoise:noise};
   // 1 surfaces
-  Gpu.pass(P.ground,T.g,{tHeight:T.height,tSplatA:T.splatA,tSplatB:T.splatB,tStatic:T.statics?.tex||T.statics,tDent:T.dent.tex,tNoise:noise,tMat:{kind:gl.TEXTURE_2D_ARRAY,t:T.mat}},{uLay:[...field.lay,T.side||512,0],uFlat:[field.w,field.h],uWater:field.theatre==='floodplain'&&field.n>=80?1:0});Gpu.full();
+  Gpu.pass(P.ground,T.g,{tHeight:T.height,tSplatA:T.splatA,tSplatB:T.splatB,tStatic:T.statics?.tex||T.statics,tDent:T.dent.tex,tNoise:noise,tMat:{kind:gl.TEXTURE_2D_ARRAY,t:T.mat}},{uLay:[...field.lay,T.side||512,0],uFlat:[field.w,field.h],uWater:Ground.water?1:0});Gpu.full();
   sprites();
   stats.sprites=count;
   // 2 sun, lamps

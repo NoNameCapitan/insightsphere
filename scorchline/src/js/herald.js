@@ -38,6 +38,12 @@ const LINES={
  incoming:[4,6,'Виявлено запуск. Розосередьтеся.|Launch detected. Spread out.|Обнаружен запуск. Рассредоточьтесь.'],
  storm:[1,60,'Попільна буря. Видимість падає.|Ash storm. Visibility is dropping.|Пепельная буря. Видимость падает.'],
  crate:[1,4,'Знайдено запаси.|Supplies recovered.|Найдены припасы.'],
+ marked:[4,8,'Нас пристріляли. Розосередьтеся.|They have our range. Spread out.|Нас пристреляли. Рассредоточьтесь.'],
+ eyes:[2,10,'Навідника збито. Батарея осліпла.|Their spotter is down. The battery is blind.|Наводчик уничтожен. Батарея ослепла.'],
+ flank:[3,25,'Вони заходять з іншого боку.|They are coming from another side.|Они заходят с другой стороны.'],
+ supply:[2,60,'Постачання тане. Перезаряджання довше.|Supply is running low. Reloads are slower.|Снабжение тает. Перезарядка дольше.'],
+ dry:[3,60,'Снарядів майже не лишилося.|We are almost out of shells.|Снарядов почти не осталось.'],
+ crew:[2,20,'Втрачено досвідчений екіпаж.|We lost a veteran crew.|Потерян опытный экипаж.'],
  won:[4,0,'Операцію завершено. Фронт наш.|Operation complete. The line is ours.|Операция завершена. Фронт наш.'],
  failed:[4,0,'Операцію провалено.|Operation failed.|Операция провалена.']
 };

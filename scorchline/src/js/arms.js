@@ -12,7 +12,7 @@ window.Arms=(()=>{
  const pressure=(s,u)=>u.press?u.press*Math.exp(-(s.time-(u.pressAt||0))/2.6):0;
  function scare(s,u,amount){
   if(!FOOT.has(u.type)||u.hp<=0||!(amount>0))return;
-  u.press=Math.min(1.5,pressure(s,u)+amount*(1-.22*(u.rank||0)));u.pressAt=s.time;
+  u.press=Math.min(1.5,pressure(s,u)+amount*Depth.nerve(u)*(1-.22*(u.rank||0)));u.pressAt=s.time;
   if(u.press>.62)u.pinned=true;
  }
  // Every round that lands among infantry keeps their heads down, whoever it was meant for.
@@ -34,7 +34,7 @@ window.Arms=(()=>{
   if(owner===s&&s.time-indexed<.5&&s.time>=indexed)return;owner=s;indexed=s.time;wrecks.clear();
   for(const d of s.decals||[])if(d.kind==='unit'&&d.life>8&&!FOOT.has(d.type)&&d.type!=='gunship'&&AshModels.supports(d.type)){const p=centre(d);wrecks.set(key(p.x,p.y),d)}
  }
- const solid=(s,x,y)=>{const n=s.mapSize,i=Math.round(y)*n+Math.round(x);return x<0||y<0||x>n-1||y>n-1?false:s.tiles[i]===1||!!s.blocked?.[i]};
+ const solid=(s,x,y)=>{const n=s.mapSize,i=Math.round(y)*n+Math.round(x);return x<0||y<0||x>n-1||y>n-1?false:s.tiles[i]===1||s.tiles[i]!==2&&!!s.blocked?.[i]};
  function covered(s,e,from){
   if(e.kind!=='unit'||e.type==='gunship'||!Number.isFinite(from?.x+from?.y))return false;
   const dx=from.x-e.x,dy=from.y-e.y,d=Math.hypot(dx,dy);if(d<1.7||from.type==='artillery'||from.type==='gunship')return false;

@@ -2,7 +2,7 @@
 /* Ground elevation in projected pixels. One bounded height field for rendering, cursor, sight, movement and impacts. */
 (()=>{
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),sat=n=>clamp(n,0,1);
-let n=0,g=null;
+let n=0,g=null,ways=null;
 const routes=[
  [[14,34],[14,56],[12,84],[28,78],[48,71],[56,73],[67,60],[70,35]],
  [[28,78],[39,90],[54,84],[68,84],[84,75],[94,60],[90,47],[92,23],[73,11]],
@@ -13,16 +13,18 @@ const routes=[
 ];
 const hills=[[19,28,9,8,50],[31,18,11,8,44],[23,44,9,13,54],[38,36,10,11,46],[54,23,11,9,54],[59,45,9,13,54],[69,18,11,11,63],[84,31,12,12,67],[94,52,12,10,57],[69,60,13,11,65],[84,75,11,10,62],[56,85,9,12,49],[39,90,11,10,63],[28,72,10,12,57],[14,56,11,11,61],[11,14,11,12,63],[40,62,9,13,47],[73,95,11,10,59],[92,92,10,12,58]];
 function build(s){
- n=s.mapSize;g=null;if(n<104&&!s.mission?.watch)return;
+ n=s.mapSize;g=null;const land=Lands.of(s);ways=land?Lands.roads(s):routes;if(n<104&&!s.mission?.watch)return;
+ const heights=land?land.hills:hills,scale=land&&!land.core?1:null;
  g=new Float32Array(n*n);const style=['foundry','badlands','floodplain'].indexOf(s.theatre);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  let v=0;for(const [a,b,w,h,cap]of hills){
+  let v=0;for(const [a,b,w,h,cap]of heights){
    const i=x-a+Math.sin(y*.42+style)*.83,j=y-b+Math.cos(x*.41+style)*.81;
    v=Math.max(v,cap*sat((1.17-Math.hypot(i/w,j/h))*1.42))
   }
   const f=sat((Math.min(x,y,n-1-x,n-1-y)-1)/7);
-  g[y*n+x]=Math.max(0,(v+3+Math.sin(x*.76+y*.23)*1.6+Math.cos(y*.53-x*.3)*1.9)*f*f*(3-2*f)*(style===2?.76:1))
+  g[y*n+x]=Math.max(0,(v+3+Math.sin(x*.76+y*.23)*1.6+Math.cos(y*.53-x*.3)*1.9)*f*f*(3-2*f)*(scale??(style===2?.76:1)))
  }
+ if(land)Lands.carve(s,g,n);
  for(let pass=0;pass<3;pass++)for(const sign of [1,-1])for(let j=0;j<n*n;j++){
   const i=sign===1?j:n*n-1-j,x=i%n,y=i/n|0;
   for(const d of [sign,sign*n])if((Math.abs(d)===1?x:y)+sign>=0&&(Math.abs(d)===1?x:y)+sign<n)g[i]=Math.min(g[i],g[i+d]+8.4)
@@ -38,7 +40,7 @@ function inv(px,py){
  let lo=0,hi=3;for(let i=0;i<15;i++){let m=(lo+hi)/2;if(height(x+m,y+m)>m*30)lo=m;else hi=m}return {x:x+lo,y:y+lo}
 }
 function plan(s,hash){
- build(s);if(!g)return;
+ build(s);if(!g)return;if(Lands.lay(s))return;
  for(let y=3;y<n-3;y++)for(let x=3;x<n-3;x++){
   if(x<76&&y<56)continue;
   const i=y*n+x,h=height(x,y),r=hash(x,y,93),wet=s.theatre==='floodplain'&&Math.abs(y-82-4*Math.sin(x*.17))<2.8;
@@ -56,7 +58,7 @@ function plan(s,hash){
 }
 function roads(c){
  if(!g||n<104)return;c.save();c.transform(30,15,-30,15,0,0);c.lineCap='round';c.lineJoin='round';
- for(const r of routes){
+ for(const r of ways){
   for(let k=1;k<r.length;k++){
   const [x,y]=r[k-1],[u,v]=r[k],len=Math.hypot(u-x,v-y);
   c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
@@ -65,7 +67,7 @@ function roads(c){
   c.restore()
   }
  }
- for(const off of [-.58,.58]){
+ if(ways===routes)for(const off of [-.58,.58]){
   c.beginPath();for(const [x,y]of [[7,80],[28,80],[42,92],[53,87],[68,86],[87,78],[98,62]])c.lineTo(x,y+off);
   for(const [w,col,dash]of [[1.03,'#211e1966',[.18,.37]],[.2,'#1b1e1b',[]],[.075,'#baa989',[]]]){c.strokeStyle=col;c.setLineDash(dash);c.lineWidth=w;c.stroke()}
  }
@@ -139,6 +141,6 @@ function drift(u,dt,free){
  if(k===undefined){k=Math.exp(exponent);if(damping.size>=64)damping.clear();damping.set(exponent,k)}
  u.shoveX*=k;u.shoveY*=k;if(u.shoveX*u.shoveX+u.shoveY*u.shoveY<.0004)u.shoveX=u.shoveY=0
 }
-window.Ridge={routes,build,plan,height,inv,roads,bake,cost,grade,pose,drift,flight}
+window.Ridge={get routes(){return ways||routes},build,plan,height,inv,roads,bake,cost,grade,pose,drift,flight}
 })();
 

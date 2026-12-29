@@ -33,7 +33,7 @@ window.Motion=(()=>{
    // Separate shooter-local sequence persists across saves.
    let seed=from.shellSeed??Math.imul(from.id||1,0x9e3779b1);
    const sample=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296};
-   const angle=sample()*2*Math.PI,r=Math.sqrt(sample())*distance*(shell?.034+.026*far-.01*advantage(from,t)+.014*uphill:.021*uphill);
+   const angle=sample()*2*Math.PI,r=Math.sqrt(sample())*distance*Depth.aim(from)*(shell?.034+.026*far-.01*advantage(from,t)+.014*uphill:.021*uphill);
    tx+=r*Math.cos(angle);ty+=r*Math.sin(angle);from.shellSeed=seed;
   }
   const span=Math.hypot(tx-m.x,ty-m.y);

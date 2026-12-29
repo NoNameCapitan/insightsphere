@@ -33,14 +33,14 @@ function setup(s,defs){
  function safe(type,x,y){const size=types[type].size,r=size/2;if(x-r<3||y-r<3||x+r>n-4||y+r>n-4)return null;
   if(protectedEntities.some(e=>Math.hypot(x-e.x,y-e.y)<e.r+r))return null;
   if(d.sites.some(e=>Math.hypot(x-e.x,y-e.y)<r+types[e.type].size/2+1.1))return null;
-  const footprint=cells(x,y,size,n);for(const i of footprint){const xx=i%n,yy=Math.floor(i/n);if(reserved(xx,yy)||s.surfaces?.[i]===2||s.resource[i]>0)return null;}
+  const footprint=cells(x,y,size,n);for(const i of footprint){const xx=i%n,yy=Math.floor(i/n);if((!land||land.core)&&reserved(xx,yy)||s.surfaces?.[i]===2||s.resource[i]>0)return null;}
   // Keep the entire reachable landmass connected, rather than checking only one goal.
   const old=footprint.map(i=>s.tiles[i]),removed=footprint.filter(i=>!s.tiles[i]&&connected.seen[i]).length;
   footprint.forEach(i=>s.tiles[i]=1);const after=flood(s,start);footprint.forEach((i,k)=>s.tiles[i]=old[k]);
   if(after.count!==connected.count-removed)return null;
   return {footprint,old,after};
  }
- const offsets=[[0,0],[4,0],[-2,5],[4,5]],plans=n<104?districtPlans[theatre]:districtPlans[theatre].concat([
+ const land=Lands.of(s),offsets=[[0,0],[4,0],[-2,5],[4,5]],plans=land&&!land.core?land.towns||[]:land?districtPlans[theatre].concat(land.towns):n<104?districtPlans[theatre]:districtPlans[theatre].concat([
  ['workers',19,66,['tower','shelter','apartment']],['rail',31,83,['station','bus','garage']],['oldtown',52,90,['clinic','apartment','kiosk']],
  ['checkpoint',65,68,['shelter','tower','bus']],['rail',85,85,['station','garage','tower']],['workers',81,52,['apartment','clinic','shelter']],
  ['oldtown',84,17,['apartment','clinic','garage']],['rail',95,69,['station','tower']],['workers',57,55,['bus','garage']],['checkpoint',36,69,['shelter','kiosk']]]);
