@@ -14,7 +14,7 @@ window.Optics=(()=>{
  const picture={bloom:100,shafts:100,look:'theatre',light:0,contrast:0,colour:0};
  try{const p=JSON.parse(localStorage.getItem(PICTURE)||'{}');for(const k in picture)if(typeof p[k]===typeof picture[k])picture[k]=p[k]}catch{}
  //            volume divisor, march steps, bloom levels, lights, grass, particles, sharpen, supersample of particles
- const TIERS=[null,{air:5,steps:7,bloom:4,lights:8,grass:0,swarm:3000,mist:3,crisp:0},{air:4,steps:9,bloom:5,lights:12,grass:9000,swarm:7000,mist:2,crisp:1},{air:3,steps:12,bloom:6,lights:LIGHTS,grass:26000,swarm:16000,mist:2,crisp:1}];
+ const TIERS=[null,{air:5,steps:7,bloom:4,lights:8,grass:0,swarm:3000,mist:3,crisp:0,rim:.85},{air:4,steps:9,bloom:5,lights:12,grass:9000,swarm:7000,mist:2,crisp:1,rim:1},{air:3,steps:12,bloom:6,lights:LIGHTS,grass:26000,swarm:16000,mist:2,crisp:1,rim:1}];
  let gl=null,force=false,live=false,built=false,broken='',tier=3,cap=3,slow=0,rest=0,trips=0,calm=0,held=3,shocks=[],P=null,T={},size='',glass=null,marks=null,pen=null,world=null,F=null,stats={ms:0,sprites:0,tier:0};
 
  // ---- Programs --------------------------------------------------------------
@@ -53,7 +53,7 @@ layout(location=0) in vec4 aM;layout(location=1) in vec2 aO;layout(location=2) i
 void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);v=aUV.xy+aUV.zw*q;f=aF;vec2 p=aO+aM.xy*q.x+aM.zw*q.y;gl_Position=vec4(p*res.zw*2.-1.,0.,1.);}`;
  const SPRITE_F=`
 uniform sampler2D tRelief;in vec2 v;flat in vec4 f;layout(location=0) out vec4 g0;layout(location=1) out vec4 g1;
-void main(){vec4 s=texture(tRelief,v);if(s.a<f.w)discard;float up=(f.x-gl_FragCoord.y)*cam.z,z=f.y+3.+max(up,0.)*f.z;g0=vec4(s.xy,s.z,1.);g1=vec4(clamp(z/255.,0.,1.),1.,0.,0.);}`;
+void main(){vec4 s=texture(tRelief,v);if(s.a<f.w)discard;float up=(f.x-gl_FragCoord.y)*cam.z,z=f.y+3.+max(up,0.)*f.z;g0=vec4(s.xy,s.z,1.);g1=vec4(clamp(z/255.,0.,1.),1.,clamp((f.w-.5)*100.,0.,1.),0.);}`;
  // Grey planes of a relief sheet become one filtered texture.
  const UNPACK=`uniform sampler2D t;out vec4 o;void main(){ivec2 p=ivec2(gl_FragCoord.xy),s=textureSize(t,0)/2;o=vec4(texelFetch(t,p,0).r,texelFetch(t,p+ivec2(s.x,0),0).r,texelFetch(t,p+ivec2(0,s.y),0).r,texelFetch(t,p+s,0).r);}`;
  // Painted sprites have no model behind them: relief comes from their own light and outline.
@@ -83,7 +83,7 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 src=texelFetch(tFrame,p,0).rgb;v
  // Lamps, fire and muzzle light painted by the canvas leave the 0..1 range here.
  float hi=max(src.r,max(src.g,src.b)),lo=min(src.r,min(src.g,src.b));float hot=smoothstep(.80,1.,hi)*smoothstep(.22,.6,hi-lo);
  c*=1.+s.lamp*(2.6+3.*hot)+hot*1.6*(1.-s.lamp);
- float see=1.-texture(tSee,(m+.5)/map.x).r;o=vec4(c*smoothstep(.02,.10,see),1.);}`;
+ float see=1.-texture(tSee,(m+.5)/map.x).r;o=vec4(c*smoothstep(.02,.10,see),0.);}`;
  const LAMP_V=`flat out int id;out vec2 at;void main(){id=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec4 l=lightP[id];at=vec2(l.x,l.y-l.z)+q*l.w;gl_Position=vec4((at-cam.xy)*cam.w*res.zw*2.-1.,0.,1.);}`;
  const LAMP_F=SURFACE+`uniform sampler2D tFrame,tG0,tG1;flat in int id;in vec2 at;out vec4 o;
 void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec4 l=lightP[id],b=texelFetch(tG1,p,0);float z=b.r*255.;vec3 at3=place(at,z),to=place(vec2(l.x,l.y-l.z),l.z)-at3;float d2=dot(to,to),R=l.w*l.w;if(d2>R)discard;
@@ -111,14 +111,23 @@ vec3 f(vec2 p){vec3 c=min(texture(t,p).rgb,vec3(40.));if(uFirst>0.){float m=max(
 void main(){vec2 s=1./vec2(textureSize(t,0)),p=gl_FragCoord.xy*2.*s;vec3 a=f(p+s*vec2(-1.,-1.)),b=f(p+s*vec2(1.,-1.)),c=f(p+s*vec2(-1.,1.)),d=f(p+s),e=f(p);
  vec3 g=f(p+s*vec2(-2.,0.))+f(p+s*vec2(2.,0.))+f(p+s*vec2(0.,-2.))+f(p+s*vec2(0.,2.));o=vec4((a+b+c+d)*.155+e*.14+g*.06,1.);}`;
  const UP=`uniform sampler2D t;uniform float k;out vec4 o;void main(){vec2 s=1./vec2(textureSize(t,0)),p=gl_FragCoord.xy*.5*s;vec3 c=texture(t,p).rgb*4.;c+=(texture(t,p+vec2(s.x,0.)).rgb+texture(t,p-vec2(s.x,0.)).rgb+texture(t,p+vec2(0.,s.y)).rgb+texture(t,p-vec2(0.,s.y)).rgb)*2.;c+=texture(t,p+s).rgb+texture(t,p-s).rgb+texture(t,p+vec2(s.x,-s.y)).rgb+texture(t,p+vec2(-s.x,s.y)).rgb;o=vec4(c*k/16.,1.);}`;
- const FINAL=`uniform sampler2D tScene,tBloom,tG1;uniform sampler3D tLutA,tLutB;uniform float uMix,uBloom,uCrisp,uExp;out vec4 o;
+ const FINAL=`uniform sampler2D tScene,tBloom,tG1,tFrame;uniform sampler3D tLutA,tLutB;uniform float uMix,uBloom,uCrisp,uExp,uRim,uPan;out vec4 o;
+// Blue means a unit on sprites and grass on bare ground.
+float unit(ivec2 p){vec2 v=texelFetch(tG1,clamp(p,ivec2(0),ivec2(res.xy)-1),0).gb;return v.x>.5?v.y:0.;}
 vec3 film(vec3 c){float m=max(c.r,max(c.g,c.b));if(m<.42)return c;float t=.42+.58*(1.-exp(-(m-.42)/.86));vec3 k=c*t/m;return mix(k,vec3(t),smoothstep(1.2,9.,m)*.82);}
 vec3 enc(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(.0001)),vec3(1./2.4))-.055,step(.0031308,c));}
 void main(){vec2 P=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),iso=P*cam.z+cam.xy,off=vec2(0.);
  for(int i=0;i<${RINGS};i++){vec4 s=ring[i];if(s.w==0.)continue;vec2 d=(iso-s.xy)*vec2(1.,1.8);float l=length(d),w=s.z*.22+9.,k=1.-abs(l-s.z)/w;if(k>0.)off-=d/(l+.01)*k*k*s.w;}
- vec2 u=(P+off*cam.w)*res.zw;vec3 c=texture(tScene,u).rgb;
- if(uCrisp>0.){float own=.03+.09*texelFetch(tG1,ivec2(P),0).g;vec3 n=texture(tScene,u+vec2(0.,res.w)).rgb,s=texture(tScene,u-vec2(0.,res.w)).rgb,e=texture(tScene,u+vec2(res.z,0.)).rgb,w=texture(tScene,u-vec2(res.z,0.)).rgb;vec3 lo=min(c,min(min(n,s),min(e,w))),hi=max(c,max(max(n,s),max(e,w)));c=clamp(c+(c*4.-n-s-e-w)*own,lo*.94,hi*1.05);}
- vec3 b=texture(tBloom,u).rgb;c=c*uExp+b*uBloom;c=enc(film(c));
+ vec2 u=(P+off*cam.w)*res.zw;vec4 sc=texture(tScene,u);vec3 c=sc.rgb;vec4 me=texelFetch(tG1,ivec2(P),0);if(me.g<.5)me.b=0.;
+ if(uCrisp>0.){float own=(.03+.09*me.g)*(1.-uPan*(1.-step(.2,me.b)));vec3 n=texture(tScene,u+vec2(0.,res.w)).rgb,s=texture(tScene,u-vec2(0.,res.w)).rgb,e=texture(tScene,u+vec2(res.z,0.)).rgb,w=texture(tScene,u-vec2(res.z,0.)).rgb;vec3 lo=min(c,min(min(n,s),min(e,w))),hi=max(c,max(max(n,s),max(e,w)));c=clamp(c+(c*4.-n-s-e-w)*own,lo*.94,hi*1.05);}
+ vec3 b=texture(tBloom,u).rgb;
+ // Units first. Smoke and glare in front of a hull thin out, its edge is lit and the ground around the edge is darker.
+ if(uRim>0.){ivec2 q=ivec2(P);int r=cam.w>1.5?2:1;float a=unit(q+ivec2(r,0)),d=unit(q-ivec2(r,0)),e=unit(q+ivec2(0,r)),f=unit(q-ivec2(0,r)),near=max(max(a,d),max(e,f)),far=smoothstep(1.05,.5,wind.w),veil=smoothstep(.10,.70,sc.a);
+  if(me.b>.2){vec3 own=lin(texelFetch(tFrame,q,0).rgb);float glare=max(0.,lum(c)-lum(own)*2.2-.30);c=mix(c,own*(1.05+.35*far),min(.62,(veil*.55+min(glare,1.)*.45)*uRim));b*=1.-.45*uRim;
+   float rim=1.-step(.2,min(min(a,d),min(e,f)));vec3 tone=me.b>.75?vec3(1.,.50,.34):vec3(.62,1.,.86);c+=rim*uRim*(c*.35+mix(vec3(.035),tone*.22,max(veil,.35*far))+tone*.075*(1.-smoothstep(.01,.10,lum(own))));}
+  else if(near>.2&&me.g<.5)c*=1.-uRim*(.22+.30*far+.22*veil);
+  else if(uPan>0.&&me.g<.5){vec2 s=res.zw*1.3;vec3 m=(texture(tScene,u+vec2(s.x,s.y)).rgb+texture(tScene,u+vec2(-s.x,s.y)).rgb+texture(tScene,u+vec2(s.x,-s.y)).rgb+texture(tScene,u-s).rgb)*.25;c=mix(c,m,uPan*.8);}}
+ c=c*uExp+b*uBloom;c=enc(film(c));
  vec3 q=clamp(c,0.,1.)*(31./32.)+.5/32.;c=mix(texture(tLutA,q).rgb,texture(tLutB,q).rgb,uMix);
  vec2 v=(gl_FragCoord.xy*res.zw-.5)*vec2(1.06,1.);c*=1.-.30*smoothstep(.14,.56,dot(v,v));
  c+=(hash(gl_FragCoord.xy+fract(map.w)*61.)-.5)*.013;o=vec4(c,1.);}`;
@@ -141,7 +150,7 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
 
  // ---- Surfaces --------------------------------------------------------------
  // A sprite is recorded with the exact transform the canvas used, in the same back-to-front order.
- const STRIDE=14;let vao=null,vbo=null,room=0,rec=new Float32Array(STRIDE*512),count=0,batches=[],foot=0,base=0,lean=.62,ghost=false,ctx=null;
+ const STRIDE=14;let vao=null,vbo=null,room=0,rec=new Float32Array(STRIDE*512),count=0,batches=[],foot=0,base=0,lean=.62,who=0,ghost=false,ctx=null;
  const sheets=new Map(),drawn=new Map();let revision=0;
  function note(tex,m,x,y,w,h,u,v,du,dv,edge){
   if(count*STRIDE>=rec.length){const n=new Float32Array(rec.length*2);n.set(rec);rec=n}
@@ -151,7 +160,7 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
  // Called by the sprite bank for units: their relief sheets share the frame table of the colour sheets.
  function unit(c,name,sx,sy,sw,sh,dx,dy,dw,dh){
   if(c!==ctx)return;const s=sheets.get(name);if(!s){fetchRelief(name);return}if(!s.tex)return;
-  note(s.tex,c.getTransform(),dx,dy,dw,dh,sx/s.w,sy/s.h,sw/s.w,sh/s.h,.5)
+  note(s.tex,c.getTransform(),dx,dy,dw,dh,sx/s.w,sy/s.h,sw/s.w,sh/s.h,.5+who*.01)
  }
  // Any other picture: relief is derived on the GPU once and kept.
  function sprite(c,im,sx,sy,sw,sh,dx,dy,dw,dh,gloss='matt'){
@@ -288,7 +297,8 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
   const m=c.getTransform();o.a=m.a;o.e=m.e;o.f=m.f;o.w=canvas.width;o.h=canvas.height;o.scale=m.a;o.left=-m.e/m.a;o.top=-m.f/m.a;pen.setTransform(m);Swarm.begin(o,TIERS[tier]);return true
  }
  // Names the ground point of whatever is drawn next, so that every pixel of it gets a height.
- const at=(x,y,up=0,k=.62)=>{const h=Ridge.height(x,y);foot=((x+y)*15-h-up)*F.a+F.f;base=h+up;lean=k};
+ // who: 0 scenery, .5 our unit, 1 an enemy unit. The last pass keeps their outline readable.
+ const at=(x,y,up=0,k=.62,mark=0)=>{who=mark;const h=Ridge.height(x,y);foot=((x+y)*15-h-up)*F.a+F.f;base=h+up;lean=k};
  function constants(o,w,h){
   const s=1/o.a;Gpu.set('res',[w,h,1/w,1/h]);Gpu.set('cam',[-o.e*s,-o.f*s,s,o.a]);Gpu.set('map',[field.n,field.ox,field.oy,o.time%4096]);Gpu.set('sun',[...SUN,1]);Gpu.set('sunCol',[...hour.sun,hour.cover]);
   Gpu.set('sky',[...hour.sky,Math.max(hour.wet,0)]);Gpu.set('air',[picture.shafts?hour.haze*(picture.shafts/100)*(.45+.55*Math.min(1,Math.max(0,(o.zoom-.35)/.55))):0,hour.tall,hour.shaft,hour.storm]);const t=o.reduced?0:o.time;Gpu.set('wind',[t*.42,-t*.17,.5+.5*Math.sin(t*.31),o.zoom]);
@@ -321,8 +331,11 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
   // 5 picture
   const B=T.bloom,glow=picture.bloom/100;if(glow){Gpu.pass(P.down,B[0],{t:T.scene.tex},{uFirst:1});Gpu.full();for(let i=1;i<B.length;i++){Gpu.pass(P.down,B[i],{t:B[i-1].tex},{uFirst:0});Gpu.full()}
    add();for(let i=B.length-1;i>0;i--){Gpu.pass(P.up,B[i-1],{t:B[i].tex},{k:.82});Gpu.full()}solid()}
-  Gpu.pass(P.final,null,{tScene:T.scene.tex,tBloom:glow?B[0].tex:null,tG1:T.g.t[1],tLutA:{kind:gl.TEXTURE_3D,t:tables[1]||tables[0]},tLutB:{kind:gl.TEXTURE_3D,t:tables[0]}},{uMix:cross,uBloom:glow*.22,uCrisp:q.crisp,uExp:1.10});Gpu.full()
+  Gpu.pass(P.final,null,{tScene:T.scene.tex,tBloom:glow?B[0].tex:null,tG1:T.g.t[1],tFrame:T.frame,tLutA:{kind:gl.TEXTURE_3D,t:tables[1]||tables[0]},tLutB:{kind:gl.TEXTURE_3D,t:tables[0]}},{uMix:cross,uBloom:glow*.22,uCrisp:q.crisp,uExp:1.10,uRim:q.rim*edge,uPan:pan(o,dt)});Gpu.full()
  }
+ // How fast the view slides, 0..1. The ground gives up its finest grain while it moves, the hulls do not.
+ let edge=1,panX=null,panY=0,panned=0;
+ function pan(o,dt){const x=-o.e/o.a,y=-o.f/o.a;let v=0;if(panX!==null&&dt>0)v=Math.hypot(x-panX,y-panY)*o.a/Math.max(dt,.008)/Math.max(o.w,1);panX=x;panY=y;const to=v>6?0:sat((v-.25)/.8);panned+=(to-panned)*Math.min(1,dt*(to>panned?9:5));if(panned<.02)panned=0;stats.pan=panned;return panned}
  Gpu.empty4=(n,i)=>{gl.bindVertexArray(null);strip(n,i)};
  function frame(canvas,o,dt){
   if(!live){rest=Math.max(0,rest-dt);return}
@@ -339,6 +352,6 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
  const store=()=>{try{localStorage.setItem(PICTURE,JSON.stringify(picture))}catch{}},defaults=()=>{Object.assign(picture,{bloom:100,shafts:100,look:'theatre',light:0,contrast:0,colour:0});store()};
  try{const n=localStorage.getItem(STAGE);if(n!==null&&/^[0-3]$/.test(n)){held=+n;tier=Math.max(1,held);if(!held)rest=1e9}}catch{}
  return {begin,frame,state,defaults,shock,snapshot,unit,sprite,survey,at,terrain,keep,tune,wake,picture,looks:Object.keys(LOOKS),stats,
-  get live(){return live},get ghost(){return ghost},set ghost(v){ghost=v},get marks(){return live?pen:null},get active(){return live&&!!glass&&!glass.hidden},get on(){return on},get error(){return broken||Gpu.error},get tier(){return live?tier:0},
+  get live(){return live},get ghost(){return ghost},set ghost(v){ghost=v},get marks(){return live?pen:null},get active(){return live&&!!glass&&!glass.hidden},get on(){return on},get error(){return broken||Gpu.error},get tier(){return live?tier:0},get edge(){return edge},set edge(v){edge=sat(v)},
   set(v){on=!!v;slow=rest=trips=0;tier=3;hold(3);try{localStorage.setItem(KEY,on?'on':'off')}catch{}if(!on)hide()},set force(v){force=v;stats.asked=false;if(!built){broken='';Gpu.revive()}},reset(){shocks=[];hour=null;Swarm.reset()}}
 })();

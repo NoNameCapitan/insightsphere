@@ -163,7 +163,7 @@ void main(){int cols=int(uGrid.x),i=gl_InstanceID;vec2 g=uGrid.zw+vec2(i%cols,i/
  float lit=cloud(m),tip=v==2?1.:0.;vec3 P=place(root,z+tip*tall*.6);
  col=c*mix(vec3(.62,.66,.55),vec3(1.62,1.62,1.02),tip)*(.86+.3*e.x)*mix(sky.rgb,sunCol.rgb*1.06,lit)+c*lampsAt(P)*1.5;
  gl_Position=vec4((root+o-cam.xy)*cam.w*res.zw*2.-1.,0.,1.);}`;
- const FLAT='in vec3 col;out vec4 o;void main(){o=vec4(col,1.);}';
+ const FLAT='in vec3 col;out vec4 o;void main(){o=vec4(col,0.);}';
  // Loose stones and flying plate share one chipped solid.
  const STONES=CLOUD+LAMPS+`
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform sampler2D tFrame,tG0,tG1,tHeight;uniform vec4 uGrid;uniform vec2 uStep;out vec3 col;flat out float deep;
@@ -181,7 +181,7 @@ void main(){vec3 P=aP*vec3(1.25,.85,iR.w),N=normalize(aN/vec3(1.25,.85,iR.w));fl
  vec3 V=vec3(N.x,.8*N.z-.6*N.y,.6*N.z+.8*N.y);vec2 m=cell(iP.xy);float nl=max(dot(V,sun.xyz),0.),lit=cloud(m);vec2 at=vec2(iP.x,iP.y-iP.z);deep=1.3333*iP.y+.75*iP.z;
  vec3 hv=normalize(sun.xyz+vec3(0.,0.,1.));float sp=pow(max(dot(V,hv),0.),24.);col=iC.rgb*(sky.rgb*(.35+.2*N.z)+sunCol.rgb*(nl*1.1+sp*1.4)*mix(.5,1.,lit)+lampsAt(place(at,iP.z)))+vec3(1.,.27,.05)*iC.w*iC.w*5.;
  gl_Position=vec4((at+vec2(P.x,P.y*.6-P.z*.8)-cam.xy)*cam.w*res.zw*2.-1.,0.,1.);}`;
- const PLATE_F='uniform sampler2D tG1;in vec3 col;flat in float deep;out vec4 o;void main(){if(deep>=0.){float z=texelFetch(tG1,ivec2(gl_FragCoord.xy),0).r*255.;vec2 iso=gl_FragCoord.xy*cam.z+cam.xy;if(1.3333*(iso.y+z)+.75*z>deep+9.)discard;}o=vec4(col,1.);}';
+ const PLATE_F='uniform sampler2D tG1;in vec3 col;flat in float deep;out vec4 o;void main(){if(deep>=0.){float z=texelFetch(tG1,ivec2(gl_FragCoord.xy),0).r*255.;vec2 iso=gl_FragCoord.xy*cam.z+cam.xy;if(1.3333*(iso.y+z)+.75*z>deep+9.)discard;}o=vec4(col,0.);}';
  let gl=null,P=null,solid=null,inst=null,vaoS=null,vaoP=null,faces=0;const plates=new Float32Array(12*96);let flying=0;
  function build(){
   gl=Gpu.gl;P={grass:Gpu.program(GRASS,FLAT),stones:Gpu.program(STONES,PLATE_F),plates:Gpu.program(PLATES,PLATE_F)};

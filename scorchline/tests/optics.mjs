@@ -58,6 +58,7 @@ const cases = {
     const g = await open(page, { ...small, quality: 'balanced', lang: 'ru' }), out = {};
     try {
       await g.t(`(()=>{const set=(id,v,e)=>{const el=$(id);el.value=v;el.dispatchEvent(new Event(e,{bubbles:true}))};set('bloomLevel',40,'input');set('shaftLevel',150,'input');set('pictureContrast',-20,'input');set('lookSelect','film','change');set('graphicsQuality','low','change')})()`);
+      await g.page.waitForTimeout(800); // the browser writes storage to disk a moment later
       await g.page.reload(); await g.page.waitForFunction(() => typeof window.__t === 'function', null, { timeout: 60000 });
       const r = await g.t(`({b:$('bloomLevel').value,s:$('shaftLevel').value,c:$('pictureContrast').value,l:$('lookSelect').value,q:$('graphicsQuality').value,r:renderEngine.resolvedQuality,p:{...Optics.picture}})`);
       out.fields = r.b === '40' && r.s === '150' && r.c === '-20' && r.l === 'film'; out.applied = r.p.bloom === 40 && r.p.look === 'film'; out.quality = r.q === 'low' && r.r === 'low';

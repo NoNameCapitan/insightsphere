@@ -11,7 +11,7 @@ let shakeAmp=0,shakePhase=0,flash=0,flashColor='255,190,120',reduced=false,quali
 const idle=new Map(),motion=new Map(),shoves=new Map(),running=new Map(),kills=[],volley=[];let lastEngineCalc=0;
 const fight={kills:0,lastCombat:-99,announced:true};
 // Smoke is the most expensive layer: keep a budget so a big battle never drowns the frame or the view.
-let sootCount=0;const sootCap=()=>low()?14:quality==='balanced'?24:36;
+let sootCount=0;let crowd=0;const thin=()=>clamp((crowd-70)/60,0,1),sootCap=()=>Math.round((low()?14:quality==='balanced'?24:36)*(1-.4*thin()));
 function pushSoot(state,e){if(sootCount>=sootCap())return;sootCount++;state.effects.push(e);}
 const KICK={tank:1.7,artillery:3.4,mech:2.6,turret:0,scout:.5,hover:.8};
 function oval(c,x,y,rx,ry,color,alpha){if(alpha<=0)return;c.globalAlpha=alpha;c.fillStyle=color;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fill();}
@@ -260,6 +260,6 @@ function ambient(c,crystals,iso,time,show){
  c.globalAlpha=1;
 }
 function reset(){idle.clear();motion.clear();shoves.clear();running.clear();kills.length=0;volley.length=0;shakeAmp=0;shakePhase=0;flash=0;sootCount=0;lastEngineCalc=-1;fight.kills=0;fight.lastCombat=-99;fight.announced=true;kill.last=-9;fired.last=-9;}
-window.AshFeel={reset,engineClass:t=>ENGINE_CLASS[t]||(INFANTRY.has(t)?'infantry':null),configure,shake,flashScreen,frame,offset,overlay,impact,death,kill,fired,hit,spurts,brace,selected,ordered,tick,engines,aim,pose,unitOverlay,building,draw,decal,wreckFire,ambient,version:12};
+window.AshFeel={get crowd(){return crowd},set crowd(n){crowd=n|0},reset,engineClass:t=>ENGINE_CLASS[t]||(INFANTRY.has(t)?'infantry':null),configure,shake,flashScreen,frame,offset,overlay,impact,death,kill,fired,hit,spurts,brace,selected,ordered,tick,engines,aim,pose,unitOverlay,building,draw,decal,wreckFire,ambient,version:12};
 })();
 

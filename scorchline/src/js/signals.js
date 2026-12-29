@@ -27,17 +27,22 @@ window.Signals=(()=>{
  }
 
  function world(c,s,{iso,t,zoom,quality,reduced,selected,power,inFrame,entity,seen}){
-  const list=scan(s),scale=clamp(1/zoom,.62,1.9);let full=quality==='low'?6:quality==='balanced'?10:16;
+  const list=scan(s),scale=clamp(1/zoom,.62,1.9);let full=quality==='low'?8:quality==='balanced'?14:22;
+  // The louder the battle, the bolder the marks.
+  const loud=1+.22*clamp((list.length-3)/8);
   c.save();c.lineJoin='round';
   // Heavy fire: a red frame for hulls that will not last, a thin amber mark for the rest.
   for(const {e,level} of list){
    const p=iso(e.x,e.y);if(!inFrame(p.x,p.y,80))continue;
    const big=e.kind==='building',beat=reduced?.8:.62+.38*Math.sin(t*9+e.id),w=big?46:e.type==='rifle'||e.type==='rocket'||e.type==='engineer'?13:24,h=big?34:w*.86,cy=p.y-(big?20:e.type==='gunship'?48:h*.55);
    if(level===2&&full-->0){
-    c.save();c.translate(p.x,cy);c.globalAlpha=beat;c.strokeStyle='#1a0b06cc';c.lineWidth=4.4*scale;brackets(c,w,h,8);c.strokeStyle='#ff6a3c';c.lineWidth=2*scale;brackets(c,w,h,8);c.restore();
-    const y=p.y-top(e)-(big?B(e)*16:0)-13*scale;
-    c.globalAlpha=1;c.fillStyle='#2a0f07ee';c.fillRect(p.x-5*scale,y-6*scale,10*scale,14*scale);c.fillStyle='#ff7a4a';c.fillRect(p.x-1.3*scale,y-4*scale,2.6*scale,6.5*scale);c.fillRect(p.x-1.3*scale,y+3.6*scale,2.6*scale,2.4*scale);
-   }else{c.globalAlpha=.8;c.strokeStyle='#efb458';c.lineWidth=1.5*scale;c.beginPath();c.arc(p.x,cy,w+3,-.6-Math.PI/2,.6-Math.PI/2);c.stroke()}
+    // Brackets that breathe, white-hot when the hull is nearly gone, and a flag above the smoke.
+    const last=e.hp<e.maxHp*.35,ink=last&&beat>.8?'#fff0dc':last?'#ff4a2a':'#ff7440',k=loud*(reduced?1:1+.07*beat),r=(big?13:9)*k;
+    c.save();c.translate(p.x,cy);c.globalAlpha=.72+.28*beat;c.strokeStyle='#160805e6';c.lineWidth=6.2*scale;brackets(c,w*k,h*k,r);c.strokeStyle=ink;c.lineWidth=2.9*scale;brackets(c,w*k,h*k,r);c.restore();
+    const q=scale*loud*1.12,y=p.y-top(e)-(big?B(e)*16:0)-17*q;
+    c.globalAlpha=1;c.beginPath();c.moveTo(p.x-7.5*q,y-9*q);c.lineTo(p.x+7.5*q,y-9*q);c.lineTo(p.x+7.5*q,y+5*q);c.lineTo(p.x,y+12*q);c.lineTo(p.x-7.5*q,y+5*q);c.closePath();c.fillStyle='#160805';c.fill();c.lineWidth=1.8*q;c.strokeStyle=ink;c.stroke();
+    c.fillStyle=ink;c.fillRect(p.x-1.6*q,y-6*q,3.2*q,8*q);c.fillRect(p.x-1.6*q,y+3.4*q,3.2*q,2.9*q);
+   }else{for(let i=0;i<2;i++){c.globalAlpha=i?.95:.7;c.strokeStyle=i?'#ffc861':'#1a1006';c.lineWidth=(i?2.1:4.6)*scale;c.beginPath();c.arc(p.x,cy,w+3,-.75-Math.PI/2,.75-Math.PI/2);c.stroke()}}
   }
   // Army traits you can read: an aimed Spectre gun glints, a set Dawn front stands behind a bright bow.
   let traits=quality==='low'?8:quality==='balanced'?14:22;
@@ -112,18 +117,21 @@ window.Signals=(()=>{
   const groups=new Map();
   for(const {e,level} of scan(s)){
    const p=toScreen(e.x,e.y);if(p.x>pad.l&&p.x<w-pad.r&&p.y>pad.t&&p.y<h-pad.b)continue;
-   const key=Math.floor(e.x/11)*64+Math.floor(e.y/11),g=groups.get(key)||{x:0,y:0,n:0,level:0};g.x+=p.x;g.y+=p.y;g.n++;g.level=Math.max(g.level,level);groups.set(key,g);
+   const key=Math.floor(e.x/11)*64+Math.floor(e.y/11),g=groups.get(key)||{x:0,y:0,n:0,level:0,what:0};g.x+=p.x;g.y+=p.y;g.n++;g.what=Math.max(g.what,e.kind==='building'?2:e.type==='harvester'?1:0);g.level=Math.max(g.level,level);groups.set(key,g);
   }
   if(!groups.size)return;
-  const cx=w/2,cy=h/2,list=[...groups.values()].sort((a,b)=>b.level-a.level||b.n-a.n).slice(0,4);
-  c.save();c.textAlign='center';c.textBaseline='middle';c.font='700 11px ui-monospace,monospace';
+  const cx=w/2,cy=h/2,list=[...groups.values()].sort((a,b)=>b.level-a.level||b.n-a.n).slice(0,5),placed=[];
+  c.save();c.textAlign='center';c.textBaseline='middle';
   for(const g of list){
    const dx=g.x/g.n-cx,dy=g.y/g.n-cy,kx=dx>0?(w-pad.r-cx)/dx:(pad.l-cx)/(dx||-1),ky=dy>0?(h-pad.b-cy)/dy:(pad.t-cy)/(dy||-1),k=Math.min(Math.abs(kx),Math.abs(ky),1);
-   const x=cx+dx*k,y=cy+dy*k,a=Math.atan2(dy,dx),beat=reduced?.9:.68+.32*Math.sin(t*7);
-   c.globalAlpha=beat;c.fillStyle='#190c07e0';c.strokeStyle=g.level===2?'#ff6a3c':'#efb458';c.lineWidth=2;
-   c.beginPath();c.arc(x,y,14,0,TAU);c.fill();c.stroke();c.fillStyle=c.strokeStyle;
-   c.beginPath();c.moveTo(x+Math.cos(a)*25,y+Math.sin(a)*25);c.lineTo(x+Math.cos(a+.42)*16,y+Math.sin(a+.42)*16);c.lineTo(x+Math.cos(a-.42)*16,y+Math.sin(a-.42)*16);c.fill();
-   c.globalAlpha=1;c.fillText(String(g.n),x,y+.5);
+   const x=cx+dx*k,y=cy+dy*k,a=Math.atan2(dy,dx),hard=g.level===2,beat=reduced?.9:.74+.26*Math.sin(t*(hard?9:5));
+   if(placed.some(q=>Math.hypot(q[0]-x,q[1]-y)<46))continue;placed.push([x,y]);const r=(hard?18:15)+Math.min(4,g.n*.5),ink=hard?'#ff6a3c':'#ffc861';
+   // The frame of the map glows on the side where people are dying.
+   if(hard){const G=c.createRadialGradient(x+Math.cos(a)*30,y+Math.sin(a)*30,6,x+Math.cos(a)*30,y+Math.sin(a)*30,120);G.addColorStop(0,'rgba(255,84,40,'+(.42*beat).toFixed(3)+')');G.addColorStop(1,'rgba(255,84,40,0)');c.globalAlpha=1;c.fillStyle=G;c.fillRect(x-120,y-120,240,240)}
+   c.globalAlpha=1;c.fillStyle='#160805f2';c.strokeStyle='#160805';c.lineWidth=6;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();c.fill();c.globalAlpha=beat;c.strokeStyle=ink;c.lineWidth=2.6;c.stroke();c.fillStyle=ink;
+   for(let j=0;j<(hard?2:1);j++){const o=r+13+j*8+(reduced?0:beat*3);c.globalAlpha=(j?.6:1)*beat;c.beginPath();c.moveTo(x+Math.cos(a)*o,y+Math.sin(a)*o);c.lineTo(x+Math.cos(a+.46)*(o-10),y+Math.sin(a+.46)*(o-10));c.lineTo(x+Math.cos(a-.46)*(o-10),y+Math.sin(a-.46)*(o-10));c.fill()}
+   c.globalAlpha=1;c.font='800 13px ui-monospace,monospace';c.fillText(String(g.n),x,y+.5);
+   if(g.what){const text=g.what>1?L('БАЗА','BASE','БАЗА'):L('ЗБИРАЧ','HAULER','СБОРЩИК');c.font='700 10px ui-monospace,monospace';const W=c.measureText(text).width/2+4,X=clamp(x,pad.l+W,w-pad.r-W),Y=y>h/2?y-r-11:y+r+11;c.fillStyle='#160805e6';c.fillRect(X-W,Y-7,W*2,14);c.fillStyle=ink;c.fillText(text,X,Y+.5)}
   }
   c.restore();
  }

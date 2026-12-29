@@ -79,7 +79,7 @@ void main(){float z=texelFetch(tG1,ivec2(gl_FragCoord.xy),0).r*255.;vec2 iso=gl_
  function blast(e){
   const m=e.size||1,x=e.x,y=e.y,g=H(x,y),z=g+(e.height||0)+3,blue=e.blue,tiny=e.tiny,big=e.big||e.loss,c=blue?COL.blue:COL.fire,hot=e.hot||e.kind==='explosion';
   put(KIND.flash,x,y,z,0,0,0,tiny?.10:.17+m*.05,(tiny?15:42)*m,(tiny?9:58)*m,blue?[.35,.95,1]:[1,.60,.24],tiny?1.6:4.2);
-  if(tiny){for(let i=many(e.steel?6:2);i--;)spark(x,y,z,1.5,60,.2,blue);for(let i=many(e.steel?1:3);i--;)put(KIND.dust,x,y,g+2,(rand()-.5)*.7,(rand()-.5)*.7,16+rand()*20,.5+rand()*.4,2.5,7+rand()*4,e.steel?COL.steam:soil,.5);return}
+  if(tiny){if(fine<1&&rand()>fine+.15)return;for(let i=few(e.steel?6:2);i--;)spark(x,y,z,1.5,60,.2,blue);for(let i=few(e.steel?1:3);i--;)put(KIND.dust,x,y,g+2,(rand()-.5)*.7,(rand()-.5)*.7,16+rand()*20,.5+rand()*.4,2.5,7+rand()*4,e.steel?COL.steam:soil,.5);return}
   if(hot){
    for(let i=many((e.loss?20:big?14:9)*(.6+m*.4));i--;){const a=rand()*TAU,r=Math.sqrt(rand())*.30*m,v=(.5+rand()*1.5)*m;put(KIND.fire,x+Math.cos(a)*r,y+Math.sin(a)*r,z+rand()*8*m,Math.cos(a)*v,Math.sin(a)*v,(18+rand()*56)*m,(.42+rand()*.5)*(e.loss?1.35:1),(5+rand()*5)*m,(15+rand()*13)*m,c,.95+rand()*.25,rand()*.07)}
    for(let i=many((e.loss?13:big?8:4)*m);i--;){const a=rand()*TAU,v=.25+rand()*.8;put(KIND.smoke,x+Math.cos(a)*.18*m,y+Math.sin(a)*.18*m,z+6*m+rand()*12*m,Math.cos(a)*v,Math.sin(a)*v,30+rand()*46*m,(1.5+rand()*1.6)*(e.loss?1.6:1),(6+rand()*6)*m,(21+rand()*18)*m,blue?COL.soot:COL.coal,.86,.10+rand()*.22)}
@@ -99,8 +99,8 @@ void main(){float z=texelFetch(tG1,ivec2(gl_FragCoord.xy),0).r*255.;vec2 iso=gl_
   // e.angle is a screen angle; ux, uy is the same direction on the map.
   put(KIND.flash,e.x+ux*.12,e.y+uy*.12,z,0,0,0,.09+m*.03,17*m,26*m,blue?[.35,.95,1]:[1,.58,.22],3.4+glow*2.4);
   for(let i=many(3+m*4);i--;){const v=3+rand()*7*m;put(KIND.fire,e.x+ux*.05*i,e.y+uy*.05*i,z,ux*v+(rand()-.5)*1.1,uy*v+(rand()-.5)*1.1,(rand()-.4)*16,.10+rand()*.13,2.2*m,(5+rand()*5)*m,c,1.05)}
-  if(m>.7)for(let i=many(m*4);i--;){const v=1.2+rand()*3.2;put(KIND.smoke,e.x+ux*.2,e.y+uy*.2,z,ux*v+(rand()-.5)*.6,uy*v+(rand()-.5)*.6,6+rand()*12,.7+rand()*1.1*m,3*m,(9+rand()*9)*m,[.30,.285,.265],.42,.03)}
-  for(let i=many(1+m*4);i--;)spark(e.x+ux*.1,e.y+uy*.1,z,5*m,42,.16+rand()*.2,blue,Math.atan2(uy,ux),.7)
+  if(m>.7)for(let i=few(m*4);i--;){const v=1.2+rand()*3.2;put(KIND.smoke,e.x+ux*.2,e.y+uy*.2,z,ux*v+(rand()-.5)*.6,uy*v+(rand()-.5)*.6,6+rand()*12,.7+rand()*1.1*m,3*m,(9+rand()*9)*m,[.30,.285,.265],.42,.03)}
+  for(let i=few(1+m*4);i--;)spark(e.x+ux*.1,e.y+uy*.1,z,5*m,42,.16+rand()*.2,blue,Math.atan2(uy,ux),.7)
  }
  // Returns true when the GPU has taken the effect over and the canvas may skip its version.
  function effect(e,age){
@@ -109,11 +109,11 @@ void main(){float z=texelFetch(tG1,ivec2(gl_FragCoord.xy),0).r*255.;vec2 iso=gl_
   if(k==='muzzle'){if(first&&age<.14)muzzle(e);return true}
   if(k==='strike'){if(first&&age<.6)strike(e);return true}
   if(k==='soot'){if(first){const s=e.size||1,d=Math.max(0,(e.delay||0)-age),z=H(e.x,e.y)+7*s;for(let i=many(1.6);i--;)put(KIND.smoke,e.x+(rand()-.5)*.12,e.y+(rand()-.5)*.12,z,(rand()-.5)*.3,(rand()-.5)*.3,(e.rise||38)*.8,Math.max(.6,(e.life-d)*(.7+rand()*.4)),(4+rand()*3)*s,(17+rand()*10)*s,e.dark?COL.coal:COL.soot,.62+.25*(e.dark||0),d+rand()*.15)}return true}
-  if(k==='dust'||k==='groundpuff'||k==='blastdust'){if(first&&age<.3){const big=k==='blastdust',g=H(e.x,e.y)+2,a=e.angle||0,d=e.back?-1:1,n=many(big?(e.big?15:9):k==='dust'?2:6);for(let i=0;i<n;i++){const b=big?a+(i%2?1:-1)*(1.2+rand()*.7):a+(rand()-.5)*1.4,v=(big?1.4+rand()*2.2:.5+rand()*.9)*d;put(KIND.dust,e.x+Math.cos(b)*.3*d,e.y+Math.sin(b)*.3*d,g,Math.cos(b)*v,Math.sin(b)*v,7+rand()*14,.7+rand()*.8,4,(big?17:12)+rand()*7,e.wet?COL.steam:soil,(e.amount??.5)*(big?1:.9))}}return true}
+  if(k==='dust'||k==='groundpuff'||k==='blastdust'){if(first&&age<.3){const big=k==='blastdust',g=H(e.x,e.y)+2,a=e.angle||0,d=e.back?-1:1,n=few(big?(e.big?15:9):k==='dust'?2:6);for(let i=0;i<n;i++){const b=big?a+(i%2?1:-1)*(1.2+rand()*.7):a+(rand()-.5)*1.4,v=(big?1.4+rand()*2.2:.5+rand()*.9)*d;put(KIND.dust,e.x+Math.cos(b)*.3*d,e.y+Math.sin(b)*.3*d,g,Math.cos(b)*v,Math.sin(b)*v,7+rand()*14,.7+rand()*.8,4,(big?17:12)+rand()*7,e.wet?COL.steam:soil,(e.amount??.5)*(big?1:.9))}}return true}
   if(k==='dustwave'||k==='shockwave'){if(first&&age<.4){const s=e.size||1,g=H(e.x,e.y)+3,n=many(26*s);for(let i=0;i<n;i++){const a=TAU*(i+rand())/n,v=(3.2+rand()*2.6)*(.6+s*.4);put(KIND.dust,e.x+Math.cos(a)*.7*s,e.y+Math.sin(a)*.7*s,g,Math.cos(a)*v,Math.sin(a)*v,8+rand()*26,1.3+rand()*1.3,9*s,(24+rand()*18)*Math.sqrt(s),soil,.62)}}return true}
   if(k==='settle'||k==='pall'){if(e.life>.4){e.flow=(e.flow||0)+dt*(k==='pall'?1.6:3.4)*share;while(e.flow>=1){e.flow--;const s=e.size||1,r=k==='pall'?.9:1.3;put(k==='pall'?KIND.smoke:KIND.dust,e.x+(rand()-.5)*r*s,e.y+(rand()-.5)*r*s,H(e.x,e.y)+(k==='pall'?14:4),0,0,k==='pall'?16:5,2.6+rand()*2,11*s,(30+rand()*18)*s,k==='pall'?COL.coal:soil,(k==='pall'?.34:.30)*Math.min(1,e.life/e.max*2))}}return true}
   if(k==='ember'){if(first&&age<.3)put(KIND.ember,e.x,e.y,H(e.x,e.y)+(e.lift||8),e.vx,e.vy,e.up||60,e.life*1.4,.75,.4,[1,.42,.10],7);return true}
-  if(k==='metalspark'||k==='tinkspark'){if(first&&age<.15)for(let i=many(k==='tinkspark'?4:9);i--;)spark(e.x,e.y,H(e.x,e.y)+14,2.2,58,.3,false);return true}
+  if(k==='metalspark'||k==='tinkspark'){if(first&&age<.15)for(let i=few(k==='tinkspark'?4:9);i--;)spark(e.x,e.y,H(e.x,e.y)+14,2.2,58,.3,false);return true}
   if(k==='spurt'){if(first)put(KIND.dust,e.x,e.y,H(e.x,e.y)+1,0,0,44,.5,1.6,5.5,soil,.7,e.delay||0);return true}
   return false
  }
@@ -128,7 +128,7 @@ void main(){float z=texelFetch(tG1,ivec2(gl_FragCoord.xy),0).r*255.;vec2 iso=gl_
  // Projectile smoke is laid along the path flown since the last frame, so speed never opens gaps.
  function tracer(p,x,y,z,style){
   if(!on)return;const o=trail.get(p);trail.set(p,[x,y,z]);if(!o)return;const dx=x-o[0],dy=y-o[1],dz=z-o[2],l=Math.hypot(dx,dy,dz/30);if(l<.001||l>4)return;const rocket=p.type==='rocket',shell=p.type==='shell',blue=p.army==='spectre';
-  if(rocket)for(let i=many(l*13);i--;){const k=rand();put(KIND.smoke,o[0]+dx*k,o[1]+dy*k,o[2]+dz*k,(rand()-.5)*.35,(rand()-.5)*.35,4,.7+rand()*.8,1.5,6.5+rand()*5,blue?[.26,.40,.42]:[.46,.44,.41],.62)}
+  if(rocket)for(let i=few(l*13);i--;){const k=rand();put(KIND.smoke,o[0]+dx*k,o[1]+dy*k,o[2]+dz*k,(rand()-.5)*.35,(rand()-.5)*.35,4,.7+rand()*.8,1.5,6.5+rand()*5,blue?[.26,.40,.42]:[.46,.44,.41],.62)}
   if(rocket)for(let i=many(l*9);i--;){const k=rand();put(KIND.fire,o[0]+dx*k,o[1]+dy*k,o[2]+dz*k,-dx*2,-dy*2,0,.10+rand()*.10,1.6,3.2,blue?COL.blue:COL.fire,1.1)}
   if(shell)for(let i=many(l*4);i--;){const k=rand();put(KIND.smoke,o[0]+dx*k,o[1]+dy*k,o[2]+dz*k,0,0,3,.45+rand()*.3,1.2,4.5,COL.soot,.35)}
   if(rocket&&rand()<dt*30)spark(x,y,z,1.2,10,.25,blue)
@@ -145,11 +145,13 @@ void main(){float z=texelFetch(tG1,ivec2(gl_FragCoord.xy),0).r*255.;vec2 iso=gl_
  function shorts(x,y,h,blue){if(!on||!dt)return;put(KIND.flash,x,y,H(x,y)+h,0,0,0,.09,16,10,blue?[.6,.9,1]:[1,.7,.3],4);for(let i=many(12);i--;)spark(x,y,H(x,y)+h,1.7,46,.5,blue)}
  // Drawing code thinks in pixels around the subject it stands on: spot() names the subject, the rest follows.
  let sx=0,sy=0;const spot=(x,y)=>{sx=x;sy=y},burn=(x,y,size,power,smoke)=>flame(sx+x/60,sy-x/60,-y,size,power,smoke),vent=(x,y,color,size,rate,alpha)=>column(sx+x/60,sy-x/60,-y,color,size,rate,alpha),short=(x,y,blue)=>shorts(sx+x/60,sy-x/60,-y,blue);
- function roll(x,y,vx,vy,size,alpha,life,color){if(!on)return;put(KIND.dust,x,y,H(x,y)+2,vx*1.5,vy*1.5,6+rand()*7,life*(.9+rand()*.7),size*.36,size*(.95+rand()*.5),color||soil,Math.min(.62,alpha*.62))}
- function fume(x,y,h,size,alpha,life,color,ember){if(!on)return;put(KIND.smoke,x,y,H(x,y)+h,(rand()-.5)*.2,(rand()-.5)*.2,20+rand()*14,life*(.8+rand()*.5),size*.4,size*(1.25+rand()*.6),color,Math.min(.7,alpha));if(ember)for(let i=many(3);i--;)spark(x,y,H(x,y)+h,.9,60,.35,false)}
+ function roll(x,y,vx,vy,size,alpha,life,color){if(!on||fine<1&&rand()>fine)return;put(KIND.dust,x,y,H(x,y)+2,vx*1.5,vy*1.5,6+rand()*7,life*(.9+rand()*.7),size*.36,size*(.95+rand()*.5),color||soil,Math.min(.62,alpha*.62))}
+ function fume(x,y,h,size,alpha,life,color,ember){if(!on||fine<1&&rand()>fine)return;put(KIND.smoke,x,y,H(x,y)+h,(rand()-.5)*.2,(rand()-.5)*.2,20+rand()*14,life*(.8+rand()*.5),size*.4,size*(1.25+rand()*.6),color,Math.min(.7,alpha));if(ember)for(let i=many(3);i--;)spark(x,y,H(x,y)+h,.9,60,.35,false)}
  // ---- Frame -----------------------------------------------------------------
+ // A crowded view keeps its blasts and loses the small change: tread dust, muzzle smoke, ricochets.
+ let fine=1;const few=n=>many(n*fine);
  function begin(o,q){
-  on=true;dt=o.paused?0:Math.min(.05,o.dt||0);now+=dt;budget=o.reduced?0:900;share=q.swarm>12000?1:q.swarm>5000?.6:.34;if(cap!==q.swarm){cap=Math.min(MAX,q.swarm);head=high=0}
+  on=true;dt=o.paused?0:Math.min(.05,o.dt||0);now+=dt;budget=o.reduced?0:900;share=q.swarm>12000?1:q.swarm>5000?.6:.34;const crowd=sat(((o.crowd||0)-70)/60);fine=1-.62*crowd;share*=1-.30*crowd;if(o.crowd>80)budget=Math.round(budget*(1-.35*crowd));if(cap!==q.swarm){cap=Math.min(MAX,q.swarm);head=high=0}
   soil=SOIL[o.air]||SOIL.dust;if(now>endAt&&!staged){head=high=0}
  }
  function frame(T,G,o,step,q,B){
@@ -169,5 +171,5 @@ void main(){float z=texelFetch(tG1,ivec2(gl_FragCoord.xy),0).r*255.;vec2 iso=gl_
   B.solid();gl.bindVertexArray(null)
  }
  function point(first){gl.bindVertexArray(look[front]);for(const [buf,at]of [[moving[front],0],[fixed,2]]){gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(let i=0;i<2;i++)gl.vertexAttribPointer(at+i,4,gl.FLOAT,false,32,first*32+i*16)}}
- return {build,reset,begin,frame,effect,tracer,flame,column,shorts,spot,burn,vent,short,roll,fume,spark:(...a)=>on&&spark(...a),put:(k,...a)=>on&&put(KIND[k],...a),stop(){on=false},get live(){return on},get dt(){return dt},get count(){return high},COL}
+ return {build,reset,begin,frame,effect,tracer,flame,column,shorts,spot,burn,vent,short,roll,fume,spark:(...a)=>on&&spark(...a),put:(k,...a)=>on&&put(KIND[k],...a),stop(){on=false},get live(){return on},get dt(){return dt},get count(){return high},get fine(){return fine},COL}
 })();
