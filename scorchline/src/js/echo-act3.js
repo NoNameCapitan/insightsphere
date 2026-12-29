@@ -113,6 +113,8 @@ function tell(d,a,n){
  const id=E.ext+n;if(d.history.includes(id))return;
  d.history.push(id);const [k,text]=E.lines[id];a.voice(C.characters[k].name,text,id)
 }
+// Confirmations of a step already won; listed in echo-act4.js.
+function note(d,a,n){const id=E.more+n;if(d.history.includes(id))return;d.history.push(id);const [k,text]=E.lines[id];a.voice(C.characters[k].name,text,id)}
 function raid(s,a,x,y,p,types){
  const list=types.split(' ');
  if(s.difficulty==='hard')list.push('rocket');else if(s.difficulty==='easy')list.pop();
@@ -130,7 +132,7 @@ E.tick=(s,a,dt)=>{
   if(!X.seen){
    if(clear(LOOK)){X.see+=dt;if(X.see>=4){X.seen=true;for(const p of M.slice(0,3))s.scans.push({x:p.x,y:p.y,radius:8,life:1e8});tell(d,a,0);progress(s,'hill')}}else X.see=Math.max(0,X.see-dt);
   }
-  if(d.picked.length===2)return n(M[3])>=3?1:0;
+  if(d.picked.length===2){if(s.time-(X.second??=s.time)>9)note(d,a,0);return n(M[3])>=3?1:0}
   if(s.time>=BATTERY){d.why='battery';return -1}
   if(s.time>BATTERY-60)tell(d,a,1);
   for(let j=0;j<3;j++)if(!d.picked.includes(j)&&clear(M[j])){
@@ -155,7 +157,7 @@ E.tick=(s,a,dt)=>{
   for(const id of d.cars){
    if(d.saved.includes(id))continue;
    const u=a.entity(id);
-   if(!alive(u)){d.saved.push(id);progress(s,'courier');continue}
+   if(!alive(u)){d.saved.push(id);progress(s,'courier');const n=d.saved.length-d.escaped;if(n<3)note(d,a,n);continue}
    let p=point(routes[u.lane][u.leg]);
    if(len(u,p)<1.65){
     if(u.leg===2){u.evacuated=true;u.hp=0;d.saved.push(id);d.escaped++;call(d,a,5);continue}
@@ -176,6 +178,7 @@ E.tick=(s,a,dt)=>{
   }
   if(!X.up){if(clear(MAST)){X.mast+=dt;if(X.mast>=6){X.up=true;d.next=Math.max(d.next,d.clock+18);tell(d,a,3);progress(s,'mast')}}else X.mast=Math.max(0,X.mast-dt)}
   else if(s.units.some(u=>u.team===1&&alive(u)&&u.type!=='gunship'&&len(u,MAST)<2.2)&&!clear(MAST)){X.up=false;X.mast=0}
+  {const need=duration(d,a);if(X.need==null)X.need=need;else if(need<X.need){X.need=need;note(d,a,3)}if(d.clock>=need*.5)note(d,a,4)}
   if(d.clock>=duration(d,a))return 1;
   if(!fight.length&&d.phase)for(const v of s.units)if(v.team===1&&alive(v)&&!v.order&&len(v,M[0])<9){v.hold=false;v.order={kind:'attackmove',...s.mission.start}}
 

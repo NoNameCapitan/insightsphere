@@ -54,10 +54,37 @@ window.Crews=(()=>{
  const tale=(k,m)=>L('цілей ','targets ','целей ')+k+(m?L(' · операцій ',' · operations ',' · операций ')+m:'');
  function card(s,name){
   const live=s.units.filter(u=>own(u)&&u.hp>0&&u.crew!=null).sort((a,b)=>b.rank-a.rank||(b.tally||0)-(a.tally||0)).slice(0,6),dead=(s.fallenCrews||[]).slice(-4);if(!live.length&&!dead.length)return null;
-  const box=document.createElement('section'),h=document.createElement('h4');box.className='crew-roll';h.textContent=L('Екіпажі','Crews','Экипажи');box.append(h);
+  const box=document.createElement('section'),h=document.createElement('h4');box.className='crew-roll';h.textContent=L('Екіпажі','Crews','Экипажи');box.append(h);const line=word(s);if(line){const q=document.createElement('q');q.textContent=line;box.append(q)}
   const row=(n,t,k,m,r,lost)=>{const p=document.createElement('p'),b=document.createElement('b'),i=document.createElement('span'),e=document.createElement('em');p.className=lost?'lost':'';b.textContent=(lost?'✝ ':r>1?'★ ':'▲ ')+quote(n);i.textContent=name(t);e.textContent=tale(k,m);p.append(b,i,e);box.append(p)};
   for(const u of live)row(u.crew,u.type,u.tally||0,(u.ops||0)+(s.mission?.crewsBanked?1:0),u.rank);for(const f of dead)row(f.n,f.t,f.k,f.m,0,true);return box
  }
- const waiting=(index,name)=>{const l=fit(index).slice(0,KEEP);return l.length?L('З вами підуть: ','Going with you: ','С вами пойдут: ')+l.map(c=>quote(c.n)+' ('+name(c.t)+')').join(', '):''};
- return {scored,promoted,fallen,bank,muster,restore,tag,card,waiting,read,names:NAMES.length}
+ // A crew with two operations behind it gets a sentence of its own: one in the briefing, one after the battle.
+ // A leading # marks a sentence that only fits a vehicle.
+ const FOOT=['rifle','rocket','engineer'],say=(list,n,type)=>{const l=list.filter(t=>t[0]!=='#'||!FOOT.includes(type));return L(...l[n%l.length].replace('#','').split('|'))};
+ const BEFORE=[
+  'Екіпаж {q} прийшов по наказ першим. Операцій за плечима: {m}.|The crew of {q} came for the orders first. Operations behind them: {m}.|Экипаж {q} пришёл за приказом первым. Операций за плечами: {m}.',
+  'Екіпаж {q} просить поставити його в голову колони. Цілей на рахунку: {k}.|The crew of {q} asks to lead the column. Targets to their name: {k}.|Экипаж {q} просит поставить его в голову колонны. Целей на счету: {k}.',
+  '#Механіки кажуть, що {q} тримається на дроті та впертості. Операцій: {m}, цілей: {k}.|The mechanics say {q} is held together by wire and stubbornness. Operations: {m}, targets: {k}.|Механики говорят, что {q} держится на проволоке и упрямстве. Операций: {m}, целей: {k}.',
+  'Новачки питають, як вижити. Їх відсилають до екіпажу {q}. Операцій: {m}.|New crews ask how to stay alive. They are sent to {q}. Operations: {m}.|Новички спрашивают, как выжить. Их отправляют к экипажу {q}. Операций: {m}.'];
+ const AFTER=[
+  'Екіпаж {q} повернувся своїм ходом. Операцій: {m}, цілей: {k}.|The crew of {q} came back under its own power. Operations: {m}, targets: {k}.|Экипаж {q} вернулся своим ходом. Операций: {m}, целей: {k}.',
+  '#Екіпаж {q} здав машину під охорону й заснув на броні. Операцій: {m}.|The crew of {q} handed the vehicle to the guard and fell asleep on the hull. Operations: {m}.|Экипаж {q} сдал машину под охрану и уснул на броне. Операций: {m}.',
+  'Екіпаж {q} домалював собі нові риски. Усього цілей: {k}.|The crew of {q} has painted fresh marks. Targets in all: {k}.|Экипаж {q} дорисовал себе новые риски. Всего целей: {k}.'];
+ const GONE=[
+  'Екіпаж {q} не повернувся. Операцій: {m}, цілей: {k}. Його місце в колоні лишили порожнім.|The crew of {q} did not return. Operations: {m}, targets: {k}. Their place in the column was left empty.|Экипаж {q} не вернулся. Операций: {m}, целей: {k}. Его место в колонне оставили пустым.',
+  'Позивний {q} більше не відповідає. Операцій: {m}, цілей: {k}.|Call sign {q} no longer answers. Operations: {m}, targets: {k}.|Позывной {q} больше не отвечает. Операций: {m}, целей: {k}.'];
+ const fill=(text,c)=>text.replace('{q}',quote(c.n)).replace('{m}',c.m).replace('{k}',c.k);
+ const waiting=(index,name)=>{
+  const l=fit(index).slice(0,KEEP);if(!l.length)return '';
+  const old=l.filter(c=>c.m>1).sort((a,b)=>b.m-a.m||b.k-a.k||a.n-b.n),c=old[index%Math.min(2,old.length||1)];
+  return L('З вами підуть: ','Going with you: ','С вами пойдут: ')+l.map(c=>quote(c.n)+' ('+name(c.t)+')').join(', ')+'.'+(c?' '+fill(say(BEFORE,index,c.t),c):'')
+ };
+ // One line for the debriefing. The dead come first; a crew on its first operation stays in the list without comment.
+ function word(s){
+  const m=s.mission,n=m?.index||0,gone=(s.fallenCrews||[]).filter(f=>f.m>0).sort((a,b)=>b.m-a.m||b.k-a.k)[0];
+  if(gone)return fill(say(GONE,n,gone.t),gone);
+  const live=s.units.filter(u=>own(u)&&u.hp>0&&u.crew!=null&&(u.ops||0)>0).sort((a,b)=>b.ops-a.ops||(b.tally||0)-(a.tally||0))[0];
+  return live?fill(say(AFTER,n,live.type),{n:live.crew,m:live.ops+(m?.crewsBanked?1:0),k:live.tally||0}):''
+ }
+ return {scored,promoted,fallen,bank,muster,restore,tag,card,waiting,word,read,names:NAMES.length}
 })();

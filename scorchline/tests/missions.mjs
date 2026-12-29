@@ -39,6 +39,7 @@ const CASES = [
   ['14 rule cars', 13, 15, -1, `if(!window.z){window.z=1;for(const id of state.mission.echo.cars.slice(0,2))damage(entity(id),1e6,null,true)}`, 'cars'],
 ].filter(c => c[0].includes(filter));
 
+const tally = {};
 async function play([name, index, limit, want, plan, route, delay]) {
   const g = await open(page, { width: 700, height: 460, quality: 'low', lang: 'uk' });
   try {
@@ -46,11 +47,12 @@ async function play([name, index, limit, want, plan, route, delay]) {
     await g.t(LIB);
     let out;
     for (let t = 0; t < limit; t += 15) {
-      out = JSON.parse(await g.t(`(()=>{state.paused=false;for(let i=0;i<450&&!state.over;i++){if(i%15===0&&state.time>=${delay}){${plan}}tick(1/30)}const o=state.over;if(!o)state.paused=true;return JSON.stringify({level:state.difficulty,over:o,won:!!state.mission.completed,t:Math.round(state.time),status:Echo.status(state,echoApi),left:K.fight().length,why:state.mission.echo.fail||state.mission.echo.why||state.mission.echo.route||'',said:state.mission.echo.history.length,hash:state.units.reduce((h,u)=>(h*31+Math.round(u.x*1e4)+Math.round(u.y*1e4)*7+Math.round(u.hp*10))%4294967291,7)+'/'+state.seed,saved:(()=>{try{Echo.validate(JSON.parse(JSON.stringify(state.mission)),JSON.parse(JSON.stringify(state)));return true}catch(e){return String(e)}})()})})()`));
+      out = JSON.parse(await g.t(`(()=>{state.paused=false;for(let i=0;i<450&&!state.over;i++){if(i%15===0&&state.time>=${delay}){${plan}}tick(1/30)}const o=state.over;if(!o)state.paused=true;return JSON.stringify({level:state.difficulty,over:o,won:!!state.mission.completed,t:Math.round(state.time),status:Echo.status(state,echoApi),left:K.fight().length,harm:(d=>d?.station?Math.round(100-100*Math.max(0,entity(d.station)?.hp||0)/2400):d?.cars&&d.gate?d.lostCars:d?.pumps!=null?3-d.pumps:null)(state.mission.echo),why:state.mission.echo.fail||state.mission.echo.why||state.mission.echo.route||'',said:state.mission.echo.history.length,hash:state.units.reduce((h,u)=>(h*31+Math.round(u.x*1e4)+Math.round(u.y*1e4)*7+Math.round(u.hp*10))%4294967291,7)+'/'+state.seed,saved:(()=>{try{Echo.validate(JSON.parse(JSON.stringify(state.mission)),JSON.parse(JSON.stringify(state)));return true}catch(e){return String(e)}})()})})()`));
       if (out.over) break;
     }
     // A checkpoint taken at the end of play must survive validation.
     const ok = (out.over ? out.won ? 1 : -1 : 0) === want && out.saved === true && !g.errors.length && (!route || out.why === route) && out.level === level;
+    (tally[name] ??= []).push({ win: !!out.won, t: out.t, left: out.left, harm: out.harm });
     console.log((ok ? 'PASS ' : 'FAIL ') + name.padEnd(14), delay ? '+' + delay + 's' : '', JSON.stringify(out), g.errors.length ? 'ERRORS ' + g.errors.slice(0, 3) : '');
   } catch (e) { console.log('FAIL ' + name, String(e).slice(0, 300), g.errors.slice(0, 2)); }
   await g.close();
@@ -58,3 +60,9 @@ async function play([name, index, limit, want, plan, route, delay]) {
 // The game is paused in the same turn the mission starts, so equal orders give equal battles. A commander who hesitates a little shows how much luck a route needs.
 const queue = delays.split(',').flatMap(d => CASES.map(c => [...c.slice(0, 5), c[5], Number(d)]));
 await Promise.all(Array.from({ length: +(process.env.JOBS || 5) }, async () => { while (queue.length) await play(queue.shift()); }));
+
+// Several commanders per route: how often it wins, how long it takes, what it costs. Routes of one mission should be close.
+if (delays.includes(',')) for (const [name, r] of Object.entries(tally).filter(([n]) => !/rule|no action/.test(n))) {
+  const w = r.filter(x => x.win), avg = k => w.length ? (w.reduce((n, x) => n + (x[k] || 0), 0) / w.length).toFixed(1) : '-';
+  console.log('ROUTE ' + name.padEnd(14), `wins ${w.length}/${r.length}  time ${avg('t')}  units left ${avg('left')}  harm ${avg('harm')}`);
+}

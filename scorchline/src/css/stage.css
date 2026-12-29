@@ -41,5 +41,5 @@ body.in-stage #lensBar{display:none!important}
 .mission-choice em.best-grade{font:900 20px/1 system-ui,sans-serif;font-style:normal;color:#a9d676}.mission-choice em[data-grade=S]{color:#ffd35c}.mission-choice em[data-grade=B]{color:#9fc3d6}.mission-choice em:is([data-grade=C],[data-grade=D]){color:#e09a63}
 
 .crew-roll{margin:14px 0 0;padding:12px 14px;background:#0c1411;border:1px solid #2f3d36;text-align:left}.crew-roll h4{margin:0 0 8px;font-size:14px;color:#dfe6cf}
-.crew-roll p{display:grid;grid-template-columns:minmax(120px,1.2fr) 1fr auto;gap:10px;margin:0;padding:4px 0;font-size:13px;color:#c5cebf;border-top:1px solid #202b25}.crew-roll b{color:#f0d88a;font-weight:700}.crew-roll em{font-style:normal;color:#9fae9c;font-variant-numeric:tabular-nums}.crew-roll .lost b{color:#e39a7d}
+.crew-roll q{display:block;margin:0 0 9px;font-size:14px;line-height:1.45;color:#dfe6cf;quotes:none}.crew-roll p{display:grid;grid-template-columns:minmax(120px,1.2fr) 1fr auto;gap:10px;margin:0;padding:4px 0;font-size:13px;color:#c5cebf;border-top:1px solid #202b25}.crew-roll b{color:#f0d88a;font-weight:700}.crew-roll em{font-style:normal;color:#9fae9c;font-variant-numeric:tabular-nums}.crew-roll .lost b{color:#e39a7d}
 #crewLine{margin:8px 0 0;color:#f0d88a;font-size:13px;line-height:1.45}#selectionPanel h3 .crew{font-style:normal;color:#f0d88a}

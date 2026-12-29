@@ -105,7 +105,8 @@ window.Arms=(()=>{
  const rams=[];
  function bump(u,v){
   const mu=Motion.mass(u),mv=Motion.mass(v),[a,b]=mu>mv?[u,v]:[v,u],speed=a.driveSpeed||0;
-  if(a.team===b.team||FOOT.has(b.type)||speed<.75||Math.max(mu,mv)<5||Math.max(mu,mv)<Math.min(mu,mv)*1.6)return;
+  if(FOOT.has(b.type)||speed<.75||Math.max(mu,mv)<5||Math.max(mu,mv)<Math.min(mu,mv)*1.6)return;
+  if(a.team===b.team&&(b.driveSpeed||0)>speed*.6)return;
   rams.push(a,b);
  }
  function tick(s,dt,api){
@@ -121,9 +122,14 @@ window.Arms=(()=>{
   for(let i=0;i<rams.length;i+=2){
    const a=rams[i],b=rams[i+1];if(a.hp<=0||b.hp<=0||s.time-(b.rammedAt??-9)<.8)continue;
    const x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y)||1,fx=a.motionX||0,fy=a.motionY||0;if((x*fx+y*fy)/d<.35)continue;
-   b.rammedAt=s.time;const k=Math.min(3,(a.driveSpeed||0)*Motion.mass(a)/Motion.mass(b)*.42);
+   b.rammedAt=s.time;
+   if(a.team===b.team){
+    // Our own light vehicle in the lane is nudged off it: no damage, no lost speed.
+    const side=Math.sign(x*-fy+y*fx)||(b.id&1?1:-1),k=Math.min(1.5,(a.driveSpeed||0)*.7);b.shoveX=clamp((b.shoveX||0)-fy*side*k+fx*k*.35,-2.2,2.2);b.shoveY=clamp((b.shoveY||0)+fx*side*k+fy*k*.35,-2.2,2.2);b.rollV=clamp((b.rollV||0)+k*1.4*side,-6,6);continue;
+   }
+   const k=Math.min(3,(a.driveSpeed||0)*Motion.mass(a)/Motion.mass(b)*.42);
    b.shoveX=clamp((b.shoveX||0)+x/d*k*1.5+fx*k*.6,-3.4,3.4);b.shoveY=clamp((b.shoveY||0)+y/d*k*1.5+fy*k*.6,-3.4,3.4);b.rollV=clamp((b.rollV||0)+k*2.6*(b.id&1?1:-1),-10,10);
-   a.driveSpeed*=.72;AshDynamics.kick(a,2.4);api.clash(a,b,k);
+   a.driveSpeed*=.8;AshDynamics.kick(a,2.4);api.clash(a,b,k);
    api.damage(b,24*k,a);
   }
   rams.length=0;
@@ -132,12 +138,12 @@ window.Arms=(()=>{
  function plough(s,u,dt,open){
   if(!u.moving||!wrecks.size||u.type==='gunship'||FOOT.has(u.type)||u.type==='hover')return;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
-   const d=wrecks.get(key(u.x+i,u.y+j));if(!d||d.life<2)continue;const p=centre(d),x=p.x-u.x,y=p.y-u.y,q=Math.hypot(x,y);if(q>.78||q<.001)continue;
+   const d=wrecks.get(key(u.x+i,u.y+j));if(!d||d.life<2)continue;const p=centre(d),x=p.x-u.x,y=p.y-u.y,q=Math.hypot(x,y);if(q>.86||q<.001)continue;
    const m=Motion.mass(u);if((x*(u.motionX||0)+y*(u.motionY||0))/q<.1)continue;
    if(m<5){u.driveSpeed*=Math.max(0,1-2.6*dt);continue}
-   const w=Motion.mass(d)||5,push=(.78-q)*.5+(u.driveSpeed||0)*dt*.6,nx=x/q*push,ny=y/q*push;
-   if(open(Math.round(d.x+nx),Math.round(d.y+ny))){d.x+=nx;d.y+=ny;d.angle=(d.angle||0)+((d.wreckSeed||0)&1?1:-1)*push*.5;d.scrape=s.time}
-   u.driveSpeed*=Math.max(0,1-clamp(w/m,.3,2)*1.5*dt);
+   const w=Motion.mass(d)||5,push=(.86-q)*.55+(u.driveSpeed||0)*dt*.9,nx=x/q*push,ny=y/q*push;
+   if(open(Math.round(d.x+nx),Math.round(d.y+ny))){d.x+=nx;d.y+=ny;d.angle=(d.angle||0)+((d.wreckSeed||0)&1?1:-1)*push*.5;d.scrape=s.time;d.life-=dt*3}
+   u.driveSpeed*=Math.max(0,1-clamp(w/m,.2,1.6)*.8*dt);
   }
  }
 

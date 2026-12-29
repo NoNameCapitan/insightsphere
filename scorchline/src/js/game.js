@@ -349,9 +349,9 @@ const Crowd=(()=>{
   if(!goal||!Number.isFinite(goal.x)||u.braced)return;
   const dx=goal.x-u.x,dy=goal.y-u.y,len=Math.hypot(dx,dy)||1,fx=dx/len,fy=dy/len;
   const key=(u.x>>1)+128*(u.y>>1),air=!!U[u.type].flying,ru=radius(u);
-  const mu=Motion.mass(u),big=mu>=5&&!air,near=!air&&(tight(u.x,u.y)||tight(u.x+fx*1.3,u.y+fy*1.3));
+  const mu=Motion.mass(u),big=mu>=5&&!air,near=!air&&(tight(u.x,u.y)||tight(u.x+fx*1.3,u.y+fy*1.3)||tight(u.x+fx*2.5,u.y+fy*2.5));
   const left=u.pathGoal?Math.hypot(u.pathGoal.x-u.x,u.pathGoal.y-u.y):len;
-  let side=0,pushX=0,pushY=0;
+  let side=0,pushX=0,pushY=0,crowd=0;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
    const cell=cells[key+i+j*128];if(!cell)continue;
    for(const v of cell){
@@ -364,6 +364,7 @@ const Crowd=(()=>{
     const mv=Motion.mass(v),light=big&&mv<5&&u.team===v.team;
     // Light crews keep clear of armour; armour hardly notices them.
     const weight=Math.min(1.35,.28+.15*mv)*(light?.35:1)*(near&&big?.45:1),repel=weight*Math.min(1,(R-d)/(R-gap))**2/d;
+    if(u.team===v.team)crowd++;
     pushX-=x*repel;pushY-=y*repel;
     // A column asks the light troops in its lane to step aside instead of queueing behind them.
     if(light&&!v.braced&&ahead>-.1&&ahead<1.75&&Math.abs(cross)<gap+.2){
@@ -377,7 +378,7 @@ const Crowd=(()=>{
      if(((g.x-v.x)*fx+(g.y-v.y)*fy)/gl>.25){
       const rest=v.pathGoal?Math.hypot(v.pathGoal.x-v.x,v.pathGoal.y-v.y):left;
       const first=(mv>=5)-(mu>=5)||(Math.abs(left-rest)>.12?Math.sign(left-rest):v.id<u.id?1:-1);
-      if(first>0&&ahead>-.35&&Math.abs(cross)>gap*.45&&Math.abs(cross)<gap+.3&&d<gap+.34){u.pace=Math.min(u.pace,.22);u.trafficWait=true;}
+      if(first>0&&ahead>-.35&&Math.abs(cross)>gap*.45&&Math.abs(cross)<gap+.3&&d<gap+.46){u.pace=Math.min(u.pace,.3);u.trafficWait=true;}
      }
     }
     if(ahead<=.02||Math.abs(cross)>gap+.09)continue;
@@ -386,6 +387,7 @@ const Crowd=(()=>{
     if(follows){
      const braking=Math.max(0,(u.driveSpeed||0)-(v.driveSpeed||0));
      const buffer=Math.min(.55,braking*braking/(2*Dynamics.profile(u.type)[1]));
+     // Bumper to bumper is how a passage jams: in a narrow place the column keeps half a hull of air.
      u.pace=Math.min(u.pace,clamp((clearance+.05-buffer)*3,.08,1));
      u.trafficWait ||= clearance<.12;
     }else{
@@ -397,7 +399,9 @@ const Crowd=(()=>{
     }
    }
   }
-  const lateral=clamp(side,-1,1);
+  // The denser the crowd, the harder everyone minds the distance; sideways only, so nobody slows down for it.
+  const lateral=clamp(side,-1,1),dense=1+Math.min(.45,Math.max(0,crowd-3)*.09)*(near?0:1),along=pushX*fx+pushY*fy;
+  pushX+=(pushX-along*fx)*(dense-1);pushY+=(pushY-along*fy)*(dense-1);
   u.avoidX=clamp(pushX-fy*lateral,-1.4,1.4);u.avoidY=clamp(pushY+fx*lateral,-1.4,1.4);
  }
  function displace(u,x,y){
@@ -418,12 +422,14 @@ const Crowd=(()=>{
     if(len>.75*r&&projection<=0){x=dx/len;y=dy/len;d=projection/len;crossed=true;}
    }
   }
-  if(u.team!==v.team)Arms.bump(u,v);
+  Arms.bump(u,v);
   if(!crossed){
    if(d<1e-6){x=Math.cos(u.id*2.4);y=Math.sin(u.id*2.4);}
    else{x/=d;y/=d;}
   }
-  const a=u.braced?0:1/Motion.mass(u),b=v.braced?0:1/Motion.mass(v);
+  // Armour under way leans on whatever is lighter: the light hull moves, the heavy one keeps its line.
+  const mu=Motion.mass(u),mv=Motion.mass(v),lean=(p,q,m,n)=>m>=5&&n<m*.6&&p.moving?.3:1;
+  const a=u.braced?0:lean(u,v,mu,mv)/mu,b=v.braced?0:lean(v,u,mv,mu)/mv;
   if(!a&&!b)return;
   const k=Math.min(crossed?r+.2:.19,(r-d)*.93)/(a+b);
   const okA=!a||displace(u,x*k*a,y*k*a),okB=!b||displace(v,-x*k*b,-y*k*b);
