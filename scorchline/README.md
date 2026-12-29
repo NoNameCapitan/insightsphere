@@ -24,7 +24,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
 `missions.mjs` and `campaign.mjs` share their orders through `commander.mjs`; `JOBS=1` runs one page at a time, `TRACE=1` prints a campaign run step by step.
 The tests pause the game in the same turn a mission starts, so equal orders give equal battles; one run therefore says little about a
 close route. The last argument of `missions.mjs` delays the scripted commander by that many seconds. A named route of missions 12 and 14
-counts only if it is the one that won. With delays 0, 1 and 2 on the 17.0 build, 82 of 84 runs pass on normal (`12 crest` and `14 breach`
+counts only if it is the one that won. With delays 0, 1 and 2 on the 17.0 and 18.0 builds, 82 of 84 runs pass on normal (`12 crest` and `14 breach`
 each lose one start) and 80 of 84 on hard (`10 broadcast`, `12 crest`, `13 sluice` and `14 breach` each lose one).
 `GPU=1` runs any suite with the WebGL stage switched on. Without it, a machine that has no graphics card tests the plain canvas.
 Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
