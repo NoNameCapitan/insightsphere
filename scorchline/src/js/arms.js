@@ -154,7 +154,7 @@ window.Arms=(()=>{
   const t=(s?.time??0)-(u.attackAt??-9);if(t<2.4||u.target)return u.type==='rocket'||u.hold||u.id%3===0?'kneel':'aim';
   return null;
  }
- const LABEL={bounce:['рикошет','ricochet','рикошет','#e9e3c4'],rear:['у корму','rear hit','в корму','#ffb35c'],pierce:['пробиття','pierced','пробитие','#a9f3ec']};
+ const LABEL={bounce:['рикошет','ricochet','рикошет','#e9e3c4'],rear:['у корму','rear hit','в корму','#ffb35c'],pierce:['пробиття','pierced','пробитие','#a9f3ec'],case:['бетон','concrete','бетон','#cfd3c8']};
  function label(c,tag,t){
   const q=LABEL[tag];if(!q)return;c.globalAlpha=Math.min(1,(1-t)*2.2);c.font='700 9.5px ui-monospace,monospace';c.textAlign='center';c.lineWidth=2.6;c.lineJoin='round';c.strokeStyle='#0d120dd9';const y=-36-t*10,text=L(q[0],q[1],q[2]);c.strokeText(text,0,y);c.fillStyle=q[3];c.fillText(text,0,y);
  }

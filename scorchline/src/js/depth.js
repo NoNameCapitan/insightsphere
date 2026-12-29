@@ -34,8 +34,14 @@ window.Depth=(()=>{
  const jammed=(s,u)=>!!u.laneAt&&s.time-u.laneAt<2.2;
 
  // ---- Crossfire and high ground --------------------------------------------
+ // A gun in a concrete casemate shrugs off shots from below. High-angle shells and troops on the same height do full damage.
+ function casemate(s,e,from){
+  if(!e.casemate||from.type==='artillery'||from.kind!=='unit'&&from.kind!=='building'||Ridge.height(from.x,from.y)>=Ridge.height(e.x,e.y)-6)return 1;
+  if(s.time-(e.tagAt??-9)>1.6){e.tagAt=s.time;s.effects.push({kind:'armorhit',x:e.x,y:e.y,angle:Math.atan2(e.y-from.y,e.x-from.x),army:e.army,life:.6,max:.6,tag:'case',blocked:true})}
+  return .4;
+ }
  function hurt(s,e,from){
-  if(!from||!Number.isFinite(from.x+from.y)||from.team===e.team||!from.type)return 1;let k=1;
+  if(!from||!Number.isFinite(from.x+from.y)||from.team===e.team||!from.type)return 1;let k=casemate(s,e,from);
   const up=e.kind==='unit'&&e.type!=='gunship'?Motion.advantage(e,from):0;if(up>0&&!e.moving)k*=1-HIGH.shelter*up;
   if(from.type==='artillery'||from.type==='fire'||from.type==='radiation'||e.kind!=='unit')return k;
   const a=Math.atan2(from.y-e.y,from.x-e.x),fresh=s.time-(e.dirAt??-99)<CROSS.time;
