@@ -53,7 +53,7 @@ window.Arms=(()=>{
  const plate=(army,set)=>army==='dawn'?set?PLATE.set:PLATE.dawn:PLATE.other;
  // A Dawn hull that holds its ground, squared up to the threat, is worth more than the same hull in an attack.
  const MARCH=new Set(['move','attackmove','patrol','attack']);
- const PLATE={dawn:.88,set:.7,other:.9,wait:2.4};
+ const PLATE={dawn:.9,set:.68,other:.9,wait:2.4};
  const planted=(s,u)=>u.army==='dawn'&&u.kind==='unit'&&PLATED.has(u.type)&&!u.moving&&!MARCH.has(u.order?.kind)&&s.time-(u.stillAt??s.time)>PLATE.wait;
  function strike(s,e,from,shot){
   const army=e.army||'dawn',a=face(e,from),direct=shot&&shot.hit===e,p=shot?.round;let scale=1,tag=null;
@@ -62,7 +62,7 @@ window.Arms=(()=>{
    else if(a>1.3){scale=1.1;tag='side'}
    else if(PLATED.has(e.type)&&a<.96&&from.type!=='artillery'){
     const set=planted(s,e);scale=plate(army,set);
-    const slope=army==='dawn'?set?.36:.46:.56;
+    const slope=army==='dawn'?set?.36:.5:.56;
     if(direct&&p&&GUN.has(p.weapon)&&!p.pierce&&a>slope){scale=.42;tag='bounce';const side=Math.sign(AshDynamics.wrap(AshDynamics.heading(from.x-e.x,from.y-e.y)-(e.angle||0)))||1;shot.skip=Math.atan2(shot.dy,shot.dx)+side*.95}
    }
    if(p?.pierce&&direct){scale=Math.max(1,scale);tag=tag==='rear'?'rear':'pierce'}
