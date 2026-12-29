@@ -32,7 +32,7 @@ window.SpriteBank=(()=>{
  function blit(c,name,part,frame,k,dx=0,dy=0,scale=ink){
   const s=sheets.get(name),f=FRAMES[name]?.parts[part];if(!s?.half||!f)return false;
   const i=frame*6,w=f[i+2],h=f[i+3];if(!w)return true;
-  const full=s.full&&k*scale>.52,m=full?1:.5;
+  const full=s.full&&k*scale>.52,m=full?1:.5;Optics.unit(c,name,f[i],f[i+1],w,h,dx-f[i+4]*k,dy-f[i+5]*k,w*k,h*k);if(Optics.ghost)return true;
   c.drawImage(full?s.full:s.half,f[i]*m,f[i+1]*m,w*m,h*m,dx-f[i+4]*k,dy-f[i+5]*k,w*k,h*k);return true
  }
  const count=(name,part)=>(FRAMES[name]?.parts[part]?.length||0)/6;

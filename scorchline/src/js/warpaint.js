@@ -66,7 +66,7 @@ window.Warpaint=(()=>{
    const rest=r.end-s.time,age=r.dur-rest,k=r.s*(.82+.18*clamp(age*9)),fade=clamp(rest/14);
    c.globalAlpha=.94*fade;c.drawImage(pit((r.i*31+Math.round(r.x*10))%6),p.x-58*k,p.y-32*k,116*k,64*k);
    if(age<9&&smoke>0&&zoom>.55){
-    smoke--;
+    smoke--;if(Swarm.live){Swarm.column(r.x,r.y,3,Swarm.COL.soot,13*k,2.6*(1-age/9),.5);if(age<2.6)Swarm.flame(r.x,r.y,1,6*k,.5*(1-age/2.6),0);continue}
     if(age<2.6){c.globalAlpha=(1-age/2.6)*.7;c.drawImage(cloud('#d8601f',1),p.x-13*k,p.y-5*k,26*k,12*k)}
     for(let j=0;j<3;j++){const t=(s.time*.42+j/3+r.i*.17)%1;c.globalAlpha=.5*(1-t)*(1-age/9);const z=(9+18*t)*k;c.drawImage(cloud('#4a4239',j),p.x-z+t*13,p.y-z-t*42,z*2,z*2)}
    }
@@ -87,13 +87,15 @@ window.Warpaint=(()=>{
   const back=u.reversing?-1:1,n=heavy?2:1;
   if(f>.12||slip>.06)for(let i=0;i<n;i++){
    const side=(i?1:-1)*(heavy?.2:.08),amount=(road?.5:wet?.65:1.1)*(heavy?1:.62)*(.35+.65*f)+slip*2;
+   if(Swarm.live){Swarm.roll(u.x-dx*.42*back-dy*side,u.y-dy*.42*back+dx*side,-dx*.22*back-dy*side*slip*9,-dy*.22*back+dx*side*slip*9,(big?20:heavy?17:11)*(.7+.5*amount),.72*amount,(big?1.7:1.35)*(wet?.7:1));continue}
    put(dust,limit(2),{x:u.x-dx*.42*back-dy*side,y:u.y-dy*.42*back+dx*side,vx:-dx*.22*back-dy*side*slip*9,vy:-dy*.22*back+dx*side*slip*9,
     at:s.time,life:(big?1.7:1.35)*(wet?.7:1),size:(big?20:heavy?17:11)*(.7+.5*amount),alpha:Math.min(.85,.72*amount),color:soil[(u.id+i)%2],seed:(u.id+dust.length)%5});
   }
   if(heavy||u.type==='mech'){
    // Engines labour hardest while gathering speed.
    const load=clamp((u.driveSpeed||0)-(u.lastDrive||0),0,.6)*2.4+(f<.98&&f>.05?.34:.12),fume=FUME[u.army]||FUME.dawn;
-   put(plume,limit(3),{x:u.x-dx*.34,y:u.y-dy*.34,h:u.type==='mech'?34:17,vx:.10,vy:-.10,at:s.time,life:fume===FUME.legion?1.9:1.1,size:(5+7*load)*fume[1],alpha:clamp(fume[2]*(.35+load)),color:fume[0],seed:u.id%5,ember:u.army==='legion'&&load>.5});
+   if(Swarm.live)Swarm.fume(u.x-dx*.34,u.y-dy*.34,u.type==='mech'?34:17,(5+7*load)*fume[1]*1.5,fume[2]*(.35+load),fume===FUME.legion?1.9:1.1,fume===FUME.legion?[.055,.045,.038]:fume===FUME.spectre?[.20,.36,.34]:[.34,.37,.39],u.army==='legion'&&load>.5);
+   else put(plume,limit(3),{x:u.x-dx*.34,y:u.y-dy*.34,h:u.type==='mech'?34:17,vx:.10,vy:-.10,at:s.time,life:fume===FUME.legion?1.9:1.1,size:(5+7*load)*fume[1],alpha:clamp(fume[2]*(.35+load)),color:fume[0],seed:u.id%5,ember:u.army==='legion'&&load>.5});
   }
   u.lastDrive=u.driveSpeed||0;
  }
@@ -191,6 +193,7 @@ window.Warpaint=(()=>{
  function hull(c,e,paint,scale){
   const lost=e.maxHp?1-Math.max(0,e.hp)/e.maxHp:0,soot=Math.min(1,Math.max((lost-.18)*1.25,(e.soot||0)*.8)),flash=e.hit||0;
   if(!(soot>.04||flash>0)||worn>(q==='low'?8:q==='balanced'?22:44)){paint(c);return}
+  if(Optics.live){Optics.ghost=true;paint(c);Optics.ghost=false}
   worn++;const k=Math.max(.5,Math.min(2.4,scale)),w=Math.ceil(168*k),h=Math.ceil(150*k);
   if(pad.width<w||pad.height<h){pad.width=Math.max(pad.width,w);pad.height=Math.max(pad.height,h)}
   pc.setTransform(1,0,0,1,0,0);pc.globalCompositeOperation='source-over';pc.globalAlpha=1;pc.clearRect(0,0,w,h);
@@ -202,7 +205,7 @@ window.Warpaint=(()=>{
  }
  // Open flame for burning hulls and spilled fuel.
  function flame(c,t,seed,size=1,still=false){
-  if(size<=.05)return;c.save();
+  if(size<=.05)return;if(Swarm.live&&!still){Swarm.burn(0,-2,15*size,1);return}c.save();
   if(!still)for(let j=0;j<(q==='high'?3:2);j++){const p=(t*.42+j*.37+seed*.13)%1,z=(5+13*p)*size;c.globalAlpha=(1-p)*.5*Math.min(1,p*5);c.drawImage(cloud('#1d1a18',j),-z+Math.sin(p*4+seed)*4+p*9,-z-p*34*size-8,z*2,z*2)}
   c.globalCompositeOperation='lighter';
   for(let j=0;j<4;j++){const beat=still?.5:.5+.5*Math.sin(t*(8+j*1.9)+j*2.3+seed),x=(j-1.5)*4.6*size+Math.sin(j*5+seed)*2,h=(7+j%2*4)*size*(.6+.6*beat);
@@ -212,6 +215,11 @@ window.Warpaint=(()=>{
  function burning(c,b,t,army,powered){
   const stage=stageOf(b),holes=stage?views.get(b)?.holes:null,smoke=SMOKE[army]||SMOKE.dawn;if(!holes?.length)return;
   const steps=q==='low'?2:q==='balanced'?4:6;
+  if(Swarm.live){
+   holes.forEach((o,n)=>{if(stage>=2)Swarm.burn(o.x,o.y+2,Math.min(17,o.w*.55+stage*2.2),.55+.15*stage,.35);if(n<stage)Swarm.vent(o.x,o.y-2,army==='legion'?Swarm.COL.coal:army==='spectre'?[.10,.16,.15]:[.15,.15,.15],(9+stage*3.5)*smoke[1],stage>=2?3.6:1.9,stage>=2?.72:.45)});
+   if(stage>=1&&['power','coil','radar','lab','factory','hq','refinery'].includes(b.type)&&Math.random()<Swarm.dt*(powered?.9:.35)*stage){const o=holes[Math.random()*holes.length|0];Swarm.short(o.x,o.y-3,army!=='legion')}
+   return
+  }
   holes.forEach((o,n)=>{
    if(stage>=2&&!reduced){
     const f=.5+.5*Math.sin(t*15+b.id+n*2.1);c.globalAlpha=.55+.3*f;c.drawImage(cloud('#d85a1c',n),o.x-o.w*.95,o.y-o.w*.2,o.w*1.9,o.w*1.15);

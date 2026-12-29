@@ -40,14 +40,15 @@ window.Burst=(()=>{
  function streak(c,x,y,u,v,color,w,alpha){c.globalAlpha=sat(alpha);c.lineWidth=w;c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
  const projected=(p,t)=>{let q=Motion.position(p,t);return {x:(q.x-q.y)*30,y:(q.x+q.y)*15-q.z,z:q.z-H(q.x,q.y)}};
  function tracer(c,p,iso,renderer,alpha){
-  const simplified=renderer?.reducedMotion||renderer?.resolvedQuality==='low';
+  const simplified=renderer?.reducedMotion||renderer?.resolvedQuality==='low',gpu=Swarm.live;
   const preset=ScorchPacks.get(p.weapon),t=sat((p.life-(1-alpha)/30)/p.total),tail=max(0,t-preset.trail/p.total);
+  if(gpu){const q=Motion.position(p,t);Swarm.tracer(p,q.x,q.y,q.z)}
   const head=projected(p,t),a=projected(p,tail),u=head.x-a.x,v=head.y-a.y;
   const L=p.army==='legion',blue=p.army==='spectre',rocket=p.type==='rocket',shell=p.type==='shell',w=p.short?.78:rocket?1.84:shell?1.9:1.44;
   c.save();c.lineCap='round';
   if(!simplified&&!p.short){
    stamp(c,shade,head.x+head.z*.12,head.y+head.z,5*w,1.6*w,.52/(1+head.z*.012));
-   if(rocket||shell)for(let j=0;j<8;j++){let k=t-(.015+j*.027)/p.total;if(k<0)break;let q=projected(p,k);
+   if(!gpu&&(rocket||shell))for(let j=0;j<8;j++){let k=t-(.015+j*.027)/p.total;if(k<0)break;let q=projected(p,k);
     puff(c,rocket?'mist':'dust',j+p.source,q.x+j*.57,q.y-j*.29,2.2+j*.72,2+j*.48,(8-j)*(rocket?.057:.023))}
   }
   if(!simplified){c.globalCompositeOperation='lighter';streak(c,a.x,a.y,head.x,head.y,blue?'#32e0ef':L?'#ff4514':'#ff9715',w*3.5,.18);stamp(c,blue?ice:ember,head.x,head.y,7*w,6*w,.54)}
@@ -89,8 +90,10 @@ window.Burst=(()=>{
  }
  function particles(c,s,iso,visible,r){
   if(!s.shards?.length||r?.reducedMotion)return;c.save();c.lineCap='round';
+  const gpu=Swarm.live;
   for(const b of s.shards){
    if(!visible(b))continue;
+   if(gpu){if(b.solid)Geometry.plate(b.x,b.y,b.z,b.size*1.5,b.rot,b.rot*1.7+b.k%7,b.rot*.6,.22+noise(b.k+3)*.3,noise(b.k+11)>.5?[.16,.15,.135]:[.085,.078,.07],sat(.85-b.age*1.1));continue}
    let x=30*(b.x-b.y),y=15*(b.x+b.y)-b.z,z=b.z-H(b.x,b.y),alpha=sat((b.life-b.age)*5);
    if(b.fire){
     const k=.022+noise(b.k+9)*.034,dx=(b.vx-b.vy)*30*k,dy=((b.vx+b.vy)*15-b.vz)*k;
@@ -184,21 +187,10 @@ window.Burst=(()=>{
   puff(c,'glint',k,7*s,0,18*s,6*s,f*2.4);stamp(c,flash,2,0,9*s,10*s,f*2);
   r?.addLight(e.x,e.y,h,50*s,'#ffae48',.75*f*style.glow)
  }
- const rubble=new Map();
  function remains(c,d,time,r){
   if(d.kind!=='building'||!d.span)return false;
-  const key=(d.wreckSeed||1)%8,age=120-d.life;let im=rubble.get(key);
-  if(!im){
-   im=texture(152);const g=im.getContext('2d');g.translate(76,76);stamp(g,shade,0,0,73,38,.98);
-   for(let n=0;n<97;n++){
-    const k=n*97+key,a=noise(k)*TAU,p=9+noise(k+10)*45,x=p*cos(a),y=.46*p*sin(a),w=2+noise(k-2)*9,h=2+noise(k+1)*5;
-    g.save();g.translate(x,y);g.rotate(noise(k+3)*2.6);g.fillStyle='#191918';g.fillRect(-w/2,-h*.45,w,h);
-    g.fillStyle=['#625949','#564838','#433f38','#816952','#353733'][n%5];g.fillRect(-w/2,-h*.63,w,h*.6);g.fillStyle='#aba09088';g.fillRect(-w/2,-h*.63,w,.74);g.restore()
-   }
-   for(let n=0;n<9;n++){let x=-33+noise(key+n)*66,y=noise(key+n+42)*25-15;streak(g,x,y,x-4,y-11,'#26251e',3,1);streak(g,x-2,y-8,x+7,y-14,'#776757',1.6,1)}
-   rubble.set(key,im)
-  }
-  const w=33+d.span*20;c.globalAlpha=min(.99,d.life/14,r?.reducedMotion?1:sat(age*2.7));c.drawImage(im,-w,-w,2*w,2*w);
+  const key=(d.wreckSeed||1)%6,age=120-d.life,w=33+d.span*20;c.globalAlpha=min(.99,d.life/14,r?.reducedMotion?1:sat(age*2.7));stamp(c,shade,0,2,w*1.05,w*.55,c.globalAlpha*.8);c.globalAlpha=min(.99,d.life/14,r?.reducedMotion?1:sat(age*2.7));Geometry.rubble(c,key,max(1,min(3,d.span)));
+  if(Swarm.live){if(age<18)for(let j=0;j<3;j++)Swarm.burn((noise(key+j)-.5)*w,sin(j*13)*w*.16-5,15,(.42+.56*noise(key+j))*(1-age/18));return true}
   if(age<18&&!r?.reducedMotion)for(let j=0;j<4;j++){
    const amp=(.42+.56*noise(key+j))*(1-age/18),x=(noise(key+j)-.5)*w,y=sin(j*13)*w*.19,h=amp*(13+4*sin(j*5+time*15));
    stamp(c,ember,x,y,17,12,amp*.69);puff(c,'fire',j+(time*11|0),x+sin(time*8+j)*2,y-h*.67,h*.7,h,.91*amp)
@@ -207,6 +199,7 @@ window.Burst=(()=>{
  }
  // Living fire for hulks and burning roofs: overlapping puffs climb, cool from white-yellow to soot.
  function flame(c,x,y,h,seed,time,power,low){
+  if(Swarm.live){Swarm.burn(x,y,h*.9,power);return}
   const n=low?2:4;c.save();c.globalCompositeOperation='lighter';stamp(c,ember,x,y,h*1.35,h*.62,power*.5*(.8+.2*sin(time*13+seed)));c.globalCompositeOperation='source-over';
   for(let i=0;i<n;i++){
    const q=((time*(1.15+noise(seed+i)*.5)+i/n)%1+1)%1,w=h*(.42-.2*q)*(.8+noise(seed+i*3)*.4);
@@ -220,7 +213,7 @@ window.Burst=(()=>{
   s.effects.push({kind:'strike',x,y,foe:!!foe,life:4.2,max:4.2,seed:(x*37+y*91)|0});
   for(let i=0;i<6;i++){const a=TAU*i/6+noise(i+x)*.8,d=1.6+noise(i*5+y)*2.4;const e=blast(s,x+cos(a)*d,y+sin(a)*d,1.1+noise(i)*.7,8,{hot:true,big:true,loss:i<3});if(i<4)scatter(s,e,20,r)}
  }
- function strike(c,e,age,low,calm,r){
+ function strike(c,e,age,low,calm,r,gpu=false){
   const glow=e.foe?'255,96,52':'150,255,176',core=e.foe?'255,226,190':'236,255,224',k=e.seed|0;
   r?.addLight(e.x,e.y,30,340,e.foe?'#ff6a38':'#c9ffb4',exp(-age*1.5)*.95);
   // Shock front across the ground.
@@ -228,7 +221,7 @@ window.Burst=(()=>{
    for(let i=0,n=low?10:26;i<n;i++){const a=TAU*i/n+noise(k+i)*.2,d=R*(.86+.2*noise(k+i*3)),w=(18+30*q)*(.8+.5*noise(k+i*7));puff(c,'dust',k+i,cos(a)*d,sin(a)*d*.5-6*q,w*1.3,w*.62,(1-q)*.72)}}
   stamp(c,shade,0,2,150,74,.75*(1-age/e.max));
   // Fire cloud: many cells start together and rise at their own pace.
-  const n=calm?5:low?9:20;
+  const n=gpu?0:calm?5:low?9:20;
   for(let i=0;i<n;i++){
    const t0=age-noise(k+i)*.28;if(t0<0)continue;const a=noise(k+i*11)*TAU,rr=noise(k+i*13),lift=(26+rr*44)*ease(t0/2.2)*1.9,q=sat(t0/(e.max-.35));
    const x=cos(a)*(18+66*rr)*ease(t0*1.9)*(1-.3*q),y=sin(a)*(9+30*rr)*ease(t0*1.9)-lift,w=(26+30*rr)*(.4+.8*ease(t0*2.2)+.5*q);
@@ -249,13 +242,23 @@ window.Burst=(()=>{
    c.translate(x+(x*.12+dir*11)*drop,drop*18);c.rotate(dir*.48*drop);c.scale(1,1-drop*.9);
    c.drawImage(pic,j*band*q2,0,band*q2,h*q2,-band*.5,-135,band+.38,h);c.restore()
   }
-  for(let i=0;i<7;i++){
+  if(!Swarm.live)for(let i=0;i<7;i++){
    const k=e.seed+i,z=sat((t-.28-noise(k)*.4)/1.1),x=(i-3)*11*e.size*.52;
    puff(c,'dust',k,x+z*18,sin(k)*10-z*23,14+z*31,8+z*25,sin(z*Math.PI)*.86)
   }
  }
  const kinds=new Set(['burst','explosion','muzzle','dust','soot','groundpuff','blastdust','dustwave','shockwave','settle','clod','debris','strike']);
+ // What the canvas still owes a blast whose fire and smoke live on the GPU: a scorched shadow and its light.
+ function residue(c,e,iso,r,age,t){
+  const m=e.size||1,h=e.height||0;
+  if(e.kind==='muzzle'){const s=ScorchPacks.get(e.weapon),f=exp(-age*19);if(f>.015)r?.addLight(e.x,e.y,h,58*s.radius,e.army==='spectre'?'#7ff4ff':'#ffae48',.8*f*s.glow);return}
+  if(e.kind!=='burst'&&e.kind!=='explosion'&&e.kind!=='strike')return;const q=iso(e.x,e.y);c.save();c.translate(q.x,q.y);
+  if(e.kind==='strike')strike(c,e,age,false,true,r,true);
+  else{const radius=(e.tiny?13:26)*m;if(!e.air&&!e.tiny)stamp(c,shade,1,2,radius*(.7+ease(age*3.1)),radius*(.38+ease(age*3.1)*.54),.6*(1-t));const f=exp(-age*(e.tiny?22:e.hot?5.2:9));if(f>.015)r?.addLight(e.x,e.y,h+6,(e.tiny?46:104)*m,e.blue?'#7cf2ff':'#ff8a30',f*(e.tiny?.4:.95))}
+  c.restore()
+ }
  function draw(c,e,iso,r,now){
+  if(Swarm.live){const age=max(0,e.max-e.life);if(Swarm.effect(e,age)){residue(c,e,iso,r,age,sat(age/e.max));return true}}
   if(!kinds.has(e.kind))return false;
   if(['dustwave','shockwave','settle','clod','debris'].includes(e.kind))return true;
   const q=iso(e.x,e.y),age=max(0,e.max-e.life),t=sat(age/e.max),low=r?.resolvedQuality==='low',calm=r?.reducedMotion;

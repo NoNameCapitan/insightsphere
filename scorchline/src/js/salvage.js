@@ -54,7 +54,7 @@ window.Salvage=(()=>{
    }
    if(frames.size>=72)frames.delete(frames.keys().next().value);frames.set(key,image)
   }
-  c.drawImage(image,-72,-88,304/2.1,260/2.1)
+  c.drawImage(image,-72,-88,304/2.1,260/2.1);Optics.sprite(c,image,0,0,image.width,image.height,-72,-88,304/2.1,260/2.1,'scrap')
  }
  function draw(c,d,s,r,team,side,seen){
   const f=d.fall;

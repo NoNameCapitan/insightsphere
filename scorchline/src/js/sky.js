@@ -10,7 +10,7 @@ window.Sky=(()=>{
   poly('#ff8d21',[-31,b,21],[1,b,21],[1,b,18],[-31,b,18]);poly('#dfc99c',[-31,-14,30],[1,-14,30],[1,14,30],[-31,14,30]);
   poly('#ff8d21',[-18,-14,30],[-11,-14,30],[-11,14,30],[-18,14,30]);let [u,v]=pt([-2,0,34]);c.beginPath();c.arc(u,v,2.8,0,Math.PI*2);c.fillStyle=sin(t*10)>.2?'#fffbb3':'#ff8d21';c.fill();c.restore()
  }
- function atmosphere(c,s,view,t,low){let i=s.mission?.watch?(s.mission.watch.wave>=3?2:0):s.mission?.echo?.i;FieldCache.air(c,view,i);if(i==null)return;
+ function atmosphere(c,s,view,t,low){let i=s.mission?.watch?(s.mission.watch.wave>=3?2:0):s.mission?.echo?.i;if(!Optics.live)FieldCache.air(c,view,i);if(i==null)return;
   let {w,h}=view;c.save();
   if(!low){c.beginPath();let wet=i===1;c.lineWidth=wet?.85:1.5;c.strokeStyle=wet?'#bfdff34a':i===0?'#fff5c455':'#ffb865b8';
    for(let j=0;j<(wet?260:60);j++){const k=.5+(j%11)/10,x=((j*7831.26+t*k*(wet?-252:32))%(w+30)+w+30)%(w+30)-15,y=((j*327.34+t*k*(wet?610:-20))%(h+50)+h+50)%(h+50)-25;c.moveTo(x,y);c.lineTo(x+(wet?-7:1.8)*k,y+(wet?17:-1)*k)}c.stroke()}

@@ -38,7 +38,7 @@ window.FieldCache=(()=>{
    const now=fog.now;let moving=false;
    for(let i=0;i<N;i++){const goal=s.visible[i]?0:s.explored[i]?96:246;let v=now[i];if(v<0)v=goal;else if(v!==goal){v+=(goal-v)*k;if(Math.abs(goal-v)<1.5)v=goal;else moving=true}now[i]=v}
    const o=fog.soft;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,a=x?1:0,b=x<n-1?1:0,e=y?n:0,f=y<n-1?n:0;o[i]=(now[i]*4+(now[i-a]+now[i+b]+now[i-e]+now[i+f])*2+now[i-e-a]+now[i-e+b]+now[i+f-a]+now[i+f+b])/16}
-   fog.moving=moving;fog.stale=false;fog.paint=true
+   fog.moving=moving;fog.stale=false;fog.paint=true;fog.stamp=(fog.stamp||0)+1
   }
   left=Math.max(0,left);top=Math.max(0,top);w=Math.min(w,im.width-left);h=Math.min(h,im.height-top);if(w<1||h<1)return;
   const key=left+':'+top+':'+w+':'+h;
@@ -73,6 +73,6 @@ window.FieldCache=(()=>{
    shade={i,w:v.w,h:v.h,dpr:v.dpr,im}
   }c.save();c.resetTransform();c.drawImage(shade.im,0,0);c.restore()
  }
- return {reset,veil,shroud,map,air}
+ return {reset,veil,shroud,map,air,get veiled(){return fog&&{data:fog.soft,stamp:fog.stamp||0}}}
 })();
 

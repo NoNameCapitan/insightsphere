@@ -1,262 +1,394 @@
 [
- {
-  "path": "assets/ruins/station.png",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/ruins/garage.png",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/ruins/apartment.png",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/ruins/clinic.png",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/classic/terrain-props-v3.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/classic/buildings-v3.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/audio/armor-plate.wav",
-  "mime": "audio/x-wav"
- },
- {
-  "path": "assets/audio/rifle-shot.wav",
-  "mime": "audio/x-wav"
- },
- {
-  "path": "assets/audio/cannon-b.wav",
-  "mime": "audio/x-wav"
- },
- {
-  "path": "assets/audio/mechanical-thud.wav",
-  "mime": "audio/x-wav"
- },
- {
-  "path": "assets/audio/diesel-loop.wav",
-  "mime": "audio/x-wav"
- },
- {
-  "path": "assets/audio/blast-b.wav",
-  "mime": "audio/x-wav"
- },
- {
-  "path": "assets/audio/rotor-loop.wav",
-  "mime": "audio/x-wav"
- },
- {
-  "path": "assets/audio/cannon-a.wav",
-  "mime": "audio/x-wav"
- },
- {
-  "path": "assets/audio/blast-a.wav",
-  "mime": "audio/x-wav"
- },
- {
-  "path": "assets/materials/battlefield.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/materials/metal.jpg",
-  "mime": "image/jpeg"
- },
- {
-  "path": "assets/soundscape/night.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/signal.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/furnace.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/mill.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/wet.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/dust.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/props/scenery.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/soundscape/iron-base.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/iron-heat.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/cinder-base.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/cinder-heat.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/furnace-base.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/furnace-heat.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/soundscape/horizon.mp3",
-  "mime": "audio/mpeg"
- },
- {
-  "path": "assets/props/brush.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-tank.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-scout.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-artillery.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-harvester.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-mcv.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-hover.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-mech.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-gunship.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-rifle.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-rocket.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/dawn-engineer.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-tank.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-scout.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-artillery.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-harvester.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-mcv.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-hover.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-mech.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-gunship.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-rifle.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-rocket.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/legion-engineer.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-tank.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-scout.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-artillery.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-harvester.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-mcv.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-hover.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-mech.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-gunship.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-rifle.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-rocket.webp",
-  "mime": "image/webp"
- },
- {
-  "path": "assets/units/spectre-engineer.webp",
-  "mime": "image/webp"
- }
+  {
+    "path": "assets/ruins/station.png",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/ruins/garage.png",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/ruins/apartment.png",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/ruins/clinic.png",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/classic/terrain-props-v3.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/classic/buildings-v3.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/audio/armor-plate.wav",
+    "mime": "audio/x-wav"
+  },
+  {
+    "path": "assets/audio/rifle-shot.wav",
+    "mime": "audio/x-wav"
+  },
+  {
+    "path": "assets/audio/cannon-b.wav",
+    "mime": "audio/x-wav"
+  },
+  {
+    "path": "assets/audio/mechanical-thud.wav",
+    "mime": "audio/x-wav"
+  },
+  {
+    "path": "assets/audio/diesel-loop.wav",
+    "mime": "audio/x-wav"
+  },
+  {
+    "path": "assets/audio/blast-b.wav",
+    "mime": "audio/x-wav"
+  },
+  {
+    "path": "assets/audio/rotor-loop.wav",
+    "mime": "audio/x-wav"
+  },
+  {
+    "path": "assets/audio/cannon-a.wav",
+    "mime": "audio/x-wav"
+  },
+  {
+    "path": "assets/audio/blast-a.wav",
+    "mime": "audio/x-wav"
+  },
+  {
+    "path": "assets/materials/battlefield.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/materials/metal.jpg",
+    "mime": "image/jpeg"
+  },
+  {
+    "path": "assets/soundscape/night.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/signal.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/furnace.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/mill.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/wet.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/dust.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/props/scenery.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/soundscape/iron-base.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/iron-heat.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/cinder-base.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/cinder-heat.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/furnace-base.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/furnace-heat.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/soundscape/horizon.mp3",
+    "mime": "audio/mpeg"
+  },
+  {
+    "path": "assets/props/brush.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-tank.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-scout.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-artillery.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-harvester.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-mcv.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-hover.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-mech.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-gunship.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-rifle.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-rocket.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-engineer.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-tank.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-scout.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-artillery.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-harvester.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-mcv.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-hover.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-mech.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-gunship.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-rifle.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-rocket.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-engineer.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-tank.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-scout.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-artillery.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-harvester.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-mcv.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-hover.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-mech.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-gunship.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-rifle.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-rocket.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-engineer.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-artillery.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-engineer.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-gunship.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-harvester.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-hover.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-mcv.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-mech.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-rifle.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-rocket.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-scout.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-tank.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-artillery.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-engineer.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-gunship.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-harvester.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-hover.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-mcv.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-mech.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-rifle.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-rocket.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-scout.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-tank.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-artillery.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-engineer.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-gunship.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-harvester.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-hover.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-mcv.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-mech.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-rifle.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-rocket.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-scout.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-tank.webp",
+    "mime": "image/webp"
+  }
 ]

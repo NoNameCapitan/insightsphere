@@ -231,11 +231,12 @@ function heat(c,x,y,rx,ry,alpha){
 function wreckFire(c,d,time){
  if((d.kind!=='unit'&&d.kind!=='building')||INFANTRY.has(d.type))return false;
  if(d.life<88)return true;
+ if(window.Swarm?.live&&d.life>100){const b=d.kind==='building',burn=clamp((d.life-100)/20);if(!b)Swarm.burn(0,-9,17,.35+burn*.65)}
  // Flame tongues on a fresh wreck, then a slow ember glow. Drawn at ground level over the hulk.
  if((d.kind!=='unit'&&d.kind!=='building')||INFANTRY.has(d.type))return false;const b=d.kind==='building',burn=clamp((d.life-100)/20),glow=clamp((d.life-88)/32),seed=(d.x*13+d.y*7)%10;
  const n=b?5:3;for(let i=0;i<n;i++){const x=(noise(i,seed)-.5)*(b?60:24),y=(noise(i+5,seed)-.5)*(b?20:9)-(b?14:9),f=Math.sin(time*11+i*2.3+seed)*.5+.5,g=Math.sin(time*17.3+i*1.7)*.5+.5,h=(b?17:10)*(.55+f*.55)*burn*(.7+noise(i+11,seed)*.5),w=(b?5:3.2)*(.8+g*.3),sway=Math.sin(time*6+i*1.9+seed)*w*.45;
   heat(c,x,y+1,w*3.4,w*1.7,glow*.75*(.7+f*.3));
-  if(burn>0)Burst.flame(c,x,y,h*1.55,(seed*31+i*17)|0,time,burn,low());}
+  if(burn>0&&!window.Swarm?.live)Burst.flame(c,x,y,h*1.55,(seed*31+i*17)|0,time,burn,low());}
  c.globalAlpha=1;return true;
 }
 /* ---------- industrial life on working structures ---------- */

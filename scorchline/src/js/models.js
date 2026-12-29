@@ -27,13 +27,13 @@
  let fielded=['dawn','legion'];
  const field=(faction='dawn')=>faction==='legion'?['legion','dawn']:faction==='spectre'?['spectre','legion']:['dawn','legion'];
  function load(faction){if(faction)fielded=field(faction);return Promise.all(fielded.flatMap(a=>sheetsOf(a).map(n=>SpriteBank.need(n))))}
- function trim(){SpriteBank.keep(fielded.flatMap(sheetsOf))}
+ function trim(){const names=fielded.flatMap(sheetsOf);SpriteBank.keep(names);Optics.keep(names)}
  // ---- Drawing ------------------------------------------------------------
  function blades(c,x,y,rx,ry,t,n,color,wide=2){
   c.fillStyle='#c8ccc01c';c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill();
   c.strokeStyle=color;c.lineWidth=wide;for(let i=0;i<n;i++){const a=t+i*TAU/n;for(let j=0;j<3;j++){c.globalAlpha=.62-j*.21;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a-j*.16)*rx,y+Math.sin(a-j*.16)*ry);c.stroke()}}c.globalAlpha=1
  }
- function spin(c,army,angle,t,k=1){
+ function spin(c,army,angle,t,k=1){if(Optics.ghost)return;
   if(army==='dawn'){const p=project(-.5,0,3.9,angle),q=project(-5.45,.24,3.8,angle);blades(c,p[0]*k,p[1]*k,46*k,27.6*k,t*30,4,'#23282a',2*k);blades(c,q[0]*k,q[1]*k,4.1*k,5.4*k,t*43,3,'#2c3230',1.4*k);return}
   for(const [x,y,z,r]of FANS[army]){const p=project(x,y,z,angle);blades(c,p[0]*k,p[1]*k,r*UNIT*.93*k,r*UNIT*.56*k,t*38*(y>0?1:-1),army==='legion'?4:6,army==='legion'?'#1a1b1e':'#c6fff8',army==='legion'?2*k:1.1*k)}
  }

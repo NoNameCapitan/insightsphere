@@ -96,7 +96,7 @@
 #lensButton svg{display:block;width:15px;height:15px;margin:auto}
 #lensButton{width:26px;padding:1px}
 body.in-lens #app{display:block!important}
-body.in-lens #app>.topbar,body.in-lens #app>footer,body.in-lens .command-layout>aside,body.in-lens #battlefield>*:not(#world):not(#glass){display:none!important}
+body.in-lens #app>.topbar,body.in-lens #app>footer,body.in-lens .command-layout>aside,body.in-lens #battlefield>*:not(#world):not(#glass):not(#marks){display:none!important}
 body.in-lens .command-layout,body.in-lens #battlefield{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;transform:none!important;z-index:250!important}
 body.in-lens #world{display:block;width:100%!important;height:100%!important;cursor:grab!important;touch-action:none}
 body.in-lens #world:active{cursor:grabbing!important}
@@ -123,5 +123,7 @@ body.in-lens #world:active{cursor:grabbing!important}
 #hub .hub-tools #hubSound[aria-pressed=true]{color:#ffce72}
 .score-mix select{min-width:0;padding:6px 8px;border:1px solid #777553;background:#171e18;color:#d5d5b4;font:inherit}
 #pauseModal .audio-settings{margin:10px 0;gap:7px 12px}
+#pauseModal.peek{background:#0a120c40;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .25s}@media(min-width:900px){#pauseModal.peek{justify-content:flex-start;padding-left:4vw}}
+.picture-settings select{padding:6px 8px;background:#1b2b20;border:1px solid #778e6b;color:#dfe5c8;font:12px system-ui,sans-serif}.picture-settings #gpuState{color:#b9c58a}.picture-settings.muted>:not(#gpuState){opacity:.5}.picture-settings .quiet-button{grid-column:1/-1;justify-self:start}
 @media(max-width:500px){#hub .hub-tools{gap:5px;left:10px}#hub .hub-tools>*{padding:6px 8px;font-size:12px}}
 
