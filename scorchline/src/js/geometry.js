@@ -118,7 +118,7 @@ window.Geometry=(()=>{
  }
  const banks=new Map(),ROCKS=16;
  function boulders(name,i){
-  const key=name+i;let b=banks.get(key);if(b)return b;const r=rnd(i*131+17+name.length*977),s=soup(),form=i%4,big=form===3?1.15:1;
+  name={rain:'floodplain',amber:'badlands',furnace:'ash'}[name]||name;const key=name+i;let b=banks.get(key);if(b)return b;const r=rnd(i*131+17+name.length*977),s=soup(),form=i%4,big=form===3?1.15:1;
   // Four habits: broad outcrop, stacked slabs, upright shard, loose heap.
   if(form===0){boulder(s,r,-5,-1,17,12,11,4);boulder(s,r,10,3,10,8,9,3);boulder(s,r,-3,9,7,6,5,3)}
   else if(form===1){boulder(s,r,-2,0,20,13,8,4,0,12);boulder(s,r,1,-3,14,10,15,4,0,10,.55);boulder(s,r,14,6,7,5,6,3)}
@@ -204,7 +204,12 @@ void main(){vec3 P=aP*vec3(1.25,.85,iR.w),N=normalize(aN/vec3(1.25,.85,iR.w));fl
   }
   if(flying){Gpu.pass(P.plates,scene,G,{});gl.bindVertexArray(vaoP);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,plates.subarray(0,flying*12));gl.drawArraysInstanced(gl.TRIANGLES,0,faces,flying)}flying=0
  }
- // Idle time in the menu is enough to grow the stones of the next map.
- function warm(look='dust'){let i=0;const later=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),30)),step=d=>{do{if(i<ROCKS)boulders(look,i);else if(i<ROCKS+GEMS){const c=warm.c??=document.createElement('canvas').getContext('2d');gem(c,(i-ROCKS+.5)/GEMS,1)}else return;i++}while(d.timeRemaining()>18);later(step)};later(step)}
+ // The quiet of the menu is enough to grow the stones of every theatre, so a mission does not wait for them.
+ // `idle` says whether the menu is still up: a battle never pays for this.
+ function warm(first='dust',idle=()=>true){
+  const looks=[...new Set([first,'dust','ash','foundry','badlands','floodplain'])].filter(l=>STONE[l]),c=document.createElement('canvas').getContext('2d'),jobs=[];
+  for(const l of looks){for(let i=0;i<ROCKS;i++)jobs.push(()=>boulders(l,i));if(l===looks[0])for(let i=0;i<GEMS;i++)jobs.push(()=>gem(c,(i+.5)/GEMS,1))}
+  const later=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:90}):f=>setTimeout(()=>f({timeRemaining:()=>8}),40),step=d=>{if(!idle())return;do{const job=jobs.shift();if(!job)return;job()}while(d.timeRemaining()>18);later(step)};later(step)
+ }
  return {rock,gem,rubble,plate,build,solids,warm,noise,looks:STONE,bake,soup,boulder,prism,box,girder,get ready(){return !!P}}
 })();

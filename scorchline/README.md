@@ -64,7 +64,7 @@ Nothing below is needed to build the game; the results are committed under `asse
     blender -b -P tools/art/fleet.py -- <vehicles> [filter] [samples]     # vehicles of three armies, raw pixels
     blender -b -P tools/art/troops.py -- <troops> [filter] [samples]      # soldiers
     python3 tools/art/pack.py fleet <vehicles> <troops>                  # assets/units and src/js/unit-frames.js
-    blender -b -P tools/art/relief.py -- <vehicles> <troops> <rawdir>    # surface maps (facing, height, material) of the same frames; then pack.py relief <rawdir>
+    blender -b -P tools/art/relief.py -- <rawdir>                      # surface maps (facing and material) of the same frames; RELIEF=troops for soldiers; then pack.py relief <rawdir>
     blender -b -P tools/art/brush.py -- <rawdir>                         # trees, poles, drums, minerals; then pack.py brush <rawdir>
     blender -b -P tools/art/props.py -- <rawdir>                         # large scenery
     blender -b -P tools/art/transport.py -- <rawdir>                     # transports and civil wrecks into the same rawdir; then pack.py props <rawdir>

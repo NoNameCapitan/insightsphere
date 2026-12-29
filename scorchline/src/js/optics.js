@@ -236,7 +236,7 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
   dust:{sun:[1.14,1.0,.80],sky:[0.74,0.79,0.88],haze:.0055,tall:32,shaft:1.1,cover:.46,grade:{warm:.06,sat:1.09,con:1.07,lift:[.006,.007,.014],gain:[1.03,1.0,.94],shadow:[-.010,.002,.020],high:[.028,.012,-.020]}},
   ash:{sun:[1.05,.98,.88],sky:[0.73,0.77,0.85],haze:.0085,tall:38,shaft:.95,cover:.53,grade:{warm:-.01,sat:.94,con:1.07,lift:[.006,.008,.014],gain:[1.0,1.0,.98],shadow:[-.010,.002,.016],high:[.020,.010,-.010]}},
   amber:{sun:[1.32,.96,.62],sky:[0.68,0.68,0.86],haze:.0072,tall:36,shaft:1.45,cover:.45,grade:{warm:.16,sat:1.12,con:1.07,lift:[.010,.004,.012],gain:[1.07,.98,.87],shadow:[-.004,-.004,.030],high:[.044,.014,-.032]}},
-  rain:{sun:[.90,.98,1.04],sky:[0.77,0.89,1.01],haze:.0070,tall:34,shaft:.42,cover:.60,wet:1,grade:{warm:-.12,sat:.90,con:1.06,lift:[.002,.010,.022],gain:[.94,1.0,1.05],shadow:[-.016,.004,.028],high:[.004,.012,.012]}},
+  rain:{sun:[1.12,1.20,1.24],sky:[0.94,1.06,1.17],haze:.0054,tall:34,shaft:.42,cover:.60,wet:1,grade:{warm:-.12,sat:.90,con:1.06,lift:[.002,.010,.022],gain:[.94,1.0,1.05],shadow:[-.016,.004,.028],high:[.004,.012,.012]}},
   furnace:{sun:[1.24,.90,.70],sky:[0.77,0.68,0.73],haze:.0075,tall:36,shaft:1.1,cover:.50,grade:{warm:.14,sat:1.10,con:1.08,lift:[.014,.004,.006],gain:[1.07,.96,.89],shadow:[.006,-.006,.012],high:[.044,.008,-.026]}}
  };
  const LOOKS={theatre:null,neutral:{warm:0,sat:1.02,con:1.04,lift:[0,0,0],gain:[1,1,1],shadow:[0,0,0],high:[0,0,0]},steel:{warm:-.10,sat:.82,con:1.17,lift:[.002,.008,.016],gain:[.96,1.0,1.04],shadow:[-.014,.004,.026],high:[.006,.010,.004]},film:{warm:.05,sat:1.02,con:1.20,lift:[.016,.014,.020],gain:[1.03,1.0,.94],shadow:[-.018,.010,.026],high:[.042,.016,-.030]},vivid:{warm:.02,sat:1.30,con:1.16,lift:[0,0,.004],gain:[1.02,1.01,1.0],shadow:[-.006,.002,.010],high:[.012,.006,-.006]}};
@@ -256,7 +256,7 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
  let hour=null;
  function climate(o,dt){
   const name=AIRS[o.air]?o.air:'dust',goal=AIRS[name],k=hour?Math.min(1,dt*.8):1,storm=o.storm?1:0;hour??={sun:[...goal.sun],sky:[...goal.sky],haze:goal.haze,tall:goal.tall,shaft:goal.shaft,cover:goal.cover,wet:0,storm:0,flash:0};
-  for(const f of ['sun','sky'])for(let i=0;i<3;i++)hour[f][i]+=(goal[f][i]*(storm?.86:1)-hour[f][i])*k;for(const f of ['haze','tall','shaft','cover'])hour[f]+=(goal[f]*(f==='haze'&&storm?1.9:1)-hour[f])*k;hour.wet+=((goal.wet||0)-hour.wet)*k;hour.storm+=(storm-hour.storm)*k;
+  for(const f of ['sun','sky'])for(let i=0;i<3;i++)hour[f][i]+=(goal[f][i]*(storm?.86:1)-hour[f][i])*k;for(const f of ['haze','tall','shaft','cover'])hour[f]+=(goal[f]*(f==='haze'&&storm?1.6:1)-hour[f])*k;hour.wet+=((goal.wet||0)-hour.wet)*k;hour.storm+=(storm-hour.storm)*k;
   const key=(picture.look==='theatre'?name:picture.look)+(storm?'+':'')+[picture.light,picture.contrast,picture.colour];
   if(key!==table){table=key;const g=LOOKS[picture.look]||goal.grade,t=colours(storm?{...g,sat:g.sat*.86,con:g.con*1.05,warm:g.warm-.03}:g);if(tables[1])gl.deleteTexture(tables[1]);tables=[t,tables[0]||null];cross=tables[1]?0:1}
   cross=Math.min(1,cross+dt*1.1)
@@ -340,5 +340,5 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
  try{const n=localStorage.getItem(STAGE);if(n!==null&&/^[0-3]$/.test(n)){held=+n;tier=Math.max(1,held);if(!held)rest=1e9}}catch{}
  return {begin,frame,state,defaults,shock,snapshot,unit,sprite,survey,at,terrain,keep,tune,wake,picture,looks:Object.keys(LOOKS),stats,
   get live(){return live},get ghost(){return ghost},set ghost(v){ghost=v},get marks(){return live?pen:null},get active(){return live&&!!glass&&!glass.hidden},get on(){return on},get error(){return broken||Gpu.error},get tier(){return live?tier:0},
-  set(v){on=!!v;slow=rest=trips=0;tier=3;hold(3);try{localStorage.setItem(KEY,on?'on':'off')}catch{}if(!on)hide()},set force(v){force=v;if(!built){broken='';Gpu.revive()}},reset(){shocks=[];hour=null;Swarm.reset()}}
+  set(v){on=!!v;slow=rest=trips=0;tier=3;hold(3);try{localStorage.setItem(KEY,on?'on':'off')}catch{}if(!on)hide()},set force(v){force=v;stats.asked=false;if(!built){broken='';Gpu.revive()}},reset(){shocks=[];hour=null;Swarm.reset()}}
 })();
