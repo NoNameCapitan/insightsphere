@@ -1,17 +1,22 @@
-# Scorchline 19.0
+# Scorchline 20.0
 
 Single-file browser RTS. `src/` holds the sources, `assets/` the art, music and voices; the build inlines everything into one HTML file.
 
     node tools/build.mjs [out.html]     # dist/index.html
-    node tools/release.mjs              # dist/Scorchline-19.0-Play: index.html, START.txt, SHA256.txt
+    node tools/release.mjs              # dist/Scorchline-20.0-Play: index.html, START.txt, SHA256.txt
 
 ## Tests
 
 They drive a real browser (Playwright with Chromium). The instrumented page is the normal build plus one hook.
 
     node -e "import('./tests/harness.mjs').then(h=>h.testBuild('dist/test.html'))"
-    node tests/campaign.mjs dist/test.html [02] [hard]    # missions 01-07 and the first operation, played from the first order to victory
-    node tests/missions.mjs dist/test.html [12] [hard] [0,2,4] # missions 08-14: each named route wins its own way, the named mistake loses
+    node tests/campaign.mjs dist/test.html [02] [hard]    # missions 01-05 and the first operation, played from the first order to victory
+    node tests/ops.mjs dist/test.html ['12 '] [hard] [0,2,4]  # missions 05-17: every advertised route wins, doing nothing loses
+    node tests/rush.mjs dist/test.html ['12 '] [normal] [0,3]  # the same missions led as one crowd: it is supposed to lose
+    MIND=care node tests/skirmish.mjs dist/test.html [14] [6] [hard]  # skirmish against a careful commander; without MIND, a crowd
+    node tests/twenty.mjs dist/test.html [filter]      # lanes of fire, crossfire, heights, crews, supply, pickets, reserve, battery, maps, saves
+    node tests/armies.mjs dist/test.html [seeds]       # army against army for equal money
+    node tests/crowd.mjs dist/test.html                # one heap, a line and a pincer against the same defence
     node tests/rules.mjs dist/test.html                # crushing, elite crews, air drops, the enemy strike and its save data
     node tests/battle.mjs dist/test.html               # armour sides, pressure, cover, fire, rams, clutter, incidents, crews
     node tests/nineteen.mjs dist/test.html [filter]    # army traits, enemy command under losses, energy, supply, craters, radio words, old saves
@@ -23,11 +28,10 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
     node tests/metrics.mjs dist/test.html              # movement, choke point and frame cost
     node tests/shots.mjs dist/test.html jobs.json      # screenshots
 
-`missions.mjs` and `campaign.mjs` share their orders through `commander.mjs`; `JOBS=1` runs one page at a time, `TRACE=1` prints a campaign run step by step.
+`ops.mjs`, `rush.mjs` and `campaign.mjs` share their orders through `commander.mjs`; `JOBS=n` sets how many pages run at once, `TRACE=1` prints a run step by step.
 The tests pause the game in the same turn a mission starts, so equal orders give equal battles; one run therefore says little about a
-close route. The last argument of `missions.mjs` delays the scripted commander by that many seconds. A named route of missions 12 and 14
-counts only if it is the one that won. On 19.0 the routes of 12, 13 and 14 were
-run with delays 0 to 5: every route wins at least 5 of 6 starts on normal, and on hard all but `14 breach` (4 of 6) do.
+close route. The last argument delays the scripted commander by that many seconds: judge a route by several delays. On 20.0, normal level,
+every route of missions 05-17 wins at least two starts of three, and the crowd wins at most one start of three.
 `GPU=1` runs any suite with the WebGL stage switched on. Without it, a machine that has no graphics card tests the plain canvas.
 Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 `tests/run-metrics.sh` rebuilds the page first, so do not run it next to another test.
@@ -37,6 +41,11 @@ Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 | Module | Role |
 | --- | --- |
 | `dynamics.js`, `motion.js`, `iron.js` | inertia, drift, craters and their grip |
+| `lands.js`, `ridge.js`, `field-cache.js` | authored 128-cell fields: levels of height, gates, bridges, belts of cover; the relief built from them |
+| `places.js` | names of hills, gates and crossings on the field and the minimap |
+| `depth.js` | why a crowd loses: lanes of fire, crossfire, height, casemates, trades of named crews, supply, extra plants |
+| `ops.js`, `ops-echo.js`, `ops-return.js` | the mission kit (packs, reserve, raids, spotters and battery, radio, markers) and missions 05-11 and 12-17 built on it |
+| `bastion.js` | skirmish: enemy pickets on relays and hills, the reserve sent against a column, raids on an empty base |
 | `front.js` | power failures, rear armour, heavy fire, radio lines, battle chronicle |
 | `adversary.js` | enemy commanders: economy pressure, hold and counter-attack, harassment |
 | `arms.js` | armour angle, cover, pressure on infantry, fire, rams and thrown bodies, one trait per army |
@@ -57,7 +66,7 @@ Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 | `burst.js` | explosions, flames and the orbital strike |
 | `stage.js` | mission fly-over, air deliveries, grades |
 | `css/front.css`, `css/stage.css` | side panel, orders, mission staging |
-| `echo-act3.js`, `last-line.js`, `echo-act4.js` | missions 08-14 |
+| `echo-act3.js`, `last-line.js`, `echo-act4.js` | missions 08-14 of 19.0: kept so that their saves can be finished |
 
 ## Art and audio sources
 
