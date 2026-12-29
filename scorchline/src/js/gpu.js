@@ -43,6 +43,8 @@ vec3 lampsAt(vec3 P){vec3 s=vec3(0.);for(int i=0;i<${LIGHTS};i++){vec4 l=lightP[
   canvas=document.createElement('canvas');canvas.id='glass';canvas.setAttribute('aria-hidden','true');canvas.hidden=true;
   try{
    gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,failIfMajorPerformanceCaveat:!force,powerPreference:'high-performance'});
+   // Some browsers hand out WebGL2 drawn by the processor and do not call it a caveat. That is slower than the plain canvas.
+   if(gl&&!force){const x=gl.getExtension('WEBGL_debug_renderer_info'),card=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER));if(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(card)){gl.getExtension('WEBGL_lose_context')?.loseContext();gl=null}}
    if(!gl)throw new Error('no gpu');
    if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))throw new Error('no float targets');
    quad=gl.createVertexArray();ubo=gl.createBuffer();gl.bindBuffer(gl.UNIFORM_BUFFER,ubo);gl.bufferData(gl.UNIFORM_BUFFER,block.byteLength,gl.DYNAMIC_DRAW);gl.bindBufferBase(gl.UNIFORM_BUFFER,0,ubo);
@@ -101,6 +103,6 @@ void main(){vec2 u=gl_FragCoord.xy/256.;float a=0.,b=0.,s=.5;for(int i=0;i<6;i++
   const t=target(256,256,[gl.RGBA8]);pass(p,t,{},{});full();gl.bindTexture(gl.TEXTURE_2D,t.tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);
   gl.deleteFramebuffer(t.f);gl.deleteProgram(p.p);return t.tex
  }
- const api={start,program,texture,target,drop,pass,bind,full,empty,set,clear,upload,CLOUD,BEAM,LAMPS,LIGHTS,RINGS,error:'',get gl(){return gl},get canvas(){return canvas},get noise(){return noise},get black(){return black},get dead(){return dead},lost(){dead=true;gl=null},revive(){if(!gl)dead=false}};
+ const api={start,program,texture,target,drop,pass,bind,full,empty,set,clear,upload,CLOUD,BEAM,LAMPS,LIGHTS,RINGS,error:'',get gl(){return gl},get canvas(){return canvas},get noise(){return noise},get black(){return black},get dead(){return dead},lost(){dead=true;gl=null},revive(){if(!gl){dead=false;api.error=''}}};
  return api
 })();

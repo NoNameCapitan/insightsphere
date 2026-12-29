@@ -32,6 +32,8 @@ export async function open(file, { lang = 'uk', quality = 'balanced', width = 14
   await page.goto(pathToFileURL(resolve(file)).href, { timeout: 90000 });
   await page.waitForFunction(() => typeof window.__t === 'function', null, { timeout: 60000 });
   const t = code => page.evaluate(c => window.__t(c), code);
+  // GPU=1 runs any suite with the WebGL stage on, drawn by the processor where there is no card.
+  if (process.env.GPU) await t('window.Optics&&(Optics.force=true)');
   return { browser, page, errors, t, close: () => browser.close() };
 }
 // Wait for art, then run `task` (an expression inside the game closure) through the real loading path.

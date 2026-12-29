@@ -1,9 +1,9 @@
-# Scorchline 17.0
+# Scorchline 18.0
 
 Single-file browser RTS. `src/` holds the sources, `assets/` the art, music and voices; the build inlines everything into one HTML file.
 
     node tools/build.mjs [out.html]     # dist/index.html
-    node tools/release.mjs              # dist/Scorchline-17.0-Play: index.html, START.txt, SHA256.txt
+    node tools/release.mjs              # dist/Scorchline-18.0-Play: index.html, START.txt, SHA256.txt
 
 ## Tests
 
@@ -16,6 +16,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
     node tests/battle.mjs dist/test.html               # armour sides, pressure, cover, fire, rams, clutter, incidents, crews
     node tests/saves.mjs dist/test.html [old.html]     # save, reload, continue; old saves with an older test build
     node tests/sound.mjs dist/test.html                # live mixer output near and far from a battle
+    node tests/optics.mjs dist/test.html [levels]       # GPU stage: every level and theatre, no effect on the simulation, settings, fallbacks
     node tests/foe.mjs dist/test.html 5                # what the enemy commanders do
     node tests/metrics.mjs dist/test.html              # movement, choke point and frame cost
     node tests/shots.mjs dist/test.html jobs.json      # screenshots
@@ -25,6 +26,7 @@ The tests pause the game in the same turn a mission starts, so equal orders give
 close route. The last argument of `missions.mjs` delays the scripted commander by that many seconds. A named route of missions 12 and 14
 counts only if it is the one that won. With delays 0, 1 and 2 on the 17.0 build, 82 of 84 runs pass on normal (`12 crest` and `14 breach`
 each lose one start) and 80 of 84 on hard (`10 broadcast`, `12 crest`, `13 sluice` and `14 breach` each lose one).
+`GPU=1` runs any suite with the WebGL stage switched on. Without it, a machine that has no graphics card tests the plain canvas.
 Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 `tests/run-metrics.sh` rebuilds the page first, so do not run it next to another test.
 
@@ -40,7 +42,10 @@ Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 | `incidents.js` | skirmish prizes: downed transport, abandoned column, enemy convoy |
 | `crews.js` | names of ranked crews and the roster carried through the campaign |
 | `warpaint.js` | crater, dust, flames and damage fitted to each hull, with per-quality budgets |
-| `optics.js` | WebGL post stage on high quality: bloom, relief light, pressure rings; suspends itself when frames are slow |
+| `gpu.js` | WebGL2 context, programs, targets, shared uniforms and shader chunks (clouds, beams, lamps) |
+| `optics.js` | the GPU stage over the finished canvas: surface buffer, PBR light, shadows of the terrain, volumetric haze, bloom, tone curve and colour table; three detail levels, lowers itself when frames are slow |
+| `swarm.js` | particles simulated on the card by transform feedback: smoke, fire, dust, sparks, embers, mist |
+| `geometry.js` | seeded solids: boulders, crystals, rubble (baked with colour and surface, work on every level), grass, gravel and flying plate drawn as instances |
 | `signals.js` | who is under fire, height, power and intercept indicators |
 | `sound.js`, `score.js`, `battle-audio.js` | mixer, music and how both follow the camera |
 | `herald.js` | headquarters: which event is spoken, priorities and pauses between lines |
@@ -59,6 +64,7 @@ Nothing below is needed to build the game; the results are committed under `asse
     blender -b -P tools/art/fleet.py -- <vehicles> [filter] [samples]     # vehicles of three armies, raw pixels
     blender -b -P tools/art/troops.py -- <troops> [filter] [samples]      # soldiers
     python3 tools/art/pack.py fleet <vehicles> <troops>                  # assets/units and src/js/unit-frames.js
+    blender -b -P tools/art/relief.py -- <vehicles> <troops> <rawdir>    # surface maps (facing, height, material) of the same frames; then pack.py relief <rawdir>
     blender -b -P tools/art/brush.py -- <rawdir>                         # trees, poles, drums, minerals; then pack.py brush <rawdir>
     blender -b -P tools/art/props.py -- <rawdir>                         # large scenery
     blender -b -P tools/art/transport.py -- <rawdir>                     # transports and civil wrecks into the same rawdir; then pack.py props <rawdir>

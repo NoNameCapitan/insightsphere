@@ -170,10 +170,10 @@ layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform sampler2D tF
 void main(){int cols=int(uGrid.x),i=gl_InstanceID;vec2 g=uGrid.zw+vec2(i%cols,i/cols);vec4 h=hash4(g+vec2(300.,1700.));vec2 f=(g+h.xy)*uStep,m=cell(f);deep=-1.;
  gl_Position=vec4(2.,2.,2.,1.);if(min(m.x,m.y)<0.||max(m.x,m.y)>map.x-1.)return;float z=textureLod(tHeight,(m+.5)/map.x,0.).r;vec2 root=vec2(f.x,f.y-z),p=(root-cam.xy)*cam.w;
  if(p.x<3.||p.y<3.||p.x>res.x-3.||p.y>res.y-3.)return;ivec2 q=ivec2(p);vec4 s=texelFetch(tG1,q,0),a=texelFetch(tG0,q,0);float patchy=textureLod(tNoise,m/3.7,0.).g;if(s.g>.5||s.a>.1||s.b>.45||a.z<.28||h.z>patchy*1.25-.46)return;
- float size=(.6+pow(h.w,4.)*2.2)*uGrid.y,t=h.z*40.;mat2 r=mat2(cos(t),-sin(t),sin(t),cos(t));vec3 P=aP*vec3(1.25,.9,.72),N=aN/vec3(1.25,.9,.72);P.xy=r*P.xy;N.xy=r*N.xy;P*=size;P.z+=size*.25;N=normalize(N);
- vec3 V=vec3(N.x,.8*N.z-.6*N.y,.6*N.z+.8*N.y);vec3 c=lin(texelFetch(tFrame,q,0).rgb);c=mix(c,vec3(max(lum(c),.05)),.45)*(1.25+.8*h.x);
- float lit=cloud(m),nl=max(dot(V,sun.xyz),0.);col=c*(sky.rgb*(.30+.22*N.z)+sunCol.rgb*nl*.95*mix(.55,1.,lit))+c*lampsAt(place(root,z))*(.4+nl);
- col*=.62+.38*smoothstep(-.2*size,.5*size,P.z);gl_Position=vec4((root+vec2(P.x,P.y*.6-P.z*.8)-cam.xy)*cam.w*res.zw*2.-1.,0.,1.);}`;
+ float size=(.8+pow(h.w,3.)*2.4)*uGrid.y,t=h.z*40.;mat2 r=mat2(cos(t),-sin(t),sin(t),cos(t));vec3 P=aP*vec3(1.25,.9,.72),N=aN/vec3(1.25,.9,.72);P.xy=r*P.xy;N.xy=r*N.xy;P*=size;P.z+=size*.25;N=normalize(N);
+ vec3 V=vec3(N.x,.8*N.z-.6*N.y,.6*N.z+.8*N.y);vec3 c=lin(texelFetch(tFrame,q,0).rgb);c=mix(c,vec3(max(lum(c),.05)),.35)*(1.02+.42*h.x);
+ float lit=cloud(m),nl=max(dot(V,sun.xyz),0.);col=c*(sky.rgb*(.52+.2*N.z)+sunCol.rgb*(.16+nl*.62)*mix(.55,1.,lit))+c*lampsAt(place(root,z))*(.4+nl);
+ col*=.78+.22*smoothstep(-.2*size,.5*size,P.z);gl_Position=vec4((root+vec2(P.x,P.y*.6-P.z*.8)-cam.xy)*cam.w*res.zw*2.-1.,0.,1.);}`;
  const PLATES=CLOUD+LAMPS+`
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 iP;layout(location=3) in vec4 iR;layout(location=4) in vec4 iC;out vec3 col;flat out float deep;
 void main(){vec3 P=aP*vec3(1.25,.85,iR.w),N=normalize(aN/vec3(1.25,.85,iR.w));float a=iR.x,b=iR.y,g=iR.z;
