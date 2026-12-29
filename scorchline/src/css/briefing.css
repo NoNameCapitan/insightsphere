@@ -127,3 +127,4 @@ body.in-lens #world:active{cursor:grabbing!important}
 .picture-settings select{padding:6px 8px;background:#1b2b20;border:1px solid #778e6b;color:#dfe5c8;font:12px system-ui,sans-serif}.picture-settings #gpuState{color:#b9c58a}.picture-settings.muted>:not(#gpuState){opacity:.5}.picture-settings .quiet-button{grid-column:1/-1;justify-self:start}
 @media(max-width:500px){#hub .hub-tools{gap:5px;left:10px}#hub .hub-tools>*{padding:6px 8px;font-size:12px}}
 
+#missionDuration{font-size:11px;letter-spacing:.06em}#campaignProgress{font-size:11px}.acts>button:last-child:nth-child(odd){grid-column:1/-1}

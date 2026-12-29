@@ -61,7 +61,7 @@
   },
   tick(o,dt){
    const {s,a,d}=o,on=[0,1,2].filter(i=>pump(o,i)).length;if(!s.buildings.some(b=>b.team===0&&b.type==='hq'&&b.hp>0)){d.fail='hq';return -1}
-   const was=o.n('on')||3;if(on<was)o.say(on===2?'lost':'stop',on<2);if(on>was&&on===3)o.say('back',true);o.set('on',on);
+   const was=o.n('on')||3;if(on<was){o.note('pump');o.say(on===2?'lost':'stop',on<2)}if(on>was&&on===3)o.say('back',true);o.set('on',on);
    if(!o.n('open')&&o.hold('V',V13,{r:3.6,need:2,time:8},dt)){o.set('open');o.step(1,'sluice');o.say('sluice')}
    if(on<2){o.set('dry',o.n('dry')+dt);if(o.n('dry')>=20){d.fail='pumps';return -1}}else{o.set('dry',0);d.clock+=dt*(on===3?1:.72)*(o.n('open')?1.5:1)}
    if(d.clock>NEED*.5)o.say('half');if(d.clock>NEED*.75)o.say('most');if(d.clock>=NEED)return 1;
@@ -111,7 +111,7 @@
   out(o,route){const {s,a,d}=o;o.set('noise',Math.min(18,o.n('noise')+LOUD[route]*2));o.step(1,route);o.say(route);if(route!=='breach')for(const b of o.list('gate'))a.hit(b,1e5,null);if(route==='lever'&&this.hush(o)<2){o.set('asleep',1);for(const u of o.group('W'))u.stunned=16;for(const k of ['w1','w2'])if(o.up(k))o.id(k).stunned=16}d.next=s.time+[40,30,22,14][this.hush(o)];a.alarm({x:50,y:63})},
   tick(o,dt){
    const {s,a,d}=o,cars=o.list('cars');o.dark(['s1','s2','w1','w2'],!o.up('P'));
-   const lost=4-cars.length-o.n('saved');if(lost>o.n('lost')){o.set('lost',lost);o.say('lost')}if(lost>1){d.fail='cars';return -1}if(s.time>360)o.say('minute');
+   const lost=4-cars.length-o.n('saved');if(lost>o.n('lost')){o.set('lost',lost);o.note('car');o.say('lost')}if(lost>1){d.fail='cars';return -1}if(s.time>360)o.say('minute');
    if(!d.phase){if(o.list('gate').length<=5)this.out(o,'breach');else if(!o.up('P'))this.out(o,'power');else if(o.hold('L',LEV,{r:3.2,need:1,time:10},dt))this.out(o,'lever');return 0}
    let stall=0;const way=d.phase>1?[[34,63],[50,63],[60,63],...ROAD[o.n('road')?'long':'short']]:[[34,63],[50,63],[60,63]];
    for(const u of cars){if(d.phase<2&&u.leg>=2&&far(u,{x:60,y:63})<3.4+cars.indexOf(u)*1.3){u.order=null;u.path=[];u.hold=true;continue}if(!o.drive(u,way))stall++}
@@ -185,14 +185,14 @@
   tick(o,dt){
    const {s,d}=o,live=[0,1,2].filter(i=>o.up('C'+i));if(!s.buildings.some(b=>b.team===0&&b.type==='hq'&&b.hp>0)){d.fail='hq';return -1}
    if(3-live.length>o.n('burnt')){o.set('burnt',3-live.length);o.say('camp',true);o.step(1,'camp');if(!live.length){d.route='camps';return 1}}
-   let down=0;for(const [k,p]of WALLS){const foe=o.count(p,4.6,1),us=o.count(p,6),v=o.n('f'+k);if(!o.n('x'+k)){d.n['f'+k]=foe&&!us?v+dt:Math.max(0,v-dt*2);if(d.n['f'+k]>=12){o.set('x'+k);o.say('fall',true)}}else{if(us>1&&!foe)d.n['f'+k]-=dt*2;if(d.n['f'+k]<=0){d.n['x'+k]=0;d.n['f'+k]=0;o.say('back',true)}else down++}}
+   let down=0;for(const [k,p]of WALLS){const foe=o.count(p,4.6,1),us=o.count(p,6),v=o.n('f'+k);if(!o.n('x'+k)){d.n['f'+k]=foe&&!us?v+dt:Math.max(0,v-dt*2);if(d.n['f'+k]>=12){o.set('x'+k);o.note('post');o.say('fall',true)}}else{if(us>1&&!foe)d.n['f'+k]-=dt*2;if(d.n['f'+k]<=0){d.n['x'+k]=0;d.n['f'+k]=0;o.say('back',true)}else down++}}
    if(down>1){d.fail='walls';return -1}
    const w=o.n('waves'),last=LAST-2*o.n('burnt');
    // Ramparts without people are seen from the camps: the columns set out at once and take the empty ones.
    if(!o.easy&&w>0&&w<last&&s.time>=o.n('peek')){o.set('peek',s.time+1);const bare=WALLS.map(([,p],i)=>i).filter(i=>o.up('C'+i)&&!o.n('x'+WALLS[i][0])&&o.count(WALLS[i][1],9)<2);if(bare.length>1&&o.mass().n>5){o.set('peek',s.time+44);o.say('bare',true);for(const i of bare.slice(0,2))this.go(o,i,['tank','rocket','scout']);}}
    if(w<last&&s.time>=d.next&&live.length){
     o.set('waves',w+1);d.next=s.time+(o.hard?46:o.easy?60:52);const by=i=>o.count(WALLS[i][1],11)+(o.n('last')===i+1?3:0),pick=[...live].sort((x,y)=>by(x)-by(y)),i=pick[0],list=[['tank','rocket','rifle'],['tank','scout','rocket','rifle'],['tank','tank','rocket','scout'],['mech','rocket','tank','rifle']][Math.min(3,w>>1)];
-    this.go(o,i,list);o.say('go'+i,true);o.set('last',i+1);if(w>=3&&w%2&&pick[1]!=null&&!(o.easy&&w<6)){this.go(o,pick[1],['tank','rocket','scout']);}if(w===2)o.set('hint',s.time+16);if(w===(last>>1))o.say('half');o.step(1)
+    this.go(o,i,list);o.say('go'+i,true);o.set('last',i+1);if(w>=3&&w%2&&pick[1]!=null&&!(o.easy&&w<6)){this.go(o,pick[1],['tank','rocket','scout']);}if(w===2)o.set('hint',s.time+16);if(w===(last>>1))o.say('half');d.phase=1;o.note('wave');o.a.checkpoint()
    }
    if(o.n('hint')&&s.time>=o.n('hint')){o.set('hint',0);o.say('two')}
    // When all attacks are spent, the rest of the last column still has to be driven off.
@@ -236,7 +236,7 @@
      o.set('pour',s.time+POUR);o.say('pour',true);o.step(1,'pour');a.checkpoint();const list=o.easy?['tank','rocket']:o.hard?['tank','scout','rocket','rocket','rifle']:['tank','scout','rocket','rifle'],south=o.count([42,76],12)>o.count([42,52],12);
      o.raid(list,HOS,[{at:[8,36],via:[[22,56]]}],{quiet:true,grp:'P'});o.raid(list,HOS,[south?{at:[60,8],via:[[50,30],[46,46]]}:{at:[56,120],via:[[50,98],[46,82]]}],{quiet:true,grp:'Q'});return 0}
     o.say('fed');a.checkpoint()}}
-   const lost=made-o.list('cars').length-o.n('saved');if(lost>o.n('lost')){o.set('lost',lost);o.say('lost')}if(lost>1){d.fail='cars';return -1}
+   const lost=made-o.list('cars').length-o.n('saved');if(lost>o.n('lost')){o.set('lost',lost);o.note('car');o.say('lost')}if(lost>1){d.fail='cars';return -1}
    if(s.time>=d.next){const away=o.ours.filter(u=>far(u,h)>18).length>o.ours.length*.5;d.next=s.time+(away?44:62);if(away)o.say('raid');
     o.raid(d.wave%3===2?['tank','tank','rocket','rifle']:away&&!o.easy?['tank','scout','rocket','rocket']:['tank','scout','rocket'],HOS,[{at:[8,36],via:[[22,56]]},{at:[8,96],via:[[24,78]]},{at:[60,8],via:[[50,30],[46,46]]},{at:[56,120],via:[[50,98],[46,82]]}]);
     if(cars.length&&!o.easy){const u=cars[0];o.raid(['scout','rocket'],u,[{at:[116,40],via:[[92,40]]},{at:[116,90],via:[[92,90]]}],{quiet:true,grp:'X'})}}

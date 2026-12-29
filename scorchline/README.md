@@ -10,7 +10,7 @@ Single-file browser RTS. `src/` holds the sources, `assets/` the art, music and 
 They drive a real browser (Playwright with Chromium). The instrumented page is the normal build plus one hook.
 
     node -e "import('./tests/harness.mjs').then(h=>h.testBuild('dist/test.html'))"
-    node tests/campaign.mjs dist/test.html [02] [hard]    # missions 01-05 and the first operation, played from the first order to victory
+    node tests/campaign.mjs dist/test.html [02] [hard]    # missions 01-04 and the first operation, played from the first order to victory
     node tests/ops.mjs dist/test.html ['12 '] [hard] [0,2,4]  # missions 05-17: every advertised route wins, doing nothing loses
     node tests/rush.mjs dist/test.html ['12 '] [normal] [0,3]  # the same missions led as one crowd: it is supposed to lose
     MIND=care node tests/skirmish.mjs dist/test.html [14] [6] [hard]  # skirmish against a careful commander; without MIND, a crowd

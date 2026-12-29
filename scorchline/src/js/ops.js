@@ -29,6 +29,7 @@ window.Ops=(()=>{
   o.id=k=>a.entity(d.ids[k]);o.up=k=>{const e=o.id(k);return alive(e)&&e.team===1};o.list=k=>(d.lists[k]||[]).map(a.entity).filter(alive);
   o.say=(key,again=false)=>{const k=LINE[s.mission.id+'.'+key]??LINE[key];if(k==null||!again&&d.history.includes(k))return;if(!d.history.includes(k))d.history.push(k);const [i,t]=E.lines[k];a.voice(C.characters[i].name,t,k)};
   o.count=(p,r,team=0)=>{p=P(p);let n=0;for(const u of team?o.foes:o.ours)if(far(u,p)<=r)n++;return n};
+  o.note=k=>Front.note(s,k); // a line of the battle chronicle
   o.step=(phase,route)=>{d.phase=phase;if(route)d.route=route;ScorchPacks.emit('objective',{time:s.time,id:s.mission.id,phase,route:d.route});Front.note(s,'goal');a.checkpoint()};
   // A point is taken by standing on it with nobody of theirs around. The count drains when the troops leave.
   o.hold=(k,p,{r=3.4,need=2,time=8,leak=.7},dt)=>{const v=o.n(k);if(v>=time)return true;d.n[k]=!o.count(p,r,1)&&o.count(p,r)>=need?Math.min(time,v+dt):Math.max(0,v-leak*dt);return d.n[k]>=time};

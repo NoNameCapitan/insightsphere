@@ -31,7 +31,7 @@
    stakes:[...['A','B'].map(k=>o.id(k)).filter(n=>n.team===0).map(n=>({x:n.x,y:n.y,w:1.5})),{x:34,y:94}],keep:[A5,B5]}),
   tick(o,dt){
    const {s,a,d}=o,M=[o.id('A'),o.id('B')],linked=M.filter(n=>n.team===0).length;if(!standing(o)){d.fail='base';return -1}
-   for(const [i,n]of M.entries())if(n.team===0){const lost=o.count(n,3.2,1)>0&&!o.count(n,4.5);d.n['cut'+i]=lost?o.n('cut'+i)+dt:0;if(d.n['cut'+i]>10){n.team=2;n.owner=-1;n.progress=0;d.n['cut'+i]=0;o.say('cut',true)}}
+   for(const [i,n]of M.entries())if(n.team===0){const lost=o.count(n,3.2,1)>0&&!o.count(n,4.5);d.n['cut'+i]=lost?o.n('cut'+i)+dt:0;if(d.n['cut'+i]>10){n.team=2;n.owner=-1;n.progress=0;d.n['cut'+i]=0;o.note('post');o.say('cut',true)}}
    if(linked&&!d.phase){o.step(1);const n=M.find(n=>n.team===0);o.help('tank engineer rocket rifle',[n.x-2,n.y+3]);o.say('first')}
    const online=linked===2&&M.every(n=>!o.count(n,2.6,1));
    if(online&&d.phase===1){o.step(2);o.say('both')}
@@ -67,7 +67,7 @@
    for(const [k]of STOP){const n=o.id(k);if(n.team===0&&!d.lists.picked?.includes(n.id)){(d.lists.picked??=[]).push(n.id);const p=a.free(n.x+1.5,n.y+1.5)||n,u=o.truck('cars',[p.x,p.y]);u.speed*=.86;if(d.lists.cars.length===1){d.next=s.time+(o.hard?30:42);o.step(1)}o.say('load',d.lists.cars.length<3)}}
    const cars=o.list('cars'),picked=d.lists.picked?.length||0;
    for(const u of cars)if(far(u,P(LOCK))<3){o.set('saved',o.n('saved')+1);d.lists.cars=d.lists.cars.filter(i=>i!==u.id);o.gone(u);if(o.n('saved')>=2)return 1;o.say('safe');a.checkpoint()}
-   const live=o.list('cars').length,saved=o.n('saved');if(picked-live-saved>o.n('lost')){o.set('lost',picked-live-saved);o.say('lost',true)}
+   const live=o.list('cars').length,saved=o.n('saved');if(picked-live-saved>o.n('lost')){o.set('lost',picked-live-saved);o.note('car');o.say('lost',true)}
    if(s.time>=d.next&&live){d.next=s.time+(o.hard?58:72);o.say('hunt');const goal=cars.sort((p,q)=>o.count(p,8)-o.count(q,8))[0]||P(LOCK);o.raid(d.wave%2?['scout','rocket','tank']:['hover','rifle','scout'],goal,[{at:[118,96],via:[[102,97]]},{at:[118,76],via:[[98,75]]},{at:[14,92],via:[[34,97]]},{at:[60,118],via:[[66,112]]}])}
    if(saved+live+3-picked<2){d.fail='cars';return -1}return 0;
   },
@@ -126,7 +126,7 @@
    o.battery({eyes:[[74,66],[88,82],[70,58],[89,47]],tubes:[[79,62],[81,64]],need:o.easy?7:5,reach:18});
   },
   slow(o){const d=o.d;for(const k of ['P1','P2']){const l=o.group(k);if(!l.length||o.n('call'+k)>o.s.time)continue;const way=TURN[k],i=o.n('leg'+k),q=P(way[i%way.length]);if(l.every(u=>far(u,q)<4.5||u.target)||!l.some(u=>u.order)){o.set('leg'+k,i+1);o.send(l,[way[(i+1)%way.length]])}}},
-  shell(o,p){for(const [k,q]of TAPE)if(far(p,P(q))<2.7&&o.n('t'+k)<8&&!o.n('x'+k)){o.set('x'+k);o.set('broken',o.n('broken')+1);o.a.blast(q[0],q[1],1.4);o.say('break',true)}},
+  shell(o,p){for(const [k,q]of TAPE)if(far(p,P(q))<2.7&&o.n('t'+k)<8&&!o.n('x'+k)){o.set('x'+k);o.set('broken',o.n('broken')+1);o.a.blast(q[0],q[1],1.4);o.note('tape');o.say('break',true)}},
   tick(o,dt){
    const {s,a,d}=o,read=TAPE.filter(([k])=>o.n('t'+k)>=8).length;
    if(o.n('broken')>1){d.fail='tapes';return -1}
@@ -168,7 +168,7 @@
    for(const u of (d.lists.run||[]).map(a.entity)){
     if(!alive(u)||u.evacuated)continue;const no=(d.lists.run||[]).indexOf(u.id);
     if(u.lane==null){if(far(u,P(FORK))<3){const guard=k=>LANE[k].slice(0,4).reduce((m,p)=>m+o.count(p,7),0)+(k==='M'?.5:0)+((no*5+k.charCodeAt(0))%3)*.2;u.lane=open.sort((x,y)=>guard(x)-guard(y))[0];u.leg=0}else if(!u.order)u.order={kind:'move',x:FORK[0],y:FORK[1]}}
-    if(u.lane!=null){if(!open.includes(u.lane)&&u.leg<2){u.lane=open[0];u.leg=0;u.order=null}const way=LANE[u.lane],q=P(way[u.leg]);if(far(u,q)<2.4){if(u.leg===way.length-1){u.courier=false;o.gone(u);o.set('slip',o.n('slip')+1);if(o.n('slip')>1){d.fail='escape';return -1}o.say('slip');continue}u.leg++;u.order=null}const t=P(way[u.leg]);if(!u.order){u.path=[];u.order={kind:'move',x:t.x,y:t.y}}}
+    if(u.lane!=null){if(!open.includes(u.lane)&&u.leg<2){u.lane=open[0];u.leg=0;u.order=null}const way=LANE[u.lane],q=P(way[u.leg]);if(far(u,q)<2.4){if(u.leg===way.length-1){u.courier=false;o.gone(u);o.set('slip',o.n('slip')+1);o.note('slip');if(o.n('slip')>1){d.fail='escape';return -1}o.say('slip');continue}u.leg++;u.order=null}const t=P(way[u.leg]);if(!u.order){u.path=[];u.order={kind:'move',x:t.x,y:t.y}}}
     const g=o.group('E'+no);for(const [i,v]of g.entries())if(!v.target&&far(v,u)>2.5&&(!v.order||far(v.order,u)>3.5)){v.hold=false;v.path=[];v.order={kind:'attackmove',x:u.x+(u.vxSim||0)*2+(i%2?1.4:-1.4),y:u.y+(u.vySim||0)*2+(i>1?1.6:-.4)}}
    }
    const live=(d.lists.run||[]).map(a.entity).filter(alive).length,kills=o.n('sent')-live-o.n('slip');if(kills>o.n('kills')){o.set('kills',kills);if(kills===2)o.say('last');if(kills>=3)return 1;a.checkpoint()}
@@ -236,10 +236,10 @@
     if(!o.easy&&cars.length===3&&s.time>(d.next-6))o.say('lame');
     const way=WAY[d.route];let lead=0;for(const u of cars){o.drive(u,way);lead=Math.max(lead,u.leg)}
     if(s.time>=d.next){d.next=s.time+48;const tail=cars.sort((p,q)=>p.leg-q.leg)[0];o.say('rear');if(tail)o.raid(d.wave%2?['tank','scout','rocket']:['scout','hover','rifle'],tail,[{at:[8,72],via:[[24,74]]},{at:[10,96],via:[[26,92]]}],{quiet:true})}
-    if(lead>=way.length-3&&o.once('front')){o.say('front');o.raid(['tank','rocket','rocket','rifle'],way.at(-2),[{at:[118,52]},{at:[118,78]}],{quiet:true})}
+    if(lead>=way.length-3&&o.once('front')){o.say('front');o.raid(o.hard?['tank','rocket','rifle']:['tank','rocket','rocket','rifle'],way.at(-2),[{at:[118,52]},{at:[118,78]}],{quiet:true})}
     for(const u of cars)if(far(u,P(R11))<3){o.set('saved',o.n('saved')+1);d.lists.cars=d.lists.cars.filter(i=>i!==u.id);o.gone(u);if(o.n('saved')>=2)return 1;o.say('one');a.checkpoint()}
    }
-   const lost=3-o.n('saved')-o.list('cars').length;if(lost>o.n('lost')){o.set('lost',lost);o.say('lost')}if(lost>1){d.fail='cars';return -1}
+   const lost=3-o.n('saved')-o.list('cars').length;if(lost>o.n('lost')){o.set('lost',lost);o.note('car');o.say('lost')}if(lost>1){d.fail='cars';return -1}
    if(s.time>300)o.say('minute');return 0;
   },
   marks(o){const r=[];if(!o.d.phase){for(const k of ['A','B'])r.push(pt(GATE[k],k+' '+Math.floor(o.n(k))+'/7'));if(o.up('P'))r.push(at(o.id('P'),'P',false))}else{if(o.d.route==='A'&&o.up('P'))r.push(at(o.id('P'),'P',false));for(const u of o.list('cars'))r.push(at(u,(u.waits?'‖ ':'')+L('МАШИНА','TRUCK','МАШИНА')))}r.push(pt(R11,'R',!!o.d.phase));return r},

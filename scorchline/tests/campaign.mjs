@@ -1,5 +1,5 @@
 // node tests/campaign.mjs <page> [name filter] [easy|normal|hard]
-// Plays missions 01 to 07 and the first operation from the opening order to the result screen with
+// Plays missions 01 to 04 (05-17 are in ops.mjs) and the first operation from the opening order to the result screen with
 // plain scripted commanders: build, gather, train, attack. Each case must end in a victory in time.
 import { open, start } from './harness.mjs';
 import { LIB } from './commander.mjs';
@@ -46,9 +46,6 @@ const CASES = [
     if(!K.ready(d.phase?12:18))K.guard(15,32);
     else if(!d.phase){const g=m.director.generators.map(entity).filter(e=>e&&e.hp>0&&e.team===1),down=m.director.generators.length-g.length;K.take(f,down<2&&g[0]?g[0].id:m.director.command)}
     else{const t=['coolant','rearFactory','archive'].map(k=>d.ids[k]).find(id=>{const e=entity(id);return e&&e.hp>0&&e.team===1});if(t)K.take(f,t)}`],
-  ['05 masts', 'startMission(4)', 700, `const d=state.mission.echo,f=K.fight(),M=d.marks.map(entity),n=K.own(u=>u.type==='engineer');K.mend();K.train(['tank','rocket','tank','rifle'],26);K.one('engineer',2);
-    const t=M.find(e=>e.team!==0);if(t){K.go(f,t.x,t.y,2);if(!K.foe(t.x,t.y,7))for(const u of n)K.step(u,t.x+1,t.y+1)}
-    else f.forEach((u,i)=>K.go([u],M[i%2].x,M[i%2].y,2.5))`],
   ['00 corridor', 'startOperation()', 1500, `const m=state.mission,d=m.steel,f=K.fight(),live=id=>{const e=entity(id);return e&&e.hp>0&&e.team===1};K.mend();
     K.yard([['factory',13,29],['power',5,34,2],['refinery',15,39,2],['turret',16,30]]);if(d.phase>1&&K.has('refinery',-1,1))K.yard([['power',25,30,1,24],['refinery',28,31,1,24],['factory',29,26,1,24]]);
     K.one('harvester',3);K.train(['tank','rocket','tank','tank'],22);const c=entity(d.checkpoint);
