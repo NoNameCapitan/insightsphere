@@ -57,18 +57,18 @@
    for(const [k,name,p]of STOP){o.node(k,name,p);o.scan(p)}o.a.clear(...LOCK,3);o.scan(LOCK,4);
    o.pack('A','rifle rocket scout',[61,72],{fall:[84,74]});o.pack('B','tank rifle rocket',[68,90],{fall:[80,92]});o.pack('C','tank rocket rifle',[84,107],{fall:[96,102]});
    o.pack('M','rifle rocket',[78,95]);o.pack('K','rocket rifle',[90,62]);o.build('tk','turret',[87,67]);o.build('tk2','turret',[94,68]);
-   o.pack('L','tank rocket hover',[108,84]);o.build('tl','turret',[108,79]);o.pack('S','tank rocket rifle',[97,101]);
+   o.pack('L','tank rocket hover',[108,84]);o.build('tl','turret',[108,79]);o.pack('S',o.hard?'tank rocket rifle':'tank rocket',[97,101]);
    o.pack('R','scout hover tank',[118,90]);
    o.battery({eyes:[[77,93],[80,98],[70,76]],tubes:[[89,58],[92,59]],reach:15});o.d.next=1e6;
   },
   reserve:o=>({at:[118,90],wake:60,feed:{every:85,from:130,types:'scout rocket',at:[120,92]},cap:5,stakes:o.list('cars').map(u=>({x:u.x,y:u.y,w:2})),keep:[[97,101],[84,74]]}),
   tick(o,dt){
    const {s,a,d}=o;
-   for(const [k]of STOP){const n=o.id(k);if(n.team===0&&!d.lists.picked?.includes(n.id)){(d.lists.picked??=[]).push(n.id);const p=a.free(n.x+1.5,n.y+1.5)||n,u=o.truck('cars',[p.x,p.y]);u.speed*=.86;if(d.lists.cars.length===1){d.next=s.time+30;o.step(1)}o.say('load',d.lists.cars.length<3)}}
+   for(const [k]of STOP){const n=o.id(k);if(n.team===0&&!d.lists.picked?.includes(n.id)){(d.lists.picked??=[]).push(n.id);const p=a.free(n.x+1.5,n.y+1.5)||n,u=o.truck('cars',[p.x,p.y]);u.speed*=.86;if(d.lists.cars.length===1){d.next=s.time+(o.hard?30:42);o.step(1)}o.say('load',d.lists.cars.length<3)}}
    const cars=o.list('cars'),picked=d.lists.picked?.length||0;
    for(const u of cars)if(far(u,P(LOCK))<3){o.set('saved',o.n('saved')+1);d.lists.cars=d.lists.cars.filter(i=>i!==u.id);o.gone(u);if(o.n('saved')>=2)return 1;o.say('safe');a.checkpoint()}
    const live=o.list('cars').length,saved=o.n('saved');if(picked-live-saved>o.n('lost')){o.set('lost',picked-live-saved);o.say('lost',true)}
-   if(s.time>=d.next&&live){d.next=s.time+58;o.say('hunt');const goal=cars.sort((p,q)=>o.count(p,8)-o.count(q,8))[0]||P(LOCK);o.raid(d.wave%2?['scout','rocket','tank']:['hover','rifle','scout'],goal,[{at:[118,96],via:[[102,97]]},{at:[118,76],via:[[98,75]]},{at:[14,92],via:[[34,97]]},{at:[60,118],via:[[66,112]]}])}
+   if(s.time>=d.next&&live){d.next=s.time+(o.hard?58:72);o.say('hunt');const goal=cars.sort((p,q)=>o.count(p,8)-o.count(q,8))[0]||P(LOCK);o.raid(d.wave%2?['scout','rocket','tank']:['hover','rifle','scout'],goal,[{at:[118,96],via:[[102,97]]},{at:[118,76],via:[[98,75]]},{at:[14,92],via:[[34,97]]},{at:[60,118],via:[[66,112]]}])}
    if(saved+live+3-picked<2){d.fail='cars';return -1}return 0;
   },
   marks(o){const d=o.d,r=[],need=2-o.n('saved')-o.list('cars').length;for(const [k]of STOP){const n=o.id(k);if(n.team!==0)r.push(at(n,n.name,need>0))}for(const u of o.list('cars'))r.push(at(u,L('ТРАНСПОРТ','TRANSPORT','ТРАНСПОРТ'),false));r.push(pt(LOCK,L('ШЛЮЗ','LOCK','ШЛЮЗ'),o.list('cars').length>0));return r},
@@ -117,7 +117,7 @@
  add({id:'glass',air:0,theatre:'badlands',minutes:'3–6',start:R8,yard:4,
   text:[null,null,null,null,'Самописці крихкі. Навідники з Мінометної гори б’ють по скупченнях від 5 машин, і снаряд біля запису його знищить. Два розбиті записи — кінець. З Солоного горба видно всі дозори. Читайте двома малими групами: 8 с без ворогів у радіусі 3 клітинок. Батареї сядуть за 6 хв.|The recorders are fragile. Spotters on Mortar Hill call fire on groups of 5 or more, and a shell near a tape destroys it. Two broken tapes end the mission. Salt Knoll shows every patrol. Read with two small groups: 8 s with no enemy within 3 tiles. The batteries die in 6 min.|Самописцы хрупкие. Наводчики с Миномётной горы бьют по скоплениям от 5 машин, и снаряд рядом с записью её уничтожит. Две разбитые записи — конец. С Соляного бугра видны все дозоры. Читайте двумя малыми группами: 8 с без врагов в радиусе 3 клеток. Батареи сядут через 6 мин.',null],
   lines:{open:[1,'Вона завжди стукала так у двері. Два короткі, один довгий.','That was her knock. Two short, one long.','Так она стучала в дверь. Два коротких, один длинный.'],hill:[0,'З висоти видно всі три дозори. Обирайте, кого обійти.','From here we see all three patrols. Pick the one to avoid.','С высоты видны все три дозора. Выбирайте, кого обойти.'],one:[0,'Є перша плівка. Дозор розвертається до вас.','One tape secured. Patrol turning your way.','Есть первая запись. Дозор идёт к вам.'],break:[1,'Снаряд накрив самописець! Ще одного ми не втратимо.','A shell hit the recorder! We cannot lose another.','Снаряд накрыл самописец! Ещё одного терять нельзя.'],home:[1,'Це Лада. Вона жива! Назад до R, я зведу записи.','It’s Lada. She’s alive! Back to R. I’ll splice the tapes.','Это Лада. Она жива! Назад к R, я сведу записи.'],cut:[0,'Вони перерізають дорогу до R. Обходьте або проривайтеся разом.','They are cutting the road to R. Go round or break through together.','Они перерезают дорогу к R. Обходите или прорывайтесь вместе.']},
-  fail:{tapes:'Два самописці розбито снарядами. Не збирайте загін біля запису: навідники б’ють по скупченню.|Two recorders were smashed by shells. Do not gather the squad near a tape: the spotters fire on crowds.|Два самописца разбиты снарядами. Не собирайте отряд у записи: наводчики бьют по скоплению.',time:'Батареї сіли. Два малі загони встигають прочитати два записи одночасно.|The batteries died. Two small teams can read two tapes at the same time.|Батареи сели. Два малых отряда успеют прочитать две записи одновременно.'},
+  fail:{few:'Записи прочитано, але нести їх нікому: до R мають дійти троє. Бережіть екіпажі й не повертайтеся дорогою, яку перерізали.|The tapes are read, but there is nobody left to carry them: three must reach R. Spare the crews and do not return by the road they have cut.|Записи прочитаны, но нести их некому: до R должны дойти трое. Берегите экипажи и не возвращайтесь дорогой, которую перерезали.',tapes:'Два самописці розбито снарядами. Не збирайте загін біля запису: навідники б’ють по скупченню.|Two recorders were smashed by shells. Do not gather the squad near a tape: the spotters fire on crowds.|Два самописца разбиты снарядами. Не собирайте отряд у записи: наводчики бьют по скоплению.',time:'Батареї сіли. Два малі загони встигають прочитати два записи одночасно.|The batteries died. Two small teams can read two tapes at the same time.|Батареи сели. Два малых отряда успеют прочитать две записи одновременно.'},
   limit:()=>360,
   setup(o){
    o.squad('scout scout tank tank tank hover rocket rocket rifle rifle',[R8[0]+3,R8[1]-3],3);
@@ -135,7 +135,7 @@
     if(was<1&&o.n('t'+k)>=1&&!o.n('ring'+k)){o.set('ring'+k);const g=['P1','P2'].map(q=>[q,o.group(q)]).filter(q=>q[1].length).sort((x,y)=>far(x[1][0],P(p))-far(y[1][0],P(p)))[0];if(g){o.set('call'+g[0],s.time+30);o.send(g[1],[p])}}
     if(done){a.checkpoint();if(read===0)o.say('one')}}
    if(read>=2&&d.phase<2){o.step(2);o.say('home');d.next=s.time+10;const m=o.mass();o.raid(['tank','scout','rocket'],m,[{at:[112,68],via:[[90,68]]},{at:[58,118],via:[[66,111]]},{at:[60,24],via:[[56,42]]}])}
-   if(d.phase===2){if(s.time>=d.next&&o.once('cut')){o.say('cut');o.raid(['rocket','rifle','scout','tank'],[30,95],[{at:[28,114],via:[[24,106]]},{at:[24,44],via:[[18,76]]}],{quiet:true})}if(o.count(R8,5)>=3)return 1}
+   if(d.phase===2){if(o.ours.length<3){d.fail='few';return -1}if(s.time>=d.next&&o.once('cut')){o.say('cut');o.raid(['rocket','rifle','scout','tank'],[30,95],[{at:[28,114],via:[[24,106]]},{at:[24,44],via:[[18,76]]}],{quiet:true})}if(o.count(R8,5)>=3)return 1}
    return 0;
   },
   marks(o){const r=[];if(o.d.phase<2)for(const [k,p]of TAPE)r.push(pt(p,o.n('x'+k)?L('РОЗБИТО','BROKEN','РАЗБИТО'):o.n('t'+k)>=8?k+' ✓':k+' '+Math.floor(o.n('t'+k))+'/8',!o.n('x'+k)&&o.n('t'+k)<8));r.push(pt(R8,'R '+(o.d.phase===2?Math.min(3,o.count(R8,5))+'/3':''),o.d.phase===2));return r},
