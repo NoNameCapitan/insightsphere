@@ -139,7 +139,7 @@ const hill={
   const b=a.building('lab',0,h.station.x,h.station.y);b.maxHp=b.hp=2400;b.offGrid=true;d.station=b.id;
   d.guns=h.guns.map(p=>{const g=a.building('turret',1,p.x,p.y);g.maxHp=g.hp=1700;return g.id});d.power=h.power.map(p=>a.building('power',1,p.x,p.y).id);
   const easy=s.difficulty==='easy';
-  post(a,74,75,'tank rifle rocket');post(a,71,85,easy?'scout rifle rocket':'scout rifle rocket tank');post(a,88,68,easy?'hover rocket':'tank hover rocket');post(a,83,76,easy?'tank rifle rocket':'tank mech rifle rocket');post(a,78,85,'rocket rifle scout');
+  post(a,74,75,'tank rifle rocket');post(a,71,85,easy?'scout rifle rocket':'scout rifle rocket tank');post(a,88,68,easy?'hover rocket':'tank hover rocket');post(a,83,76,easy?'tank rifle rocket':s.difficulty==='hard'?'tank mech rifle rocket':'tank mech rocket');post(a,78,85,'rocket rifle scout');
   squad(a,h.start.x,h.start.y-2,'tank tank tank mech scout rocket rocket artillery artillery rifle rifle hover',9);
   for(const p of [...h.guns,...h.power,h.crest])s.scans.push({...p,radius:3.2,life:1e8});
   d.next=9;d.hold=0;d.relief=0;d.salvo=0;d.lost=0;
@@ -148,7 +148,7 @@ const hill={
   const h=HILL,station=a.entity(d.station),guns=d.guns.map(a.entity).filter(b=>alive(b)&&b.team===1),power=d.power.map(a.entity).filter(b=>alive(b)&&b.team===1);
   if(!alive(station)){d.fail='station';return -1}
   if(s.time>2)say(d,a,0);
-  const reply=way=>{if(s.difficulty==='easy'||d.answer)return;d.answer=way;const [list,from]=ANSWER[way],to=way==='power'?power[0]:way==='guns'?guns[0]:h.crest;if(to)raid(s,a,from,to,list,false)};
+  const reply=way=>{if(s.difficulty==='easy'||d.answer)return;d.answer=way;const [list,from]=ANSWER[way],to=way==='power'?power[0]:way==='guns'?guns[0]:h.crest;if(to)raid(s,a,from,to,way==='crest'&&s.difficulty!=='hard'?'scout rifle':list,false)};
   if(3-guns.length>d.lost){d.lost=3-guns.length;if(guns.length)d.lost>1?ok(d,a,8):say(d,a,1);step(s,d,d.phase,'gun');if(guns.length&&power.length>1)reply('guns')}
   if(power.length===1&&!d.history.includes(first+2)){say(d,a,2);step(s,d,d.phase,'reactor');reply('power')}
   if(d.answer==='power'&&d.answerAt==null)d.answerAt=s.time+4;if(d.answerAt&&s.time>=d.answerAt)ok(d,a,9);
@@ -286,7 +286,7 @@ const run={
   if(beaten(s,d)&&s.time-(d.saidAt||-99)>30){d.saidAt=s.time;ok(d,a,15,true)}
   // A quiet gate leaves the road ahead awake.
   if(d.route==='lever'&&!d.picket&&s.time-d.depart>=6){d.picket=1;if(s.difficulty!=='easy'){for(const t of ['rifle','rifle','scout']){const q=a.free(94,46);if(q){const u=a.spawn(t,1,q.x,q.y);u.order={kind:'attackmove',x:80,y:51}}}ok(d,a,17)}}
-  const wake={lever:[[26,'scout rocket'],[70,'tank rocket']],power:[[22,'scout rocket rifle'],[66,'tank rocket']],breach:[[14,'tank scout rocket'],[44,'tank hover rocket'],[80,'tank tank rocket']]}[d.route]||[];
+  const wake={lever:[[26,'scout rocket'],[70,'tank rocket']],power:[[22,'scout rocket rifle'],[66,'tank rocket']],breach:[[14,'tank scout rocket'],[46,'tank rocket scout'],[82,'tank hover rocket']]}[d.route]||[];
   if(d.raids<wake.length&&s.time-d.depart>=wake[d.raids][0]&&fleet.length){
    const tail=fleet.at(-1),from=d.raids%2?{x:97,y:44}:{x:44,y:44};say(d,a,19);raid(s,a,from,tail,wake[d.raids][1],d.raids>0);d.raids++;
   }
