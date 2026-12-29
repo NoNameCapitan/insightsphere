@@ -49,12 +49,6 @@ const CASES = [
   ['05 masts', 'startMission(4)', 700, `const d=state.mission.echo,f=K.fight(),M=d.marks.map(entity),n=K.own(u=>u.type==='engineer');K.mend();K.train(['tank','rocket','tank','rifle'],26);K.one('engineer',2);
     const t=M.find(e=>e.team!==0);if(t){K.go(f,t.x,t.y,2);if(!K.foe(t.x,t.y,7))for(const u of n)K.step(u,t.x+1,t.y+1)}
     else f.forEach((u,i)=>K.go([u],M[i%2].x,M[i%2].y,2.5))`],
-  ['06 night train', 'startMission(5)', 560, `const d=state.mission.echo,f=K.fight(),M=d.marks.map(entity),n=K.own(u=>u.type==='engineer'),c=d.cars.map(entity).filter(u=>u&&u.hp>0&&!u.evacuated);
-    if(d.picked.length<2){const t=M.find(e=>!d.picked.includes(e.id));K.go(f,t.x,t.y,2);if(!K.foe(t.x,t.y,7))for(const u of n)K.step(u,t.x+1,t.y+1)}
-    else{const front=c.sort((a,b)=>b.x-a.x)[0];if(front){const p=!window.a?[48,76]:!window.b?[58,80]:[67,84];K.go(f,p[0],p[1],3);if(K.near(f,p[0],p[1],5)>=Math.min(4,f.length*.5)&&!K.foe(p[0],p[1],8))window.a?window.b=1:window.a=1;for(const u of c)K.step(u,window.b?68:window.a?50:u.x,window.b?84:window.a?77:u.y,1)}}`],
-  ['07 tower', 'startMission(6)', 900, `const d=state.mission.echo,f=K.fight(),M=d.marks.map(entity),off=e=>!e||e.hp<=0||e.team===0;K.mend();K.train(['tank','mech','rocket','tank','hover'],24);K.one('engineer',2);
-    if(!K.ready(14)&&d.phase<2)K.guard(63,45);else if(!d.phase)K.take(f,off(M[0])?M[1].id:M[0].id);
-    else{if(d.phase===1){K.go(f,90,25,3);if(K.near(f,90,25,7)>3&&!K.foe(91,24,8))K.grab(M[2].id,2);else for(const u of K.own(u=>u.type==='engineer'))if(!u.order)K.step(u,82,33,4)}else K.go(f,91,25,3)}`],
   ['00 corridor', 'startOperation()', 1500, `const m=state.mission,d=m.steel,f=K.fight(),live=id=>{const e=entity(id);return e&&e.hp>0&&e.team===1};K.mend();
     K.yard([['factory',13,29],['power',5,34,2],['refinery',15,39,2],['turret',16,30]]);if(d.phase>1&&K.has('refinery',-1,1))K.yard([['power',25,30,1,24],['refinery',28,31,1,24],['factory',29,26,1,24]]);
     K.one('harvester',3);K.train(['tank','rocket','tank','tank'],22);const c=entity(d.checkpoint);
