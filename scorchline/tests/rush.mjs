@@ -22,7 +22,7 @@ export const RUSH = `(()=>{
  if(e&&e.kind==='building'&&e.team===1&&!e.echoTower){if(Math.hypot(at.x-e.x,at.y-e.y)<8)K.hit(f,e.id);else K.go(f,e.x,e.y,3)}
  else K.go(f,goal.x,goal.y,2);
 })()`;
-const NAMES = ['05 dead frequency', '06 unlisted service', '07 a voice', '08 glass memory', '09 switch 12', '10 first light', '11 last mile', '12 hill 73', '13 low water', '14 return run', '15', '16', '17'];
+const NAMES = ['05 dead frequency', '06 unlisted service', '07 a voice', '08 glass memory', '09 switch 12', '10 first light', '11 last mile', '12 hill 73', '13 low water', '14 return run', '15 cold trail', '16 three ramparts', '17 two lamps'];
 if (process.argv[1].endsWith('rush.mjs')) {
   const cases = NAMES.map((n, i) => [n, i + 4]).filter(([n]) => n.includes(filter)), tally = {};
   const queue = delays.split(',').flatMap(d => cases.map(c => [...c, Number(d)]));

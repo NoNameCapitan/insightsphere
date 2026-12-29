@@ -95,7 +95,7 @@ window.Front=(()=>{
   breakin:[1,'Прорив у базу ворога','Break-in to the enemy base','Прорыв на базу врага'],breach:[-1,'Ворог прорвався до бази','Enemy broke into the base','Враг прорвался на базу'],
   heavy:[-1,'Втрачено важкі машини','Heavy vehicles lost','Потеряны тяжёлые машины'],heavyKill:[1,'Знищено важкі машини','Heavy vehicles destroyed','Уничтожены тяжёлые машины'],
   prize:[1,'Здобич наша','Prize taken','Добыча наша'],prizeLost:[-1,'Здобич дісталась ворогу','Prize lost to the enemy','Добыча досталась врагу'],
-  goal:[1,'Ціль виконано','Objective complete','Цель выполнена']
+  goal:[1,'Ціль виконано','Objective complete','Цель выполнена'],beaten:[1,'Рейд відбито','Raid beaten off','Рейд отражён']
  };
  function note(s,k){
   const f=data(s),last=f.log.findLast?.(e=>e.k===k);

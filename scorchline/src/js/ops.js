@@ -10,8 +10,14 @@ window.Ops=(()=>{
  const fighter=u=>u.team===0&&u.hp>0&&!u.convoy&&!u.evacuated&&!CIVIL.has(u.type);
  const running=m=>m?.echo?.v===2;
  const S=()=>L('с','s','с');
- const RULE={easy:{need:8,every:19,shells:4,hurt:58},normal:{need:6,every:12.5,shells:6,hurt:84},hard:{need:6,every:9.5,shells:7,hurt:92}};
+ const RULE={easy:{need:8,every:19,shells:4,hurt:58},normal:{need:6,every:11,shells:7,hurt:96},hard:{need:6,every:9,shells:8,hurt:100}};
  const FUSE=3.3,REACH=17;
+ // A truck never overtakes its escort into a fight: it stops until somebody of ours stands closer to the enemy than it does.
+ const screen=(s,u)=>{
+  let foe=null,near=u.shy?10:8.5;for(const v of s.units)if(v.team===1&&v.hp>0&&!v.eye&&!v.evacuated){const r=far(u,v);if(r<near){near=r;foe=v}}
+  let ok=!foe;if(foe)for(const v of s.units)if(v.team===0&&v.hp>0&&!v.convoy&&v.range&&!v.evacuated&&far(v,foe)<near+.6){ok=true;break}
+  if(!ok&&!u.shy){u.order=null;u.path=[];u.hold=true}u.shy=!ok;if(!ok)u.waits=true;return ok;
+ };
 
  // ---- The toolbox handed to a mission -------------------------------------
  let kit=null;
@@ -53,9 +59,9 @@ window.Ops=(()=>{
    if(!quiet){a.alarm(goal);if(m.n&&far(at,m)>26&&o.ours.length>3)Herald.report('flank')}return door
   };
   // A battery sees through its spotters. No spotter or no gun: no shells.
-  o.battery=({eyes,tubes=[],guns=[],need=0,reach=REACH})=>{const spot=eyes.map(p=>{p=P(p);const u=a.unit('rifle',1,p.x,p.y);u.eye=true;u.hold=true;u.grp='EYE';return u.id});const barrels=tubes.map(p=>{p=P(p);const u=a.unit('artillery',1,p.x,p.y);u.hold=true;u.post={x:u.x,y:u.y};u.grp='BAT';return u.id});d.bat.push({eyes:spot,tubes:[...barrels,...guns],need,reach,next:20,blind:false})};
+  o.battery=({eyes,tubes=[],guns=[],need=0,reach=REACH,self=0,pace=1})=>{const spot=eyes.map(p=>{p=P(p);const u=a.unit('rifle',1,p.x,p.y);u.eye=true;u.hold=true;u.grp='EYE';return u.id});const barrels=tubes.map(p=>{p=P(p);const u=a.unit('artillery',1,p.x,p.y);u.hold=true;u.post={x:u.x,y:u.y};u.grp='BAT';return u.id});d.bat.push({eyes:spot,tubes:[...barrels,...guns],need,reach,self,pace,next:20,blind:false})};
   // Trucks roll while somebody covers them; without cover near an enemy they stop.
-  o.drive=(u,path)=>{const leg=P(path[Math.min(u.leg||0,path.length-1)]);if(far(u,leg)<2.3&&u.leg<path.length-1){u.leg++;u.order=null;u.path=[]}const go=E.cover(s,u);if(!go)return false;const to=P(path[u.leg]);if(!u.order||u.order.x!==to.x||u.order.y!==to.y){u.hold=false;u.path=[];u.order={kind:'move',x:to.x,y:to.y}}return true};
+  o.drive=(u,path)=>{const leg=P(path[Math.min(u.leg||0,path.length-1)]);if(far(u,leg)<2.3&&u.leg<path.length-1){u.leg++;u.order=null;u.path=[]}const go=E.cover(s,u)&&screen(s,u);if(u.lame)u.speed*=.74;if(!go)return false;const to=P(path[u.leg]);if(!u.order||u.order.x!==to.x||u.order.y!==to.y){u.hold=false;u.path=[];u.order={kind:'move',x:to.x,y:to.y}}return true};
   o.gone=u=>{u.evacuated=true;u.order=null;a.evacuate(u)};
   o.dark=(keys,on)=>{for(const k of keys){const b=o.id(k);if(alive(b)&&b.team===1&&on)b.stunned=Math.max(b.stunned||0,1.5)}};
   o.weak=()=>!o.ours.length;
@@ -64,18 +70,18 @@ window.Ops=(()=>{
 
  // ---- The other commander ---------------------------------------------------
  function crowd(o,b,rule){
-  let best=null,most=0;const eyes=b.eyes.map(o.a.entity).filter(alive),need=b.need||rule.need;if(!eyes.length)return null;
+  let best=null,most=0;const eyes=b.eyes.map(o.a.entity).filter(alive),need=b.need||rule.need;if(b.self)for(const id of b.tubes){const g=o.a.entity(id);if(alive(g)&&g.team===1)eyes.push(g)}if(!eyes.length)return null;
   for(const u of o.ours){if(!eyes.some(e=>far(e,u)<b.reach))continue;let n=0,x=0,y=0,vx=0,vy=0;for(const v of o.ours)if(far(u,v)<2.7){n++;x+=v.x;y+=v.y;vx+=v.vxSim||0;vy+=v.vySim||0}if(n>most){most=n;best={x:x/n+vx/n*1.6,y:y/n+vy/n*1.6}}}
   return most>=need?best:null;
  }
  function battery(o,dt){
   const {s,a,d}=o,rule=RULE[s.difficulty]||RULE.normal;
   for(const b of d.bat){
-   const eyes=b.eyes.some(id=>alive(a.entity(id))),guns=b.tubes.filter(id=>{const g=a.entity(id);return alive(g)&&g.team===1&&!(g.stunned>2)});
+   const eyes=b.self||b.eyes.some(id=>alive(a.entity(id))),guns=b.tubes.filter(id=>{const g=a.entity(id);return alive(g)&&g.team===1&&!(g.stunned>2)});
    if(!b.blind&&(!eyes||!guns.length)){b.blind=true;Herald.report('eyes');a.warn(eyes?L('Батарею знищено. Обстрілу більше не буде.','The battery is gone. No more shelling.','Батарея уничтожена. Обстрела больше не будет.'):L('Навідника збито. Батарея вас не бачить.','Their spotter is down. The battery cannot see you.','Наводчик уничтожен. Батарея вас не видит.'));o.def.blind?.(o,b)}
    if(b.blind||d.salvo||s.time<b.next)continue;
-   const p=crowd(o,b,rule);if(!p){b.next=s.time+.8;continue}
-   b.next=s.time+rule.every*(guns.length<2?1.4:1);d.salvo={x:p.x,y:p.y,until:s.time+FUSE,n:rule.shells};Herald.report('marked');
+   const p=crowd(o,b,rule);if(!p||o.def.safe?.(p)){b.next=s.time+.8;continue}
+   b.next=s.time+rule.every*(b.pace||1)*(guns.length>2?.72:guns.length<2?1.4:1);d.salvo={x:p.x,y:p.y,until:s.time+FUSE,n:rule.shells};o.set('salvos',o.n('salvos')+1);Herald.report('marked');
    a.warn(L('Нас пристріляли! Розведіть машини (X) або збийте навідника.','They have our range! Spread out (X) or take down the spotter.','Нас пристреляли! Разведите машины (X) или уничтожьте наводчика.'));
    for(const id of guns){const g=a.entity(id);g.attackAt=s.time;g.recoil=1;a.blast(g.x,g.y,.5)}
   }
@@ -84,7 +90,7 @@ window.Ops=(()=>{
  }
  function shell(o,x,y,hurt){
   const {s,a}=o,p={x,y,type:'artillery',team:1};a.blast(x,y,1.15);a.crater(x,y,false);
-  for(const u of [...s.units])if(u.hp>0&&u.type!=='gunship'){const q=far(u,p);if(q<1.9)a.hit(u,hurt*(1-.5*q/1.9),p)}
+  for(const u of [...s.units])if(u.hp>0&&u.type!=='gunship'){const q=far(u,p);if(q<1.9)a.hit(u,hurt*(u.convoy?.45:1)*(1-.5*q/1.9),p)}
   o.def.shell?.(o,p);
  }
  function direct(o){
@@ -139,7 +145,7 @@ window.Ops=(()=>{
   if(!running(m))return old.validate(m,s);const d=m.echo,def=DEFS[m.id],bad=()=>{throw Error('Invalid operation checkpoint')};
   if(!def||C.missions[m.index]?.id!==m.id||d.i!==def.air||![d.phase,d.clock,d.wave,d.next].every(v=>num(v)&&v>=0)||!ints(d.marks)||!ints(d.history)||d.history.some(k=>!E.lines[k]))bad();
   if(!flat(d.n,num)||!flat(d.ids,Number.isSafeInteger)||!flat(d.lists,ints)||!flat(d.grp,g=>g&&num(g.n)&&(g.fall===null||num(g.fall?.x+g.fall?.y))&&typeof g.out==='boolean')||!flat(d.dir,num)||typeof d.fail!=='string'||typeof d.route!=='string')bad();
-  if(!Array.isArray(d.bat)||d.bat.length>4||d.bat.some(b=>!ints(b?.eyes)||!ints(b.tubes)||![b.need,b.reach,b.next].every(num)||typeof b.blind!=='boolean'))bad();
+  if(!Array.isArray(d.bat)||d.bat.length>4||d.bat.some(b=>!ints(b?.eyes)||!ints(b.tubes)||![b.need,b.reach,b.next,b.self,b.pace].every(num)||typeof b.blind!=='boolean'))bad();
   if(d.salvo!==null&&![d.salvo?.x,d.salvo?.y,d.salvo?.until,d.salvo?.n].every(num)||!Array.isArray(d.rain)||d.rain.length>32||d.rain.some(q=>!num(q?.x+q?.y+q?.t)))bad();
   if(s.units.some(u=>u.leg!=null&&!(Number.isInteger(u.leg)&&u.leg>=0&&u.leg<64)))bad();kit=null;
  };
