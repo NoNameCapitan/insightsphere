@@ -3,16 +3,16 @@
 window.Front=(()=>{
  'use strict';
  const L=Echo.L,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),H=(x,y)=>Ridge.height(x,y);
- const DARK=9,HIGH=46,KEYS=new Set(['hq','power','refinery','factory','radar','lab']);
+ const DARK=11,WARM=5,HIGH=46,KEYS=new Set(['hq','power','refinery','factory','radar','lab']);
  ScorchPacks.add({id:'front-line',api:1,revision:1});
 
- const fresh=()=>({v:1,dark:[0,0],blind:0,crests:[],said:{},saidAt:-30,log:[]});
+ const fresh=()=>({v:1,dark:[0,0],blind:0,cold:false,crests:[],said:{},saidAt:-30,log:[]});
  const num=(v,d=0)=>Number.isFinite(v)?v:d;
  function restore(s){
   const f=s.front,n=fresh(),t=num(s.time);
   if(f&&typeof f==='object'){
    n.dark=[0,1].map(i=>clamp(num(f.dark?.[i]),0,t+DARK));
-   n.blind=clamp(num(f.blind),0,t+20);
+   n.blind=clamp(num(f.blind),0,t+20);n.cold=f.cold===true;
    n.crests=(Array.isArray(f.crests)?f.crests:[]).filter(c=>Number.isFinite(c?.x+c?.y+c?.at)).slice(0,8).map(c=>({x:c.x,y:c.y,at:c.at,held:!!c.held}));
    for(const [k,v] of Object.entries(f.said||{}))if((LINES[k]||['breachN','breakinN','pushN'].includes(k))&&Number.isFinite(v))n.said[k]=Math.min(v,t);
    n.saidAt=Math.min(num(f.saidAt,-30),t);
@@ -25,11 +25,12 @@ window.Front=(()=>{
  const data=s=>s.front?.v===1?s.front:restore(s);
 
  // ---- Energy -------------------------------------------------------------
- // A shortage scales with its size. Losing a reactor into a deficit trips the whole grid first.
+ // A shortage bites harder than its size. Losing a reactor into a deficit trips the whole grid first,
+ // and the radar needs a few seconds to come up again after any outage.
  function power(s,team,supply,demand){
   const left=Math.max(0,(s.front?.dark?.[team]||0)-s.time),dark=left>0,share=demand?supply/demand:1;
-  const ratio=supply>=demand?1:clamp(.52*share,.14,.5);
-  return {supply,demand,ok:!dark&&supply>=demand,dark,left,ratio:dark?Math.min(.08,ratio):ratio};
+  const ratio=supply>=demand?1:clamp(.46*Math.pow(share,1.35),.08,.42);
+  return {supply,demand,ok:!dark&&supply>=demand,dark,left,share:Math.min(1,share),ratio:dark?.03:ratio};
  }
 
  // ---- Exposure -----------------------------------------------------------
@@ -62,6 +63,8 @@ window.Front=(()=>{
   refinery:[3,30,1,'warning',[['Завод переробки втрачено. Частина запасів згоріла.','Refinery lost. Part of our reserves burned with it.','Завод переработки потерян. Часть запасов сгорела.']]],
   breakin:[2,90,0,'command',[['Колона прорвалась у їхню базу. Бийте по реакторах.','The column has broken into their base. Hit the reactors.','Колонна прорвалась на их базу. Бейте по реакторам.']]],
   breach:[3,70,0,'warning',[['Вони всередині нашої бази. Всіх назад.','They are inside our base. Everyone back.','Они внутри нашей базы. Все назад.']]],
+  turn:[2,75,2,'warning',[['Вони кинули цей напрямок. Удар прийде з іншого боку.','They gave up on this road. The next blow comes from another side.','Они бросили это направление. Удар придёт с другой стороны.'],['Ворог міняє склад сил. Розвідайте фланги.','The enemy is changing his forces. Scout the flanks.','Враг меняет состав сил. Разведайте фланги.']]],
+  avenge:[2,60,2,'warning',[['За свої харвестери вони прийдуть по наші.','They will come for our harvesters to pay for theirs.','За свои харвестеры они придут за нашими.']]],
   blackout:[1,60,2,'command',[['Противник бачить, що в нас немає енергії. Чекайте удару.','The enemy sees our power is down. Expect a strike.','Противник видит, что у нас нет энергии. Ждите удара.']]]
  };
  const speakers=['volkova','mir','orlov'];
@@ -121,8 +124,8 @@ window.Front=(()=>{
    const p=api.power(t);
    if(p.supply<p.demand){
     f.dark[t]=s.time+DARK;s.effects.push({kind:'gridfall',team:t,x:e.x,y:e.y,life:DARK,max:DARK});
-    api.log(own?L('Аварія мережі · 9 с без турелей, радара і виробництва','Grid failure · 9s without turrets, radar or production','Авария сети · 9 с без турелей, радара и производства')
-     :L('Мережа ворога впала · турелі не стріляють 9 с','Enemy grid down · turrets silent for 9s','Сеть врага упала · турели молчат 9 с'),own?'warning':'success');
+    api.log(own?L('Аварія мережі · '+DARK+' с без турелей, радара і виробництва','Grid failure · '+DARK+'s without turrets, radar or production','Авария сети · '+DARK+' с без турелей, радара и производства')
+     :L('Мережа ворога впала · турелі не стріляють '+DARK+' с','Enemy grid down · turrets silent for '+DARK+'s','Сеть врага упала · турели молчат '+DARK+' с'),own?'warning':'success');
     say(s,own?'reactor':'reactorKill',api);
    }
   }else if(e.type==='refinery'){
@@ -147,6 +150,10 @@ window.Front=(()=>{
   if(s.mission?.watch)return;
   clock-=dt;if(clock>0)return;clock=1.2;
   const f=data(s),own=[],foes=[];
+  if(s.buildings.some(b=>b.team===0&&b.type==='radar'&&b.hp>0)){
+   const lit=api.power(0).ok;if(!lit)f.cold=true;
+   else if(f.cold){f.cold=false;f.blind=Math.max(f.blind,s.time+WARM);api.log(L('Струм є · радар запускається ','Power is back · radar restarting in ','Ток есть · радар запускается ')+WARM+' '+L('с','s','с'),'')}
+  }else f.cold=false;
   for(const u of s.units){
    if(u.hp<=0||u.convoy||u.evacuated||!api.armed(u.type)||api.flying(u.type))continue;
    (u.team===0?own:u.team===1?foes:[]).push(u);

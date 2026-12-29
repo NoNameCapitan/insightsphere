@@ -3,7 +3,9 @@
    Only the active ruts and disruption deadlines live in the save. */
 window.Iron=(()=>{
  'use strict';
- const fields=new WeakMap(),L=Echo.L,CAP=160,LIFE=[52,92];
+ const fields=new WeakMap(),L=Echo.L,CAP=190,LIFE=[72,128];
+ // [output of the factory, output of everything else, seconds after the haulers, seconds after the last refinery]
+ const CUT={factory:.6,other:.82,haulers:32,refinery:42,window:40};
  ScorchPacks.add({id:'iron-weather',api:1,revision:1});
  const key=(x,y)=>Math.round(x)+512*Math.round(y);
  function restore(s){
@@ -12,8 +14,8 @@ window.Iron=(()=>{
    const dur=Number.isFinite(r.dur)?Math.max(r.end-s.time,Math.min(LIFE[1],r.dur)):r.end-s.time;
    return Number.isFinite(r.x+r.y+r.s)&&r.s>0&&r.s<=3?{i:r.i,end:r.end,dur,x:r.x,y:r.y,s:r.s}:{i:r.i,end:r.end,dur};
   });
-  s.supplyUntil=[0,1].map(t=>Number.isFinite(s.supplyUntil?.[t])?Math.min(s.time+30,s.supplyUntil[t]):0);
-  s.haulerLoss=[0,1].map(t=>Array.isArray(s.haulerLoss?.[t])?s.haulerLoss[t].filter(v=>Number.isFinite(v)&&v>=s.time-25&&v<=s.time):[]);
+  s.supplyUntil=[0,1].map(t=>Number.isFinite(s.supplyUntil?.[t])?Math.min(s.time+CUT.refinery,s.supplyUntil[t]):0);
+  s.haulerLoss=[0,1].map(t=>Array.isArray(s.haulerLoss?.[t])?s.haulerLoss[t].filter(v=>Number.isFinite(v)&&v>=s.time-CUT.window&&v<=s.time):[]);
   for(const u of s.units||[]){
    const b=u.braking;
    if(b&&(!Number.isFinite(b.v+b.x+b.y)||b.v>u.speed*1.15||b.v<=0||Math.hypot(b.x,b.y)>1.01))delete u.braking;
@@ -41,14 +43,14 @@ window.Iron=(()=>{
    list.push(r);grid.set(i,r);
   }
  }
- // Fresh craters hold a heavy hull back by a fifth; the edges crumble and the ground recovers.
+ // Fresh craters hold a heavy hull back by a quarter; the edges crumble late and the ground recovers.
  function grip(s,u){
   if(!s.ruts?.length||u.type==='gunship'||u.type==='hover')return 1;
   const r=fields.get(s)?.get(key(u.x,u.y)),left=r?r.end-s.time:0;
   if(!(left>0))return 1;
-  return 1-(AshDynamics.mass(u.type)>.2?.21:.08)*Math.min(1,left/(r.dur*.6));
+  return 1-(AshDynamics.mass(u.type)>.2?.24:.08)*Math.min(1,left/(r.dur*.45));
  }
- const supply=(s,t)=>s.supplyUntil?.[t]>s.time?.74:1;
+ const supply=(s,t,factory=true)=>s.supplyUntil?.[t]>s.time?factory?CUT.factory:CUT.other:1;
  function loss(s,e){
   const t=e.team;
   if((t!==0&&t!==1)||e.convoy||!['refinery','harvester'].includes(e.type))return;
@@ -58,12 +60,12 @@ window.Iron=(()=>{
    if(!s.buildings.some(b=>b.team===t&&b.type==='refinery'&&b.hp>0))return;
    const live=s.units.filter(u=>u.type==='harvester'&&u.team===t&&u.hp>0&&!u.convoy).length;
    const hist=(s.haulerLoss??=[[],[]]);
-   hist[t]=hist[t].filter(time=>s.time-time<25);hist[t].push(s.time);
+   hist[t]=hist[t].filter(time=>s.time-time<CUT.window);hist[t].push(s.time);
    if(live>hist[t].length)return;
   }
-  (s.supplyUntil??=[0,0])[t]=s.time+25;
+  const span=e.type==='refinery'?CUT.refinery:CUT.haulers;(s.supplyUntil??=[0,0])[t]=Math.max(s.supplyUntil[t]||0,s.time+span);
   ScorchPacks.emit('supply',{time:s.time,team:t,until:s.supplyUntil[t],cause:e.type});
-  return t===0?L('Зрив постачання · випуск бойових машин −26% на 25 с','Supply disruption · combat vehicle production −26% for 25s','Срыв поставок · выпуск боевых машин −26% на 25 с'):L('Удар по постачанню ворога','Enemy supply disrupted','Снабжение противника нарушено');
+  return t===0?L('Зрив постачання · техніка −40%, решта −18% на '+span+' с','Supply disruption · vehicles −40%, the rest −18% for '+span+'s','Срыв поставок · техника −40%, остальное −18% на '+span+' с'):L('Постачання ворога зірвано на ','Enemy supply cut for ','Снабжение врага сорвано на ')+span+' '+L('с','s','с');
  }
  function halt(u){
   if(AshDynamics.mass(u.type)<.7||!(u.driveSpeed>.1)||!Number.isFinite(u.motionX+u.motionY))return;
@@ -80,6 +82,6 @@ window.Iron=(()=>{
   }
   delete u.braking;u.motionX=u.motionY=0
  }
- return {restore,grip,impact,loss,supply,halt,coast};
+ return {CUT,LIFE,restore,grip,impact,loss,supply,halt,coast};
 })();
 

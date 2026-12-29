@@ -1,5 +1,6 @@
 /* SCORCHLINE / Adversary. Three enemy characters for skirmishes and base assaults.
    Pressure on the economy, hold and counter-attack, harassment by small groups.
+   A fallen key building shakes the command, a lost harvester is answered, a beaten column changes road and arms.
    Plans live in the save; choices use a private seeded sequence, never the simulation RNG. */
 window.Adversary=(()=>{
  'use strict';
@@ -12,10 +13,16 @@ window.Adversary=(()=>{
  const ANSWER={infantry:{artillery:3,scout:3,rifle:2,mech:1.5},armor:{rocket:3.4,hover:2.6,mech:1.6,artillery:1.2},light:{tank:3,rifle:1.6,rocket:1},air:{rocket:4,rifle:2,scout:1.6},structure:{artillery:3.5,tank:2.4,mech:2}};
  const BASE={economy:{scout:3,rocket:2,hover:2.4,rifle:1.4,tank:1.4,gunship:1.4,artillery:.4,mech:.4},counter:{tank:3,artillery:2.2,mech:1.7,rocket:2,rifle:1.6,hover:.8,scout:.5,gunship:.7},harass:{scout:2.6,rocket:2.4,hover:2.4,rifle:1.6,gunship:1.6,tank:.8,artillery:.3,mech:.3}};
 
+ // Why the next blow is what it is. Shown to a player whose radar listens in.
+ const CAUSE={haulers:['помста за харвестери','revenge for the harvesters','месть за харвестеры'],setback:['обходять місце розгрому','avoiding the ground where they were beaten','обходят место разгрома'],base:['мстять за базу','striking back for their base','мстят за базу'],away:['ваша армія далеко','your army is away','ваша армия далеко'],dark:['у вас немає енергії','your grid is down','у вас нет энергии']};
+ // Seconds of idle production after each loss.
+ const STALL={hq:26,factory:22,refinery:17,power:15,radar:13,barracks:13,lab:9};
+ const temper=(s,e,n,h)=>s.difficulty==='easy'?e:s.difficulty==='hard'?h:n;
+
  function seedOf(s){let h=2166136261;for(const c of String(s.runKey||'scorch'))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0||1}
  function roll(p){p.seed^=p.seed<<13;p.seed^=p.seed>>>17;p.seed^=p.seed<<5;p.seed>>>=0;return p.seed/4294967296}
  function fresh(s){
-  const p={v:1,seed:seedOf(s),kind:'economy',since:0,count:0,poor:0,failed:{economy:0,counter:0,harass:0},danger:{left:0,centre:0,right:0},axis:'centre',next:null,mark:{kills:0,lost:0},alarm:null,strikeAt:0,trade:[]};
+  const p={v:1,seed:seedOf(s),kind:'economy',since:0,count:0,poor:0,failed:{economy:0,counter:0,harass:0},danger:{left:0,centre:0,right:0},axis:'centre',next:null,mark:{kills:0,lost:0},alarm:null,strikeAt:0,trade:[],stall:0,panic:0,avoid:null,mix:null,bled:[],hauls:[],rebuy:0,turnAt:-99,cause:null};
   p.kind=KINDS[Math.floor(roll(p)*3)];return p;
  }
  function restore(s){
@@ -28,8 +35,15 @@ window.Adversary=(()=>{
    if(AXES.includes(f.axis))n.axis=f.axis;
    if(f.next&&PLANS.includes(f.next.type)&&AXES.includes(f.next.axis)&&Number.isFinite(f.next.x+f.next.y))n.next={type:f.next.type,axis:f.next.axis,x:clamp(f.next.x,0,s.mapSize-1),y:clamp(f.next.y,0,s.mapSize-1),goal:String(f.next.goal||'hq').slice(0,16)};
    n.mark={kills:num(f.mark?.kills,s.kills||0,0,1e9),lost:num(f.mark?.lost,s.lost||0,0,1e9)};
-   if(f.alarm&&Number.isFinite(f.alarm.x+f.alarm.y+f.alarm.until)&&f.alarm.until<=t+40)n.alarm={x:f.alarm.x,y:f.alarm.y,until:f.alarm.until,type:String(f.alarm.type||'').slice(0,16)};
+   if(f.alarm&&Number.isFinite(f.alarm.x+f.alarm.y+f.alarm.until)&&f.alarm.until<=t+40)n.alarm={x:f.alarm.x,y:f.alarm.y,until:f.alarm.until,type:String(f.alarm.type||'').slice(0,16),called:f.alarm.called!==false};
    n.prior=PLANS.includes(f.prior)?f.prior:null;n.strikeAt=num(f.strikeAt,0,0,t);
+   // Fields of 19.0; older saves come back calm.
+   n.stall=num(f.stall,0,0,t+40);n.panic=num(f.panic,0,0,t+12);n.rebuy=num(f.rebuy,0,0,t+90);n.turnAt=num(f.turnAt,-99,-99,t);
+   if(AXES.includes(f.avoid?.axis)&&Number.isFinite(f.avoid.until))n.avoid={axis:f.avoid.axis,until:Math.min(f.avoid.until,t+160)};
+   if(ANSWER[f.mix?.k]&&Number.isFinite(f.mix.until))n.mix={k:f.mix.k,out:BASE.economy[f.mix.out]?f.mix.out:null,until:Math.min(f.mix.until,t+190)};
+   n.cause=CAUSE[f.cause]?f.cause:null;
+   n.hauls=(Array.isArray(f.hauls)?f.hauls:[]).filter(v=>Number.isFinite(v)&&v<=t&&t-v<90).slice(-6);
+   n.bled=(Array.isArray(f.bled)?f.bled:[]).filter(e=>Number.isFinite(e?.t+e?.v)&&e.t<=t&&BASE.economy[e.u]).slice(-24).map(e=>({t:e.t,v:e.v,u:e.u,a:AXES.includes(e.a)?e.a:null,k:ANSWER[e.k]?e.k:null}));
    n.trade=(Array.isArray(f.trade)?f.trade:[]).filter(e=>Number.isFinite(e?.t+e?.v)&&e.t<=t).slice(-24).map(e=>({t:e.t,v:e.v}));
   }
   const o=f?.orbit;if(o&&Number.isFinite(o.at)){n.orbit={at:Math.max(0,Math.min(o.at,t+400)),shot:null};if(Number.isFinite(o.shot?.x+o.shot?.y+o.shot?.until)&&o.shot.until<=t+12)n.orbit.shot={x:clamp(o.shot.x,0,s.mapSize-1),y:clamp(o.shot.y,0,s.mapSize-1),until:o.shot.until}}
@@ -43,7 +57,8 @@ window.Adversary=(()=>{
  const centre=list=>list.length?{x:list.reduce((n,b)=>n+b.x,0)/list.length,y:list.reduce((n,b)=>n+b.y,0)/list.length}:null;
  const home=s=>live(s,1,'hq')[0]||centre(live(s,1))||centre(s.units.filter(u=>u.team===1&&u.hp>0));
  const rival=s=>live(s,0,'hq')[0]||live(s,0)[0]||s.units.find(u=>u.team===0&&u.type==='mcv'&&u.hp>0);
- const sees=s=>live(s,1,'radar').length>0;
+ // A radar without current shows nothing: the enemy lives by the same grid rules.
+ const sees=s=>live(s,1,'radar').length>0&&lit;
 
  function guard(s,p,api){
   let n=0;
@@ -76,19 +91,20 @@ window.Adversary=(()=>{
    const v=via(s,a,to),q=v&&api.free(v.x,v.y);if(v&&(!q||!api.reach(q,to)))continue;
    const mid=v?{x:(v.x+to.x)/2,y:(v.y+to.y)/2}:{x:(home(s).x+to.x)/2,y:(home(s).y+to.y)/2};
    const hard=s.difficulty==='hard'?1:.55;
-   const n=p.danger[a]*hard+guard(s,mid,api)*.5*hard+(v?guard(s,v,api)*.35*hard:0)+(a===p.axis?1.1:0)+(a==='centre'?0:.35)+roll(p)*1.3;
+   const n=p.danger[a]*hard+guard(s,mid,api)*.5*hard+(v?guard(s,v,api)*.35*hard:0)+(a===p.axis?1.6*hard:0)+(p.avoid?.axis===a&&p.avoid.until>s.time?7:0)+(a==='centre'?0:.35)+roll(p)*1.3;
    if(n<score){score=n;best=a}
   }
   return best;
  }
- function decide(s,api,force){
+ function decide(s,api,force,cause=null,only=null){
   const p=plan(s),base=rival(s);if(!base||!home(s)){p.next=null;return}
-  const n=p.count+1;let type='assault',spot=null;
+  const n=p.count+1;let type='assault',spot=null;p.cause=cause;
   if(force)type=force;
   else if(p.kind==='economy')type=n%3===0?'assault':'raid';
   else if(p.kind==='harass')type=n%4===0?'assault':'raid';
   else type=n%3===0?'assault':'probe';
-  if(type==='raid')spot=weakSpot(s,p,api,p.kind==='economy'?['refinery','ore']:['power','refinery','radar','factory','ore','relay','barracks']);
+  if(only)spot=weakSpot(s,p,api,only);
+  else if(type==='raid')spot=weakSpot(s,p,api,p.kind==='economy'?['refinery','ore']:['power','refinery','radar','factory','ore','relay','barracks']);
   else if(type==='probe')spot=weakSpot(s,p,api,['relay','power','barracks','refinery']);
   else if(s.difficulty!=='easy')spot=weakSpot(s,p,api,['power','factory','refinery','radar','hq']);
   spot||={x:base.x,y:base.y,goal:base.type||'hq'};
@@ -103,15 +119,21 @@ window.Adversary=(()=>{
   for(const b of s.buildings)if(b.team===0&&b.hp>0&&['turret','coil'].includes(b.type)){n.structure+=650;sum+=650}
   if(sum)for(const k in n)n[k]/=sum;return sum>600?n:null;
  }
- function pick(s,p,types,type,share){
-  const adapt={easy:0,normal:.35,hard:1}[s.difficulty]??.35,weights=[];let sum=0;
+ function odds(s,p,types,type,share){
+  const adapt={easy:0,normal:.45,hard:1}[s.difficulty]??.45,mix=p.mix?.until>s.time?p.mix:null,weights=[];let sum=0;
   for(const t of types){
    let w=BASE[p.kind][t]??1;
    if(type==='raid'||type==='probe')w*=FAST.includes(t)||t==='rifle'?1.5:.35;
    else w*=HEAVY.includes(t)?1.5:.9;
    if(share&&adapt)for(const k in share)w*=1+adapt*share[k]*((ANSWER[k][t]||.45)-1);
+   // After a beating: more of what answers the winner, less of what burned.
+   if(mix&&adapt){w*=1+(.35+.65*adapt)*((ANSWER[mix.k][t]||.5)-1)*.9;if(t===mix.out)w*=1-.55*adapt}
    w=Math.max(.05,w);weights.push(w);sum+=w;
   }
+  return {weights,sum};
+ }
+ function pick(s,p,types,type,share){
+  const {weights,sum}=odds(s,p,types,type,share);
   let r=roll(p)*sum;for(let i=0;i<types.length;i++){r-=weights[i];if(r<=0)return types[i]}
   return types.at(-1);
  }
@@ -133,13 +155,33 @@ window.Adversary=(()=>{
   p.poor=0;p.since=s.time;
   p.kind=KINDS.filter(k=>k!==p.kind).sort((a,b)=>p.failed[a]-p.failed[b]||(roll(p)<.5?-1:1))[0];
  }
+ const strength=(s,type)=>clamp(Math.round((3+s.wave*.7)*{easy:.72,normal:1,hard:1.3}[s.difficulty]*{assault:1.15,raid:.62,probe:.6,counter:1.35}[type]),2,type==='counter'?15:type==='assault'?13:7);
+ // High ground beside a point: a column gathers there and a guard stands there.
+ function rise(s,v,to,api,reach=6){
+  let best=v,score=Ridge.height(v.x,v.y)*.07;
+  for(let r=2;r<=reach;r+=2)for(let i=0;i<8;i++){
+   const a=i*Math.PI/4+r*.3,x=v.x+Math.cos(a)*r,y=v.y+Math.sin(a)*r;if(x<4||y<4||x>s.mapSize-5||y>s.mapSize-5)continue;
+   const n=Ridge.height(x,y)*.07-r*.3;if(n<=score+.6)continue;const p=api.free(x,y);if(p&&(!to||api.reach(p,to))){score=n;best=p}
+  }
+  return best;
+ }
+ // Guards take the heights that look down on the road to the base.
+ function perches(s,seat,foe,api){
+  const list=[],d=D(seat,foe)||1,ux=(foe.x-seat.x)/d,uy=(foe.y-seat.y)/d;
+  for(const side of [0,-1,1]){
+   const at=api.free(clamp(seat.x+ux*10-uy*side*8,5,s.mapSize-6),clamp(seat.y+uy*10+ux*side*8,5,s.mapSize-6));if(!at)continue;
+   const p=rise(s,at,seat,api,8);if(Ridge.height(p.x,p.y)>=Front.HIGH-8&&list.every(q=>D(q,p)>5))list.push(p);
+  }
+  return list;
+ }
  function wave(s,api){
   const p=plan(s),base=rival(s);if(!base)return;
   if(!p.next)decide(s,api);
+  // Nobody marches while the headquarters is still counting the dead.
+  if(p.stall>s.time){s.nextWave=p.stall+1;return}
   const go=p.next;if(!go){s.nextWave=s.time+30;return}
   s.wave++;p.count++;
-  const scale={easy:.72,normal:1,hard:1.3}[s.difficulty],size={assault:1.15,raid:.62,probe:.6,counter:1.35}[go.type];
-  const amount=clamp(Math.round((3+s.wave*.7)*scale*size),2,go.type==='counter'?15:go.type==='assault'?13:7);
+  const amount=strength(s,go.type);
   const share=armyShare(s,api),types=pool(s);
   for(let i=0;i<amount&&types.length;i++){
    const type=pick(s,p,types,go.type,share),cost=api.cost(type)*.85;
@@ -154,14 +196,21 @@ window.Adversary=(()=>{
   army.sort((a,b)=>small?order(a)-order(b)||b.hp/b.maxHp-a.hp/a.maxHp||a.id-b.id:b.hp/b.maxHp-a.hp/a.maxHp||a.id-b.id);
   const keep=small?Math.max(0,army.length-Math.max(3,Math.round(amount*1.35))):go.type==='counter'?1:Math.floor(army.length*(p.kind==='counter'?.3:.14));
   const crew=army.slice(0,army.length-keep),rest=army.slice(army.length-keep);
-  for(const u of rest)if(!u.post&&seat&&D(u,seat)<16)u.post={x:u.x,y:u.y};
+  const high=s.difficulty!=='easy'&&seat?perches(s,seat,base,api):[];
+  rest.forEach((u,i)=>{
+   if(!seat||D(u,seat)>22)return;
+   const spot=high.length&&(s.difficulty==='hard'?i%3!==2:i%2===0)?high[i%high.length]:null;
+   if(spot)u.post={x:clamp(spot.x+(i%3-1)*1.3,2,s.mapSize-3),y:clamp(spot.y+((i>>1)%3-1)*1.3,2,s.mapSize-3)};
+   else if(!u.post&&D(u,seat)<16)u.post={x:u.x,y:u.y};
+  });
   const pincer=s.difficulty==='hard'&&!small&&crew.length>=9;
   const second=pincer?AXES.find(a=>a!==go.axis&&a!=='centre')||'centre':null;
   const split=small&&p.kind==='harass'&&crew.length>=5&&s.difficulty!=='easy'?weakSpot(s,p,{...api},['power','radar','relay','barracks','lab'].filter(k=>k!==go.goal)):null;
+  const ways=new Map(),way=(axis,to)=>{const k=axis+to.goal;if(!ways.has(k)){const v=via(s,axis,to);ways.set(k,v&&s.difficulty!=='easy'?rise(s,v,to,api):v)}return ways.get(k)};
   crew.forEach((u,i)=>{
    if(u.busyUntil>s.time&&u.target)return;
    const other=pincer&&i%3===0||split&&i%2===1,to=split&&i%2===1?split:go,axis=pincer&&i%3===0?second:go.axis;
-   u.post=null;u.axis=axis;u.skirmisher=small;march(s,u,axis,to,i,api);
+   u.post=null;u.axis=axis;u.skirmisher=small;march(s,u,way(axis,to),to,i,api);
    u.tactic=small?'raid':'assault';if(other)u.wing=1;else delete u.wing;
   });
   // One pace per wing keeps the column together until contact.
@@ -181,8 +230,8 @@ window.Adversary=(()=>{
   }
   decide(s,api);
  }
- function march(s,u,axis,to,i,api){
-  const v=via(s,axis,to),r=.6+.42*Math.sqrt(i),a=i*2.399,at=v&&!api.flying(u.type)&&api.free(v.x+r*Math.cos(a),v.y+r*Math.sin(a),u);
+ function march(s,u,v,to,i,api){
+  const r=.6+.42*Math.sqrt(i),a=i*2.399,at=v&&!api.flying(u.type)&&api.free(v.x+r*Math.cos(a),v.y+r*Math.sin(a),u);
   const end={kind:'attackmove',x:to.x,y:to.y};
   u.hold=false;u.path=[];u.pathGoal=null;u.repath=0;u.target=null;u.navRequest=null;
   if(at&&api.reach(at,to)&&D(u,at)>5){u.order={kind:'attackmove',x:at.x,y:at.y};u.waypoints=[end]}
@@ -192,40 +241,112 @@ window.Adversary=(()=>{
  function loss(s,e,api){
   if(!active(s)||s.over)return;
   const p=plan(s);
-  if(e.team===1&&e.kind==='unit'&&e.axis&&AXES.includes(e.axis))p.danger[e.axis]=Math.min(24,p.danger[e.axis]+api.cost(e.type)/520);
+  if(e.team===1&&e.kind==='unit'){
+   if(AXES.includes(e.axis))p.danger[e.axis]=Math.min(24,p.danger[e.axis]+api.cost(e.type)/520);
+   if(e.type==='harvester'&&!e.convoy)return hauler(s,p,e,api);
+   if(api.armed(e.type)&&BASE.economy[e.type]){
+    const by=s.units.find(u=>u.id===e.lastFrom&&u.team===0)||s.buildings.find(b=>b.id===e.lastFrom&&b.team===0);
+    p.bled.push({t:s.time,v:api.cost(e.type),u:e.type,a:AXES.includes(e.axis)?e.axis:null,k:!by?null:by.kind==='building'?'structure':api.flying(by.type)?'air':AshFieldCommand.targetClass(by)});
+    p.bled=p.bled.filter(q=>s.time-q.t<34).slice(-24);
+   }
+  }
   if(e.team===0&&e.kind==='unit'&&api.armed(e.type)){
    p.trade.push({t:s.time,v:api.cost(e.type)});p.trade=p.trade.filter(q=>s.time-q.t<32).slice(-24);
   }
   if(e.team!==1||e.kind!=='building'||!KEY.has(e.type))return;
-  // A key building fell: recall everyone within reach, rebuild it first, regroup before the next wave.
-  p.alarm={x:e.x,y:e.y,until:s.time+24,type:e.type};
+  // A key building fell. First the shock: production stops, the nearest crews break contact, nobody directs fire.
+  // Then the answer: recall, rebuild what was lost, regroup before the next wave.
+  const stall=(STALL[e.type]||12)*temper(s,1.3,1,.75),shock=temper(s,9,7,4.5);
+  p.stall=Math.min(s.time+34,Math.max(p.stall,s.time)+(p.stall>s.time?stall*.5:stall));p.panic=s.time+shock;
+  p.alarm={x:e.x,y:e.y,until:s.time+24+shock,type:e.type,called:false};
   s.enemyRebuildTimer=Math.min(s.enemyRebuildTimer,s.difficulty==='hard'?34:52);
-  s.nextWave=Math.max(s.nextWave,s.time+14);
-  let n=0;for(const u of s.units){
+  s.nextWave=Math.max(s.nextWave,p.stall+4);
+  const foes=s.units.filter(u=>u.team===0&&u.hp>0&&D(u,e)<16);
+  for(const u of s.units){
+   if(u.team!==1||u.hp<=0||!api.armed(u.type)||u.braced||u.convoy||D(u,e)>13||u.id%5>=temper(s,5,4,3))continue;
+   const f=foes.reduce((a,b)=>!a||D(b,u)<D(a,u)?b:a,null)||e,d=D(u,f)||1,q=api.free(clamp(u.x+(u.x-f.x)/d*6,2,s.mapSize-3),clamp(u.y+(u.y-f.y)/d*6,2,s.mapSize-3),u);if(!q)continue;
+   u.order={kind:'move',x:q.x,y:q.y};u.waypoints=[];u.path=[];u.repath=0;u.target=null;u.hold=false;u.tactic='panic';u.busyUntil=s.time+shock;
+  }
+  api.log(L('Ворог у сум’ятті · випуск стоїть','Enemy command shaken · production halted','Враг в смятении · выпуск стоит')+' '+Math.round(p.stall-s.time)+' '+L('с','s','с'),'success');
+  if(p.kind==='counter'||s.difficulty==='hard')decide(s,api,'counter','base');
+ }
+ function recall(s,p,api){
+  const e=p.alarm;e.called=true;let n=0;
+  for(const u of s.units){
    if(u.team!==1||u.hp<=0||!api.armed(u.type)||u.braced||D(u,e)>24||u.convoy)continue;
    const q=api.free(e.x+(n%5-2)*1.1,e.y+2+(n%3),u);if(!q)continue;
    u.order={kind:'attackmove',x:q.x,y:q.y};u.waypoints=[];u.path=[];u.repath=0;u.tactic='reinforce';u.busyUntil=s.time+6;if(++n>=(s.difficulty==='easy'?4:12))break;
   }
-  if(p.kind==='counter'||s.difficulty==='hard')decide(s,api,'counter');
+ }
+ // A lost harvester is replaced, its field gets a picket, and a second one in a row is paid back in kind.
+ function hauler(s,p,e,api){
+  p.hauls=p.hauls.filter(t=>s.time-t<80);p.hauls.push(s.time);p.rebuy=Math.max(p.rebuy,s.time+temper(s,55,34,24));
+  const near=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.convoy&&!u.braced&&!u.opGarrison&&!(u.busyUntil>s.time)&&D(u,e)<(u.post||!u.order?42:18)).sort((a,b)=>D(a,e)-D(b,e)||a.id-b.id).slice(0,temper(s,1,3,5));
+  near.forEach((u,i)=>{
+   const q=api.free(e.x+(i%3-1)*1.4,e.y+(i>>1)*1.4,u);if(!q)return;
+   u.order={kind:'attackmove',x:q.x,y:q.y};u.waypoints=[];u.path=[];u.repath=0;u.hold=false;u.tactic='avenge';u.busyUntil=s.time+5;if(i<2)u.post={x:q.x,y:q.y};
+  });
+  if(s.difficulty==='easy'||p.hauls.length<temper(s,9,2,2)||p.alarm)return;
+  p.hauls=[];decide(s,api,'raid','haulers',['ore','refinery']);s.nextWave=Math.min(s.nextWave,Math.max(p.stall,s.time)+temper(s,30,20,12));
+  if(sees(s))Front.say(s,'avenge',api);
+ }
+ // A column that bled out on one road: the rest leave it, the next blow comes another way with other arms.
+ function turn(s,p,api){
+  const sum=(key)=>{const m={};for(const q of p.bled)if(q[key])m[q[key]]=(m[q[key]]||0)+q.v;return Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||null};
+  const axis=sum('a')||p.axis,k=sum('k'),out=sum('u');
+  p.turnAt=s.time;p.poor++;p.avoid={axis,until:s.time+150};p.danger[axis]=Math.min(24,p.danger[axis]+3);
+  if(k)p.mix={k,out,until:s.time+180};
+  p.bled=[];decide(s,api,null,'setback');const go=p.next;if(!go)return;
+  const base=home(s),v=via(s,go.axis,go),lift=v&&rise(s,v,go,api),keen=s.difficulty==='hard';let n=0;
+  for(const u of s.units){
+   if(u.team!==1||u.hp<=0||u.axis!==axis||!u.order||u.convoy||u.braced||u.opGarrison||!['assault','raid','focus','flank','screen'].includes(u.tactic))continue;
+   if(D(u,go)<9&&u.hp>u.maxHp*.5)continue;
+   if(keen&&u.hp>u.maxHp*.4){u.axis=go.axis;march(s,u,lift,go,n++,api);u.tactic='assault'}
+   else if(base){const q=api.free(base.x+(n%5-2)*1.6,base.y+5+(n%3)*1.4,u);n++;if(!q)continue;u.order={kind:'move',x:q.x,y:q.y};u.waypoints=[];u.path=[];u.repath=0;u.target=null;u.post={x:q.x,y:q.y};u.tactic='withdraw';u.busyUntil=s.time+5}
+  }
+  s.nextWave=Math.max(s.nextWave,s.time+temper(s,20,16,10));
+  Front.say(s,'turn',api);
+ }
+ // Harvesters are bought back out of the war reserve.
+ function haulers(s,p,api){
+  if(!p.rebuy||s.time<p.rebuy||p.stall>s.time)return;
+  const refineries=live(s,1,'refinery');if(!refineries.length||!live(s,1,'factory').length){p.rebuy=s.time+20;return}
+  const n=s.units.filter(u=>u.team===1&&u.type==='harvester'&&u.hp>0&&!u.convoy).length;if(n>=refineries.length){p.rebuy=0;return}
+  const cost=api.cost('harvester')*.7;if(s.enemyReserve<cost){p.rebuy=s.time+8;return}
+  if(api.recruit('harvester')){s.enemyReserve-=cost;p.rebuy=n+1<refineries.length?s.time+20:0}
+ }
+ // The player's army has gone after something else: a hard commander knocks on the open door.
+ function tempt(s,api){
+  const p=plan(s);if(!active(s)||s.difficulty!=='hard'||p.alarm||s.time-p.strikeAt<70)return false;
+  p.strikeAt=s.time;decide(s,api,'raid','away');s.nextWave=Math.min(s.nextWave,s.time+8);return true;
+ }
+ const shaken=s=>active(s)&&(s.foe?.panic||0)>s.time;
+ // Share of normal enemy income and building work: nothing while the command is counting its losses, less without trucks.
+ function output(s){
+  if(!active(s))return 1;if((s.foe?.stall||0)>s.time)return 0;
+  return s.units.some(u=>u.team===1&&u.type==='harvester'&&u.hp>0&&!u.convoy)||!live(s,1,'refinery').length?1:.55;
  }
  // Opportunism: strike when the player's army has just been spent, is far from home or the grid is down.
- let clock=0;
+ let clock=0,lit=true;
  function tick(s,dt,api){
   if(!active(s))return;
   clock-=dt;if(clock>0)return;clock=1;
-  const p=plan(s);orbit(s,p,api);
+  lit=api.power(1).ok;const p=plan(s);orbit(s,p,api);
   if(!p.next)decide(s,api);
+  if(p.alarm&&!p.alarm.called&&p.panic<=s.time)recall(s,p,api);
   if(p.alarm&&p.alarm.until<s.time)p.alarm=null;
+  haulers(s,p,api);
+  if(s.difficulty!=='easy'&&s.time-p.turnAt>75&&p.bled.reduce((n,q)=>s.time-q.t<34?n+q.v:n,0)>=temper(s,1e9,3300,2700)+s.wave*70)turn(s,p,api);
   if(s.difficulty==='easy'||s.time-p.strikeAt<95||s.time<120||p.alarm)return;
   const spent=p.trade.reduce((n,q)=>s.time-q.t<32?n+q.v:n,0),base=rival(s);if(!base)return;
   const army=s.units.filter(u=>u.team===0&&u.hp>0&&api.armed(u.type)),guardians=army.filter(u=>D(u,base)<20).length;
   const need=p.kind==='counter'?1900:s.difficulty==='hard'?3000:1e9;
   const exposed=p.kind==='counter'&&army.length>=6&&guardians*4<army.length;
   if(spent>=need||exposed){
-   p.strikeAt=s.time;p.trade=[];decide(s,api,'counter');s.nextWave=Math.min(s.nextWave,s.time+(spent>=need?7:15));return;
+   p.strikeAt=s.time;p.trade=[];decide(s,api,'counter',exposed&&spent<need?'away':null);s.nextWave=Math.min(s.nextWave,s.time+(spent>=need?7:15));return;
   }
   if(sees(s)&&!api.power(0).ok&&api.power(0).demand>0){
-   p.strikeAt=s.time;decide(s,api,p.kind==='harass'?'raid':'assault');s.nextWave=Math.min(s.nextWave,s.time+13);Front.say(s,'blackout',api);
+   p.strikeAt=s.time;decide(s,api,p.kind==='harass'?'raid':'assault','dark');s.nextWave=Math.min(s.nextWave,s.time+13);Front.say(s,'blackout',api);
   }
  }
  // The Legion has the same orbital weapon as the player and the same weakness: it needs a radar and a live grid.
@@ -264,13 +385,24 @@ window.Adversary=(()=>{
   const dx=to.x-from.x,dy=to.y-from.y,a=Math.atan2(dx-dy,-(dx+dy)*.5);
   return L(...COMPASS[((Math.round(a/(Math.PI/4))%8)+8)%8]);
  }
+ const ARMS={rifle:['стрільці','riflemen','стрелки'],rocket:['ракетники','rocket troops','ракетчики'],tank:['танки','tanks','танки'],scout:['розвідники','scouts','разведчики'],artillery:['артилерія','artillery','артиллерия'],mech:['крокоходи','walkers','шагоходы'],hover:['плазмові машини','plasma vehicles','плазменные машины'],gunship:['гелікоптери','gunships','вертолёты']};
+ // An estimate, not a promise: what the reserve can buy and what this commander usually sends.
+ function forecast(s,p,api){
+  const type=p.next.type,types=pool(s);if(!types.length)return null;
+  const small=type==='raid'||type==='probe',{weights,sum}=odds(s,p,types,type,armyShare(s,api)),price=types.reduce((n,t,i)=>n+weights[i]/sum*api.cost(t)*.85,0);
+  const amount=strength(s,type),hire=Math.min(amount,Math.floor(Math.max(0,s.enemyReserve+Math.max(0,s.nextWave-s.time)*6)/price)),army=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.convoy);
+  const n=small?Math.min(army.length+hire,Math.max(3,Math.round(amount*1.35))):Math.round((army.length+hire)*(p.kind==='counter'?.7:.86));
+  // Fresh hires follow the plan, veterans are already known by sight.
+  const m={};types.forEach((t,i)=>{m[t]=weights[i]/sum*hire});for(const u of army)if(m[u.type]!==undefined||BASE.economy[u.type])m[u.type]=(m[u.type]||0)+(small&&HEAVY.includes(u.type)?.25:.8);
+  return {n:Math.max(1,n),arms:Object.keys(m).sort((a,b)=>m[b]-m[a]).slice(0,2).map(t=>L(...ARMS[t]))};
+ }
  // What the player's own radar can tell about the next blow.
- function intel(s){
+ function intel(s,api){
   if(!active(s))return null;
   const p=plan(s),base=rival(s),left=s.nextWave-s.time;if(!base||!p.next||!live(s,1).length)return null;
   const from=via(s,p.next.axis,p.next)||home(s);if(!from)return null;
   const goal={refinery:['переробка','refinery','переработка'],harvester:['харвестери','harvesters','харвестеры'],power:['реактори','reactors','реакторы'],radar:['радар','radar','радар'],factory:['завод','factory','завод'],lab:['лабораторія','laboratory','лаборатория'],relay:['вузли','relays','узлы'],barracks:['казарми','barracks','казармы']}[p.next.goal]||['штаб','headquarters','штаб'];
-  return {kind:p.kind,name:L(...NAMES[p.kind]),left:Math.max(0,left),type:p.next.type,from:{x:from.x,y:from.y},to:{x:p.next.x,y:p.next.y},goal:L(...goal),side:bearing(base,from)};
+  return {kind:p.kind,name:L(...NAMES[p.kind]),left:Math.max(0,left),type:p.next.type,from:{x:from.x,y:from.y},to:{x:p.next.x,y:p.next.y},goal:L(...goal),side:bearing(base,from),cause:p.cause?L(...CAUSE[p.cause]):'',stall:Math.max(0,p.stall-s.time),force:api?forecast(s,p,api):null};
  }
- return {active,restore,wave,tick,loss,rebuild,intel,sees,plan,get kinds(){return KINDS.slice()}};
+ return {active,shaken,output,tempt,restore,wave,tick,loss,rebuild,intel,sees,plan,get kinds(){return KINDS.slice()}};
 })();

@@ -231,6 +231,8 @@ const L={
  clash(d,t){plate(d,t,1,.7,.9);body(d,t,.55,72,30,.5);grit(d,t+.03,.5,.5,.2);},
  timber(d,t){grit(d,t,.55,.35,.12);body(d,t+.05,.22,95,48,.25);},
  turretland(d,t){plate(d,t,.8,.55,1.2);body(d,t,.35,60,30,.9);grit(d,t+.05,.4,4,.12);},
+ // Fuel catching: a soft punch, the flame running up, then crackle.
+ ignite(d,t){body(d,t,.16,120,60,.4);noise(d,t,.55,{type:'bandpass',f:260,f2:1500,q:.9,v:.75,attack:.05});noise(d,t+.1,.9,{type:'lowpass',f:520,f2:140,v:.5,buf:'brown',attack:.12});for(let i=0;i<7;i++)noise(d,t+.18+i*.1+rnd(0,.07),.025,{type:'bandpass',f:rnd(1600,3400),q:2,v:.2});},
  casualty(d,t){noise(d,t,.18,{type:'bandpass',f:500,q:.8,v:.22,buf:'brown'});},
  step(d,t,o){const w=o&&o.weight||1;body(d,t,.28,58,27,1.3*w);noise(d,t,.16,{type:'lowpass',f:900,v:.55,buf:'brown'});tone(d,t,.09,{f:150,f2:80,v:.35*w,w:'triangle'});plate(d,t+.01,.13,.45,.5);
   const s=node('createOscillator');s.type='sawtooth';s.frequency.setValueAtTime(260,t+.05);s.frequency.exponentialRampToValueAtTime(470,t+.32);const bp=node('createBiquadFilter');bp.type='bandpass';bp.frequency.value=900;bp.Q.value=2;const g=node('createGain');g.gain.setValueAtTime(.0001,t+.05);g.gain.linearRampToValueAtTime(.05,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+.34);s.connect(bp);bp.connect(g);g.connect(d);s.start(t+.05);s.stop(t+.36);
@@ -292,7 +294,7 @@ const MIX={
  shot:['small',0,.6,.03,6,.15],burst:['small',0,.45,.045,4,.25],tink:['small',0,.24,.15,1,.1],casualty:['small',0,.75,.1,2,.2],
  cannon:['main',1,.42,.05,4,.8],artillery:['main',1,.5,.1,3,1.4],rocket:['main',1,.7,.06,4,.6],plasma:['main',1,.42,.08,3,.4],
  metal:['main',1,.48,.045,4,.4],ricochet:['main',2,.42,.1,2,.5],small:['main',0,.38,.05,4,.7],explosion:['main',2,.55,.08,4,4.2],
- cookoff:['main',2,.55,.25,2,4.2],secondary:['main',2,.5,.12,3,1.1],collapse:['main',3,.5,.4,2,7.5],turretland:['main',1,.45,.2,2,.4],clash:['main',2,.62,.12,3,.7],timber:['main',0,.36,.12,3,.3],
+ cookoff:['main',2,.55,.25,2,4.2],secondary:['main',2,.5,.12,3,1.1],collapse:['main',3,.5,.4,2,7.5],turretland:['main',1,.45,.2,2,.4],clash:['main',2,.62,.12,3,.7],ignite:['main',2,.6,.25,3,1.1],timber:['main',0,.36,.12,3,.3],
  step:['world',1,.36,.07,3,.6],brace:['main',2,.5,.2,2,1.2],charge:['main',1,.55,.2,2,.6],pulse:['main',2,.5,.15,2,1.2],
  launch:['world',1,.5,.12,2,.7],halt:['world',0,.45,.12,2,.4],rev:['world',1,.6,.1,2,.6],distant:['world',0,.18,2,1,1],
  select:['ui',3,.9,.05,1,.6],groupset:['ui',3,.9,.1,1,.3],order:['ui',3,.7,.05,1,.1],radio:['ui',3,.75,.12,2,.6],contact:['ui',3,.85,1,1,.6],allclear:['ui',3,.8,1,1,.6],stinger:['ui',3,.7,.8,1,1.1],

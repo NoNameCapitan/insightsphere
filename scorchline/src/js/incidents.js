@@ -27,7 +27,7 @@ window.Incidents=(()=>{
   if(q.v!==1||typeof q!=='object'){s.incident=f;f.next=s.time+60;return}
   f.seed=(num(q.seed,f.seed)>>>0)||1;f.n=clamp(num(q.n,0),0,999)|0;f.next=clamp(num(q.next,s.time+60),0,s.time+400);
   const e=q.live;if(e&&KINDS.includes(e.kind)&&Number.isFinite(e.x+e.y+e.at+e.until)&&e.x>=0&&e.y>=0&&e.x<s.mapSize&&e.y<s.mapSize)
-   f.live={kind:e.kind,x:e.x,y:e.y,at:e.at,until:Math.min(e.until,s.time+240),side:[0,1].includes(e.side)?e.side:-1,p:clamp(num(e.p,0)),sent:!!e.sent,angle:num(e.angle,0),units:(Array.isArray(e.units)?e.units:[]).filter(Number.isFinite).slice(0,6)};
+   f.live={kind:e.kind,x:e.x,y:e.y,at:e.at,until:Math.min(e.until,s.time+240),side:[0,1].includes(e.side)?e.side:-1,p:clamp(num(e.p,0)),sent:!!e.sent,again:clamp(num(e.again,0),0,s.time+60),tries:clamp(num(e.tries,0),0,9)|0,angle:num(e.angle,0),units:(Array.isArray(e.units)?e.units:[]).filter(Number.isFinite).slice(0,6)};
   s.incident=f
  }
  const home=(s,t)=>s.buildings.find(b=>b.team===t&&b.type==='hq'&&b.hp>0)||s.buildings.find(b=>b.team===t&&b.hp>0);
@@ -67,6 +67,22 @@ window.Incidents=(()=>{
   if(e.kind!=='courier'||side===0||side===1)api.radio(side===0?'volkova':'mir',L(...text),side===0?'command':'warning');
   Front.note(s,side===0?'prize':'prizeLost');q.live=null;q.next=s.time+GAP[0]+roll(q)*GAP[1]
  }
+ // The enemy races for the prize with whatever gets there first: distance over speed, not distance alone.
+ function race(s,e,api,n){
+  const reach=s.difficulty==='hard'?95:s.difficulty==='easy'?62:78,late=u=>D(u,e)/Math.max(.6,u.speed||1);
+  const list=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.hold&&!u.convoy&&!u.opGarrison&&!u.braced&&!(u.tactic==='race'&&u.order)&&u.hp>u.maxHp*.35&&D(u,e)<reach).sort((a,b)=>late(a)-late(b)||a.id-b.id).slice(0,n);
+  // Everyone is busy or dead: buy fast crews for it.
+  for(const t of ['scout','hover','rifle'])while(list.length<Math.min(n,s.difficulty==='hard'?4:2)&&s.difficulty!=='easy'&&s.enemyReserve>api.cost(t)*.85+300){const u=api.recruit(t);if(!u)break;s.enemyReserve-=api.cost(t)*.85;list.push(u)}
+  list.forEach((u,i)=>{u.order={kind:'attackmove',x:clamp(e.x+(i%3-1)*1.2,2,s.mapSize-3),y:clamp(e.y+(i%2)*1.2,2,s.mapSize-3)};u.waypoints=[];u.path=[];u.repath=0;u.target=null;u.tactic='race';u.busyUntil=s.time+3;u.post=null});
+  return list.length;
+ }
+ // Not beaten yet: send as many as the place needs. Hopelessly outnumbered, hit what the player left behind.
+ function contest(s,e,api){
+  const worth=t=>s.units.reduce((n,u)=>n+(u.team===t&&u.hp>0&&api.armed(u.type)&&D(u,e)<11?api.cost(u.type)*u.hp/u.maxHp:0),0),own=worth(1),foe=worth(0);
+  if(foe<1&&own>0)return;
+  if(foe>own*1.1+5200&&api.tempt())return;
+  race(s,e,api,clamp(Math.ceil((foe*1.15-own)/750)+1,2,s.difficulty==='hard'?8:5));
+ }
  function tick(s,dt,api){
   if(!allowed(s)||s.over)return;const q=data(s),e=q.live;
   if(!e){if(s.time>=q.next&&home(s,0)&&home(s,1)&&!begin(s,q,api))q.next=s.time+25;return}
@@ -74,16 +90,16 @@ window.Incidents=(()=>{
    const cars=e.units.map(id=>s.units.find(u=>u.id===id)).filter(u=>u&&u.hp>0),haul=cars.filter(u=>u.hauler),enemy=home(s,1);
    if(!haul.length){end(s,q,0,api);return}
    e.x=haul[0].x;e.y=haul[0].y;
+   // A convoy under fire calls for help once.
+   if(!e.sent&&s.difficulty!=='easy'&&haul.some(u=>s.time-(u.heatAt??-9)<2)){e.sent=true;race(s,e,api,s.difficulty==='hard'?6:4)}
    if(!enemy){end(s,q,0,api);return}
    for(const u of haul)if(D(u,enemy)<6.5){for(const v of haul)api.remove(v);end(s,q,1,api);return}
    if(s.time>e.until){for(const v of haul)api.remove(v);end(s,q,1,api)}
    return
   }
   // The enemy commander reads the same distress call.
-  if(!e.sent&&s.time-e.at>(s.difficulty==='hard'?5:s.difficulty==='easy'?26:13)){
-   e.sent=true;const n={easy:2,normal:4,hard:6}[s.difficulty]||4;
-   s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.hold&&!u.opGarrison&&D(u,e)<62).sort((a,b)=>D(a,e)-D(b,e)).slice(0,n).forEach((u,i)=>{u.order={kind:'attackmove',x:clamp(e.x+(i%3-1)*1.2,2,s.mapSize-3),y:clamp(e.y+(i%2)*1.2,2,s.mapSize-3)};u.path=[];u.repath=0});
-  }
+  if(!e.sent&&s.time-e.at>(s.difficulty==='hard'?4:s.difficulty==='easy'?26:9)){e.sent=true;e.tries=0;e.again=s.time+(s.difficulty==='hard'?17:26);race(s,e,api,{easy:2,normal:5,hard:7}[s.difficulty]||5)}
+  else if(e.sent&&s.difficulty!=='easy'&&s.time>e.again&&e.tries<(s.difficulty==='hard'?4:2)){e.tries++;e.again=s.time+(s.difficulty==='hard'?17:26);contest(s,e,api)}
   const near=[0,0];for(const u of s.units)if(u.hp>0&&!api.flying(u.type)&&(u.team===0||u.team===1)&&(u.x-e.x)**2+(u.y-e.y)**2<R*R)near[u.team]++;
   if(near[0]&&near[1])e.p=Math.max(0,e.p-dt*.02);
   else if(near[0]||near[1]){const side=near[0]?0:1;if(e.side!==side){e.p-=dt/TAKE*1.6;if(e.p<=0){e.side=side;e.p=0}}else e.p+=dt/TAKE;if(e.p>=1){end(s,q,e.side,api);return}}

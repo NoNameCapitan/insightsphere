@@ -1,6 +1,6 @@
 /* SCORCHLINE / Arms. What decides a firefight besides numbers: armour angle, cover, pressure on infantry,
-   and one plain trait per army. Dawn carries thicker plates, Legion rounds set hulls alight,
-   the first Spectre shot from a halt goes through any plate. Passive rules only, simulation time only. */
+   and one plain trait per army. Dawn fronts are thick, thickest when the hull has taken its position; Legion rounds
+   set hulls alight; the first Spectre shot from an undisturbed halt goes through any plate. Passive rules, simulation time. */
 window.Arms=(()=>{
  'use strict';
  const L=Echo.L,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2;
@@ -50,15 +50,19 @@ window.Arms=(()=>{
   const dx=from.x-e.x,dy=from.y-e.y;if(Math.abs(dx)+Math.abs(dy)<.2)return null;
   return Math.abs(AshDynamics.wrap(AshDynamics.heading(dx,dy)-(e.angle||0)));
  }
- const plate=army=>army==='dawn'?.82:.9;
+ const plate=(army,set)=>army==='dawn'?set?PLATE.set:PLATE.dawn:PLATE.other;
+ // A Dawn hull that holds its ground, squared up to the threat, is worth more than the same hull in an attack.
+ const MARCH=new Set(['move','attackmove','patrol','attack']);
+ const PLATE={dawn:.88,set:.7,other:.9,wait:2.4};
+ const planted=(s,u)=>u.army==='dawn'&&u.kind==='unit'&&PLATED.has(u.type)&&!u.moving&&!MARCH.has(u.order?.kind)&&s.time-(u.stillAt??s.time)>PLATE.wait;
  function strike(s,e,from,shot){
   const army=e.army||'dawn',a=face(e,from),direct=shot&&shot.hit===e,p=shot?.round;let scale=1,tag=null;
   if(a!=null){
    if(a>2.25){scale=1.28;tag='rear'}
    else if(a>1.3){scale=1.1;tag='side'}
    else if(PLATED.has(e.type)&&a<.96&&from.type!=='artillery'){
-    scale=plate(army);
-    const slope=army==='dawn'?.46:.56;
+    const set=planted(s,e);scale=plate(army,set);
+    const slope=army==='dawn'?set?.36:.46:.56;
     if(direct&&p&&GUN.has(p.weapon)&&!p.pierce&&a>slope){scale=.42;tag='bounce';const side=Math.sign(AshDynamics.wrap(AshDynamics.heading(from.x-e.x,from.y-e.y)-(e.angle||0)))||1;shot.skip=Math.atan2(shot.dy,shot.dx)+side*.95}
    }
    if(p?.pierce&&direct){scale=Math.max(1,scale);tag=tag==='rear'?'rear':'pierce'}
@@ -67,11 +71,13 @@ window.Arms=(()=>{
   if(from?.type&&from.type!=='fire'&&!shot?.above&&covered(s,e,from)){scale*=FOOT.has(e.type)?.7:.86;tag=tag||'cover'}
   return {scale,tag};
  }
- // Fuel, oil and paint: a tenth of the hit comes back as fire over the next seconds.
+ // Fuel, oil and paint: part of the hit comes back as fire over the next seconds.
+ const BURN={share:.16,time:3.6};
+ // Returns true when the hull has just caught fire: the moment that is seen and heard.
  function ignite(s,e,from,amount){
-  if(e.kind!=='unit'||FOOT.has(e.type)||e.hp<=0||from?.army!=='legion'||!FIRE.has(from.type))return;
-  const left=Math.max(0,(e.burnEnd||0)-s.time)*(e.burn||0);
-  e.burnEnd=s.time+3.2;e.burn=Math.min(e.maxHp*.02,(left+amount*.1)/3.2);e.burnTeam=from.team;
+  if(e.kind!=='unit'||FOOT.has(e.type)||e.hp<=0||from?.army!=='legion'||!FIRE.has(from.type))return false;
+  const fresh=!burning(s,e),left=Math.max(0,(e.burnEnd||0)-s.time)*(e.burn||0);
+  e.burnEnd=s.time+BURN.time;e.burn=Math.min(e.maxHp*.022,(left+amount*BURN.share)/BURN.time);e.burnTeam=from.team;return fresh;
  }
  // A body leaves the ground when the blast is close; it lands where the ground is open.
  function fling(s,e,from,shot,amount,open){
@@ -82,8 +88,18 @@ window.Arms=(()=>{
   const ok=open(Math.round(e.x+tx),Math.round(e.y+ty));return ok?{x:e.x+tx,y:e.y+ty,toss:[tx,ty,7+k*22],angle:AshDynamics.heading(-tx,-ty)}:{toss:[0,0,6+k*14]};
  }
  const burning=(s,e)=>!!(e.burn&&e.burnEnd>s.time);
- // A Spectre crew that has stood still and held its fire opens with an aimed shot.
- const steady=(s,u)=>u.army==='spectre'&&u.kind==='unit'&&GUN.has(u.type)&&!u.moving&&s.time-(u.stillAt||0)>1.6&&s.time-(u.attackAt??-9)>4.5;
+ // What the fire will still take, as a share of the whole hull.
+ const ember=(s,e)=>burning(s,e)?Math.min(e.hp,(e.burnEnd-s.time)*e.burn)/e.maxHp:0;
+ // A Spectre crew that has stood still, held its fire and has not been hit opens with an aimed shot. Whoever hits first spoils it.
+ const AIM={still:2.4,quiet:7,calm:1.6,bonus:1.1};
+ const steady=(s,u)=>u.army==='spectre'&&u.kind==='unit'&&GUN.has(u.type)&&!u.moving&&s.time-(u.stillAt||0)>AIM.still&&s.time-(u.attackAt??-9)>AIM.quiet&&s.time-(u.heatAt??-9)>AIM.calm;
+ // Tracks turn on the spot: a standing hull brings its front round to whoever it fights.
+ function square(s,u,dt,entity){
+  if(!PLATED.has(u.type)||u.moving||u.braking||u.braced||u.stunned>0||s.time-(u.stillAt??s.time)<.7)return;
+  const id=u.target||(s.time-(u.heatAt??-9)<3?u.lastFrom:null)||u.trackTarget,t=id!=null&&entity(id);if(!t||t.hp<=0||t.team===u.team)return;
+  const off=AshDynamics.wrap(AshDynamics.heading(t.x-u.x,t.y-u.y)-(u.angle||0));if(Math.abs(off)<.07)return;
+  const turn=Math.sign(off)*Math.min(Math.abs(off),(u.type==='mech'?1.1:.8)*dt);u.angle=AshDynamics.wrap((u.angle||0)+turn);u.pivoting=true;u.walk=(u.walk||0)+Math.abs(turn)*.2;
+ }
 
  // ---- Fixed step -----------------------------------------------------------
  const rams=[];
@@ -98,6 +114,7 @@ window.Arms=(()=>{
    if(u.hp<=0)continue;
    if(u.moving||u.stillAt==null)u.stillAt=s.time;
    if(u.pinned&&pressure(s,u)<.27)u.pinned=false;
+   square(s,u,dt,api.entity);
    if(u.burn){if(u.burnEnd>s.time)api.damage(u,u.burn*dt,{type:'fire',team:u.burnTeam??2},true);else{u.burn=0;u.burnEnd=0}}
   }
   // Collisions: the heavier hull goes through, the light one is thrown aside and pays for it.
@@ -138,9 +155,10 @@ window.Arms=(()=>{
  // One plain line in the unit panel: what the ground and the enemy are doing to this unit now.
  function badge(s,u){
   if(u.pinned)return L('Притиснуті вогнем','Pinned down','Прижаты огнём')+' · ';
-  if(burning(s,u))return L('Горить','On fire','Горит')+' · ';
+  if(burning(s,u))return L('Горить','On fire','Горит')+' −'+Math.max(1,Math.round(ember(s,u)*u.maxHp))+' · ';
   const t=s.time-(u.heatAt??-9)<4&&u.lastFrom?s.units.find(e=>e.id===u.lastFrom)||s.buildings.find(e=>e.id===u.lastFrom):null;
   if(t&&covered(s,u,t))return L('В укритті','In cover','В укрытии')+' · ';
+  if(planted(s,u)&&(u.target||t))return L('Лоб виставлено','Front set','Лоб выставлен')+' · ';
   return steady(s,u)?L('Прицільний постріл готовий','Aimed shot ready','Прицельный выстрел готов')+' · ':''
  }
  // Old saves have none of these fields; damaged ones return to a calm unit.
@@ -149,10 +167,10 @@ window.Arms=(()=>{
   for(const u of s.units||[]){
    for(const k of NUMBERS)if(k in u&&!Number.isFinite(u[k]))delete u[k];
    if(u.pressAt>s.time||u.press<0||u.press>1.5){delete u.press;delete u.pressAt}
-   if(u.burn&&!(u.burn>0&&u.burn<=u.maxHp*.02&&u.burnEnd<=s.time+3.3)){delete u.burn;delete u.burnEnd}
+   if(u.burn&&!(u.burn>0&&u.burn<=u.maxHp*.0221&&u.burnEnd<=s.time+BURN.time+.1)){delete u.burn;delete u.burnEnd}
    if(u.stillAt>s.time)delete u.stillAt;if('pinned'in u)u.pinned=u.pinned===true&&FOOT.has(u.type);
   }
   owner=null;
  }
- return {foot:t=>FOOT.has(t),pressure,scare,near,pace,reload,covered,strike,ignite,fling,burning,steady,bump,tick,plough,stance,badge,label,restore,face,index}
+ return {foot:t=>FOOT.has(t),pressure,scare,near,pace,reload,covered,strike,ignite,fling,burning,ember,steady,planted,AIM,PLATE,BURN,bump,tick,plough,stance,badge,label,restore,face,index}
 })();

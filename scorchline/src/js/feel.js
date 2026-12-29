@@ -124,6 +124,7 @@ function engines(state,now,{visible,near,selected,dist}){
  const out={};for(const k in sum)out[k]=1-Math.exp(-sum[k]*.75);out.revHeavy=cnt.heavy?rev.heavy/cnt.heavy:0;out.revLight=cnt.light?rev.light/cnt.light:0;out.revHover=cnt.hover?rev.hover/cnt.hover:0;
  // Burning wrecks: heard from a little beyond the screen edge, fading with distance and with the fire.
  let fire=0;for(const d of state.decals){if((d.kind!=='unit'&&d.kind!=='building')||d.life<96||INFANTRY.has(d.type)||!visible(d))continue;const r=dist?dist(d.x,d.y):1;fire+=clamp(1-(r-.6)/1.8)*clamp((d.life-96)/20)*(d.kind==='building'?1.6:1);}
+ for(const u of state.units)if(u.burn&&u.burnEnd>state.time&&visible(u))fire+=clamp(1-((dist?dist(u.x,u.y):1)-.6)/1.8)*.8;
  out.fire=1-Math.exp(-fire*.6);out.ambience=1;const far=state.buildings.filter(b=>b.team===1&&b.hp>0&&visible(b));if(far.length){const b=far[Math.floor(Math.random()*far.length)];out.distantX=b.x;out.distantY=b.y;}
  return out;
 }

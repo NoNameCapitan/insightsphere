@@ -26,7 +26,7 @@ window.Signals=(()=>{
   c.fillStyle=color;c.beginPath();c.moveTo(x+2*k,y-7*k);c.lineTo(x-4*k,y+1*k);c.lineTo(x-.5*k,y+1*k);c.lineTo(x-2*k,y+7*k);c.lineTo(x+4*k,y-1.5*k);c.lineTo(x+.6*k,y-1.5*k);c.closePath();c.fill();
  }
 
- function world(c,s,{iso,t,zoom,quality,reduced,selected,power,inFrame,entity}){
+ function world(c,s,{iso,t,zoom,quality,reduced,selected,power,inFrame,entity,seen}){
   const list=scan(s),scale=clamp(1/zoom,.62,1.9);let full=quality==='low'?6:quality==='balanced'?10:16;
   c.save();c.lineJoin='round';
   // Heavy fire: a red frame for hulls that will not last, a thin amber mark for the rest.
@@ -38,6 +38,27 @@ window.Signals=(()=>{
     const y=p.y-top(e)-(big?B(e)*16:0)-13*scale;
     c.globalAlpha=1;c.fillStyle='#2a0f07ee';c.fillRect(p.x-5*scale,y-6*scale,10*scale,14*scale);c.fillStyle='#ff7a4a';c.fillRect(p.x-1.3*scale,y-4*scale,2.6*scale,6.5*scale);c.fillRect(p.x-1.3*scale,y+3.6*scale,2.6*scale,2.4*scale);
    }else{c.globalAlpha=.8;c.strokeStyle='#efb458';c.lineWidth=1.5*scale;c.beginPath();c.arc(p.x,cy,w+3,-.6-Math.PI/2,.6-Math.PI/2);c.stroke()}
+  }
+  // Army traits you can read: an aimed Spectre gun glints, a set Dawn front stands behind a bright bow.
+  let traits=quality==='low'?8:quality==='balanced'?14:22;
+  if(zoom>.5)for(const u of s.units){
+   if(traits<=0)break;if(u.hp<=0||u.army!=='dawn'&&u.army!=='spectre'||u.team!==0&&!seen(u))continue;
+   const own=u.team===0;if(own&&!selected.has(u.id))continue;const p=iso(u.x,u.y);if(!inFrame(p.x,p.y,60))continue;
+   if(Arms.steady(s,u)&&(own||u.target)){
+    traits--;const a=u.aimAngle??u.angle,q={x:p.x+Math.cos(a)*34,y:p.y+Math.sin(a)*20},k=(reduced?1:.75+.35*Math.sin(t*6+u.id))*scale,y=q.y-15;
+    c.globalAlpha=.95;for(let i=0;i<2;i++){c.strokeStyle=i?'#b9fff6':'#0a2a2bcc';c.lineWidth=(i?1.3:3.4)*scale;c.beginPath();c.moveTo(q.x-8*k,y);c.lineTo(q.x+8*k,y);c.moveTo(q.x,y-8*k);c.lineTo(q.x,y+8*k);c.stroke()}
+   }else if(Arms.planted(s,u)&&(own||s.time-(u.heatAt??-9)<4)){
+    traits--;c.globalAlpha=own?.85:.6;
+    for(let i=0;i<2;i++){c.strokeStyle=i?'#e8dfa6':'#1a1a0ccc';c.lineWidth=(i?1.7:4)*scale;c.beginPath();for(let j=-4;j<=4;j++){const a=(u.angle||0)+j*.2,x=p.x+Math.cos(a)*36,y=p.y+Math.sin(a)*21.6;j===-4?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()}
+   }
+  }
+  // Crews that have broken contact: the moment to press on.
+  let fright=quality==='low'?6:12;
+  for(const u of s.units){
+   if(fright<=0)break;if(u.team!==1||u.hp<=0||u.tactic!=='panic'||!(u.busyUntil>s.time)||!seen(u))continue;
+   const p=iso(u.x,u.y);if(!inFrame(p.x,p.y,60))continue;fright--;const y=p.y-top(u)-9*scale-(reduced?0:Math.abs(Math.sin(t*7+u.id))*3);
+   c.globalAlpha=.95;c.fillStyle='#10190fe0';c.beginPath();c.arc(p.x,y,7*scale,0,TAU);c.fill();c.strokeStyle='#cfe58f';c.lineWidth=1.6*scale;c.lineCap='round';
+   for(const k of [-1,1]){c.beginPath();c.moveTo(p.x+k*4.2*scale,y-3*scale);c.lineTo(p.x+k*1.4*scale,y);c.lineTo(p.x+k*4.2*scale,y+3*scale);c.stroke()}
   }
   // Selected troops show what the ground gives them against their current target.
   let labels=quality==='low'?6:14;
@@ -64,6 +85,14 @@ window.Signals=(()=>{
   c.restore();
  }
  const B=b=>b.type==='turret'||b.type==='coil'?.4:b.type==='hq'||b.type==='factory'||b.type==='refinery'||b.type==='airfield'?3:2;
+
+ // The share of the hull a fire will still eat glows on the health bar, with a flame beside it.
+ function fire(c,w,y,hp,loss,t,reduced){
+  const k=reduced?.9:.7+.3*Math.sin(t*13),x=-w/2+w*Math.max(0,hp-loss),r=Math.max(1.5,w*Math.min(loss,hp));
+  c.fillStyle='rgba(255,'+Math.round(120+70*k)+',52,1)';c.fillRect(x,y,r,3);
+  const fx=-w/2-8,fy=y+4.5,h=11*(.86+.2*k);
+  for(let i=0;i<2;i++){const q=i?.56:1;c.fillStyle=i?'#ffe08a':'#ff6a24';c.beginPath();c.moveTo(fx,fy);c.bezierCurveTo(fx-5.4*q,fy-1,fx-4.4*q,fy-h*.5*q,fx-.6,fy-h*q);c.bezierCurveTo(fx+.6,fy-h*.62*q,fx+5.4*q,fy-h*.45*q,fx,fy);c.fill()}
+ }
 
  // Before the order: what the slope does to this shot.
  function preview(c,{iso,units,target,zoom}){
@@ -119,6 +148,11 @@ window.Signals=(()=>{
    }
    c.globalAlpha=(1-q)*.5;c.strokeStyle='#a9def7';c.lineWidth=3*(1-q)+.5;c.beginPath();c.ellipse(p.x,p.y,40+230*q,20+115*q,0,0,TAU);c.stroke();c.restore();return true;
   }
+  if(e.kind==='ignite'){
+   const p=iso(e.x,e.y),k=1-e.life/e.max;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(1-k)*.8;c.strokeStyle='#ff8f3a';c.lineWidth=3*(1-k)+.5;c.beginPath();c.ellipse(p.x,p.y-6,10+26*k,5+13*k,0,0,TAU);c.stroke();
+   if(!reduced)for(let i=0;i<6;i++){const a=i*1.05+(e.seed||0),h=k*(26+i%3*9);c.fillStyle=i&1?'#ffcf73':'#ff7a2a';c.globalAlpha=(1-k)*.9;c.beginPath();c.arc(p.x+Math.cos(a)*(8+6*k),p.y-10-h+Math.sin(a)*4,2.4*(1-k)+.4,0,TAU);c.fill()}
+   c.restore();return true;
+  }
   if(e.kind==='crest'){
    const p=iso(e.x,e.y),k=1-e.life/e.max;c.save();c.globalAlpha=(1-k)*.85;c.strokeStyle='#dfe6a4';c.lineWidth=1.6;
    for(let i=0;i<3;i++){const y=p.y-28-i*9-(reduced?0:k*20);c.beginPath();c.moveTo(p.x-13,y+7);c.lineTo(p.x,y);c.lineTo(p.x+13,y+7);c.stroke()}
@@ -146,7 +180,10 @@ window.Signals=(()=>{
  function intel(i){
   if(!i)return '';
   const left=i.left>0?' · ~'+Math.max(5,Math.round(i.left/5)*5)+' '+L('с','s','с'):'';
-  return i.name+'. '+L('Напрямок','Heading','Направление')+': '+i.side+' · '+L('ціль','target','цель')+': '+i.goal+left;
+  // Forces are an estimate, so they are given as a range; a shaken command is worth knowing about at once.
+  const f=i.force,low=f&&Math.max(1,Math.floor(f.n*.8)),force=f?' · '+L('сили','forces','силы')+': ~'+low+'–'+Math.max(low+1,Math.ceil(f.n*1.15))+(f.arms.length?', '+f.arms.join(', '):''):'';
+  if(i.stall>1)return L('Штаб ворога у сум’ятті','Enemy command shaken','Штаб врага в смятении')+': '+L('випуск стоїть','production halted','выпуск стоит')+' ~'+Math.ceil(i.stall)+' '+L('с','s','с')+'. '+L('Далі','Next','Далее')+': '+i.goal+' · '+i.side;
+  return i.name+'. '+L('Напрямок','Heading','Направление')+': '+i.side+' · '+L('ціль','target','цель')+': '+i.goal+left+force+(i.cause?' · '+i.cause:'');
  }
  function chronicle(s,time){
   const rows=Front.story(s,7);if(!rows.length)return null;
@@ -156,5 +193,5 @@ window.Signals=(()=>{
   return box;
  }
  function reset(){hot=[];hotAt=-1;run=null}
- return {scan,world,preview,edge,minimap,effect,squad,grid,intel,chronicle,reset};
+ return {scan,world,fire,preview,edge,minimap,effect,squad,grid,intel,chronicle,reset};
 })();
