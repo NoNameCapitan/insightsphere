@@ -209,6 +209,8 @@ window.Lands=(()=>{
   if(!L.core)belt(s,L);
   for(const w of L.walls||[])line(n,w,(i,x,y)=>put(i,x,y,1),.7);
   for(const w of [...L.deep||[],...L.deeper||[]])line(n,w,(i,x,y)=>{if(!old(x,y)){s.tiles[i]=2;s.surfaces[i]=1}});
+  // Rocks that stand in the shallows belong to the river: the bank is a clean line.
+  const bank=[];for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++){const i=y*n+x;if(s.tiles[i]===1&&(s.tiles[i-1]===2||s.tiles[i+1]===2||s.tiles[i-n]===2||s.tiles[i+n]===2))bank.push(i)}for(const i of bank){s.tiles[i]=2;s.surfaces[i]=1}
   for(const r of L.tracks||[])line(n,r,i=>{s.tiles[i]=0});
   for(const r of L.roads||[])line(n,r,i=>{s.tiles[i]=0;s.surfaces[i]=2;s.resource[i]=0});
   s.crystals=s.crystals.filter(p=>s.resource[p.y*n+p.x]>0);

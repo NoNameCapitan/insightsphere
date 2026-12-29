@@ -66,7 +66,7 @@ window.Ground=(()=>{
   const n=s.mapSize,L=look(s,opt.tint),theatre=s.theatre,wetland=theatre==='floodplain'&&n>=80||s.tiles.includes(2);water=wetland;
   const roads=roadField(n,opt.routes),rw=n*4,pads=opt.pads||[];
   const cell=f=>{const a=new Float32Array(n*n);for(let i=0;i<a.length;i++)a[i]=f(i);return a};
-  const wet=blur(cell(i=>s.tiles[i]===2?1.6:s.surfaces?.[i]===1?1:0),n,1),track=blur(cell(i=>s.surfaces?.[i]===2?1:0),n,1);
+  const wet=blur(cell(i=>s.tiles[i]===2?1.2:s.surfaces?.[i]===1?1:0),n,1),track=blur(cell(i=>s.surfaces?.[i]===2?1:0),n,1);
   const stone=blur(cell(i=>s.tiles[i]===1?1:0),n,1),ore=blur(cell(i=>s.resource[i]>0?1:0),n,2);
   const at=(a,w,x,y)=>{if(x<0)x=0;else if(x>w-1.001)x=w-1.001;if(y<0)y=0;else if(y>w-1.001)y=w-1.001;const i=x|0,j=y|0,u=x-i,v=y-j,k=j*w+i;return (a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+w]*(1-u)+a[k+w+1]*u)*v};
   const m=c.getTransform(),ox=m.e,oy=m.f,W=c.canvas.width,H=c.canvas.height,SX=8,SY=4,BAND=128;

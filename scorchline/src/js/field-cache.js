@@ -59,7 +59,7 @@ window.FieldCache=(()=>{
   if(radar.dirty){
    let n=s.mapSize;for(let i=0;i<n*n;i++){
     const z=Ridge.height(i%n,(i/n)|0);
-    radar.palette[i+1]=!s.explored[i]?0xff141b0e:s.resource[i]>0?(s.visible[i]?0xffa2bb92:0xff596f42):s.tiles[i]===2?0xff6e5636:s.tiles[i]?0xff525062:s.surfaces?.[i]===2?0xff5c6968:z>44?0xff557980:z>22?0xff425f58:0xff2d4735
+    radar.palette[i+1]=!s.explored[i]?0xff141b0e:s.resource[i]>0?(s.visible[i]?0xffa2bb92:0xff596f42):s.tiles[i]===2?0xff6e5636:s.tiles[i]?0xff525062:s.surfaces?.[i]===2?0xff5c6968:z>=60?0xff6c9ca8:z>=40?0xff557980:z>=16?0xff425f58:0xff2d4735
    }blit(radar.im.getContext('2d'),radar);radar.dirty=false
   }
   c.save();c.resetTransform();c.drawImage(radar.im,0,0,w,h);c.restore()

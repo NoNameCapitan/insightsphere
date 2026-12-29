@@ -46,7 +46,7 @@ void main(){
  ro=mix(ro,ro*.42,sky.w*.8);
  vec2 dh=vec2(H(m+vec2(.7,0.))-H(m-vec2(.7,0.)),H(m+vec2(0.,.7))-H(m-vec2(0.,.7)))/47.5;
  vec3 n=vec3(-dh-d*1.45-pit,1.);float r=(n.x-n.y)*.7071,t=(n.x+n.y)*.7071;vec3 N=normalize(vec3(r,.8*n.z-.6*t,.6*n.z+.8*t));N.z=max(N.z,.02);
- float code=ro*.45;vec4 st=texture(tStatic,fp/uFlat);if(st.a>.5){N.xy=(st.xy/st.a)*2.-1.;code=st.z/st.a;ao=mix(ao,1.,.7);blade=0.;}
+ float code=ro*.45;vec4 st=texture(tStatic,fp/uFlat);if(st.a>.5){N.xy=(st.xy/st.a)*2.-1.;code=st.z/st.a;ao=mix(ao,1.,.7);blade=0.;water=0.;}
  g0=vec4(N.xy*.5+.5,code,ao);g1=vec4(z/255.,0.,blade,water);}`;
  const SPRITE_V=`
 layout(location=0) in vec4 aM;layout(location=1) in vec2 aO;layout(location=2) in vec4 aUV;layout(location=3) in vec4 aF;out vec2 v;flat out vec4 f;
@@ -76,10 +76,11 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 src=texelFetch(tFrame,p,0).rgb;v
  float relief=(.34+.66*max(nl,0.)/.766)*mix(.74,1.,a.w)*1.08;c*=mix(1.,clamp(relief,.12,1.9),ground*.92);
  vec3 light=mix(sky.rgb,sunCol.rgb,lit);c*=light;
  float bright=smoothstep(.010,.16,lum(c));vec3 f0=mix(vec3(.04),min(c*1.5+.05,vec3(1.)),s.metal);
- float shine=ggx(s.n,sun.xyz,s.rough)*max(nl,0.)*(.25+.75*lit)*bright;c+=f0*sunCol.rgb*shine*uSpec*sun.w;
+ // Broad water would turn a mirror highlight into white grit: there the glint is wide and weak.
+ float shine=ggx(s.n,sun.xyz,mix(s.rough,.34,b.a))*max(nl,0.)*(.25+.75*lit)*bright;c+=f0*sunCol.rgb*shine*uSpec*sun.w*mix(1.,.55,b.a);
  // Sky seen in polished plate and wet ground.
  float rim=pow(1.-clamp(s.n.z,0.,1.),3.)*(1.-s.rough);c+=sky.rgb*rim*(.05+.20*s.metal)*bright;
- if(b.a>0.){float fr=.05+.9*pow(1.-clamp(s.n.z,0.,1.),4.);vec3 r=reflect(vec3(0.,0.,-1.),s.n);float cl=textureLod(tNoise,m/21.+r.xy*.35+wind.xy*.4,0.).r;c=mix(c,c*.82+sky.rgb*(.05+.22*smoothstep(.45,.8,cl))+sunCol.rgb*.02,b.a);c+=sunCol.rgb*fr*.12*lit*b.a;}
+ if(b.a>0.){float fr=.05+.9*pow(1.-clamp(s.n.z,0.,1.),4.);vec3 r=reflect(vec3(0.,0.,-1.),s.n);float cl=textureLod(tNoise,m/27.+r.xy*.035+wind.xy*.4,0.).r;c=mix(c,c*.9+sky.rgb*(.012+.055*smoothstep(.30,.95,cl))+sunCol.rgb*.006,b.a);c+=sunCol.rgb*fr*.12*lit*b.a;}
  // Lamps, fire and muzzle light painted by the canvas leave the 0..1 range here.
  float hi=max(src.r,max(src.g,src.b)),lo=min(src.r,min(src.g,src.b));float hot=smoothstep(.80,1.,hi)*smoothstep(.22,.6,hi-lo);
  c*=1.+s.lamp*(2.6+3.*hot)+hot*1.6*(1.-s.lamp);

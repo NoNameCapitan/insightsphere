@@ -43,3 +43,5 @@ body.in-stage #lensBar{display:none!important}
 .crew-roll{margin:14px 0 0;padding:12px 14px;background:#0c1411;border:1px solid #2f3d36;text-align:left}.crew-roll h4{margin:0 0 8px;font-size:14px;color:#dfe6cf}
 .crew-roll q{display:block;margin:0 0 9px;font-size:14px;line-height:1.45;color:#dfe6cf;quotes:none}.crew-roll p{display:grid;grid-template-columns:minmax(120px,1.2fr) 1fr auto;gap:10px;margin:0;padding:4px 0;font-size:13px;color:#c5cebf;border-top:1px solid #202b25}.crew-roll b{color:#f0d88a;font-weight:700}.crew-roll em{font-style:normal;color:#9fae9c;font-variant-numeric:tabular-nums}.crew-roll .lost b{color:#e39a7d}
 #crewLine{margin:8px 0 0;color:#f0d88a;font-size:13px;line-height:1.45}#selectionPanel h3 .crew{font-style:normal;color:#f0d88a}
+#radarPlace{display:block;font:600 9.5px "Segoe UI",system-ui,sans-serif;letter-spacing:.2px;color:#e9e2c0;left:6px;right:6px;bottom:4px;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#radarPlace[data-held="1"]{color:#c9ec96}#radarPlace[data-held="2"]{color:#ff9f79}#radarPlace[data-held="3"]{color:#ffd66b}

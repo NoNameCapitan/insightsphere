@@ -141,6 +141,28 @@ function drift(u,dt,free){
  if(k===undefined){k=Math.exp(exponent);if(damping.size>=64)damping.clear();damping.set(exponent,k)}
  u.shoveX*=k;u.shoveY*=k;if(u.shoveX*u.shoveX+u.shoveY*u.shoveY<.0004)u.shoveX=u.shoveY=0
 }
-window.Ridge={get routes(){return ways||routes},build,plan,height,inv,roads,bake,cost,grade,pose,drift,flight}
+ // The step where high ground starts to count: a pale lip above, a dark edge with short strokes running downhill.
+ // The levels are the same ones that give the range and damage bonus (Depth.tier).
+ function lips(c,s){
+  const n=s.mapSize;if(!g||n<80)return;const px=(x,y)=>[(x-y)*30,(x+y)*15];
+  c.save();c.lineCap='round';c.lineJoin='round';
+  for(const [T,w,a]of [[16,2,.2],[40,2.8,.36],[60,3.3,.44]]){
+   const seg=[];
+   for(let y=2;y<n-3;y++)for(let x=2;x<n-3;x++){
+    const z=[g[y*n+x],g[y*n+x+1],g[(y+1)*n+x+1],g[(y+1)*n+x]],at=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],cut=[];
+    if(Math.max(...z)<T||Math.min(...z)>=T||s.tiles[y*n+x]===2||s.surfaces?.[y*n+x]===2)continue;
+    for(let k=0;k<4;k++){const j=(k+1)&3;if((z[k]<T)!==(z[j]<T)){const t=(T-z[k])/(z[j]-z[k]);cut.push([at[k][0]+(at[j][0]-at[k][0])*t,at[k][1]+(at[j][1]-at[k][1])*t])}}
+    const dx=z[1]+z[2]-z[0]-z[3],dy=z[2]+z[3]-z[0]-z[1],m=Math.hypot(dx,dy)||1;
+    for(let k=0;k+1<cut.length;k+=2)seg.push([cut[k],cut[k+1],-dx/m,-dy/m,Math.min(1,m/22)]);
+   }
+   // Dark side, strokes downhill, then the lit lip.
+   c.strokeStyle='rgba(12,9,6,'+a+')';c.lineWidth=w*1.7;c.beginPath();for(const [p,q,dx,dy]of seg){const A=px(p[0]+dx*.10,p[1]+dy*.10),B=px(q[0]+dx*.10,q[1]+dy*.10);c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1])}c.stroke();
+   c.lineWidth=1.1;c.beginPath();for(const [p,q,dx,dy,k]of seg){if(k<.3)continue;for(const t of [.25,.75]){const x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t,l=(.18+.34*k)*(.7+.6*rough(x,y)),A=px(x+dx*.12,y+dy*.12),B=px(x+dx*l,y+dy*l);c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1])}}c.stroke();
+   c.strokeStyle='rgba(255,241,206,'+a*.9+')';c.lineWidth=w*.75;c.beginPath();for(const [p,q,dx,dy]of seg){const A=px(p[0]-dx*.05,p[1]-dy*.05),B=px(q[0]-dx*.05,q[1]-dy*.05);c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1])}c.stroke();
+  }
+  c.restore();
+ }
+const rough=(x,y)=>{const v=Math.sin(x*91.7+y*47.3)*4375.5;return v-Math.floor(v)};
+window.Ridge={get routes(){return ways||routes},build,plan,height,inv,roads,lips,bake,cost,grade,pose,drift,flight}
 })();
 
