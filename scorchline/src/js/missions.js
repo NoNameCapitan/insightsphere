@@ -26,6 +26,8 @@ function tick(s,a){const m=s.mission,d=m?.frontline;if(!d)return null;const get=
  if(m.id==='blackout'){
   const radar=a.entity(m.target),archive=get('archive');
   if(!alive(radar)||!alive(archive))return'defeat';
+  // Engineers alone cannot finish the raid: say so instead of leaving the player on an empty field.
+  if(d.phase<2&&s.time>5&&!s.units.some(u=>u.team===0&&alive(u)&&u.type!=='engineer')){d.aloneAt??=s.time;if(s.time-d.aloneAt>14)return'defeat'}else d.aloneAt=undefined;
   if(d.phase<2&&!s.units.some(u=>u.team===0&&alive(u)&&u.type==='engineer')&&archive.team!==0)return'defeat';
   if(d.phase===0&&radar.team===0&&done(a.entity(m.director?.substation))){window.Stage?.deliver(s,[['engineer',31,15],['rocket',32,16],['tank',33,17]].map(([t,x,y])=>a.unit(t,0,x,y)));next(s,a);}
   else if(d.phase===1&&archive.team===0){const courier=a.unit('engineer',0,57,22);courier.hold=true;courier.maxHp=courier.hp=Math.round(courier.maxHp*1.8);d.ids.courier=courier.id;d.chaseAt=s.time+16;next(s,a);}
