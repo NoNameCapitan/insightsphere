@@ -1,0 +1,60 @@
+# Claude Code Game Studios: settings for Scorchline. One section per key is described in
+# .claude/docs/effects-map.md (search it by "## <key>", do not read it whole).
+
+schema_version: 1
+
+framework:
+  version: 1.3.0
+  last_upgraded: 2026-11-09
+
+project:
+  name: "Scorchline"
+  genre: "RTS"
+  version: "20.0"
+  stage: Production
+  kind: game
+
+# rigor "minimal" = one developer: the one-page brief is the design record, no sprints and no
+# review panels unless a skill is started by hand. modes.automation is left at its default
+# (collaborative: a skill asks before it writes); "guided" asks only about major decisions.
+modes:
+  rigor: minimal
+
+engine:
+  name: "Web"
+  version: "none"            # no bundler: tools/build.mjs inlines everything into one HTML file
+  language: "JavaScript"     # plain ES2020 modules on window.*, no TypeScript, no npm packages
+  rendering: "Canvas 2D + WebGL2 stage with automatic fallback"
+  physics: "own, fixed step 1/30 s"
+  code_root: src
+  test_root: tests
+
+naming:
+  classes: PascalCase
+  variables: camelCase
+  files: kebab-case
+
+platform:
+  multiplayer: false
+  online: false
+  targets: [Web]
+  primary_input: "Keyboard/Mouse"
+  gamepad_support: "None"
+  touch_support: "Partial"
+  cert_tier: none
+
+performance:
+  target_framerate: 60
+  frame_budget_ms: 16.67
+  enforce: warn
+
+testing:
+  framework: playwright
+
+commands:
+  build: "node tools/build.mjs"
+  test: "node -e \"import('./tests/harness.mjs').then(h=>h.testBuild('dist/test.html'))\" && node tests/rules.mjs dist/test.html && node tests/battle.mjs dist/test.html && node tests/nineteen.mjs dist/test.html && node tests/twenty.mjs dist/test.html"
+  smoke: "node tools/build.mjs && node tests/release.mjs dist/index.html"
+
+updates:
+  check: false
