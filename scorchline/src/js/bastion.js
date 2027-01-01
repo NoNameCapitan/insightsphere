@@ -6,7 +6,6 @@ window.Bastion=(()=>{
  const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),L=Echo.L;
  const CAP={easy:3,normal:7,hard:10},PAY={easy:.4,normal:.72,hard:.95},ALERT={easy:5200,normal:3000,hard:2300};
  const ANSWER={armor:['rocket','tank','rocket','hover'],infantry:['scout','rifle','tank','artillery'],light:['tank','rifle','rocket'],air:['rocket','rocket','rifle']};
- const EYES=[[61,16],[59,45],[72,62]];
  const alive=e=>!!e&&e.hp>0,num=(v,d,a,b)=>Number.isFinite(v)?clamp(v,a,b):d;
  const seat=s=>s.buildings.find(b=>b.team===1&&b.type==='hq'&&b.hp>0)||s.buildings.find(b=>b.team===1&&b.hp>0);
  const camp=s=>s.buildings.find(b=>b.team===0&&b.type==='hq'&&b.hp>0)||s.buildings.find(b=>b.team===0&&b.hp>0);
@@ -89,7 +88,7 @@ window.Bastion=(()=>{
  function eyes(s,b,api){
   const g=s.guns?.bat?.[0];if(!g||!g.blind||s.enemyReserve<600||!g.tubes.some(id=>alive(api.entity(id)))){b.eye=0;return}
   if(!b.eye){b.eye=s.time+(s.difficulty==='hard'?70:105);return}if(s.time<b.eye)return;
-  const spots=EYES.filter(p=>!s.units.some(u=>u.team===0&&u.hp>0&&D(u,{x:p[0],y:p[1]})<12)),p=spots[Math.floor(s.time/10)%(spots.length||1)];if(!p){b.eye=s.time+20;return}
+  const spots=(Lands.field(s)?.eyes||[]).filter(p=>!s.units.some(u=>u.team===0&&u.hp>0&&D(u,{x:p[0],y:p[1]})<12)),p=spots[Math.floor(s.time/10)%(spots.length||1)];if(!p){b.eye=s.time+20;return}
   const u=hire(s,api,['rifle'],0);if(!u){b.eye=s.time+20;return}const q=api.free(p[0],p[1],u)||{x:p[0],y:p[1]};
   u.eye=true;u.opGarrison=true;u.post={x:q.x,y:q.y};go(s,u,[q]);u.order.kind='move';g.eyes=[u.id];g.blind=false;g.next=s.time+18;b.eye=0;
  }
@@ -98,5 +97,5 @@ window.Bastion=(()=>{
   if(s.mission||s.over)return;clock-=dt;if(clock>0)return;clock=1;U_COST=u=>api.armed(u.type)?api.cost(u.type):0;
   const b=box(s);if((s.foe?.stall||0)>s.time)return;pickets(s,b,api);muster(s,b,api);eyes(s,b,api);
  }
- return {tick,restore,loss,stations,EYES};
+ return {tick,restore,loss,stations};
 })();

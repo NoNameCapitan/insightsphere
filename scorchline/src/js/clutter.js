@@ -18,7 +18,7 @@ window.Clutter=(()=>{
  // ---- Planting -------------------------------------------------------------
  function plant(s){
   const n=s.mapSize,list=[],w=WOODS[s.theatre]||WOODS.foundry,tile=(x,y)=>s.tiles[y*n+x],road=(x,y)=>s.surfaces?.[y*n+x]===2;
-  const keep=[...s.buildings.map(b=>[b.x,b.y,3.4]),...s.units.map(u=>[u.x,u.y,1.5]),...(s.nodes||[]).map(p=>[p.x,p.y,2.4])];
+  const keep=[...s.buildings.map(b=>[b.x,b.y,3.4]),...s.units.map(u=>[u.x,u.y,1.5]),...(s.nodes||[]).map(p=>[p.x,p.y,2.4]),...(s.lesson?Lesson.keep(s):[])];
   const taken=new Set(),free=(x,y)=>x>2&&y>2&&x<n-3&&y<n-3&&!tile(x,y)&&!s.blocked?.[y*n+x]&&!(s.resource[y*n+x]>0)&&!road(x,y)&&!taken.has(y*n+x)&&!ScorchRemnants?.covers?.(s,x,y)&&!keep.some(k=>Math.hypot(k[0]-x,k[1]-y)<k[2]);
   const put=(k,x,y,j=.3)=>{taken.add(Math.round(y)*n+Math.round(x));list.push([k,Math.round((x+(hash(x,y,4)-.5)*j)*100),Math.round((y+(hash(x,y,5)-.5)*j)*100)])};
   const roomy=n<60?.45:1,caps={pole:Math.round(26*roomy),drums:Math.round(9*roomy),other:Math.round(30*roomy)},poles=[],posts=[],signs=[];

@@ -157,12 +157,12 @@ window.Ops=(()=>{
  };
  // ---- The same battery in the two assault missions of the first act ----------
  // The record lives in mission.guns. Checkpoints made before 20.0 have none and play as they did.
- const FIELD={blackout:{eyes:[[25,24],[30,20]],tubes:[[42,38],[40,40]],need:6,reach:11,soft:1},zero_protocol:{eyes:[[27,21],[31,24]],tubes:[[42,12],[40,16]],need:8,reach:13},
-  skirmish:{eyes:[[61,16],[59,45]],tubes:[[81,8],[87,20]],need:8,reach:12,pace:1.5}};
+ const FIELD={blackout:{eyes:[[25,24],[30,20]],tubes:[[42,38],[40,40]],need:6,reach:11,soft:1},zero_protocol:{eyes:[[27,21],[31,24]],tubes:[[42,12],[40,16]],need:8,reach:13}};
+ const OPEN={need:8,reach:12,pace:1.5};
  const guns=s=>s?.mission?s.mission.guns:s?.guns;
  const post=(s,a,d)=>{const o={s,a,d,def:{},easy:s.difficulty==='easy',hard:s.difficulty==='hard',ours:s.units.filter(fighter)};o.n=k=>d.n[k]||0;o.set=(k,v=1)=>d.n[k]=v;return o};
  function arm(s,a){
-  const f=FIELD[s.mission?s.mission.id:'skirmish'];if(!f||guns(s)||!s.mission&&(s.difficulty==='easy'||Lands.of(s)?.core!==true))return;const d=(s.mission||s).guns={v:1,n:{},bat:[],salvo:null,rain:[],wave:0,soft:f.soft||0},put=(t,p)=>{const u=a.unit(t,1,p[0],p[1]);u.hold=true;u.opGarrison=true;return u};
+  const land=Lands.field(s),f=s.mission?FIELD[s.mission.id]:land&&{...OPEN,eyes:land.eyes.slice(0,2),tubes:land.tubes};if(!f||guns(s)||!s.mission&&s.difficulty==='easy')return;const d=(s.mission||s).guns={v:1,n:{},bat:[],salvo:null,rain:[],wave:0,soft:f.soft||0},put=(t,p)=>{const u=a.unit(t,1,p[0],p[1]);u.hold=true;u.opGarrison=true;return u};
   const eyes=f.eyes.map(p=>{const u=put('rifle',p);u.eye=true;return u.id});d.bat.push({eyes,tubes:f.tubes.map(p=>put('artillery',p).id),need:f.need+(s.difficulty==='easy'?2:0),reach:f.reach,self:0,pace:f.pace||1.25,next:12,blind:false});
  }
  function shelling(s,a,dt){const d=guns(s);if(d)battery(post(s,a,d),dt)}

@@ -1,0 +1,27 @@
+/* The lesson card: what to do, why, how far. The light on the button it speaks of. */
+.lesson-card{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;width:min(500px,calc(100% - 700px));min-width:380px;display:grid;gap:5px;padding:10px 14px 12px;color:#f3ecd8;background:#0d1611f2;border:1px solid #c9a24e;border-radius:4px;box-shadow:0 10px 30px #0008}
+.lesson-card[hidden]{display:none}
+.lesson-card header{display:flex;align-items:center;gap:12px}
+.lesson-card small{font-size:12px;font-weight:700;color:#e2bd63}
+.lesson-card #lessonPips{display:flex;gap:4px;margin-right:auto}
+.lesson-card #lessonPips i{width:18px;height:5px;background:#3a463c;border-radius:1px}
+.lesson-card #lessonPips i.done{background:#a9d37c}.lesson-card #lessonPips i.now{background:#ffe08a}
+.lesson-card b{font-size:16px;line-height:1.35;font-weight:650;text-wrap:balance}
+.lesson-card p{margin:0;font-size:13.5px;line-height:1.45;color:#c6cdb9}
+.lesson-card button{justify-self:start;font-size:12.5px;padding:5px 11px;color:#e9e3cb;background:#1d2a20;border:1px solid #66735a;border-radius:3px;cursor:pointer}
+.lesson-card button:hover{background:#2a3a2c}
+.lesson-card #lessonSkip{padding:3px 9px;color:#b9c2ab;background:none;border-color:#465142}
+.lesson-card.slow #lessonShow{color:#181204;background:#ffe08a;border-color:#ffe08a;font-weight:700}
+.lesson-card.fresh{border-color:#a9d37c}
+.lesson-card.last{border-color:#a9d37c}.lesson-card.last b{color:#d9f0b4}
+.lesson-bar{height:6px;background:#26332a;border-radius:1px;overflow:hidden}.lesson-bar[hidden]{display:none}
+.lesson-bar i{display:block;height:100%;background:#a9d37c;transform-origin:left;transform:scaleX(0);transition:transform .2s linear}
+.lesson-on .alert-banner{top:158px}.lesson-on .objective-banner{top:158px}
+.lesson-hot{outline:3px solid #ffe08a!important;outline-offset:1px;position:relative;z-index:3;animation:lesson-pulse .7s ease-in-out infinite alternate}
+.lesson-hot.insist{outline-width:5px!important}
+@keyframes lesson-pulse{from{box-shadow:0 0 0 2px #ffe08a55}to{box-shadow:0 0 0 7px #ffe08a22,0 0 26px #ffd66bcc}}
+#watchSchool,label.watchSchool{display:flex;gap:12px;align-items:flex-start;margin:14px 0 4px;padding:12px 14px;border:1px solid #6d6a45;border-left:3px solid #e2bd63;background:#19231aee;cursor:pointer;text-align:left}
+#watchSchool input{width:20px;height:20px;margin:2px 0 0;accent-color:#e2bd63;flex:none}#watchSchool b{display:block;font-size:15px;color:#f0e6c4}#watchSchool small{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:#b9c2ab}
+@media(max-width:1180px){.lesson-card{left:12px;right:12px;top:auto;bottom:128px;transform:none;width:auto;min-width:0;max-width:520px}.lesson-on .alert-banner,.lesson-on .objective-banner{top:12px}.lesson-on .radio-panel{display:none}}
+@media(max-width:650px){.lesson-card{bottom:96px;padding:8px 10px 9px;gap:4px}.lesson-card b{font-size:14px}.lesson-card p{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.lesson-hot{animation:none;box-shadow:0 0 0 5px #ffe08a44}.lesson-bar i{transition:none}}

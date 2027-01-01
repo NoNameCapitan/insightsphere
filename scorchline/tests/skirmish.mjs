@@ -1,4 +1,4 @@
-// The same plain commander plays every army against the hard enemy: node tests/skirmish.mjs <page> [minutes=12] [games=2] [hard|normal]
+// The same plain commander plays every army against the hard enemy: node tests/skirmish.mjs <page> [minutes=12] [games=2] [hard|normal]; FIELD=badlands or floodplain picks another map
 // Reports who won, the money traded, what the enemy did and how it changed its mind after losses.
 import { open, start } from './harness.mjs';
 import { LIB, TACTICS } from './commander.mjs';
@@ -55,7 +55,7 @@ const sum = {};
 async function worker() {
   for (let j; (j = jobs.shift());) {
     const [army, n] = j, g = await open(page, { width: 500, height: 320, quality: 'low' });
-    await g.t(`document.getElementById('difficulty').value='${level}';document.getElementById('startStyle').value='fortified';chooseFaction('${army}')`);
+    await g.t(`document.getElementById('difficulty').value='${level}';document.getElementById('startStyle').value='fortified';document.getElementById('theatreSelect').value='${process.env.FIELD || 'foundry'}';chooseFaction('${army}')`);
     await start(g, 'newGame(true);state.paused=true');
     if (process.env.PATCH) await g.t(process.env.PATCH);
     await g.t(LIB); await g.t(TACTICS); await g.t(BOT); if (process.env.MIND === 'care') await g.t(CARE);

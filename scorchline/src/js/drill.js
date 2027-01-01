@@ -8,7 +8,7 @@ window.Drill=(()=>{
  // Seconds to take up a state and to leave it.
  const TIME={dig:[1.2,.8],storm:[.4,.3],lock:[.9,.35],post:[.9,.7]},REUSE=.4;
  const DIG={hp:130,elite:175,front:1.2,side:1.95,k:[.45,.72,1],splash:.82,above:.9,range:1.25,tube:1.08,reload:.75,hit:.76,stay:75,ruin:32,near:.72,screen:26};
- const STORM={haste:1.45,sprint:3.5,rest:14,range:.92,reload:.82,close:3,far:.55,hurt:1.08,flame:1.3,throwFrom:1.3,throwTo:3.5,grenade:7.5,elite:5,step:.55};
+ const STORM={haste:1.45,sprint:3.5,from:7.6,rest:14,range:.92,reload:.82,close:3,far:.55,hurt:1.08,flame:1.3,throwFrom:1.3,throwTo:3.5,grenade:7.5,elite:5,step:.55};
  const LOCK={shake:.5,range:1.22,rifle:5.5,tube:1.5,aim:[2.8,3.1],mark:8,bonus:1.18,hide:3.9,shown:2.6,beacon:[52,27],apart:4.5,life:[16,24],reach:1.95,shock:3.5};
  const LONG={aim:6.2,halt:1.7,k:1.7,range:1.14,post:4.6};
  const MEND={pulse:{r:3.8,share:.1,flat:34,foot:38,wait:30},point:{r:2.7,rate:15,life:22,wait:42,hands:5},weld:{reach:1.4,look:7.5,fast:60,slow:14,burst:2.6,rest:20,cost:.14},aid:2.7};
@@ -56,7 +56,7 @@ window.Drill=(()=>{
    if(!t){if(s.trenches.length>=CAP.trenches){const i=s.trenches.findIndex(q=>q.by==null);if(i>=0)s.trenches.splice(i,1)}t={id:s.trenchNo=(s.trenchNo||0)+1,x:u.x,y:u.y,face:u.face,hp:full,max:full,team:u.team,army:u.army,by:u.id,at:s.time,end:null};s.trenches.push(t);u.trench=t.id}
    else{t.by=u.id;t.end=null;t.hp=Math.min(Math.max(t.hp,t.max*.5),t.max);t.team=u.team;u.x=t.x;u.y=t.y;t.face=u.face}
    api.cue('mgset',u,.7);
-  }else if(u.mode==='storm')sprint(s,u,api);
+  }else if(u.mode==='storm'&&u.driveSpeed>.3&&u.target)sprint(s,u,api);
   else{u.aimAt=Math.max(u.aimAt||0,s.time+.05);u.cooldown=Math.min(u.cooldown,.15);if(u.mode==='lock')plant(s,u,api);api.cue('locked',u,.7);api.say('locked',u)}
  }
  function sprint(s,u,api){u.sprintEnd=s.time+STORM.sprint;u.sprintAt=s.time;u.haste=STORM.haste;u.trailX=u.x;u.trailY=u.y;if(u.pinned){u.pinned=false;u.press=.2}}
@@ -90,7 +90,8 @@ window.Drill=(()=>{
   if(live&&Math.hypot(u.x-(u.trailX??u.x),u.y-(u.trailY??u.y))>STORM.step){
    const big=u.type==='torch';Blaze.kindle(s,u.trailX,u.trailY,{r:big?.52:.36,life:big?6:2.8,power:big?8:5,team:u.team,army:u.army});u.trailX=u.x;u.trailY=u.y;
   }
-  if(!live&&runs&&s.time-(u.sprintAt??-99)>STORM.rest&&(t||u.order?.kind==='attackmove'||u.order?.kind==='attack'))sprint(s,u,api);
+  // On the way to a fight the breath is kept for the last stretch: spent at the start of the march it would end short of the trench. A plain move is a dash.
+  if(!live&&runs&&(t&&t.hp>0&&t.team!==u.team?D(t,u)<STORM.from:u.order?.kind==='move')&&s.time-(u.sprintAt??-99)>STORM.rest)sprint(s,u,api);
   if(!t||t.hp<=0||t.team===u.team||t.type==='gunship'||u.type==='rocket'||s.time<(u.throwAt||0))return;
   const d=D(t,u)-(t.kind==='building'?api.size(t)*.45:0);if(d<STORM.throwFrom||d>STORM.throwTo||u.team===0&&!api.visible(t))return;
   u.throwAt=s.time+(u.type==='torch'?STORM.elite:STORM.grenade);u.threwAt=s.time;api.throw(u,t,u.type==='torch'?34:26);api.cue('grenade',u,.7);
@@ -98,6 +99,8 @@ window.Drill=(()=>{
 
  // ---- What a state changes in a firefight ----------------------------------
  const tube=u=>u.type==='rocket';
+ // While the breath of the rush lasts the men run past their own firing range, up to where a bottle reaches the trench.
+ const rush=(s,u,t,d)=>set(u,'storm')&&u.type!=='rocket'&&s.time<(u.sprintEnd||0)&&!u.hold&&t.type!=='gunship'&&d>STORM.throwTo-.5;
  const range=u=>u.phase!=='on'?1:u.mode==='dig'?tube(u)?DIG.tube:DIG.range:u.mode==='storm'?STORM.range:u.mode==='lock'?LOCK.range:u.mode==='post'?LONG.range:1;
  function reload(s,u){
   if(u.phase!=='on')return 1;if(u.mode==='dig')return tube(u)?.9:DIG.reload;if(u.mode==='storm')return STORM.reload;
@@ -132,7 +135,7 @@ window.Drill=(()=>{
  }
  function wear(s,t,amount,api){if(t.ruin||!(amount>0))return;t.hp-=amount;t.hitAt=s.time;if(t.hp<=0)collapse(s,t,api)}
  // Burning fuel in a trench: the timber goes first, then nobody can stay.
- function fire(s,fires,dt,api){for(const t of s.trenches||[])if(!t.ruin)for(const f of fires)if(Math.hypot(t.x-f.x,t.y-f.y)<f.r+.15){wear(s,t,f.power*(f.team===t.team?.3:1.6)*Blaze.heat(s,f)*dt,api);break}}
+ function fire(s,fires,dt,api){for(const t of s.trenches||[])if(!t.ruin)for(const f of fires)if(Math.hypot(t.x-f.x,t.y-f.y)<f.r+.15){wear(s,t,f.power*(f.team===t.team?.3:1.6)*Blaze.heat(s,f)*dt,api);if(t.ruin)Lesson.burnt(s,t);break}}
  const flammable=u=>set(u,'storm')?STORM.flame:dug(u)?1.15:1;
  const calm=u=>dug(u)?.4:set(u,'storm')?.35:1;
  // A fixed marksman is hard to make out until the shot gives him away.
@@ -330,5 +333,5 @@ window.Drill=(()=>{
   if(u.mode&&u.phase!=='on'&&u.team===0){const k=clamp((s.time-u.phaseAt)/Math.max(.1,u.phaseEnd-u.phaseAt));c.globalAlpha=.9;c.lineWidth=2;c.strokeStyle='#10181299';c.beginPath();c.arc(0,-31,5,0,Math.PI*2);c.stroke();c.strokeStyle={dig:'#f3cf74',storm:'#ff9152',lock:'#8fe2ff',post:'#8fe2ff'}[u.mode];c.beginPath();c.arc(0,-31,5,-Math.PI/2,-Math.PI/2+Math.PI*2*(u.phase==='in'?k:1-k));c.stroke();c.globalAlpha=1}
   if(u.markedUntil>s.time){const r=Arms.foot(u.type)?10:19,y=Arms.foot(u.type)?-9:-14,a=clamp((u.markedUntil-s.time)/1.5)*(.7+.3*Math.sin(t*6));c.globalAlpha=a;c.strokeStyle='#8fe6ff';c.lineWidth=1.6;c.beginPath();for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){c.moveTo(i*r,y+j*r*.72-j*4.5);c.lineTo(i*r,y+j*r*.72);c.lineTo(i*r-i*5,y+j*r*.72)}c.stroke();c.globalAlpha=1}
  }
- return {modeOf,can,rooted,dug,on:set,begin,leave,step,tick,activate,act,welder,range,reload,rhythm,aimed,hold,shot,volley,share,spread,shield,fire,flammable,calm,hidden,unseen,mark,landed,collapse,label,badge,restore,ready,wait,auto:AUTO,trenchOf,sunk,shades,ground,front,stance,beam,sign,DIG,STORM,LOCK,LONG,MEND,RING,FUEL,VOLLEY}
+ return {modeOf,can,rooted,dug,rush,on:set,begin,leave,step,tick,activate,act,welder,range,reload,rhythm,aimed,hold,shot,volley,share,spread,shield,fire,flammable,calm,hidden,unseen,mark,landed,collapse,label,badge,restore,ready,wait,auto:AUTO,trenchOf,sunk,shades,ground,front,stance,beam,sign,DIG,STORM,LOCK,LONG,MEND,RING,FUEL,VOLLEY}
 })();

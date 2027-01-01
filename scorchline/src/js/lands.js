@@ -4,7 +4,7 @@
    and keep the old ground of ridge.js. */
 window.Lands=(()=>{
  'use strict';
- const SIZE=128,TAU=Math.PI*2;
+ const SIZE=128,SHOULDER=3.4,TAU=Math.PI*2;
  const hash=(x,y,z=0)=>{let n=Math.imul(x+37,374761393)^Math.imul(y+83,668265263)^Math.imul(z+11,2246822519);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
  // hills [x,y,rx,ry,height]; several around one centre make terraces. cuts [height,half width,[points]] lower the ground.
  // walls [half width,[points]] rock; deep [half width,[points]] water that nobody crosses; wet the same, slow going.
@@ -171,10 +171,42 @@ window.Lands=(()=>{
   names:[[54,23,'Східна терикона|East Heap|Восточный террикон','height'],[61,16,'Горб «Маяк»|Beacon Hill|Бугор «Маяк»','height'],[94,38,'Висота 94|Hill 94|Высота 94','height'],[72,62,'Лисогора|Bare Mountain|Лысая гора','height'],[59,45,'Залізна гора|Iron Hill|Железная гора','height'],[45,23,'Північні ворота|North Gate|Северные ворота','pass'],[45,40,'Південні ворота|South Gate|Южные ворота','pass'],[28,72,'Тиха гора|Quiet Hill|Тихая гора','height'],[90,82,'Дальня гора|Far Hill|Дальняя гора','height']]
  };
  LANDS.works=WORKS;
+ // ---- Skirmish fields ---------------------------------------------------
+ // `field` tells where the other side stands: how far its base moves from its old place, its first posts, the relays,
+ // the spotters and the guns behind them. The player always lands at 8:35.
+ WORKS.field={offset:[43,7],posts:[[70,35],[80,46]],men:[['scout',66,37],['rocket',71,37],['tank',79,49]],nodes:[[26,30],[52,30],[76,40]],relays:[[33,43],[48,39]],eyes:[[61,16],[59,45],[72,62]],tubes:[[81,8],[87,20]]};
+ // Open ground, three roads at once, few walls: the bigger column is seen from far away, the flanks are long and empty.
+ LANDS.mesa={room:19,
+  field:{offset:[50,66],posts:[[76,60],[68,86]],men:[['scout',69,58],['rocket',77,63],['tank',66,83]],nodes:[[30,43],[52,54],[72,64]],relays:[[44,15],[32,77]],eyes:[[66,36],[45,75],[61,56]],tubes:[[95,70],[97,83]]},
+  hills:[[52,54,17,13,26],[52,54,9,7,42],[66,36,11,9,44],[45,75,11,9,42],[60,8,12,7,44],[104,34,12,10,46],[22,94,12,11,46],[70,113,13,9,46],[114,112,10,10,50],[109,74,8,9,34],[28,6,10,6,40],[92,12,12,8,46],[8,62,7,9,40]],
+  wet:[[5,[[20,60],[27,70],[38,86],[50,94]]],[4,[[74,26],[84,34],[92,46]]]],
+  roads:[[1.9,[[12,35],[28,42],[44,50],[60,58],[72,65],[82,73]]],[1.7,[[14,31],[24,19],[44,15],[66,22],[84,36],[95,54],[94,70]]],[1.7,[[12,40],[18,58],[31,76],[46,91],[64,99],[80,96],[88,87]]]],
+  tracks:[[1.4,[[44,15],[48,32],[44,50],[34,62],[31,76]]],[1.4,[[84,36],[75,50],[72,65]]],[1.4,[[64,99],[61,79],[60,58]]],[1.3,[[95,54],[111,62],[116,84],[106,102],[80,96]]]],
+  walls:[[1,[[59,43],[64,46]]],[1,[[37,58],[39,63]]],[1,[[70,76],[74,79]]],[1,[[82,48],[86,51]]],[1,[[54,84],[58,87]]],[1,[[100,90],[103,95]]]],
+  cover:[[56,26,4,.24],[36,31,4,.22],[76,42,4,.24],[24,54,3,.22],[54,69,4,.24],[40,92,4,.24],[70,92,4,.24],[104,60,4,.24],[98,104,5,.26]],
+  ore:[[5,26,3.2],[15,42,3.2],[21,25,3.8],[36,20,3],[60,68,3],[49,40,2.8],[88,92,3.4],[92,64,3],[84,62,3],[77,91,2.6],[112,92,3.4],[74,12,3.2],[28,108,3.2],[108,50,3]],
+  towns:[['workers',36,50,['shelter','garage']],['oldtown',56,20,['apartment','kiosk']],['rail',100,44,['station','bus','garage']],['checkpoint',64,90,['tower','shelter']],['workers',24,82,['apartment','clinic']],['oldtown',108,98,['garage','shelter']]],
+  names:[[52,54,'Стіл|The Table|Стол','height'],[66,36,'Північна тераса|North Terrace|Северная терраса','height'],[45,75,'Південна тераса|South Terrace|Южная терраса','height'],[24,19,'Сухий шлях|Dry Road|Сухой путь','pass'],[46,91,'Пилова низина|Dust Hollow|Пыльная низина','pass'],[111,62,'Чорний хід|Back Door|Чёрный ход','pass'],[74,12,'Дальній рудник|Far Mine|Дальний рудник','site']]
+ };
+ // A river between the bases: two bridges and two fords. Who holds the crossings chooses where the battle is.
+ LANDS.delta={room:16,
+  field:{offset:[60,22],posts:[[75,44],[89,57]],men:[['scout',69,49],['rocket',77,47],['tank',87,60]],nodes:[[28,42],[57,50],[82,40]],relays:[[42,17],[40,66]],eyes:[[68,31],[68,65],[64,16]],tubes:[[105,24],[106,40]]},
+  hills:[[41,33,9,8,38],[27,58,10,9,38],[68,32,9,8,44],[68,65,10,8,44],[84,93,12,10,46],[27,100,12,11,46],[113,70,10,10,46],[113,9,12,8,46],[84,8,12,7,42],[9,80,8,12,44],[92,117,14,8,46],[42,120,12,7,44],[34,5,12,5,40]],
+  deep:[[1.9,[[50,2],[52,8],[53,13]]],[1.9,[[54,22],[55,32],[57,41]]],[1.9,[[58,59],[56,70],[58,80]]],[1.9,[[60,89],[63,98],[65,104]]],[1.9,[[66,113],[66,126]]]],
+  wet:[[3.6,[[50,2],[53,14],[54,24],[55,32],[57,42]]],[6,[[57,42],[57,50],[58,58]]],[3.6,[[58,58],[56,70],[58,80],[60,90],[65,104]]],[5,[[65,104],[66,113]]],[3.4,[[66,113],[66,126]]]],
+  roads:[[1.7,[[14,31],[24,20],[40,17],[53,17.5],[68,18],[82,23],[92,27]]],[1.9,[[12,36],[28,42],[42,47],[57,50],[72,46],[84,38],[93,34]]],[1.7,[[12,40],[17,58],[28,74],[44,82],[59,84.5],[76,80],[90,66],[98,52],[98,41]]]],
+  tracks:[[1.4,[[40,17],[46,30],[42,47],[40,64],[44,82]]],[1.4,[[68,18],[76,32],[72,46],[77,62],[76,80]]],[1.4,[[28,74],[36,96],[50,107],[66,108.5],[84,104],[98,90],[90,66]]],[1.3,[[98,52],[112,54],[117,38],[110,22],[98,21]]]],
+  walls:[[1,[[48,22],[49,27]]],[1,[[62,22],[64,26]]],[1,[[49,56],[50,61]]],[1,[[65,54],[67,58]]],[1,[[50,76],[51,79]]],[1,[[66,86],[70,88]]],[1,[[84,48],[88,50]]],[1,[[104,60],[107,64]]]],
+  cover:[[48,43,3,.22],[65,43,3,.22],[46,14,3,.22],[61,13,3,.22],[36,76,4,.24],[68,76,4,.24],[54,100,4,.24],[78,100,4,.24],[32,30,3,.2],[84,72,4,.24]],
+  ore:[[5,26,3.2],[15,43,3.2],[20,27,3.6],[35,52,3],[50,66,2.6],[30,86,3.2],[97,45,3.4],[88,20,3],[100,18,2.8],[80,52,3],[70,90,2.8],[108,84,3.4],[62,32,2.4],[34,26,2.6]],
+  towns:[['rail',32,66,['station','bus']],['workers',66,10,['apartment','garage']],['oldtown',80,68,['clinic','apartment','kiosk']],['checkpoint',48,88,['tower','shelter']],['workers',106,58,['apartment','shelter']],['oldtown',26,10,['garage','kiosk']]],
+  names:[[53,17.5,'Північний міст|North Bridge|Северный мост','pass'],[57,50,'Широкий брід|Wide Ford|Широкий брод','pass'],[59,84.5,'Південний міст|South Bridge|Южный мост','pass'],[66,108.5,'Рибальський брід|Fisher Ford|Рыбачий брод','pass'],[68,32,'Правий берег|Right Bank|Правый берег','height'],[41,33,'Лівий берег|Left Bank|Левый берег','height'],[68,65,'Дамба|The Dam|Дамба','height'],[108,84,'Тихий рудник|Quiet Mine|Тихий рудник','site']]
+ };
+ const FIELDS={foundry:'works',badlands:'mesa',floodplain:'delta'};
  // Which battlefield a mission is fought on. Everything else grows out of the old yard.
  const KEY={carrier:'chalk',night_train:'nightline',open_mic:'ninetower',glass:'saltflat',switchyard:'switchyard',firstlight:'zerotrack',last_mile:'freightyard',hill73:'hill73',low_water:'lowwater',return_run:'westgate',cold_trail:'coldtrail',rampart:'lampline',two_lamps:'tworoads'};
  const get=k=>typeof k==='string'&&Object.hasOwn(LANDS,k)?LANDS[k]:null;
- const of=s=>s&&s.mapSize===SIZE?get(s.layout):null;
+ const of=s=>s&&s.mapSize===SIZE?get(s.layout):null,field=s=>s&&!s.mission&&of(s)?.field||null;
 
  // ---- Laying -------------------------------------------------------------
  function along(points,step,f){for(let k=1;k<points.length;k++){const [ax,ay]=points[k-1],[bx,by]=points[k],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/step));for(let j=0;j<=n;j++)f(ax+(bx-ax)*j/n,ay+(by-ay)*j/n)}}
@@ -186,7 +218,7 @@ window.Lands=(()=>{
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const e=Math.min(x,y,n-1-x,n-1-y);if(e<2&&hash(x,y)>.32)s.tiles[y*n+x]=1}
  }
  // A broken rocky belt closes the country that no road, track or landmark leads to, so that a gate is the way through.
- function belt(s,L){
+ function belt(s,L,verge){
   const n=s.mapSize,d=new Float32Array(n*n).fill(1e3),room=L.room||12,mark=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<n&&y<n)d[y*n+x]=0};
   for(const r of [...L.roads||[],...L.tracks||[]])along(r[1],.7,mark);
   for(const p of [...L.ore||[],...L.open||[]])mark(p[0],p[1]);for(const p of L.names||[])mark(p[0],p[1]);for(const t of L.towns||[])mark(t[1]+2,t[2]+2);
@@ -195,7 +227,7 @@ window.Lands=(()=>{
   for(let y=n-2;y>0;y--)for(let x=n-2;x>0;x--){const i=y*n+x;via(i,i+1,1);via(i,i+n,1);via(i,i+n+1,D);via(i,i+n-1,D)}
   for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++){
    const i=y*n+x,k=d[i]-room-2.2*(hash(x>>2,y>>2,61)+hash((x+2)>>2,(y+2)>>2,67)-1);
-   if(k>0&&k<2.6||k>=2.6&&hash(x,y,71)<.16)s.tiles[i]=1;
+   if(k>0&&k<2.6||k>=2.6&&!verge[i]&&hash(x,y,71)<.16)s.tiles[i]=1;
   }
  }
  function lay(s){
@@ -203,10 +235,11 @@ window.Lands=(()=>{
   if(!L.core)bed(s);
   else for(let y=3;y<n-3;y++)for(let x=3;x<n-3;x++)if(!old(x,y)){const i=y*n+x,wet=s.theatre==='floodplain'&&Math.abs(y-84-4*Math.sin(x*.17))<2.4;s.tiles[i]=0;s.surfaces[i]=wet||s.theatre==='badlands'&&Ridge.height(x,y)<9?1:0}
   for(const w of L.wet||[])line(n,w,(i,x,y)=>{if(!old(x,y))s.surfaces[i]=1},1.2);
-  // Loose stones, so that no field is a parade ground.
-  for(let y=4;y<n-4;y++)for(let x=4;x<n-4;x++)if(!old(x,y)&&!s.surfaces[y*n+x]&&hash(x,y,31)<.014)s.tiles[y*n+x]=1;
+  // Loose stones, so that no field is a parade ground. They keep off the shoulders of the roads: a column needs room to deploy.
+  const verge=new Uint8Array(n*n);for(const [w,pts]of [...L.roads||[],...L.tracks||[]])line(n,[w+SHOULDER,pts],i=>{verge[i]=1});
+  for(let y=4;y<n-4;y++)for(let x=4;x<n-4;x++)if(!old(x,y)&&!s.surfaces[y*n+x]&&!verge[y*n+x]&&hash(x,y,31)<.014)s.tiles[y*n+x]=1;
   for(const c of L.cover||[])disc(n,c[0],c[1],c[2],(i,x,y,d)=>{if(hash(x,y,41)<c[3]*(1.25-.5*d/c[2])&&!(hash(x+1,y,41)<c[3]&&hash(x,y+1,41)<c[3]))put(i,x,y,1)});
-  if(!L.core)belt(s,L);
+  if(!L.core)belt(s,L,verge);
   for(const w of L.walls||[])line(n,w,(i,x,y)=>put(i,x,y,1),.7);
   for(const w of [...L.deep||[],...L.deeper||[]])line(n,w,(i,x,y)=>{if(!old(x,y)){s.tiles[i]=2;s.surfaces[i]=1}});
   // Rocks that stand in the shallows belong to the river: the bank is a clean line.
@@ -226,5 +259,5 @@ window.Lands=(()=>{
  const roads=s=>(of(s)?.roads||[]).map(r=>r[1]),hills=s=>of(s)?.hills||null;
  const label=t=>{const p=t.split('|');return p[{uk:0,en:1,ru:2}[AshI18n.language]??1]};
  const names=s=>(of(s)?.names||[]).map(([x,y,t,kind])=>({x,y,kind,text:label(t)}));
- return {SIZE,KEY,LANDS,get,of,lay,bed,carve,roads,hills,names,hash,line,disc}
+ return {SIZE,KEY,FIELDS,LANDS,get,of,field,lay,bed,carve,roads,hills,names,hash,line,disc}
 })();
