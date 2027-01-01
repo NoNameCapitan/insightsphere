@@ -48,7 +48,7 @@ window.Crews=(()=>{
  function muster(s,api,name){
   const m=s.mission;if(!m||m.watch||!(m.index>0))return;const got=[];
   for(const c of fit(m.index)){
-   if(got.length>=MUSTER)break;const u=s.units.find(u=>own(u)&&u.type===c.t&&u.crew==null&&u.hp>0&&!u.landing);if(!u)continue;
+   if(got.length>=MUSTER)break;if(s.units.some(u=>u.crew===c.n))continue;const u=s.units.find(u=>own(u)&&u.type===c.t&&u.crew==null&&u.hp>0&&!u.landing);if(!u)continue;
    u.crew=c.n;u.rank=c.r;u.xp=Math.max(c.r>1?280:100,c.x);u.tally=c.k;u.ops=c.m;got.push(quote(c.n)+' · '+name(u.type))
   }
   if(got.length)api.log(L('З вами знову: ','Back with you: ','Снова с вами: ')+got.join(', '),'success')
@@ -93,5 +93,5 @@ window.Crews=(()=>{
   const live=s.units.filter(u=>own(u)&&u.hp>0&&u.crew!=null&&(u.ops||0)>0).sort((a,b)=>b.ops-a.ops||(b.tally||0)-(a.tally||0))[0];
   return live?fill(say(AFTER,n,live.type),{n:live.crew,m:live.ops+(m?.crewsBanked?1:0),k:live.tally||0}):''
  }
- return {christen,scored,promoted,fallen,bank,muster,restore,tag,card,waiting,word,read,names:NAMES.length}
+ return {quote,christen,scored,promoted,fallen,bank,muster,restore,tag,card,waiting,word,read,names:NAMES.length}
 })();

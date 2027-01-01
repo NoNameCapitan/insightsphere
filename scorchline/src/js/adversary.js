@@ -239,7 +239,7 @@ window.Adversary=(()=>{
   }
   judge(s,p);p.prior=go.type;
   const gap={easy:105,normal:82,hard:60}[s.difficulty]*({raid:.62,probe:.72,assault:1.1,counter:1.25}[go.type]);
-  s.nextWave=s.time+(siege||Skirmish.race(s)?Skirmish.pause(s):crew.length?gap*api.slowdown():45);Skirmish.marched(s,crew.map(u=>u.id));
+  s.nextWave=s.time+(siege||Skirmish.race(s)?Skirmish.pause(s):crew.length?gap*api.slowdown()*Skirmish.calm(s):45);Skirmish.marched(s,crew.map(u=>u.id));
   if(crew.length){
    const heavy=crew.length>=7&&!small,k=go.type==='counter'?'counter':small?'raid':'wave';
    Front.note(s,k);

@@ -63,6 +63,8 @@ window.Skirmish=(()=>{
   if(p.ore)for(let i=0;i<s.resource.length;i++)if(s.resource[i]>0)s.resource[i]*=p.ore;
   for(const [t,x,y]of p.guns||[])api.build(t,x,y);
  }
+ // A building game leaves time to build: the attacks are as strong as ever, the pauses between them longer.
+ const calm=s=>of(s)?.preset==='economy'?1.45:1;
  // Strength of one wave of the siege, and the pause after it.
  // In the race for the relays the enemy refills its army up to a limit and does not pile up behind the three points.
  const LIMIT={easy:11,normal:17,hard:28},troops=s=>s.units.filter(u=>u.team===1&&u.hp>0&&!u.convoy&&u.type!=='harvester'&&u.type!=='engineer').length;
@@ -148,5 +150,5 @@ window.Skirmish=(()=>{
   b.onclick=()=>{remember(c);api.play({...c})};paint();return b;
  }
  const label=()=>{const c=last();return read().last?words()[c.preset][0]+'   /   '+fields()[c.map][0]:L('3 готові режими   /   3 карти','3 ready modes   /   3 maps','3 готовых режима   /   3 карты')};
- return {PRESETS,MAPS,LEVELS,WAVES,HOLD,SET,tidy,last,remember,best,fresh,encode,decode,apply,siege,race,prize,force,pause,marched,tick,goal,result,invite,how,restore,page,label,words,fields,levels};
+ return {PRESETS,MAPS,LEVELS,WAVES,HOLD,SET,tidy,last,remember,best,fresh,encode,decode,apply,calm,siege,race,prize,force,pause,marched,tick,goal,result,invite,how,restore,page,label,words,fields,levels};
 })();

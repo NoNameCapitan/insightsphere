@@ -88,7 +88,10 @@ const CASES = [
 
 const tally = {};
 async function play([name, index, limit, want, plan, route, delay]) {
-  const g = await open(page, { width: 700, height: 460, quality: 'low', lang: 'uk' });
+  // CORRIDOR=lost: the foothold of the mission before was lost, an enemy post stands on the way; held: our people wait there.
+  const road = process.env.CORRIDOR, ids = 'beachhead blackout iron_line zero_protocol carrier night_train open_mic glass switchyard firstlight last_mile hill73 low_water return_run cold_trail rampart two_lamps'.split(' ');
+  const storage = road ? { 'scorchline-corridor-v1': JSON.stringify({ v: 1, m: Object.fromEntries(ids.map(k => [k, road === 'held' ? { h: 1, c: [{ t: 'tank', n: 2, r: 1 }, { t: 'rocket', n: 9, r: 0 }] } : { h: 0, c: [] }])) }) } : undefined;
+  const g = await open(page, { width: 700, height: 460, quality: 'low', lang: 'uk', storage });
   try {
     await start(g, `AshCampaign.unlocked=()=>true;document.getElementById('difficulty').value='${level}';startMission(${index});state.paused=true`);
     await g.t(LIB); await g.t(TACTICS);

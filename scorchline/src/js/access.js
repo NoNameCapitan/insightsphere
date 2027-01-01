@@ -59,8 +59,8 @@ window.Access=(()=>{
 
  // ---- Colours --------------------------------------------------------------
  // Blue against orange stays apart in every common form of colour blindness; the shapes differ as well.
- const PLAIN={ring:['#d8e9a7','#ee9771'],bar:['#c7dea1','#df896d'],low:['#d57556','#d57556'],mini:['#d3e6a7','#eb8a66'],node:['#6dd8df','#ed8363'],alarm:['#ff7440','#ff4a2a'],lesson:['#ffe08a','#ff9a62']};
- const SAFE={ring:['#8fd0ff','#ff9d2e'],bar:['#8fd0ff','#ff9d2e'],low:['#e9f6ff','#ff9d2e'],mini:['#8fd0ff','#ff9d2e'],node:['#8fd0ff','#ff9d2e'],alarm:['#fff06a','#ffffff'],lesson:['#ffffff','#ff9d2e']};
+ const PLAIN={ring:['#d8e9a7','#ee9771'],bar:['#c7dea1','#df896d'],low:['#d57556','#d57556'],mini:['#d3e6a7','#eb8a66'],node:['#6dd8df','#ed8363'],alarm:['#ff7440','#ff4a2a'],lesson:['#ffe08a','#ff9a62'],foothold:['#a9e07c','#ff7a55']};
+ const SAFE={ring:['#8fd0ff','#ff9d2e'],bar:['#8fd0ff','#ff9d2e'],low:['#e9f6ff','#ff9d2e'],mini:['#8fd0ff','#ff9d2e'],node:['#8fd0ff','#ff9d2e'],alarm:['#fff06a','#ffffff'],lesson:['#ffffff','#ff9d2e'],foothold:['#8fd0ff','#ff9d2e']};
  const tone=(kind,team)=>(own.safe?SAFE:PLAIN)[kind][team===0?0:1];
 
  // ---- Sound ----------------------------------------------------------------

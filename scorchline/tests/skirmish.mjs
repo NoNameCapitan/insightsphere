@@ -55,7 +55,7 @@ const READY = { quick: `Bot.care=function(f,hq,worth){const d=(a,b)=>Math.hypot(
  const free=f.slice().sort((a,b)=>a.id-b.id),lost=R.find(n=>n.owner!==0),hot=R.find(n=>n.owner===0&&foes.some(e=>d(e,n)<11)),aim=hot||lost||R[1];
  for(const n of R)if(n!==aim&&n.owner===0){const g=free.splice(0,2);if(g.length)K.go(g,n.x,n.y,1.5)}
  if(worth<1800&&state.time>60)return K.go(free,hq.x+5,hq.y-3,4);K.go(free,aim.x,aim.y,1.8)}`,
- defence: `Bot.wants.push('turret','turret','turret','power','turret','turret');Bot.care=function(f,hq){const near=state.units.filter(u=>u.team===1&&u.hp>0&&!u.convoy&&Math.hypot(u.x-hq.x,u.y-hq.y)<26).sort((a,b)=>Math.hypot(a.x-hq.x,a.y-hq.y)-Math.hypot(b.x-hq.x,b.y-hq.y))[0];near?K.go(f,near.x,near.y,3):K.go(f,hq.x+6,hq.y-2,5)}`, economy: '' };
+ defence: `Bot.wants.push('turret','turret','turret','power','turret','turret');Bot.care=function(f,hq){const near=state.units.filter(u=>u.team===1&&u.hp>0&&!u.convoy&&Math.hypot(u.x-hq.x,u.y-hq.y)<26).sort((a,b)=>Math.hypot(a.x-hq.x,a.y-hq.y)-Math.hypot(b.x-hq.x,b.y-hq.y))[0];near?K.go(f,near.x,near.y,3):K.go(f,hq.x+6,hq.y-2,5)}`, economy: `{const step=Bot.step;Bot.step=function(){const v=state.units.find(u=>u.team===0&&u.type==='mcv'&&u.hp>0);if(v&&!has('hq')){deploySelected(v);return}step.call(this)}}` };
 const jobs = [];
 for (let n = 0; n < games; n++) for (const army of (process.env.ARMY || 'dawn,legion,spectre').split(',')) jobs.push([army, n]);
 const sum = {};

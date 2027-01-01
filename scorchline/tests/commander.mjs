@@ -15,7 +15,7 @@ export const LIB = `window.K={
  take(f,id){const b=entity(id);if(!b||!f.length)return;const x=f.reduce((n,u)=>n+u.x,0)/f.length,y=f.reduce((n,u)=>n+u.y,0)/f.length,live=powerInfo(1).ok;let t=null,k=10.5;for(const e of [...state.units,...state.buildings]){if(e.team!==1||e.hp<=0||e.kind==='building'&&!(live&&['turret','coil'].includes(e.type)))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<k){k=d;t=e}}if(t)K.go(f,t.x,t.y,2);else if(Math.hypot(b.x-x,b.y-y)>7)K.go(f,b.x,b.y,4);else K.hit(f,id)},
  buy(){if(state.time>4&&state.unitQueue.length<2&&state.credits>300)purchase(state.credits>900?'tank':'rocket',true)},
  // Order, wait and place one structure at a time, on the free cell closest to the wanted spot.
- build(type,x,y){const q=state.queue[0];if(!q){if(state.credits>B[type].cost+60)purchase(type,false);return}if(!q.ready)return;toggleProduction(q.id);for(let r=0;r<6&&placement;r++)for(let j=-r;j<=r&&placement;j++)for(let i=-r;i<=r&&placement;i++)if(canPlace(q.type,x+i,y+j))placeBuilding(x+i,y+j);placement=null},
+ build(type,x,y){const q=state.queue[0];if(!q){if(state.credits>B[type].cost+60)purchase(type,false);return}if(!q.ready)return;toggleProduction(q.id);for(let r=0;r<6&&placement;r++)for(let j=-r;j<=r&&placement;j++)for(let i=-r;i<=r&&placement;i++)if(canPlace(q.type,x+i,y+j)&&!state.buildings.some(b=>b.team===0&&b.type==='refinery'&&q.type!=='refinery'&&Math.hypot(b.x-x-i,b.y-y-j)<4.4))placeBuilding(x+i,y+j);placement=null},
  near:(list,x,y,r)=>list.filter(u=>Math.hypot(u.x-x,u.y-y)<=r).length,
  foe:(x,y,r)=>state.units.some(u=>u.team===1&&u.hp>0&&Math.hypot(u.x-x,u.y-y)<=r)
 }`;
