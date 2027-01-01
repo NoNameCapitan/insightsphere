@@ -47,13 +47,15 @@ window.Ops=(()=>{
   o.truck=(k,p)=>{p=P(p);const u=a.unit('harvester',0,p.x,p.y);u.convoy=true;u.hold=true;u.order=null;u.leg=0;(d.lists[k]??=[]).push(u.id);return u};
   // Where the main body stands, and what share of the troops is in it.
   o.mass=()=>{let best=null,most=0;for(const u of o.ours){let n=0,x=0,y=0;for(const v of o.ours)if(far(u,v)<8){n++;x+=v.x;y+=v.y}if(n>most){most=n;best={x:x/n,y:y/n}}}return best?{...best,n:most,share:most/o.ours.length}:{...P(s.mission.start),n:0,share:0}};
+  // An army that holds ground in one heap invites a second raid from another side.
+  o.lump=()=>{const m=o.mass();return !o.easy&&m.n>4&&m.share>=.6};
   // The mix answers the army it will meet: rockets against steel, quick guns against infantry.
   o.adapt=types=>{if(o.easy)return types;let h=0;for(const u of o.ours)if(HEAVY.has(u.type))h++;const k=h/(o.ours.length||1),l=[...types];if(k>.62){const i=l.findIndex(t=>t==='scout'||t==='rifle');if(i>=0)l[i]='rocket'}else if(k<.34){const i=l.indexOf('rocket');if(i>=0)l[i]='scout'}return l};
   o.path=(door,goal)=>[...(door.via||[]),goal];
   // Doors are ways into the field. A raid prefers the one far from our main body and drops a side where it has just been beaten.
-  o.raid=(types,goal,doors,{grp='W',quiet=false}={})=>{
+  o.raid=(types,goal,doors,{grp='W',quiet=false,other=false}={})=>{
    goal=P(goal);const m=o.mass(),dir=d.dir;let best=0,top=-1e9;
-   doors.forEach((q,i)=>{const way=[q.at,...(q.via||[])].map(P);let near=1e9;for(const p of way)near=Math.min(near,far(p,m));const v=(o.easy?.3:1)*Math.min(near,40)-(dir.burnt===i?18:0)+(dir.door===i?-5:0)+((d.wave*7+i*5)%6);if(v>top){top=v;best=i}});
+   doors.forEach((q,i)=>{const way=[q.at,...(q.via||[])].map(P);let near=1e9;for(const p of way)near=Math.min(near,far(p,m));const v=(o.easy?.3:1)*Math.min(near,40)-(dir.burnt===i?18:0)+(dir.door===i?other?-60:-5:0)+((d.wave*7+i*5)%6);if(v>top){top=v;best=i}});
    const door=doors[best],at=P(door.at),list=o.adapt(scale(types)),made=[];
    list.forEach((t,i)=>{const p=a.free(at.x+i%3*1.3,at.y+Math.floor(i/3)*1.3);if(!p)return;const u=a.spawn(t,1,p.x,p.y);u.grp=grp;made.push(u)});
    o.send(made,o.path(door,goal));s.wave++;d.wave++;dir.door=best;dir.raid=made.length;dir.at=s.time;

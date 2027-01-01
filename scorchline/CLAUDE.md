@@ -26,6 +26,9 @@ not in its parent, or they are not loaded. Settings are in `project.yaml`.
 - Every new effect has a budget and three levels: high, balanced, low. The automatic fallback of graphics stays
 - No hero units and no abilities to spam: a system is made more tangible, not more complicated
 - The player keeps separate control of music, surroundings and crew voices
+- Player settings live in `src/js/access.js`, in the browser and never in a save. A key in a text is written `{key_a}`, a side's colour
+  comes from `Access.tone`, a panel size in `vh` or `vw` is divided by `var(--ui)` (`design/accessibility-requirements.md`)
+- Equal orders give equal battles: run `tests/steady.mjs` after any change to drawing, sound or settings
 - A crowd sent straight at the enemy should lose; a planned route should win (`tests/rush.mjs`, `tests/ops.mjs`)
 
 ## Where the template and this project differ

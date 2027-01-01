@@ -1,4 +1,4 @@
-// node tests/rush.mjs <page> [name filter] [easy|normal|hard] [delays 0,1,2]
+// node tests/rush.mjs <page> [name filter, 'a|b'] [easy|normal|hard] [delays 0,1,2]
 // The commander every mission has to punish: the whole army in one crowd, straight at the marked objective,
 // everything the treasury can buy sent after it. Reports how often the rush wins and what it costs.
 import { open, start } from './harness.mjs';
@@ -24,7 +24,8 @@ export const RUSH = `(()=>{
 })()`;
 const NAMES = ['05 dead frequency', '06 unlisted service', '07 a voice', '08 glass memory', '09 switch 12', '10 first light', '11 last mile', '12 hill 73', '13 low water', '14 return run', '15 cold trail', '16 three ramparts', '17 two lamps'];
 if (process.argv[1].endsWith('rush.mjs')) {
-  const cases = NAMES.map((n, i) => [n, i + 4]).filter(([n]) => n.includes(filter)), tally = {};
+  const cases = NAMES.map((n, i) => [n, i + 4]).filter(([n]) => filter.split('|').some(f => n.includes(f))), tally = {};
+  if (!cases.length) { console.log('no mission matches: ' + filter); process.exit(1); }
   const queue = delays.split(',').flatMap(d => cases.map(c => [...c, Number(d)]));
   const play = async ([name, index, delay]) => {
     const g = await open(page, { width: 700, height: 460, quality: 'low', lang: 'uk' });

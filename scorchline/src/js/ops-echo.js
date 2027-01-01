@@ -38,7 +38,9 @@
    d.clock=Math.max(0,d.clock+(online?dt:-dt*.2));if(d.clock>22)o.say('half');
    if(s.time>=d.next){d.next=s.time+(d.phase===2?34:72);
     const goal=[...M.filter(n=>n.team===0),{x:34,y:92}].sort((p,q)=>o.count(p,9)-o.count(q,9))[0];
-    o.raid(d.wave%3===2?['tank','rocket','scout','tank']:['scout','rifle','rocket','tank'],goal,[{at:[118,46],via:[[96,56]]},{at:[90,24],via:[[78,40]]},{at:[112,112],via:[[92,112],[66,118]]}])}
+    const doors=[{at:[118,46],via:[[96,56]]},{at:[90,24],via:[[78,40]]},{at:[112,112],via:[[92,112],[66,118]]}];
+    o.raid(d.wave%3===2?['tank','rocket','scout','tank']:['scout','rifle','rocket','tank'],goal,doors);
+    if(d.phase===2&&o.lump())o.raid(['tank','rocket','rifle'],goal,doors,{quiet:true,other:true})}
    return d.clock>=45?1:0;
   },
   marks:o=>['A','B'].map(k=>{const n=o.id(k);return at(n,n.name+(n.team===0?' ✓':''),n.team!==0)}),
@@ -103,8 +105,10 @@
    if(!alive(tower)){if(!d.phase||d.phase===2){d.fail='tower';return -1}d.route='burn';return 1}
    if(d.phase&&tower.team===0&&d.phase===1){o.step(2,'voice');d.next=s.time+4;o.say('mic')}
    if(d.phase===2){d.clock+=dt;if(d.clock>=60)return 1}
+   const doors=[{at:[118,28]},{at:[92,30]},{at:[112,62]},{at:[88,58]}];
+   if(d.phase===1&&o.lump()){const m=o.mass();if(far(m,P(T9))<24&&o.once('meet')){o.raid(['tank','rocket','rocket','tank'],m,doors);o.raid(['rocket','tank','rifle'],m,doors,{quiet:true,other:true})}}
    if(s.time>=d.next){const last=d.phase===2;d.next=s.time+(last?20:78);
-    if(last)o.raid(d.wave%2?['tank','scout','rocket']:['hover','tank','rifle'],tower,[{at:[118,28]},{at:[92,30]},{at:[112,62]},{at:[88,58]}]);
+    if(last){o.raid(d.wave%2?['tank','scout','rocket']:['hover','tank','rifle'],tower,doors);if(o.lump())o.raid(['tank','rocket','rocket'],tower,doors,{quiet:true,other:true})}
     else o.raid(d.wave%3===2?['tank','tank','rocket','scout']:['scout','tank','rocket','rifle'],{x:40,y:66},[{at:[72,41],via:[[56,41]]},{at:[72,76],via:[[56,75]]},{at:[70,97],via:[[56,96]]}])}
    return 0;
   },

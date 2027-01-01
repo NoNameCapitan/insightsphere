@@ -35,7 +35,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
 
 `ops.mjs`, `rush.mjs` and `campaign.mjs` share their orders through `commander.mjs`; `JOBS=n` sets how many pages run at once, `TRACE=1` prints a run step by step.
 The tests pause the game in the same turn a mission starts, so equal orders give equal battles; one run therefore says little about a
-close route. The last argument delays the scripted commander by that many seconds: judge a route by several delays. On 20.0, normal level,
+close route. The last argument delays the scripted commander by that many seconds: judge a route by several delays. On 20.1, normal level,
 every route of missions 05-17 wins at least two starts of three, and the crowd wins at most one start of three.
 `GPU=1` runs any suite with the WebGL stage switched on. Without it, a machine that has no graphics card tests the plain canvas.
 Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
