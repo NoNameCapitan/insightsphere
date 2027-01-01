@@ -5,6 +5,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from forge import *
 import forge
 from fleet_common import *
+import vanguard
+from vanguard import *
 
 
 # ================================================================ TANK
@@ -504,8 +506,30 @@ def spectre_gunship_body():
 
 FLEET = {
     'tank': dict(body=64, turret=64, barrel=64), 'scout': dict(body=32, turret=32), 'artillery': dict(body=32, turret=32), 'harvester': dict(body=32, full=32), 'mcv': dict(body=32),
+    **{k: dict(body=32, turret=32) for pair in vanguard.PAIR.values() for k in pair}, **vanguard.WORKS,
     'hover': dict(body=32, turret=32), 'mech': dict(body=32, walk1=32, walk2=32, walk3=32, walk4=32), 'gunship': dict(body=32),
 }
+
+
+def near():
+    # Only what stands between the viewer and the man in the trench: it is drawn over him.
+    bpy.context.view_layer.update()
+    for o in bpy.context.scene.objects:
+        if o.type not in ('MESH', 'CURVE') or o in CUT: continue
+        if len(o.data.vertices) > 400 if o.type == 'MESH' else False:
+            # the soil ring: hide the far half by a cut that follows the view
+            m = o.modifiers.get('near') or o.modifiers.new('near', 'BOOLEAN'); m.operation = 'INTERSECT'; m.solver = 'FAST'; m.object = cutter()
+            continue
+        b = sum((o.matrix_world @ Vector(c) for c in o.bound_box), Vector()) / 8; o.hide_render = b.y > -.55
+
+
+CUT = []
+
+
+def cutter():
+    if not CUT or CUT[0].name not in bpy.context.scene.objects:
+        old = forge.ROOT; forge.ROOT = None; o = box(0, -5.9, -3, 20, 10, 8, 'soil', 0); forge.ROOT = old; o.hide_render = True; o.hide_set(True); CUT[:] = [o]
+    return CUT[0]
 
 
 def main():
@@ -515,12 +539,13 @@ def main():
         for kind, parts in FLEET.items():
             for part, dirs in parts.items():
                 name = f'{army}-{kind}-{part}'
+                if f'{army}_{kind}_{part}' not in globals(): continue
                 if want and not any(w in name for w in want): continue
-                reset(spp); root = group(name); palette(army, kind, part); forge.ROOT = root; globals()[f'{army}_{kind}_{part}'](); path = os.path.join(out, name + '.npy')
-                if only is None and part != 'barrel':  # the gun throws its shadow together with the turret
+                forge.EARTHWORK = kind == 'trench'; reset(spp); root = group(name); palette(army, kind, part); forge.ROOT = root; globals()[f'{army}_{kind}_{part}'](); path = os.path.join(out, name + '.npy')
+                if only is None and part not in ('barrel', 'lip'):  # the gun throws its shadow together with the turret
                     if kind == 'tank' and part == 'turret': globals()[f'{army}_tank_barrel'](); cast(root, path[:-4] + '-cast.npy'); reset(spp); root = group(name); palette(army, kind, part); forge.ROOT = root; globals()[f'{army}_{kind}_{part}']()
                     else: cast(root, path[:-4] + '-cast.npy')
-                atlas(root, path, dirs, only); print('DONE', name, flush=True)
+                atlas(root, path, dirs, only, near if part == 'lip' else None); print('DONE', name, flush=True)
 
 
 if __name__ == '__main__': main()

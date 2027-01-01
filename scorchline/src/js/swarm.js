@@ -7,10 +7,10 @@ window.Swarm=(()=>{
  let gl=null,P=null,moving=[],fixed=null,sim=[],look=[],front=0,head=0,high=0,cap=MAX,endAt=0,now=0,dt=0,on=false,seen=new WeakSet(),trail=new WeakMap(),budget=0,share=1;
  const stageA=new Float32Array(8*2048),stageB=new Float32Array(8*2048);let staged=0;
  const MOVE=`
-layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;uniform sampler2D tHeight,tNoise;uniform float uDt;out vec4 b0;out vec4 b1;
+layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;uniform sampler2D tHeight,tNoise;uniform float uDt;uniform vec2 uWind;out vec4 b0;out vec4 b1;
 void main(){b0=a0;b1=a1;gl_Position=vec4(2.);gl_PointSize=1.;if(a0.w>=a1.w)return;b0.w+=uDt;if(b0.w<=0.)return;
  int k=int(a2.w+.5);vec3 p=a0.xyz,v=a1.xyz;float h=textureLod(tHeight,(p.xy+.5)/map.x,0.).r,t=b0.w/a1.w;
- vec2 breeze=vec2(.34,-.14)*(.7+.6*wind.z)*(1.+air.w*1.6);
+ vec2 breeze=uWind*(.7+.6*wind.z)*(1.+air.w*1.6);
  vec4 n=textureLod(tNoise,p.xy*.11+vec2(p.z*.004,map.w*.021)+a2.z,0.),n2=textureLod(tNoise,p.yx*.31-vec2(map.w*.05,p.z*.009)+a2.z*3.,0.);vec2 curl=(vec2(n.r-.5,n2.r-.5)*1.5+vec2(n2.b-.5,n.g-.5)*.8);
  if(k==3){v.z-=250.*uDt;v.xy*=1.-min(.9,uDt*.9);p+=v*uDt;if(p.z<h){p.z=h+.4;v.z=abs(v.z)*.36;v.xy*=.55;if(v.z<16.)b0.w+=a1.w*.35;}}
  else if(k==4){v.z+=(26.+30.*n.g-v.z)*uDt*1.4;v.xy+=(breeze*1.4+curl*2.2-v.xy)*uDt*1.6;p+=v*uDt;p.z=max(p.z,h+1.);}
@@ -157,7 +157,7 @@ void main(){float z=texelFetch(tG1,ivec2(gl_FragCoord.xy),0).r*255.;vec2 iso=gl_
  function frame(T,G,o,step,q,B){
   flush();
   if(high&&dt>0){
-   gl.useProgram(P.move.p);Gpu.bind(P.move,{tHeight:T.height,tNoise:G.tNoise},{uDt:dt});gl.bindVertexArray(sim[front]);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,sim.feedback);gl.bindBuffer(gl.ARRAY_BUFFER,null);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,moving[1-front]);
+   gl.useProgram(P.move.p);Gpu.bind(P.move,{tHeight:T.height,tNoise:G.tNoise},{uDt:dt,uWind:o.wind?[o.wind.x,o.wind.y]:[.34,-.14]});gl.bindVertexArray(sim[front]);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,sim.feedback);gl.bindBuffer(gl.ARRAY_BUFFER,null);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,moving[1-front]);
    gl.enable(gl.RASTERIZER_DISCARD);gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,high);gl.endTransformFeedback();gl.disable(gl.RASTERIZER_DISCARD);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,null);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);front=1-front
   }
   if(high){

@@ -2,7 +2,7 @@
    high ground, named crews and supply. Passive rules on the fixed step, the same for both sides. */
 window.Depth=(()=>{
  'use strict';
- const L=Echo.L,FLAT=new Set(['tank','mech','scout','hover','rifle']),HULL=new Set(['tank','mech','scout','hover','artillery','harvester','mcv']),FOOT=new Set(['rifle','rocket','engineer']);
+ const L=Echo.L,FLAT=new Set([...Roster.list(['tank','mech','scout','hover','rifle'],'cinder'),'longshot']),HULL=Roster.set(['tank','mech','scout','hover','artillery','harvester','mcv']),FOOT=Roster.set(['rifle','rocket','engineer']),HIGH_ANGLE=new Set(['artillery','squall','cinder']);
  const LANE={hull:.5,foot:.75,wide:.44,step:2.6},CROSS={angle:1.35,time:3,bonus:1.25},HIGH={damage:.2,shelter:.14};
  const MOOD={time:12,reload:1.15,reach:8},STEADY={reach:4.6,reload:.92},FIX={reach:3.2,own:.012,near:.005};
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),sat=v=>v<0?0:v>1?1:v;
@@ -25,7 +25,7 @@ window.Depth=(()=>{
   if(off==null){if(u.laneAt)u.laneAt=0;return k}
   u.laneAt=s.time;
   // The crew looks for a gap by itself unless it was told to stand.
-  if(!u.hold&&!u.braced&&!u.moving&&s.time-(u.laneStep??-9)>LANE.step){
+  if(!u.hold&&!u.braced&&!Drill.rooted(u)&&!u.moving&&s.time-(u.laneStep??-9)>LANE.step){
    u.laneStep=s.time;const d=Math.hypot(t.x-u.x,t.y-u.y)||1,side=off>0?-1:1,x=(t.y-u.y)/d*side,y=-(t.x-u.x)/d*side;
    for(const k of [1,-1])if(open(Math.round(u.x+x*k*.9),Math.round(u.y+y*k*.9))){u.shoveX=(u.shoveX||0)+x*k*2.1;u.shoveY=(u.shoveY||0)+y*k*2.1;break}
   }
@@ -36,14 +36,14 @@ window.Depth=(()=>{
  // ---- Crossfire and high ground --------------------------------------------
  // A gun in a concrete casemate shrugs off shots from below. High-angle shells and troops on the same height do full damage.
  function casemate(s,e,from){
-  if(!e.casemate||from.type==='artillery'||from.kind!=='unit'&&from.kind!=='building'||Ridge.height(from.x,from.y)>=Ridge.height(e.x,e.y)-6)return 1;
+  if(!e.casemate||HIGH_ANGLE.has(from.type)||from.kind!=='unit'&&from.kind!=='building'||Ridge.height(from.x,from.y)>=Ridge.height(e.x,e.y)-6)return 1;
   if(s.time-(e.tagAt??-9)>1.6){e.tagAt=s.time;s.effects.push({kind:'armorhit',x:e.x,y:e.y,angle:Math.atan2(e.y-from.y,e.x-from.x),army:e.army,life:.6,max:.6,tag:'case',blocked:true})}
   return .4;
  }
  function hurt(s,e,from){
   if(!from||!Number.isFinite(from.x+from.y)||from.team===e.team||!from.type)return 1;let k=casemate(s,e,from);
   const up=e.kind==='unit'&&e.type!=='gunship'?Motion.advantage(e,from):0;if(up>0&&!e.moving)k*=1-HIGH.shelter*up;
-  if(from.type==='artillery'||from.type==='fire'||from.type==='radiation'||e.kind!=='unit')return k;
+  if(HIGH_ANGLE.has(from.type)||from.type==='fire'||from.type==='radiation'||e.kind!=='unit')return k;
   const a=Math.atan2(from.y-e.y,from.x-e.x),fresh=s.time-(e.dirAt??-99)<CROSS.time;
   if(fresh&&Math.abs(wrap(a-e.dir))>CROSS.angle){e.crossAt=s.time;if(s.time-(e.dirAt||0)>.6){e.dir=a;e.dirAt=s.time}}
   else if(!fresh||Math.abs(wrap(a-e.dir))<.5){e.dir=a;e.dirAt=s.time}
@@ -55,7 +55,7 @@ window.Depth=(()=>{
 
  // ---- Named crews ----------------------------------------------------------
  const TRAITS=['gun','fix','steady'];
- const trait=u=>u?.crew!=null&&u.team===0?TRAITS[u.crew%3]:null;
+ const trait=u=>u?.crew!=null&&u.team===0&&u.rank>0?TRAITS[u.crew%3]:null;
  const TRAIT={gun:['навідник: точність і +8% шкоди','gunner: accuracy and +8% damage','наводчик: точность и +8% урона'],fix:['механік: лагодить себе й сусідів у затишші','mechanic: repairs itself and neighbours in a lull','механик: чинит себя и соседей в затишье'],steady:['витримка: сусіди заряджають швидше','steady: neighbours reload faster','выдержка: соседи заряжают быстрее']};
  const word=u=>{const t=trait(u);return t?L(...TRAIT[t]):''};
  function crews(s,step){

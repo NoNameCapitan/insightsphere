@@ -16,9 +16,9 @@ function create(options={}){
   if(context.currentTime-lastSpeech<(priority?1.12:1.74))return false;
   if(key&&Score.play(key,lang,volume)){lastSpeech=context.currentTime;return true}
   if(!speech||!Utterance)return false;
-  let voice;try{const voices=speech.getVoices().filter(v=>v.lang.toLowerCase().split('-')[0]===lang.split('-')[0]);voices.sort((a,b)=>Number(/natural|premium|enhanced/i.test(b.name||''))-Number(/natural|premium|enhanced/i.test(a.name||''))||Number(b.localService)-Number(a.localService));const role=['tank','scout','rifle','rocket','engineer','artillery','mech','hover','gunship','harvester','mcv'].indexOf(cls);voice=voices.length?voices[Math.max(0,role)%Math.min(voices.length,3)]:null;}catch{return false;}
+  let voice;try{const voices=speech.getVoices().filter(v=>v.lang.toLowerCase().split('-')[0]===lang.split('-')[0]);voices.sort((a,b)=>Number(/natural|premium|enhanced/i.test(b.name||''))-Number(/natural|premium|enhanced/i.test(a.name||''))||Number(b.localService)-Number(a.localService));const role=['tank','scout','rifle','rocket','engineer','artillery','mech','hover','gunship','harvester','mcv'].indexOf(Roster.of(cls));voice=voices.length?voices[Math.max(0,role)%Math.min(voices.length,3)]:null;}catch{return false;}
   const now=context?.currentTime??0;if(!voice||now-lastSpeech<(priority?1.4:2.4))return false;if(speech.speaking||speech.pending){if(!priority)return false;cancelSpeech();}
-  const tuning={tank:[.94,.88],artillery:[.90,.86],mech:[.88,.82],scout:[1.08,1.05],rifle:[1.02,1],rocket:[.98,.94],engineer:[1.01,1.02],harvester:[.94,.92],mcv:[.92,.9],gunship:[1.08,.98],hover:[1.03,.96]}[cls]||[.98,.98];
+  const tuning={tank:[.94,.88],artillery:[.90,.86],mech:[.88,.82],scout:[1.08,1.05],rifle:[1.02,1],rocket:[.98,.94],engineer:[1.01,1.02],harvester:[.94,.92],mcv:[.92,.9],gunship:[1.08,.98],hover:[1.03,.96]}[Roster.of(cls)]||[.98,.98];
   const line=new Utterance(text);line.voice=voice;line.lang=voice.lang;line.volume=volume;line.rate=tuning[0];line.pitch=tuning[1];
   try{speech.speak(line);Score.duck(Math.min(3,text.length*.076));lastSpeech=now;return true;}catch{return false;}
  }

@@ -107,3 +107,5 @@
 .mission-running .relay-strip{display:none}
 @media(min-width:651px) and (max-width:1649px){.minor-support>span{display:none}.minor-support{padding-left:7px}.minor-support b{overflow-wrap:normal}.classic-tabs{gap:2px}.classic-tabs button{padding-left:0;padding-right:0}.classic-tabs button small{letter-spacing:-.25px}}
 @media(min-width:651px) and (max-width:1250px){.minor-support>span{display:none}.minor-support b,.minor-support small{font-size:10.5px!important;overflow-wrap:normal}}
+.selection-actions button[data-action=special]{min-width:76px;padding:0 9px;white-space:nowrap;letter-spacing:.2px;position:relative}.selection-actions button[data-action=special][hidden]{display:none}.selection-actions button[data-action=special][data-on=true]{background:#dfe7c9;color:#1a2417;border-color:#f2f6df;font-weight:700}.selection-actions button[data-action=special][data-wait=true]{opacity:.62;border-style:dashed}
+@media(max-width:650px){.selection-actions button[data-action=special]{min-width:52px;padding:0 4px}}

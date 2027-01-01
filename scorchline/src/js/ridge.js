@@ -135,7 +135,7 @@ function flight(p,t){const a=height(p.sx,p.sy)+(p.startHeight||24),b=height(p.tx
 const damping=new Map();
 function drift(u,dt,free){
  if(!u.shoveX&&!u.shoveY)return;const x=u.x+dt*u.shoveX,y=u.y+dt*u.shoveY,r=Math.round;
- if(free(r(x),r(y))&&free(r(x),r(u.y))&&free(r(u.x),r(y))&&!u.braced){u.x=x;u.y=y}
+ if(free(r(x),r(y))&&free(r(x),r(u.y))&&free(r(u.x),r(y))&&!u.braced&&!Drill.rooted(u)){u.x=x;u.y=y}
  const exponent=-8*dt*Math.max(.65,u.groundGrip||1);
  let k=damping.get(exponent);
  if(k===undefined){k=Math.exp(exponent);if(damping.size>=64)damping.clear();damping.set(exponent,k)}

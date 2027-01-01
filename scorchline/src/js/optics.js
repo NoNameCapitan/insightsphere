@@ -99,7 +99,7 @@ void main(){vec2 P=gl_FragCoord.xy*uK;vec4 g=texelFetch(tG1,ivec2(min(P,res.xy-1
  for(int i=0;i<uSteps;i++){float z=z0+span-(float(i)+j)*dz;vec2 m=cell(iso+vec2(0.,z)),q=(m+.5)/map.x;float h=textureLod(tHeight,q,0.).r,up=max(z-h,0.);
   float n=textureLod(tNoise,m/13.-wind.xy*.21+z*.0016,0.).r*.7+textureLod(tNoise,m.yx/5.1+wind.xy*.33-z*.004,0.).r*.45;
   // Two layers: a patchy mist in the hollows, and a thin tall one that only shows where a beam crosses it.
-  float low=air.x*exp(-up/(air.y*.7))*max(0.,n*2.2-.80)*(1.2-min(h,60.)/80.)*.15,thin=air.x*exp(-up/(air.y*4.))*.088;
+  float low=air.x*exp(-up/(air.y*.7))*max(0.,n*2.2-.72)*(1.25-min(h,60.)/75.)*.17,thin=air.x*exp(-up/(air.y*4.))*.088;
   float sunny=mix(.25,1.,cloud(m+uSun.xy*up/uSun.z))*smoothstep(-9.,7.,z-textureLod(tShade,q,0.).r*255.);
   S+=T*dz*(sunCol.rgb*sunny*air.z*(low*.7+thin*gap)+sky.rgb*(low*.30+thin*.05));T*=exp(-dz*(low*.8+thin*.25));}
  // Fires and blasts light the haze around them.
@@ -301,9 +301,11 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
  // Names the ground point of whatever is drawn next, so that every pixel of it gets a height.
  // who: 0 scenery, .5 our unit, 1 an enemy unit. The last pass keeps their outline readable.
  const at=(x,y,up=0,k=.62,mark=0)=>{who=mark;const h=Ridge.height(x,y);foot=((x+y)*15-h-up)*F.a+F.f;base=h+up;lean=k};
+ // Clouds, mist and smoke ride on the same wind as the fight (`Blaze.wind`), so the sky never argues with the field.
+ const drift={x:0,y:0,t:0};
  function constants(o,w,h){
   const s=1/o.a;Gpu.set('res',[w,h,1/w,1/h]);Gpu.set('cam',[-o.e*s,-o.f*s,s,o.a]);Gpu.set('map',[field.n,field.ox,field.oy,o.time%4096]);Gpu.set('sun',[...SUN,1]);Gpu.set('sunCol',[...hour.sun,hour.cover]);
-  Gpu.set('sky',[...hour.sky,Math.max(hour.wet,0)]);Gpu.set('air',[picture.shafts?hour.haze*(picture.shafts/100)*(.45+.55*Math.min(1,Math.max(0,(o.zoom-.35)/.55))):0,hour.tall,hour.shaft,hour.storm]);const t=o.reduced?0:o.time;Gpu.set('wind',[t*.42,-t*.17,.5+.5*Math.sin(t*.31),o.zoom]);
+  Gpu.set('sky',[...hour.sky,Math.max(hour.wet,0)]);Gpu.set('air',[picture.shafts?hour.haze*(picture.shafts/100)*(.45+.55*Math.min(1,Math.max(0,(o.zoom-.35)/.55))):0,hour.tall,hour.shaft,hour.storm]);const t=o.reduced?0:o.time,was=drift.t;drift.t=t;if(o.wind&&!o.reduced&&t>was&&t-was<1){drift.x+=o.wind.x*1.25*(t-was);drift.y+=o.wind.y*1.25*(t-was)}Gpu.set('wind',[drift.x,drift.y,.5+.5*Math.sin(t*.31),o.zoom]);
   Gpu.clear('lightP',LIGHTS);Gpu.clear('lightC',LIGHTS);Gpu.clear('ring',RINGS);
   const q=TIERS[tier],lamps=[...o.lights].sort((x,y)=>y.r*y.strength-x.r*x.strength).slice(0,q.lights);
   lamps.forEach((l,i)=>{const z=Ridge.height(l.mx,l.my)+l.mz+7,r=(l.r/o.zoom)*2.3+14,p=l.strength*4.2;Gpu.set('lightP',[(l.mx-l.my)*30,(l.mx+l.my)*15,z,r],i);const c=[1,3,5].map(k=>(parseInt(l.color.slice(k,k+2),16)/255)**2.2*p);Gpu.set('lightC',[...c,0],i)});

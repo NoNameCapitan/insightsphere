@@ -10,6 +10,13 @@ for (const lang of ['uk', 'en', 'ru']) {
    Echo.lines.forEach(([k,t])=>add(t,who[k].id));
    for(const m of [...AshCampaign.missions,AshOperation])for(const r of m.radio||[])add(r.text,id(r.speaker)||'dispatch');
    for(const m of [...AshCampaign.missions,AshOperation])add(m.goal,'volkova');
+   // Briefings come over the desk microphone of headquarters; the torn phrases of the enemy have one voice per army.
+   for(const m of AshCampaign.missions)add(m.brief,'staff');
+   for(const k in C){
+    const ack=/^v22\\.ack\\.(\\w+)\\./.exec(k),foe=/^scorch\\.intercept\\.(\\w+)\\.(.+)$/.exec(k);
+    if(ack)out[k]={text:C[k],voice:'crew-'+ack[1]};
+    if(foe)out['foe.'+foe[1]+'.'+foe[2]]={text:/[«“](.+)[»”]/.exec(C[k])[1],voice:'foe-'+foe[1]}
+   }
    for(const [,,w,,texts] of Object.values(Front.LINES))for(const t of texts)add(Echo.L(...t),['volkova','mir','orlov'][w]);
    for(const [w,t] of Incidents.LINES)add(Echo.L(...t),w);
    for(const k in C)if(/^v19\\.crew\\./.test(k))add(C[k],'crew');

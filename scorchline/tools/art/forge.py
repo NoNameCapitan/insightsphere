@@ -430,7 +430,10 @@ def ground_shadow():
     s = 30; me = bpy.data.meshes.new('p'); me.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('p', me); scene.collection.objects.link(o); o.is_shadow_catcher = True; return o
 
 
-def finish(a): return rim(crisp(a, .7), .92, (.008, .008, .010))
+EARTHWORK = False                # dug soil melts into the ground: no dark outline
+
+
+def finish(a): return crisp(a, .5) if EARTHWORK else rim(crisp(a, .7), .92, (.008, .008, .010))
 
 
 def turn(root, f, dirs): root.rotation_euler = (0, 0, -2 * math.pi * f / dirs)
@@ -440,7 +443,7 @@ def crop(shadow=False):
     """Render only the part of the frame that holds the model."""
     bpy.context.view_layer.update(); xs, ys = [], []; cu, su = TILT
     for o in scene.objects:
-        if o.type not in ('MESH', 'CURVE') or getattr(o, 'is_shadow_catcher', False): continue
+        if o.type not in ('MESH', 'CURVE') or getattr(o, 'is_shadow_catcher', False) or o.hide_render: continue
         for c in o.bound_box: q = o.matrix_world @ Vector(c); xs.append(ORIGIN[0] + q.x * PX); ys.append(ORIGIN[1] - q.y * cu * PX - q.z * su * PX)
     r = scene.render; r.use_border = True; r.use_crop_to_border = False
     r.border_min_x = max(0, (min(xs) - 5) / FW); r.border_max_x = min(1, (max(xs) + 5) / FW); r.border_min_y = max(0, 1 - (max(ys) + 5) / FH); r.border_max_y = min(1, 1 - (min(ys) - 5) / FH)
@@ -476,8 +479,8 @@ def cast(root, path, dirs=32):
     np.save(path, np.stack([umbra(tri, (w, h), (ox, oy), PX / 2, .6, -2 * math.pi * f / dirs) for f in range(dirs)]))
 
 
-def atlas(root, path, dirs=32, only=None):
+def atlas(root, path, dirs=32, only=None, each=None):
     """All directions of one part as raw pixels, one frame per row of the array. pack.py trims and packs them."""
     todo = list(range(dirs)) if only is None else only; out = np.zeros((len(todo), FH, FW, 4), np.uint8)
-    for i, f in enumerate(todo): turn(root, f, dirs); crop(); out[i] = (np.clip(finish(shrink(shot())), 0, 1) * 255 + .5).astype(np.uint8)
+    for i, f in enumerate(todo): turn(root, f, dirs); each and each(); crop(); out[i] = (np.clip(finish(shrink(shot())), 0, 1) * 255 + .5).astype(np.uint8)
     np.save(path, out)

@@ -13,7 +13,7 @@ const mid=10,op={
  name:L('Останній перегін','The last mile','Последний перегон'),
  region:L('Колія 517  /  Вантажний двір','Line 517  /  Freight yard','Путь 517  /  Грузовой двор'),
  duration:'11  /  2–4 '+L('хв','min','мин'),
- brief:L('Стрілку переведено. На переїзді Лада рахує вагони. Три порожні. Нічну зміну зняли з потяга перед підривом мосту. За річкою відповіли три водії.','The switch is set. Lada counts three empty carriages. The night shift got off before the bridge blew. Three drivers answer from the far bank.','Стрелку перевели. Лада насчитала три пустых вагона. Ночную смену сняли с поезда перед взрывом моста. За рекой ответили три водителя.'),
+ brief:L('Стрілку переведено. Лада рахує вагони: три порожні. Людей зняли перед підривом мосту. За річкою відповіли три водії.','The switch is set. Lada counts the carriages: three are empty. People got off before the bridge blew. Three drivers answered from across the river.','Стрелка переведена. Лада считает вагоны: три пустых. Людей сняли перед подрывом моста. За рекой ответили три водителя.'),
  goal:L('Утримайте A або B протягом 7 с. Доведіть 2 з 3 машин до R за 4 хв.','Hold A or B for 7s. Get 2 of 3 trucks to R in 4 min.','Удерживайте A или B 7 с. Доведите 2 из 3 машин до R за 4 мин.'),
  intel:L('Потрібні двоє бійців у радіусі 3 клітинок без ворогів. На A знищте реактор P, щоб вимкнути гармати. На B бережіть тил. Під прикриттям колона їде швидше, а без нього зупиняється.','Keep two fighters within 3 tiles and clear enemy troops. On A, destroy reactor P to silence the guns. On B, cover the rear. Trucks drive faster under escort and stop without one.','Нужны двое бойцов в радиусе 3 клеток без врагов. На A уничтожьте реактор P, чтобы отключить пушки. На B прикройте тыл. Под прикрытием колонна едет быстрее, а без него останавливается.'),
  debrief:L('У журналі рейсу 517 замість прізвищ стояли номери. Всю ніч Лада й Мір переписували список. Вранці на станції вперше оголосили імена.','The manifest for 517 held numbers. Lada and Mir rewrote the list through the night. At daybreak the station called out names for the first time.','В журнале рейса 517 вместо фамилий стояли номера. Всю ночь Лада и Мир переписывали список. Утром на станции впервые объявили имена.')
@@ -33,7 +33,7 @@ const speak=(d,a,n)=>{
  d.history.push(k);const [i,text]=E.lines[k];a.voice(C.characters[i].name,text,k)
 };
 const near=(u,p,r)=>Math.hypot(u.x-p.x,u.y-p.y)<=r;
-const ours=u=>u.team===0&&u.hp>0&&!u.convoy&&!u.evacuated&&!['engineer','mcv','gunship','harvester'].includes(u.type);
+const ours=u=>u.team===0&&u.hp>0&&!u.convoy&&!u.evacuated&&!Roster.list(['engineer','mcv','gunship','harvester']).includes(u.type);
 const mine=s=>s.mission?.id===op.id;
 function pave(s,a,x,y,p){
  const n=Math.ceil(Math.hypot(p.x-x,p.y-y));

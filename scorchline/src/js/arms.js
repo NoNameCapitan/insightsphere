@@ -4,20 +4,20 @@
 window.Arms=(()=>{
  'use strict';
  const L=Echo.L,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2;
- const FOOT=new Set(['rifle','rocket','engineer']),HULLS=new Set(['tank','artillery','harvester','mcv','mech']),PLATED=new Set(['tank','mech']);
- const GUN=new Set(['tank','turret','mech']),FIRE=new Set(['tank','mech','artillery','rocket']);
+ const FOOT=Roster.set(['rifle','rocket','engineer']),HULLS=Roster.set(['tank','artillery','harvester','mcv','mech']),PLATED=Roster.set(['tank','mech']),HIGH_ANGLE=new Set(['artillery','squall','cinder']);
+ const GUN=new Set([...Roster.list(['tank','turret','mech']),'longshot']),FIRE=Roster.set(['tank','mech','artillery','rocket','scout']);FIRE.delete('scout');
  ScorchPacks.add({id:'arms',api:1,revision:1});
 
  // ---- Pressure on infantry -------------------------------------------------
  const pressure=(s,u)=>u.press?u.press*Math.exp(-(s.time-(u.pressAt||0))/2.6):0;
  function scare(s,u,amount){
   if(!FOOT.has(u.type)||u.hp<=0||!(amount>0))return;
-  u.press=Math.min(1.5,pressure(s,u)+amount*Depth.nerve(u)*(1-.22*(u.rank||0)));u.pressAt=s.time;
+  u.press=Math.min(1.5,pressure(s,u)+amount*Drill.calm(u)*Depth.nerve(u)*(1-.22*(u.rank||0)));u.pressAt=s.time;
   if(u.press>.62)u.pinned=true;
  }
  // Every round that lands among infantry keeps their heads down, whoever it was meant for.
  function near(s,p,event){
-  if(p.toAir)return;const r=p.short?.95:1.25+p.splash*.55,k=p.short?.075:p.type==='shell'?.62:.34;
+  if(p.toAir)return;const r=p.short?.95:1.25+p.splash*.55,k=(p.short?.075:p.type==='shell'?.62:.34)*(p.press||1);
   for(const u of s.units)if(u.team!==p.team&&u.hp>0&&FOOT.has(u.type)){
    const x=u.x-p.x,y=u.y-p.y;if(Math.abs(x)>r||Math.abs(y)>r)continue;const d=Math.hypot(x,y);
    if(d<r)scare(s,u,k*(1-.55*d/r)*(u===event.hit&&p.short?1.3:1));
@@ -29,7 +29,7 @@ window.Arms=(()=>{
  // Wrecks are indexed by cell twice a second; walls and rocks come from the map itself.
  let wrecks=new Map(),indexed=-9,owner=null;
  const key=(x,y)=>Math.round(x)+512*Math.round(y);
- const centre=d=>{const f=d.fall;if(!f||d.type==='tank'||d.type==='artillery')return d;const t=Math.min(f.at,Math.max(0,120-d.life));return {x:d.x+f.vx*t,y:d.y+f.vy*t}};
+ const centre=d=>{const f=d.fall;if(!f||AshModels.splits(d.type))return d;const t=Math.min(f.at,Math.max(0,120-d.life));return {x:d.x+f.vx*t,y:d.y+f.vy*t}};
  function index(s){
   if(owner===s&&s.time-indexed<.5&&s.time>=indexed)return;owner=s;indexed=s.time;wrecks.clear();
   for(const d of s.decals||[])if(d.kind==='unit'&&d.life>8&&!FOOT.has(d.type)&&d.type!=='gunship'&&AshModels.supports(d.type)){const p=centre(d);wrecks.set(key(p.x,p.y),d)}
@@ -37,7 +37,7 @@ window.Arms=(()=>{
  const solid=(s,x,y)=>{const n=s.mapSize,i=Math.round(y)*n+Math.round(x);return x<0||y<0||x>n-1||y>n-1?false:s.tiles[i]===1||s.tiles[i]!==2&&!!s.blocked?.[i]};
  function covered(s,e,from){
   if(e.kind!=='unit'||e.type==='gunship'||!Number.isFinite(from?.x+from?.y))return false;
-  const dx=from.x-e.x,dy=from.y-e.y,d=Math.hypot(dx,dy);if(d<1.7||from.type==='artillery'||from.type==='gunship')return false;
+  const dx=from.x-e.x,dy=from.y-e.y,d=Math.hypot(dx,dy);if(d<1.7||HIGH_ANGLE.has(from.type)||from.type==='gunship')return false;
   const x=e.x+dx/d*.95,y=e.y+dy/d*.95;if(Math.round(x)===Math.round(e.x)&&Math.round(y)===Math.round(e.y))return false;
   if(FOOT.has(e.type)&&wrecks.has(key(x,y)))return true;
   return solid(s,x,y)&&Ridge.height(from.x,from.y)-Ridge.height(e.x,e.y)<34;
@@ -60,8 +60,8 @@ window.Arms=(()=>{
   if(a!=null){
    if(a>2.25){scale=1.28;tag='rear'}
    else if(a>1.3){scale=1.1;tag='side'}
-   else if(PLATED.has(e.type)&&a<.96&&from.type!=='artillery'){
-    const set=planted(s,e);scale=plate(army,set);
+   else if(PLATED.has(e.type)&&a<.96&&!HIGH_ANGLE.has(from.type)){
+    const set=planted(s,e);scale=plate(army,set)*(e.type==='bastion'?.8:1);
     const slope=army==='dawn'?set?.36:.5:.56;
     if(direct&&p&&GUN.has(p.weapon)&&!p.pierce&&a>slope){scale=.42;tag='bounce';const side=Math.sign(AshDynamics.wrap(AshDynamics.heading(from.x-e.x,from.y-e.y)-(e.angle||0)))||1;shot.skip=Math.atan2(shot.dy,shot.dx)+side*.95}
    }
@@ -72,12 +72,13 @@ window.Arms=(()=>{
   return {scale,tag};
  }
  // Fuel, oil and paint: part of the hit comes back as fire over the next seconds.
- const BURN={share:.16,time:3.6};
+ // Spectre hulls run on current: there is paint to burn, but no fuel.
+ const BURN={share:.16,time:3.6,dry:.5};const dry=e=>e.army==='spectre'&&!FOOT.has(e.type)?BURN.dry:1;
  // Returns true when the hull has just caught fire: the moment that is seen and heard.
  function ignite(s,e,from,amount){
-  if(e.kind!=='unit'||FOOT.has(e.type)||e.hp<=0||from?.army!=='legion'||!FIRE.has(from.type))return false;
+  if(e.kind!=='unit'||FOOT.has(e.type)||e.hp<=0||from?.army!=='legion'||!FIRE.has(from.type)&&!Drill.on(from,'storm'))return false;
   const fresh=!burning(s,e),left=Math.max(0,(e.burnEnd||0)-s.time)*(e.burn||0);
-  e.burnEnd=s.time+BURN.time;e.burn=Math.min(e.maxHp*.022,(left+amount*BURN.share)/BURN.time);e.burnTeam=from.team;return fresh;
+  e.burnEnd=s.time+BURN.time;e.burn=Math.min(e.maxHp*.022,(left+amount*BURN.share*dry(e))/BURN.time);e.burnTeam=from.team;if(fresh){e.litAt=s.time;e.burnGen=0}return fresh;
  }
  // A body leaves the ground when the blast is close; it lands where the ground is open.
  function fling(s,e,from,shot,amount,open){
@@ -92,7 +93,7 @@ window.Arms=(()=>{
  const ember=(s,e)=>burning(s,e)?Math.min(e.hp,(e.burnEnd-s.time)*e.burn)/e.maxHp:0;
  // A Spectre crew that has stood still, held its fire and has not been hit opens with an aimed shot. Whoever hits first spoils it.
  const AIM={still:2.4,quiet:7,calm:1.6,bonus:1.1};
- const steady=(s,u)=>u.army==='spectre'&&u.kind==='unit'&&GUN.has(u.type)&&!u.moving&&s.time-(u.stillAt||0)>AIM.still&&s.time-(u.attackAt??-9)>AIM.quiet&&s.time-(u.heatAt??-9)>AIM.calm;
+ const steady=(s,u)=>u.army==='spectre'&&u.kind==='unit'&&GUN.has(u.type)&&u.type!=='longshot'&&!u.moving&&s.time-(u.stillAt||0)>AIM.still&&s.time-(u.attackAt??-9)>AIM.quiet&&s.time-(u.heatAt??-9)>AIM.calm;
  // Tracks turn on the spot: a standing hull brings its front round to whoever it fights.
  function square(s,u,dt,entity){
   if(!PLATED.has(u.type)||u.moving||u.braking||u.braced||u.stunned>0||s.time-(u.stillAt??s.time)<.7)return;
@@ -149,7 +150,7 @@ window.Arms=(()=>{
 
  // ---- Pictures -------------------------------------------------------------
  function stance(s,u){
-  if(!FOOT.has(u.type))return null;if(u.pinned)return 'prone';if(u.moving)return null;
+  if(!FOOT.has(u.type))return null;const own=Drill.stance(s,u);if(own)return own;if(u.pinned)return 'prone';if(u.moving)return null;
   if(u.type==='engineer'){const k=u.order?.kind;return k==='repair'||k==='capture'||k==='captureBuilding'&&u.captureTime>0?'kneel':null}
   const t=(s?.time??0)-(u.attackAt??-9);if(t<2.4||u.target)return u.type==='rocket'||u.hold||u.id%3===0?'kneel':'aim';
   return null;
@@ -178,5 +179,5 @@ window.Arms=(()=>{
   }
   owner=null;
  }
- return {foot:t=>FOOT.has(t),pressure,scare,near,pace,reload,covered,strike,ignite,fling,burning,ember,steady,planted,AIM,PLATE,BURN,bump,tick,plough,stance,badge,label,restore,face,index}
+ return {BURN,dry,foot:t=>FOOT.has(t),pressure,scare,near,pace,reload,covered,strike,ignite,fling,burning,ember,steady,planted,AIM,PLATE,BURN,bump,tick,plough,stance,badge,label,restore,face,index}
 })();

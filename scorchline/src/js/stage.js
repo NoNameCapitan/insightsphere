@@ -17,20 +17,21 @@ function connect(h){
  for(const type of ['pointerup','wheel','click'])window.addEventListener(type,e=>{if(flight)e.stopImmediatePropagation()},true);
 }
 // ---- Opening flight -------------------------------------------------------
-function open({code,name,goal,stops}){
+function open({code,name,goal,brief,stops}){
  if(flight||!host)return false;
  const cam=host.camera(),home={x:cam.x,y:cam.y,zoom:cam.zoom};stops=stops.slice(0,3);
- if(!stops.length||host.calm()){host.begin();announce(goal,true);return false}
+ if(!stops.length||host.calm()){host.begin();announce(goal,true);host.say(brief||goal);return false}
  const points=stops.map(p=>({...host.iso(p.x,p.y),zoom:home.zoom*.94,label:p.label||'',ground:p}));
- flight={points,home,age:0,leg:0,t:0,code,name,goal};
+ flight={points,home,age:0,leg:0,t:0,code,name,goal,brief};
  host.reveal(stops);document.body.classList.add('in-lens','in-stage');host.resize();
- frame.hidden=false;frame.querySelector('small').textContent=code;frame.querySelector('strong').textContent=name;frame.querySelector('p').textContent=goal;
- Object.assign(cam,{x:points[0].x,y:points[0].y,zoom:points[0].zoom});host.say(goal);return true;
+ frame.hidden=false;frame.querySelector('small').textContent=code;frame.querySelector('strong').textContent=name;frame.querySelector('p').textContent=brief||goal;
+ Object.assign(cam,{x:points[0].x,y:points[0].y,zoom:points[0].zoom});host.say(brief||goal);return true;
 }
-function land(){
- if(!flight)return;const {home,goal}=flight;flight=null;
+// Headquarters tells the story during the flight and names the task when the player takes over.
+function land(arrived=false){
+ if(!flight)return;const {home,goal,brief}=flight;flight=null;
  Object.assign(host.camera(),home);frame.hidden=true;document.body.classList.remove('in-lens','in-stage');
- host.conceal();host.resize();host.begin();announce(goal,true);
+ host.conceal();host.resize();host.begin();announce(goal,true);if(brief)host.say(goal,arrived?'after':'now');
 }
 function step(dt){
  if(bannerTimer>0&&(bannerTimer-=dt)<=0)hush();
@@ -42,7 +43,7 @@ function step(dt){
  cam.x=from.x+drift+(to.x-from.x-drift)*e;cam.y=from.y-drift*.4+(to.y-from.y+drift*.4)*e;cam.zoom=from.zoom+(to.zoom-from.zoom)*e;
  const mark=frame.querySelector('.stage-mark');mark.textContent=from.label;mark.style.opacity=from.label?String(clamp(f.t*3,0,1)*clamp(1-k*5,0,1)):'0';
  frame.style.setProperty('--left',String(1-clamp((f.leg+f.t/(stay+move))/f.points.length,0,1)));
- if(k>=1){f.leg++;f.t=0;if(f.leg>=f.points.length)land()}
+ if(k>=1){f.leg++;f.t=0;if(f.leg>=f.points.length)land(true)}
 }
 // ---- Objective banner -----------------------------------------------------
 function announce(text,first=false){

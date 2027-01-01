@@ -154,7 +154,7 @@ window.Burst=(()=>{
    const seed=k+i*73,t0=(age-(i===0?0:noise(seed)*.095));if(t0<0)continue;
    const a=noise(seed+2)*TAU,rr=noise(seed+7),q=sat(t0/e.max),radius0=(tiny?9:fire?23:17)*m;
    const w=radius0*(.58+.61*rr)*(.33+.76*ease(t0*3.5)+.57*q);
-   const x=cos(a)*m*rr*20*spread+(8+noise(seed)*17)*t0,y=-h-sin(a)*rr*m*10*spread-t0*(tiny?15:18+rr*25);
+   const x=cos(a)*m*rr*20*spread+Blaze.gust.x*(.5+noise(seed))*t0,y=-h-sin(a)*rr*m*10*spread-t0*(tiny?15:18+rr*25)+Blaze.gust.y*(.5+noise(seed))*t0;
    const smoke=tiny?(e.steel?'mist':'dust'):e.blue?'mist':fire?'coal':'dust';
    puff(c,smoke,seed,x,y,w,w*(.81+.32*rr),(1-q)**1.48*(tiny?.7:.81));
    if(fire&&!tiny){

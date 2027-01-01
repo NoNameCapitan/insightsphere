@@ -24,7 +24,8 @@ not in its parent, or they are not loaded. Settings are in `project.yaml`.
 - Every text exists in Ukrainian, English and Russian (`src/js/locale-uk.js`, `locale-en.js`, `locale-ru.js`)
 - Saves are version 3; saves from 15.0 on must load. A changed format needs a step in `migrateLive` (`src/js/game.js`)
 - Every new effect has a budget and three levels: high, balanced, low. The automatic fallback of graphics stays
-- No hero units and no abilities to spam: a system is made more tangible, not more complicated
+- No hero units and no abilities to spam: a system is made more tangible, not more complicated. One key, `J`, changes the state of infantry or
+  works the one action of an army's own machine (`design/states-and-field.md`); nothing gets a second action. Lists of unit types go through `Roster`
 - One sun for everything: models are lit by `SUN` in `tools/art/forge.py`, shadows fall along `Umbra.LEAN`. A new picture needs its `-cast` sheet
   or a shadow baked with `ground_shadow()`, never a soft blob of its own
 - The player keeps separate control of music, surroundings and crew voices

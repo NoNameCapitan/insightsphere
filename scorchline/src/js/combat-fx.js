@@ -41,7 +41,7 @@ function draw(c,e,iso,options={}){
   if(!reduced&&!low&&t<.72)for(let j=0;j<8;j++){const a=noise(j+80,seed)*TAU,v=18+noise(j+90,seed)*24,x=Math.cos(a)*v*t,y=Math.sin(a)*v*t*.56-Math.sin(t*Math.PI)*16;c.globalAlpha=(1-t/.72)*.9;line(c,x,y,x-Math.cos(a)*3,y-Math.sin(a)*1.5,j%3?'#d3a76b':'#eee1ab',1);}
  }else if(e.kind==='muzzle'){
   const a=e.angle||0;c.translate(Math.cos(a)*(e.offset??12),Math.sin(a)*(e.offset??12)-(e.height||13));c.rotate(a);
-  const heavy=['tank','artillery','mech','turret','gunship'].includes(e.weapon),length=heavy?18:10;
+  const heavy=['tank','artillery','mech','turret','gunship','bastion','squall','longshot','cinder'].includes(e.weapon),length=heavy?18:10;
   const legion=e.army?e.army==='legion':e.team===1;if(heavy&&!reduced&&!low&&t<.6){c.globalAlpha=(1-t/.6)*.5;oval(c,2,-5-t*6,2+t*5,1.5+t*3,'#9d988a');oval(c,2,5+t*6,2+t*5,1.5+t*3,'#9d988a');}
   if(t<.5){c.globalAlpha=1-t*.8;c.fillStyle=t<.22?(legion?'#ffd1b0':'#fff1bd'):(legion?'#e26a3c':'#d9a35a');c.beginPath();c.moveTo(-3,-3);c.lineTo(length*(1-t*.5),-1);c.lineTo(5,4);c.lineTo(0,2);c.closePath();c.fill();oval(c,1,0,heavy?5:3,heavy?3:1.6,'#fff2cb');}
   if(!reduced){c.globalAlpha=(1-t)*.38;oval(c,4+t*9,-t*3,2+t*5,1+t*3,'#a9a48e');}

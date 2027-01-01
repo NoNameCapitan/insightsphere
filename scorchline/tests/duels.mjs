@@ -5,9 +5,11 @@
 // is never worth its money. Guns of the base are met by attackers worth the same as the guns.
 import { open, start } from './harness.mjs';
 const args = process.argv.slice(2).filter(a => a !== 'json'), page = args[0], money = +(args[1] || 3900), seeds = +(args[2] || 3), army = args[3] || 'dawn', json = process.argv.includes('json');
-const TYPES = ['rifle', 'rocket', 'scout', 'tank', 'artillery', 'hover', 'mech', 'gunship'], GUNS = ['turret', 'coil'];
+// The units only this army has stand in the same table.
+const OWN = { dawn: ['warden', 'bastion'], legion: ['torch', 'cinder', 'squall'], spectre: ['marker', 'longshot', 'surge'] };
+const TYPES = ['rifle', 'rocket', 'scout', 'tank', 'artillery', 'hover', 'mech', 'gunship', ...OWN[army]], GUNS = ['turret', 'coil'];
 const LIB = `window.W={
- field(){state.over=false;state.units=[];state.buildings=state.buildings.filter(b=>b.type==='hq');state.projectiles=[];state.effects=[];state.decals=[];state.ruts=[];state.incident={v:1,seed:5,next:1e9,n:0,live:null};state.nextWave=1e9;state.weather=1e6;state.weatherActive=0;state.tacticalClock=1e9;state.nodes=[];state.clutter={v:1,list:[],down:{}};Clutter.restore(state);Iron.restore(state);Arms.restore(state);rebuildBlocked()},
+ field(){state.over=false;state.units=[];state.buildings=state.buildings.filter(b=>b.type==='hq');state.projectiles=[];state.effects=[];state.decals=[];state.ruts=[];state.incident={v:1,seed:5,next:1e9,n:0,live:null};state.nextWave=1e9;state.weather=1e6;state.weatherActive=0;state.tacticalClock=1e9;state.nodes=[];state.clutter={v:1,list:[],down:{}};state.fires=[];state.smokes=[];state.trenches=[];state.beacons=[];state.points=[];Clutter.restore(state);Iron.restore(state);Arms.restore(state);rebuildBlocked()},
  make(type,team,x,y){const u=addUnit(type,team,x,y),d=Doctrine.stats(type,0,'${army}');u.army='${army}';u.maxHp=u.hp=Math.round(U[type].hp*d.hp);u.speed=U[type].speed*d.speed;u.range=U[type].range*d.range;u.order=null;return u},
  fight(a,b,seed,flip){
   W.field();let r=seed*7919+13;const j=()=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return r/4294967296-.5},lists=[[],[]],types=[a,b];
@@ -22,7 +24,7 @@ const LIB = `window.W={
   return worth(lists[0])/full[0]-worth(lists[1])/full[1];
  }}`;
 const ARENA = `newGame(true,false,80);state.units=[];state.buildings=[];state.classic=false;state.nodes=[];addBuilding('hq',0,4,75);addBuilding('hq',1,75,4);
- state.tiles.fill(0);state.resource.fill(0);state.crystals=[];state.surfaces?.fill(0);state.mission=null;rebuildBlocked();state.paused=true;`;
+ state.tiles.fill(0);state.resource.fill(0);state.crystals=[];state.surfaces?.fill(0);state.mission=null;rebuildBlocked();state.paused=true;Drill.auto.add(0);`;
 const jobs = [], out = {};
 TYPES.forEach((a, i) => { for (const b of [...TYPES.slice(i + 1), ...GUNS]) jobs.push([a, b]); });
 async function worker() {
@@ -40,5 +42,5 @@ if (json) console.log(JSON.stringify(out));
 else {
   const cols = [...TYPES, ...GUNS], cell = v => (v == null ? '·' : v.toFixed(2)).padStart(10);
   console.log(`${army}, ${money} credits a side, ${seeds * 2} fights a pair\n`.padEnd(12) + ''.padEnd(10) + cols.map(c => c.padStart(10)).join('') + '      wins');
-  for (const a of TYPES) console.log(a.padEnd(10) + cols.map(b => cell(out[[a, b]])).join('') + String(TYPES.filter(b => out[[a, b]] > .1).length + '/7').padStart(10));
+  for (const a of TYPES) console.log(a.padEnd(10) + cols.map(b => cell(out[[a, b]])).join('') + String(TYPES.filter(b => out[[a, b]] > .1).length + '/' + (TYPES.length - 1)).padStart(10));
 }

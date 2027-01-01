@@ -5,15 +5,15 @@
 (()=>{'use strict';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const noise=(n,s)=>{const v=Math.sin(n*127.1+s*311.7)*43758.5453;return v-Math.floor(v);};
-const HEAVY=new Set(['tank','artillery','harvester','mcv','mech']),TURRET=new Set(['tank','scout','artillery','hover']),INFANTRY=new Set(['rifle','rocket','engineer']);
-const KEY_KILLS=new Set(['mech','mcv','artillery','harvester','gunship']);
+const HEAVY=Roster.set(['tank','artillery','harvester','mcv','mech']),TURRET=Roster.set(['tank','scout','artillery','hover']),INFANTRY=Roster.set(['rifle','rocket','engineer']);TURRET.add('sapphire');
+const KEY_KILLS=new Set(['mech','mcv','artillery','harvester','gunship','bastion','squall','longshot','surge','cinder']);
 let shakeAmp=0,shakePhase=0,flash=0,flashColor='255,190,120',reduced=false,quality='high',shakeEnabled=true;
 const idle=new Map(),motion=new Map(),shoves=new Map(),running=new Map(),kills=[],volley=[];let lastEngineCalc=0;
 const fight={kills:0,lastCombat:-99,announced:true};
 // Smoke is the most expensive layer: keep a budget so a big battle never drowns the frame or the view.
 let sootCount=0;let crowd=0;const thin=()=>clamp((crowd-70)/60,0,1),sootCap=()=>Math.round((low()?14:quality==='balanced'?24:36)*(1-.4*thin()));
 function pushSoot(state,e){if(sootCount>=sootCap())return;sootCount++;state.effects.push(e);}
-const KICK={tank:1.7,artillery:3.4,mech:2.6,turret:0,scout:.5,hover:.8};
+const KICK={tank:1.7,artillery:3.4,mech:2.6,turret:0,scout:.5,hover:.8,bastion:2.6,cinder:.7,squall:.9,longshot:3.1};
 function oval(c,x,y,rx,ry,color,alpha){if(alpha<=0)return;c.globalAlpha=alpha;c.fillStyle=color;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fill();}
 function seg(c,x,y,x2,y2,color,w,alpha){if(alpha<=0)return;c.globalAlpha=alpha;c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();}
 function configure(opts={}){reduced=!!opts.reducedMotion;quality=opts.quality||'high';shakeEnabled=opts.shake!==false;if(reduced||!shakeEnabled)shakeAmp=0;}
@@ -43,7 +43,7 @@ function death(state,e,{size=1,infantry=false,building=false,air=false},near,sou
  }else{const heavy=HEAVY.has(e.type);shake(2.6*n*(heavy?1.5:1));sound('explosion',{x:e.x,y:e.y,size:heavy?1.6:1,team:e.team,army:e.army,vehicle:true});
   // Heavy hulls cook off: a second, deeper blast a beat later and the turret thrown clear.
   if(heavy&&!air)pall(state,e.x,e.y,15,1);
-  if(heavy&&n>0&&!air){state.effects.push({kind:'secondary',x:e.x,y:e.y,life:.42,max:2,size:1.3,team:e.team,army:e.army,cook:true});if(!['tank','artillery','harvester','mcv'].includes(e.type))state.effects.push({kind:'turretpop',x:e.x,y:e.y,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.1,life:1.4,max:1.4,seed:Math.random()*99,team:e.team,army:e.army});flashScreen(.07*n,'255,190,120');}}
+  if(heavy&&n>0&&!air){state.effects.push({kind:'secondary',x:e.x,y:e.y,life:.42,max:2,size:1.3,team:e.team,army:e.army,cook:true});if(!AshDynamics.tracked(e.type))state.effects.push({kind:'turretpop',x:e.x,y:e.y,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.1,life:1.4,max:1.4,seed:Math.random()*99,team:e.team,army:e.army});flashScreen(.07*n,'255,190,120');}}
  if(n<=0&&!building)return;
  // Dark column: the residue that hangs over a kill for a few seconds.
  const puffs=low()?2:building?7:4;for(let i=0;i<puffs;i++)pushSoot(state,{kind:'soot',x:e.x+(Math.random()-.5)*.4*size,y:e.y+(Math.random()-.5)*.4*size,size:(building?1.6:1.05)+Math.random()*.5,rise:55+Math.random()*55,life:3.4+Math.random()*1.6,max:5,seed:Math.random()*999,delay:.2+i*.18,dark:1});
@@ -61,7 +61,7 @@ function kill(state,e,from,near){
 function fired(state,from,near,target){
  if(!from)return false;if(from.team===0||target?.team===0)fight.lastCombat=state.time;
  const k=KICK[from.type];if(k&&from.kind==='unit'&&window.AshDynamics)window.AshDynamics.kick(from,-k);
- if((from.type==='tank'||from.type==='artillery'||from.type==='mech')&&!low()&&near(from.x,from.y)>0)state.effects.push({kind:'blastdust',x:from.x,y:from.y,angle:from.aimAngle??from.angle??0,life:.55,max:.55,big:from.type!=='tank'});
+ if((Roster.of(from.type)==='tank'||from.type==='artillery'||from.type==='longshot'||from.type==='mech')&&!low()&&near(from.x,from.y)>0)state.effects.push({kind:'blastdust',x:from.x,y:from.y,angle:from.aimAngle??from.angle??0,life:.55,max:.55,big:from.type!=='tank'});
  if(from.team!==0||!HEAVY.has(from.type))return false;const now=state.time;volley.push(now);while(volley.length&&now-volley[0]>.35)volley.shift();
  if(volley.length>=4&&now-(fired.last||-9)>1.2){fired.last=now;shake(1.4*Math.max(.4,near(from.x,from.y)));return true;}return false;
 }
@@ -110,7 +110,7 @@ function tick(state,dt,{visible,near,sound,explode,say}){
  if(fight.kills>0&&state.time-fight.lastCombat>30){fight.kills=0;fight.announced=true;}
 }
 /* ---------- engine bed ---------- */
-const ENGINE_CLASS={tank:'heavy',artillery:'heavy',harvester:'heavy',mcv:'heavy',scout:'light',hover:'hover',gunship:'rotor',mech:'walker'};
+const ENGINE_CLASS=Roster.table({tank:'heavy',artillery:'heavy',harvester:'heavy',mcv:'heavy',scout:'light',hover:'hover',gunship:'rotor',mech:'walker'},{sapphire:'light',squall:'light',longshot:'hover',surge:'hover'});
 function engines(state,now,{visible,near,selected,dist}){
  if(now-lastEngineCalc<.12)return null;lastEngineCalc=now;
  const sum={heavy:0,light:0,hover:0,rotor:0,walker:0,legion:0},rev={heavy:0,light:0,hover:0},cnt={heavy:0,light:0,hover:0};
@@ -125,6 +125,7 @@ function engines(state,now,{visible,near,selected,dist}){
  // Burning wrecks: heard from a little beyond the screen edge, fading with distance and with the fire.
  let fire=0;for(const d of state.decals){if((d.kind!=='unit'&&d.kind!=='building')||d.life<96||INFANTRY.has(d.type)||!visible(d))continue;const r=dist?dist(d.x,d.y):1;fire+=clamp(1-(r-.6)/1.8)*clamp((d.life-96)/20)*(d.kind==='building'?1.6:1);}
  for(const u of state.units)if(u.burn&&u.burnEnd>state.time&&visible(u))fire+=clamp(1-((dist?dist(u.x,u.y):1)-.6)/1.8)*.8;
+ for(const f of state.fires||[])if(visible(f))fire+=clamp(1-((dist?dist(f.x,f.y):1)-.6)/1.8)*Math.min(1,f.r)*.55;
  out.fire=1-Math.exp(-fire*.6);out.ambience=1;const far=state.buildings.filter(b=>b.team===1&&b.hp>0&&visible(b));if(far.length){const b=far[Math.floor(Math.random()*far.length)];out.distantX=b.x;out.distantY=b.y;}
  return out;
 }
@@ -151,7 +152,6 @@ function pose(c,e,time=0,sel=false){
  if(running.size>600)running.clear();
 }
 function unitOverlay(c,e,time){
- if(e.stunned>0&&!reduced){c.save();c.globalCompositeOperation='lighter';const air=e.type==='gunship'?-38:0,big=HEAVY.has(e.type)?1.25:1;for(let i=0;i<4;i++){if(Math.sin(time*37+i*2.1+e.id)<-.35)continue;c.beginPath();let a=noise(i+Math.floor(time*14),e.id)*TAU;c.moveTo(Math.cos(a)*22*big,Math.sin(a)*9*big-14+air);for(let j=0;j<6;j++){a+=.45+noise(j+i*4,Math.floor(time*20))*.7;const r=(12+noise(j,i+Math.floor(time*20))*14)*big;c.lineTo(Math.cos(a)*r,Math.sin(a)*r*.42-14-(noise(j+2,i)-.5)*14+air);}c.strokeStyle='#7fd6ff';c.globalAlpha=.35;c.lineWidth=3.2;c.stroke();c.strokeStyle='#e4fbff';c.globalAlpha=.95;c.lineWidth=1.3;c.stroke();}oval(c,0,-14+air,16*big,9*big,'#7fd6ff',.12+.06*Math.sin(time*30));c.restore();}
  if(e.kind==='unit'&&!INFANTRY.has(e.type)&&e.type!=='gunship'&&e.maxHp>0&&e.hp<e.maxHp*.28&&!reduced){Burst.flame(c,-5,-15,17,e.id*13,time,.85,low());}
  c.globalAlpha=1;
 }

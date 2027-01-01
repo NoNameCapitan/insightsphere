@@ -1,6 +1,7 @@
 /* SCORCHLINE / Crews. A unit that earns a rank earns a name. Survivors of a won campaign mission take over
    the same type of vehicle in the next one, so a careless order can cost a crew that has been with you for weeks.
-   No new unit, no new ability: a name, a tally and the ordinary veteran rank. */
+   No new unit, no new ability: a name, a tally and the ordinary veteran rank.
+   In the campaign every vehicle has its name from the start; only a crew that fought is remembered when it falls. */
 window.Crews=(()=>{
  'use strict';
  const L=Echo.L,KEY='scorchline-crews-v1',KEEP=6,MUSTER=3;
@@ -13,6 +14,7 @@ window.Crews=(()=>{
  ];
  const quote=n=>L('«'+NAMES[n][0]+'»','“'+NAMES[n][1]+'”','«'+NAMES[n][2]+'»');
  const whole=v=>Number.isInteger(v)&&v>=0,good=n=>whole(n)&&n<NAMES.length;
+ const named=u=>u?.kind==='unit'&&u.team===0&&!u.convoy;
  const own=u=>u?.kind==='unit'&&u.team===0&&!u.convoy&&!['harvester','mcv'].includes(u.type);
  function read(){
   try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.v!==1||!Array.isArray(d.list))return {v:1,list:[],lost:0};
@@ -21,13 +23,18 @@ window.Crews=(()=>{
  }
  const write=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
  function assign(s,u){
-  if(!own(u)||u.crew!=null)return;const used=new Set(s.units.map(v=>v.crew).filter(v=>v!=null));for(const c of read().list)used.add(c.n);for(const f of s.fallenCrews||[])used.add(f.n);
+  if(!named(u)||u.crew!=null)return;const used=new Set(s.units.map(v=>v.crew).filter(v=>v!=null));for(const c of read().list)used.add(c.n);for(const f of s.fallenCrews||[])used.add(f.n);
   for(let i=0;i<NAMES.length;i++){const n=(u.id*7+i)%NAMES.length;if(!used.has(n)){u.crew=n;u.ops=0;return}}
+ }
+ // Campaign vehicles and the squads of one army are named as they enter the field; asked on the fixed step, once a second.
+ function christen(s,dt){
+  if(!s.mission||s.mission.watch||!(s.mission.index>=0)||s.time<2||Math.floor(s.time)===Math.floor(s.time-dt))return;
+  for(const u of s.units)if(u.crew==null&&named(u)&&u.hp>0&&!(u.landing>s.time)&&(Roster.army(u.type)||!Arms.foot(u.type)))assign(s,u)
  }
  function scored(s,from){if(own(from))from.tally=(from.tally||0)+1}
  function promoted(s,u){assign(s,u);return u.crew==null?'':quote(u.crew)}
  function fallen(s,u,api,name){
-  if(u.team!==0||u.crew==null)return;(s.fallenCrews??=[]).push({n:u.crew,t:u.type,k:u.tally||0,m:u.ops||0});if(s.fallenCrews.length>40)s.fallenCrews.shift();
+  if(u.team!==0||u.crew==null)return;if(!u.rank&&!u.tally&&!u.ops){u.crew=null;return}(s.fallenCrews??=[]).push({n:u.crew,t:u.type,k:u.tally||0,m:u.ops||0});if(s.fallenCrews.length>40)s.fallenCrews.shift();
   const k=u.tally||0,q=quote(u.crew);api.log(L(`Екіпаж ${q} загинув. ${name}, знищених цілей: ${k}.`,`Crew ${q} is lost. ${name}, targets destroyed: ${k}.`,`Экипаж ${q} погиб. ${name}, уничтожено целей: ${k}.`),'warning')
  }
  // After a victory: the ranked survivors stay with the army, together with those who sat this one out.
@@ -53,14 +60,14 @@ window.Crews=(()=>{
  const tag=u=>u?.crew!=null&&own(u)?quote(u.crew):'';
  const tale=(k,m)=>L('цілей ','targets ','целей ')+k+(m?L(' · операцій ',' · operations ',' · операций ')+m:'');
  function card(s,name){
-  const live=s.units.filter(u=>own(u)&&u.hp>0&&u.crew!=null).sort((a,b)=>b.rank-a.rank||(b.tally||0)-(a.tally||0)).slice(0,6),dead=(s.fallenCrews||[]).slice(-4);if(!live.length&&!dead.length)return null;
+  const live=s.units.filter(u=>own(u)&&u.hp>0&&u.crew!=null&&(u.rank>0||u.tally>0||u.ops>0)).sort((a,b)=>b.rank-a.rank||(b.tally||0)-(a.tally||0)).slice(0,6),dead=(s.fallenCrews||[]).slice(-4);if(!live.length&&!dead.length)return null;
   const box=document.createElement('section'),h=document.createElement('h4');box.className='crew-roll';h.textContent=L('Екіпажі','Crews','Экипажи');box.append(h);const line=word(s);if(line){const q=document.createElement('q');q.textContent=line;box.append(q)}
   const row=(n,t,k,m,r,lost)=>{const p=document.createElement('p'),b=document.createElement('b'),i=document.createElement('span'),e=document.createElement('em');p.className=lost?'lost':'';b.textContent=(lost?'✝ ':r>1?'★ ':'▲ ')+quote(n);i.textContent=name(t);e.textContent=tale(k,m);p.append(b,i,e);box.append(p)};
   for(const u of live)row(u.crew,u.type,u.tally||0,(u.ops||0)+(s.mission?.crewsBanked?1:0),u.rank);for(const f of dead)row(f.n,f.t,f.k,f.m,0,true);return box
  }
  // A crew with two operations behind it gets a sentence of its own: one in the briefing, one after the battle.
  // A leading # marks a sentence that only fits a vehicle.
- const FOOT=['rifle','rocket','engineer'],say=(list,n,type)=>{const l=list.filter(t=>t[0]!=='#'||!FOOT.includes(type));return L(...l[n%l.length].replace('#','').split('|'))};
+ const FOOT=Roster.list(['rifle','rocket','engineer']),say=(list,n,type)=>{const l=list.filter(t=>t[0]!=='#'||!FOOT.includes(type));return L(...l[n%l.length].replace('#','').split('|'))};
  const BEFORE=[
   'Екіпаж {q} прийшов по наказ першим. Операцій за плечима: {m}.|The crew of {q} came for the orders first. Operations behind them: {m}.|Экипаж {q} пришёл за приказом первым. Операций за плечами: {m}.',
   'Екіпаж {q} просить поставити його в голову колони. Цілей на рахунку: {k}.|The crew of {q} asks to lead the column. Targets to their name: {k}.|Экипаж {q} просит поставить его в голову колонны. Целей на счету: {k}.',
@@ -86,5 +93,5 @@ window.Crews=(()=>{
   const live=s.units.filter(u=>own(u)&&u.hp>0&&u.crew!=null&&(u.ops||0)>0).sort((a,b)=>b.ops-a.ops||(b.tally||0)-(a.tally||0))[0];
   return live?fill(say(AFTER,n,live.type),{n:live.crew,m:live.ops+(m?.crewsBanked?1:0),k:live.tally||0}):''
  }
- return {scored,promoted,fallen,bank,muster,restore,tag,card,waiting,word,read,names:NAMES.length}
+ return {christen,scored,promoted,fallen,bank,muster,restore,tag,card,waiting,word,read,names:NAMES.length}
 })();

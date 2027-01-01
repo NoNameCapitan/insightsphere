@@ -66,7 +66,7 @@ window.Bastion=(()=>{
   const wing=api.free(clamp(h.x+ux*d*.62-uy*side*13,5,m1),clamp(h.y+uy*d*.62+ux*side*13,5,m1)),tail=api.free(clamp(q.x+ux*4,5,m1),clamp(q.y+uy*4,5,m1))||q;
   const all=[...own.filter(u=>!(u.busyUntil>s.time&&u.target)),...fresh],round=s.difficulty!=='easy'&&all.length>=6&&wing&&api.reach(wing,tail);
   all.forEach((u,i)=>{
-   const flank=round&&u.type!=='artillery'&&i%3===0,p=api.free(stop.x+((i%5)-2)*1.5*-uy+ux*(i>>2)*-1.2,stop.y+((i%5)-2)*1.5*ux+uy*(i>>2)*-1.2,u)||stop;
+   const flank=round&&Roster.of(u.type)!=='artillery'&&i%3===0,p=api.free(stop.x+((i%5)-2)*1.5*-uy+ux*(i>>2)*-1.2,stop.y+((i%5)-2)*1.5*ux+uy*(i>>2)*-1.2,u)||stop;
    if(flank)go(s,u,[wing,tail]);else{go(s,u,[p]);u.post={x:p.x,y:p.y}}
    u.tactic=flank?'flank':'reinforce';u.busyUntil=s.time+(flank?16:9);
   });

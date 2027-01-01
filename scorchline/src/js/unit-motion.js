@@ -1,7 +1,7 @@
 
 /* Original local unit activity details. Visual only: never mutates entities or simulation. */
 (()=>{'use strict';
-const TAU=Math.PI*2,TYPES=Object.assign(Object.create(null),{rifle:1,rocket:1,engineer:1,tank:1,scout:1,artillery:1,harvester:1,mech:1,hover:1,gunship:1,mcv:1});
+const TAU=Math.PI*2,TYPES=Object.assign(Object.create(null),{rifle:1,rocket:1,engineer:1,tank:1,scout:1,artillery:1,harvester:1,mech:1,hover:1,gunship:1,mcv:1,warden:1,torch:1,marker:1,bastion:1,sapphire:1,cinder:1,squall:1,longshot:1,surge:1});
 const clamp=v=>Math.max(0,Math.min(1,v));
 const number=(value,fallback=0)=>Number.isFinite(value)?value:fallback;
 function oval(c,x,y,rx,ry,color,alpha=1){if(alpha<=0)return;c.globalAlpha=alpha;c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill();}
@@ -18,7 +18,7 @@ function draw(c,e,time=0,options={}){
  const quality=options&&options.quality||'high',low=quality==='low'||quality==='minimal',reduced=!!(options&&options.reducedMotion),t=number(time),seed=number(e.id,1),angle=number(e.angle),ca=Math.cos(angle),sa=Math.sin(angle),moving=!!e.moving&&!(number(e.stunned)>0),recoil=clamp(number(e.recoil)),order=e.order&&typeof e.order==='object'?e.order.kind:'',active=!reduced&&!(number(e.stunned)>0),type=e.type;
  c.save();
  switch(type){
- case 'rifle':
+ case 'rifle':case 'warden':case 'torch':case 'marker':
   // The shot animation comes from the atlas. This is only the spent brass leaving the port.
   if(active&&recoil>.06&&recoil<.94){const a=1-recoil,side=4+a*8,x=4-a*3,z=16+Math.sin(a*Math.PI)*4-a*5;dot(c,ca,sa,x,side,z,.8,.35,'#d1b16c',.75*(1-a*.45));}
   break;
@@ -29,9 +29,9 @@ function draw(c,e,time=0,options={}){
   const working=options?.working===true&&!moving;
   if(working){dot(c,ca,sa,7,0,10,.8,.55,'#d6c183',.52);if(active)sparks(c,ca,sa,t,seed,low);}
   break;}
- case 'tank':case 'scout':case 'artillery':
-  if(active&&moving&&!low)dust(c,ca,sa,t,seed,type==='artillery');
-  if(active&&recoil>.05&&type==='artillery'&&!low){const a=1-recoil;for(const side of [-1,1])dot(c,ca,sa,-7,side*12,0,3+a*8,1+a*3,'#b8aa82',recoil*.15);}
+ case 'tank':case 'scout':case 'artillery':case 'bastion':case 'sapphire':case 'cinder':case 'squall':case 'longshot':case 'surge':
+  if(active&&moving&&!low)dust(c,ca,sa,t,seed,type==='artillery'||type==='bastion');
+  if(active&&recoil>.05&&(type==='artillery'||type==='longshot')&&!low){const a=1-recoil;for(const side of [-1,1])dot(c,ca,sa,-7,side*12,0,3+a*8,1+a*3,'#b8aa82',recoil*.15);}
   break;
  case 'harvester':
   if(active&&moving){
@@ -69,7 +69,7 @@ function draw(c,e,time=0,options={}){
   break;
  }
  // Tiny damaged-engine warning LED; large damage smoke remains owned by the main renderer.
- if(type!=='rifle'&&type!=='rocket'&&type!=='engineer'&&number(e.maxHp)>0&&number(e.hp,e.maxHp)/e.maxHp<.30){const a=active?(.4+Math.sin(t*5+seed)*.2):.45;dot(c,ca,sa,-9,0,type==='gunship'?48:12,.7,.55,'#ba7354',a);}
+ if(!AshInfantry.supports(type)&&number(e.maxHp)>0&&number(e.hp,e.maxHp)/e.maxHp<.30){const a=active?(.4+Math.sin(t*5+seed)*.2):.45;dot(c,ca,sa,-9,0,type==='gunship'?48:12,.7,.55,'#ba7354',a);}
  c.restore();return true;
 }
 window.AshMotion={draw,supports:type=>!!TYPES[type],version:1};

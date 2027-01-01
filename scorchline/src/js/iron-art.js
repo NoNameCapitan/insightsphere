@@ -20,7 +20,7 @@ function vapor(c,x,y,r,h,color,alpha){
  }
  c.globalAlpha=alpha;c.drawImage(img,x-r,y-h,r*2,h*2);
 }
-const body={tank:18,scout:14,artillery:20,harvester:22,mcv:23,mech:10,hover:17};
+const body=Roster.table({tank:18,scout:14,artillery:20,harvester:22,mcv:23,mech:10,hover:17},{bastion:20,sapphire:17,surge:16});
 function wake(c,u,t,a){
  if(!body[u.type]||!dirt||!u.moving||zoom<.73)return;
  dirt--;
@@ -67,7 +67,7 @@ function coat(c,u,t,a){
  }
  c.restore()
 }
-const glyphs={tank:[-4,1,0,-2,4,1],scout:[-3,-2,2,0,-3,2],artillery:[-4,2,3,-3,null,0,0,-3,3,-3,3,0],mcv:[-4,2,-4,-2,4,-2,4,2,-4,2],harvester:[-4,-2,-2,2,2,2,4,-2],mech:[-4,2,-3,-2,0,1,3,-2,4,2],hover:[-4,0,0,-3,4,0,0,3,-4,0]};
+const glyphs=Roster.table({tank:[-4,1,0,-2,4,1],scout:[-3,-2,2,0,-3,2],artillery:[-4,2,3,-3,null,0,0,-3,3,-3,3,0],mcv:[-4,2,-4,-2,4,-2,4,2,-4,2],harvester:[-4,-2,-2,2,2,2,4,-2],mech:[-4,2,-3,-2,0,1,3,-2,4,2],hover:[-4,0,0,-3,4,0,0,3,-4,0]});
 function facade(c,b,size,t,army){
  const hp=b.hp/b.maxHp;if(b.type!=='wall'||hp>.78)return;
  const stage=hp>.53?1:hp>.26?2:3,side=b.id%2?-1:1;

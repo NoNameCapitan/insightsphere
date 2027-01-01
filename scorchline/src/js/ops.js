@@ -6,7 +6,7 @@ window.Ops=(()=>{
  const E=window.Echo,C=window.AshCampaign,L=E.L,old={...E},pick=s=>L(...s.split('|'));
  const DEFS={},LINE={};
  const alive=e=>!!e&&e.hp>0,far=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),P=q=>Array.isArray(q)?{x:q[0],y:q[1]}:q;
- const CIVIL=new Set(['engineer','mcv','gunship','harvester']),HEAVY=new Set(['tank','mech','artillery','hover']);
+ const CIVIL=Roster.set(['engineer','mcv','gunship','harvester']),HEAVY=Roster.set(['tank','mech','artillery','hover']);
  const fighter=u=>u.team===0&&u.hp>0&&!u.convoy&&!u.evacuated&&!CIVIL.has(u.type);
  const running=m=>m?.echo?.v===2;
  const S=()=>L('с','s','с');

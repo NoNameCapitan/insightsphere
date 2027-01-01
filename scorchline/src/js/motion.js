@@ -2,13 +2,13 @@
 /* Fixed-step gameplay using grid coordinates and projected heights. */
 window.Motion=(()=>{
  'use strict';
- const sat=x=>Math.max(0,Math.min(1,x)),clamp=(x,m)=>Math.max(-m,Math.min(x,m)),H=Ridge.height;
- const small=t=>t==='rifle'||t==='scout',light=t=>t==='engineer'||t==='rifle'||t==='rocket';
- const dimensions={tank:[.66,26],scout:[.52,19],mech:[.59,42],artillery:[.69,25],harvester:[.78,31],mcv:[.82,33],gunship:[.63,58],hover:[.56,23]};
+ const HEAVY=Roster.set(['tank','artillery','mech'],'squall','longshot'),sat=x=>Math.max(0,Math.min(1,x)),clamp=(x,m)=>Math.max(-m,Math.min(x,m)),H=Ridge.height;
+ const SMALL=Roster.set(['rifle','scout'],'cinder','surge'),LIGHT=Roster.set(['engineer','rifle','rocket']),small=t=>SMALL.has(t),light=t=>LIGHT.has(t);
+ const dimensions=Roster.table({tank:[.66,26],scout:[.52,19],mech:[.59,42],artillery:[.69,25],harvester:[.78,31],mcv:[.82,33],gunship:[.63,58],hover:[.56,23]},{bastion:[.76,30],sapphire:[.62,27],cinder:[.54,23],surge:[.60,30]});
  function muzzle(u,t){
   const aim=AshDynamics.heading(t.x-u.x,t.y-u.y),a=u.kind==='building'?aim:u.aimAngle??aim,sin=Math.sin(a),cos=Math.cos(a);
   // The shell leaves the barrel that is drawn: tables follow the model of each army.
-  const m=u.kind==='building'?null:light(u.type)?AshInfantry.muzzle(u.type,a,u.pinned?'prone':u.type==='rocket'||u.hold||u.id%3===0?'kneel':'aim'):AshModels.muzzle(u.type,u.army||'dawn',a,u.shots||0);
+  const m=u.kind==='building'?null:light(u.type)?AshInfantry.muzzle(u.type,a,Drill.on(u,'dig')?'mg':Drill.on(u,'storm')?'hip':Drill.on(u,'lock')?'lock':u.pinned?'prone':u.type==='rocket'||u.hold||u.id%3===0?'kneel':'aim'):AshModels.muzzle(u.type,u.army||'dawn',a,u.shots||0);
   const off=u.type==='turret'?13:8,x=m?m.x:off*cos,y=m?m.y:.6*off*sin;
   let v={x:u.x+x/60+y/30,y:u.y+y/30-x/60,height:(m?m.height:u.type==='turret'?38:23)+(u.type==='gunship'?38:0),offset:0,angle:Math.atan2(sin*.6,cos)};
   const d=Math.hypot(t.x-u.x,t.y-u.y),r=Math.hypot(v.x-u.x,v.y-u.y),k=Math.min(1,d*.64/(r||1));
@@ -19,8 +19,8 @@ window.Motion=(()=>{
   if(u.type==='gunship'||t.type==='gunship')return 0;
   return sat((H(u.x,u.y)-H(t.x,t.y)-3)/42);
  }
- function create(from,t,m,p){
-  const style=ScorchPacks.get(from.type);
+ function create(from,t,m,p,kind=from.type){
+  const style=ScorchPacks.get(kind);
   // Sample once at firing time. A turn or a brake can still defeat the prediction.
   const dt0=Math.hypot(t.x-m.x,t.y-m.y)/style.speed;
   const vx=t.kind==='unit'?t.vxSim||0:0,vy=t.kind==='unit'?t.vySim||0:0;
@@ -29,18 +29,18 @@ window.Motion=(()=>{
   const lead=Math.min(dt0*(shell?.24-.15*far:style.shape==='rocket'?.47:.56),(shell?.48-.20*far:.48)/(Math.hypot(vx,vy)||1));
   let tx=t.x+vx*lead,ty=t.y+vy*lead;
   const uphill=advantage(t,from);
-  if(shell||uphill>0){
+  if(shell||uphill>0||p.spread){
    // Separate shooter-local sequence persists across saves.
    let seed=from.shellSeed??Math.imul(from.id||1,0x9e3779b1);
    const sample=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296};
-   const angle=sample()*2*Math.PI,r=Math.sqrt(sample())*distance*Depth.aim(from)*(shell?.034+.026*far-.01*advantage(from,t)+.014*uphill:.021*uphill);
+   const angle=sample()*2*Math.PI,r=Math.sqrt(sample())*distance*Depth.aim(from)*(shell?.034+.026*far-.01*advantage(from,t)+.014*uphill:.021*uphill)+(p.spread?p.spread*Math.sqrt(sample()):0);
    tx+=r*Math.cos(angle);ty+=r*Math.sin(angle);from.shellSeed=seed;
   }
   const span=Math.hypot(tx-m.x,ty-m.y);
   const total=Math.max(style.time,span/style.speed),shape=style.shape;
   const curve=shape==='shell'?Math.min(style.arc,Math.max(19,total*total*52)):style.arc*Math.min(1,span/3);
   const z0=H(m.x,m.y)+m.height,z1=H(tx,ty)+(t.kind==='ground'?0:p.toAir?49:t.kind==='building'?24:light(t.type)?11:t.type==='mech'?25:16);
-  return {...p,x:m.x,y:m.y,sx:m.x,sy:m.y,tx,ty,z0,z1,z:z0,curve,life:0,total,startHeight:m.height,endHeight:z1-H(tx,ty),type:shape,speed:style.speed,weapon:from.type,source:from.id,target:t.id,team:from.team,short:small(from.type),pin:t.kind==='ground',profile:1,scale:style.radius}
+  return {...p,x:m.x,y:m.y,sx:m.x,sy:m.y,tx,ty,z0,z1,z:z0,curve,life:0,total,startHeight:m.height,endHeight:z1-H(tx,ty),type:shape,speed:style.speed,weapon:kind,source:from.id,target:t.id,team:from.team,short:kind===from.type&&small(from.type),pin:t.kind==='ground',profile:1,scale:style.radius}
  }
  function position(p,t){
   const r=p.type==='rocket'&&p.profile?t*(.72+.28*t):t;
@@ -113,7 +113,7 @@ window.Motion=(()=>{
   const zone=p.short?(p.pin?.53:0):p.splash;
   // Heavy shells punish crowds: every extra hull or squad inside the blast adds to it.
   let packed=1;
-  if(zone>0&&!p.short&&!p.toAir&&(p.weapon==='tank'||p.weapon==='artillery'||p.weapon==='mech')){
+  if(zone>0&&!p.short&&!p.toAir&&HEAVY.has(p.weapon)){
    let n=0;for(const e of s.units)if(e.hp>0&&e.team!==p.team&&!a.air(e)&&Math.abs(e.x-p.x)<zone&&Math.abs(e.y-p.y)<zone)n++;
    packed=1+.1*Math.max(0,Math.min(5,n-1));
   }
@@ -123,7 +123,7 @@ window.Motion=(()=>{
     const w=sat(1-d/zone);a.damage(e,p.damage*packed*(p.short?1:.2+.48*w*w*(3-2*w))*transmission(p,r,e,a,d),from,false,{splash:true,above:1,x:p.x,y:p.y});
   }
   if(!p.short&&!p.toAir)for(const u of s.units){
-    if(!u.hp||u.hp<0||u.braced||a.air(u))continue;
+    if(!u.hp||u.hp<0||u.braced||Drill.rooted(u)||a.air(u))continue;
     const dx=u.x-p.x,dy=u.y-p.y,dist=Math.hypot(dx,dy),q=sat(1-dist/(1.15+p.splash));if(!q)continue;
     const m=mass(u),power=(u===r.hit?1:transmission(p,r,u,a,dist))*q*q*(p.type==='shell'?4.3:1.83)*size/Math.sqrt(m);
     const along=u===r.hit||dist<.05,angle=along?Math.atan2(r.dy,r.dx):Math.atan2(dy,dx);

@@ -5,7 +5,7 @@ window.Salvage=(()=>{
  'use strict';
  const H=Ridge.height,{sin,cos,max,min,sqrt,hypot,exp}=Math;
  let soot=null;
- const sat=x=>min(1,max(0,x)),air=t=>t==='gunship',split=t=>t==='tank'||t==='artillery';
+ const sat=x=>min(1,max(0,x)),air=t=>t==='gunship',split=t=>AshModels.splits(t);
  function bind(d,u,from,s){
   if(d.kind!=='unit'||!AshModels.supports(u.type))return;
   const a=air(u.type),throwPart=split(u.type),r=(u.id*7919%1021)/1021;

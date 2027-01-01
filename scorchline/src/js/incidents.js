@@ -72,7 +72,7 @@ window.Incidents=(()=>{
  // The enemy races for the prize with whatever gets there first: distance over speed, not distance alone.
  function race(s,e,api,n){
   const reach=s.difficulty==='hard'?95:s.difficulty==='easy'?62:78,late=u=>D(u,e)/Math.max(.6,u.speed||1);
-  const list=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.hold&&!u.convoy&&!u.opGarrison&&!u.braced&&!(u.tactic==='race'&&u.order)&&u.hp>u.maxHp*.35&&D(u,e)<reach).sort((a,b)=>late(a)-late(b)||a.id-b.id).slice(0,n);
+  const list=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.hold&&!u.convoy&&!u.opGarrison&&!u.braced&&!Drill.rooted(u)&&!(u.tactic==='race'&&u.order)&&u.hp>u.maxHp*.35&&D(u,e)<reach).sort((a,b)=>late(a)-late(b)||a.id-b.id).slice(0,n);
   // Everyone is busy or dead: buy fast crews for it.
   for(const t of ['scout','hover','rifle'])while(list.length<Math.min(n,s.difficulty==='hard'?4:2)&&s.difficulty!=='easy'&&s.enemyReserve>api.cost(t)*.85+300){const u=api.recruit(t);if(!u)break;s.enemyReserve-=api.cost(t)*.85;list.push(u)}
   list.forEach((u,i)=>{u.order={kind:'attackmove',x:clamp(e.x+(i%3-1)*1.2,2,s.mapSize-3),y:clamp(e.y+(i%2)*1.2,2,s.mapSize-3)};u.waypoints=[];u.path=[];u.repath=0;u.target=null;u.tactic='race';u.busyUntil=s.time+3;u.post=null});

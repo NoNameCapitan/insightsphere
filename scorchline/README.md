@@ -1,9 +1,9 @@
-# Scorchline 21.0
+# Scorchline 22.0
 
 Single-file browser RTS. `src/` holds the sources, `assets/` the art, music and voices; the build inlines everything into one HTML file.
 
     node tools/build.mjs [out.html]     # dist/index.html
-    node tools/release.mjs              # dist/Scorchline-21.0-Play: index.html, START.txt, SHA256.txt
+    node tools/release.mjs              # dist/Scorchline-22.0-Play: index.html, START.txt, SHA256.txt
 
 ## Tests
 
@@ -15,6 +15,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
     node tests/rush.mjs dist/test.html ['12 '] [normal] [0,3]  # the same missions led as one crowd: it is supposed to lose
     MIND=care node tests/skirmish.mjs dist/test.html [14] [6] [hard]  # skirmish against a careful commander; without MIND, a crowd
     node tests/twenty.mjs dist/test.html [filter]      # lanes of fire, crossfire, heights, crews, supply, pickets, reserve, battery, maps, saves
+    node tests/states.mjs dist/test.html [filter]      # infantry states, own machines, fire, silence, smoke, repairs, studies, rivals, saves, words
     node tests/armies.mjs dist/test.html [seeds]       # army against army for equal money
     node tests/crowd.mjs dist/test.html                # one heap, a line and a pincer against the same defence
     node tests/rules.mjs dist/test.html                # crushing, elite crews, air drops, the enemy strike and its save data
@@ -36,7 +37,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
 
 `ops.mjs`, `rush.mjs` and `campaign.mjs` share their orders through `commander.mjs`; `JOBS=n` sets how many pages run at once, `TRACE=1` prints a run step by step.
 The tests pause the game in the same turn a mission starts, so equal orders give equal battles; one run therefore says little about a
-close route. The last argument delays the scripted commander by that many seconds: judge a route by several delays. On 20.1, normal level,
+close route. The last argument delays the scripted commander by that many seconds: judge a route by several delays. On 22.0, normal level,
 every route of missions 05-17 wins at least two starts of three, and the crowd wins at most one start of three.
 `GPU=1` runs any suite with the WebGL stage switched on. Without it, a machine that has no graphics card tests the plain canvas.
 Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
@@ -57,6 +58,9 @@ Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 | `front.js` | power failures, rear armour, heavy fire, radio lines, battle chronicle |
 | `adversary.js` | enemy commanders: economy pressure, hold and counter-attack, harassment |
 | `arms.js` | armour angle, cover, pressure on infantry, fire, rams and thrown bodies, one trait per army |
+| `roster.js` | which army a unit belongs to, its own machines and infantry, the two studies that open them, and the groups (foot, heavy, guns) every other module asks |
+| `drill.js` | states of the infantry (dig in, storm, fix aim), the one action of each own machine, trenches, beacons, repair points, the enemy's use of all this, their sound, pictures and saves |
+| `blaze.js` | what lies on the field: burning ground, smoke and wind, electric shock, welding; budgets and saves |
 | `clutter.js`, `brush-frames.js` | trees, poles, fences and drums: planted from the map hash, crushed, felled, blown up; mineral clusters |
 | `incidents.js` | skirmish prizes: downed transport, abandoned column, enemy convoy |
 | `crews.js` | names of ranked crews and the roster carried through the campaign |

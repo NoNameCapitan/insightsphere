@@ -26,7 +26,7 @@ def cloth(name, base, tones=(), scale=5.0, rough=.9, grime=.8, m=0.0, bump=.5, e
 
 def wardrobe(army):
     c = CLOTH[army]; cloth('suit', c['suit'], c['tones']); cloth('vest', c['vest'], edge=.5 if army != 'dawn' else .2, rough=.55 if army != 'dawn' else .85, bump=.15, m=.3 if army == 'legion' else 0); cloth('gear', c['gear'], bump=.2, edge=.15); cloth('boot', c['boot'], bump=.1); cloth('skin', c['skin'], bump=0, grime=.3)
-    cloth('mark', c['mark'], bump=0, grime=.3, rough=.5); cloth('gun', c['gun'], bump=0, rough=.4, m=.6, edge=.7); glow('eye', c['eye'], 4.5); glow('torch', '#ffd08a' if army != 'spectre' else '#9ffff4', 7); plain('void', '#050505', 1)
+    cloth('mark', c['mark'], bump=0, grime=.3, rough=.5); cloth('gun', c['gun'], bump=0, rough=.4, m=.6, edge=.7); glow('eye', c['eye'], 4.5); glow('torch', '#ffd08a' if army != 'spectre' else '#9ffff4', 7); plain('void', '#050505', 1); glow('pilot', '#ff8426', 3.0)
     if army == 'dawn': cloth('hard', '#e3a01f', bump=0, rough=.45, edge=.3)
 
 
@@ -71,6 +71,44 @@ def tool(army, lit=False):
     return (0, 0, -.03), (.24, 0, 0)
 
 
+def squadgun(army):
+    # Line riflemen carry a belt-fed gun on a bipod.
+    box(.08, 0, -.02, .52, .07, .12, 'gun', .012); box(-.28, 0, -.05, .28, .05, .13, 'gear', .015); cyl((.32, 0, .045), (.84, 0, .045), .026, 'gun', n=10, b=0); cyl((.80, 0, .045), (.90, 0, .045), .040, 'gun', n=10, b=0); box(.10, .09, -.10, .20, .12, .16, 'vest', .02); box(.06, 0, .10, .22, .03, .05, 'gun', .008); [cyl((.66, 0, .03), (.44, s * .07, -.03), .012, 'gun', n=6, b=0) for s in (-1, 1)]; box(.20, -.045, .02, .12, .008, .05, 'mark', 0)
+    return (0, 0, -.03), (.36, 0, 0)
+
+
+def tripod(army):
+    # The machine gun of the trench: long jacket, spade grips, belt box. Origin at the grips.
+    box(.16, 0, -.02, .46, .09, .14, 'gun', .015); cyl((.38, 0, .05), (1.02, 0, .05), .045, 'gun', n=12, b=.006); [cyl((.46 + i * .10, 0, .05), (.50 + i * .10, 0, .05), .056, 'gear', n=12, b=0) for i in range(5)]; cyl((1.02, 0, .05), (1.16, 0, .05), .034, 'gun', n=10, b=0); box(.20, .13, -.10, .22, .14, .18, 'vest', .02); tube([(.20, .08, .04), (.20, .11, .07), (.20, .14, .05)], .018, 'mark'); [box(-.10, s * .055, -.03, .06, .025, .14, 'gun', .008) for s in (-1, 1)]; box(.36, 0, .10, .03, .30, .24, 'vest', .012, rot=(0, -8, 0))
+    for a in (20, 160, 270): cyl((.24, 0, -.05), (.24 + math.cos(math.radians(a)) * .34, math.sin(math.radians(a)) * .30, -.36), .018, 'gun', n=6, b=0)
+    return (-.10, -.055, 0), (-.10, .055, 0)
+
+
+def torch(army, lit=True):
+    # Torchbearers: a short thick projector with a pilot flame under the mouth.
+    cyl((-.22, 0, .02), (.46, 0, .02), .060, 'gun', n=14, b=.01); [cyl((-.10 + i * .14, 0, .02), (-.06 + i * .14, 0, .02), .074, 'vest', n=14, b=0) for i in range(4)]; cyl((.46, 0, .02), (.62, 0, .02), .085, 'gear', n=14, b=.01, r2=.055); cyl((.615, 0, .02), (.625, 0, .02), .05, 'torch', n=12, b=0); ball(.60, 0, -.075, .038, 'pilot'); cyl((.36, 0, -.06), (.58, 0, -.08), .016, 'gun', n=6, b=0); box(0, 0, -.16, .05, .04, .15, 'gun', .01); box(-.30, 0, -.05, .18, .06, .12, 'gear', .015)
+    return (0, 0, -.06), (.30, 0, -.03)
+
+
+def designator(army):
+    # Markers: a long thin rifle under a thick sight with a lit front lens.
+    box(.04, 0, -.01, .50, .050, .085, 'vest', .014); box(-.30, 0, -.04, .28, .045, .12, 'vest', .015); [box(.68, 0, z, .84, .030, .020, 'gun', .004) for z in (.012, .060)]; box(.66, 0, .038, .80, .012, .016, 'eye', 0); box(1.08, 0, .010, .09, .06, .08, 'vest', .01); cyl((-.08, 0, .135), (.36, 0, .135), .048, 'gun', n=14, b=.006); cyl((.35, 0, .135), (.42, 0, .135), .062, 'vest', n=14, b=.006); cyl((.418, 0, .135), (.428, 0, .135), .046, 'eye', n=14, b=0); [cyl((.60, 0, .0), (.52, s * .12, -.20), .010, 'gun', n=6, b=0) for s in (-1, 1)]; box(.05, 0, -.13, .06, .04, .13, 'gun', .01)
+    return (0, 0, -.03), (.36, 0, 0)
+
+
+def shovel(army): cyl((-.30, 0, 0), (.50, 0, 0), .018, 'gear', n=8, b=0); box(.62, 0, -.008, .26, .17, .018, 'gun', .01, top=(.9, .8)); return (-.18, 0, 0), (.26, 0, 0)
+
+
+def grenade(army, lit=True): cyl((0, 0, -.09), (0, 0, .07), .038, 'mark', n=12, b=.01); ball(0, 0, .10, .045, 'pilot'); return (0, 0, 0), (0, 0, 0)
+
+
+def beacon(army):
+    [cyl((0, 0, .16), (math.cos(a) * .17, math.sin(a) * .17, 0), .014, 'gun', n=6, b=0) for a in (.5, 2.6, 4.7)]; cyl((0, 0, .14), (0, 0, .34), .060, 'vest', n=14, b=.01); ball(0, 0, .40, .065, 'eye'); return (0, 0, .30), (0, .06, .22)
+
+
+WEAPON = {'rifle': rifle, 'rocket': launcher, 'engineer': tool, 'warden': squadgun, 'torch': torch, 'marker': designator, 'tripod': tripod, 'shovel': shovel, 'grenade': grenade, 'beacon': beacon}
+
+
 # ---------------------------------------------------------------- the figure
 def person(army, role, P):
     A = army; wide = {'dawn': 1.0, 'legion': 1.12, 'spectre': .90}[A]; hip = Vector(P.get('hip', (0, 0, .95))); lean, twist, roll_ = P.get('lean', 4), P.get('twist', 0), P.get('roll', 0)
@@ -104,6 +142,19 @@ def person(army, role, P):
         if role == 'engineer':
             box(-.34, 0, .08, .16, .36, .42, 'mark' if A == 'dawn' else 'gear', .04); cyl((-.36, -.12, .12), (-.36, -.12, .62), .06, 'gear' if A == 'dawn' else 'mark', n=12, b=.02); tube([(-.36, .10, .48), (-.34, .20, .72), (-.10, .28, .62), (.12, .24, .36)], .016, 'gun')
             if A == 'spectre': [tube([(-.34, s * .12, .48), (-.36, s * .32, .74), (-.10, s * .36, .92), (.08, s * .30, .84)], .020, 'vest') for s in (-1, 1)]; [ball(.09, s * .30, .84, .028, 'eye') for s in (-1, 1)]
+        if role == 'warden':
+            # Folded sandbags on the pack, thick shoulder plates, smoke canisters on the belt.
+            for i in range(3): box(-.38, 0, .12 + i * .10, .13, .32, .085, 'suit', .035)
+            for s in (-1, 1): box(0, s * .275, .33, .20, .045, .20, 'vest', .02, rot=(s * -12, 0, 0)); box(0, s * .300, .40, .15, .012, .05, 'mark', .003, rot=(s * -12, 0, 0))
+            [cyl((.20, y, .00), (.20, y, .13), .036, 'gear', n=10, b=.008) for y in (-.16, .16)]; [cyl((.20, y, .13), (.20, y, .15), .030, 'mark', n=10, b=0) for y in (-.16, .16)]
+        if role == 'torch':
+            # Two fuel bottles with glowing valves, a hose over the shoulder, a high collar.
+            for y in (-.115, .115): cyl((-.37, y, .06), (-.37, y, .56), .092, 'mark', n=18, b=.03); [cyl((-.37, y, z), (-.37, y, z + .03), .098, 'gun', n=18, b=0) for z in (.16, .42)]; ball(-.37, y, .62, .042, 'pilot')
+            box(-.28, 0, .14, .05, .34, .34, 'gun', .015); tube([(-.37, .115, .60), (-.22, .28, .70), (.06, .30, .50), (.20, .18, .30)], .026, 'gun'); loft([[(-.14, -.15, .50), (-.14, .15, .50), (.06, .17, .50), (.06, -.17, .50)], [(-.19, -.19, .70), (-.19, .19, .70), (.02, .21, .62), (.02, -.21, .62)]], 'vest', .02)
+        if role == 'marker':
+            # Relay pack with two masts, folded beacons on the hip, a light strip on the shoulder.
+            box(-.30, 0, .18, .13, .24, .34, 'gun', .025); [cyl((-.32, s * .09, .50), (-.36, s * .15, 1.02), .010, 'gun', n=6, b=0) for s in (-1, 1)]; [ball(-.36, s * .15, 1.03, .026, 'eye') for s in (-1, 1)]; box(-.37, 0, .30, .012, .16, .035, 'eye', 0)
+            [cyl((-.10, s * .20, -.04), (-.10, s * .20, .12), .040, 'vest', n=12, b=.01) for s in (-1, 1)]; [ball(-.10, s * .20, .14, .030, 'eye') for s in (-1, 1)]
         # head
         with within((.02, 0, .60), (0, P.get('nod', 0) - lean * .7, P.get('look', 0) - twist)):
             cyl((0, 0, -.10), (0, 0, .03), .058, 'skin', n=12, b=0)
@@ -124,7 +175,7 @@ def person(army, role, P):
     if A == 'spectre' and role != 'engineer':
         b = C @ Vector((-.17, 0, .50)); w = P.get('sway', 0); d = Vector((-.10 - abs(w), w * .5, -.72)) if P.get('cape', 1) else Vector((-.03, 0, -.5)); loft([[(b.x, -.17, b.z), (b.x, .17, b.z), (b.x + .02, .17, b.z), (b.x + .02, -.17, b.z)], [(b.x + d.x * .5, -.20, b.z + d.z * .5), (b.x + d.x * .5, .20, b.z + d.z * .5), (b.x + d.x * .5 + .02, .20, b.z + d.z * .5), (b.x + d.x * .5 + .02, -.20, b.z + d.z * .5)], [(b.x + d.x, -.17 + d.y, b.z + d.z), (b.x + d.x, .17 + d.y, b.z + d.z + .05), (b.x + d.x + .02, .17 + d.y, b.z + d.z + .05), (b.x + d.x + .02, -.17 + d.y, b.z + d.z)]], 'suit', .006)
     # arms and weapon
-    make = {'rifle': rifle, 'rocket': launcher, 'engineer': tool}[role]
+    make = WEAPON[P.get('arm') if P.get('arm') and not (P['arm'] == 'tripod' and role == 'rocket') else role]
     if P.get('gun'):
         at, rot = P['gun']
         if role == 'rocket' and P.get('aim'): at = tuple(Vector(at) + Vector(P.get('tube', (-.10, -.05, -.10))))
@@ -164,25 +215,49 @@ POSES = {
     'fall3': dict(whole=((.32, 0, .13), (0, -88, 0)), hip=(.0, 0, .90), feet=((.30, .20, .30, 0), (.02, -.24, .02, 20)), lean=2, twist=-4, look=38, nod=8, hands=((.02, .60, 1.62), (.03, -.52, .92)), cape=0),
 }
 ORDER = list(POSES)
+# Poses of the three infantry modes. They follow the common ones in every sheet of their army, except the engineers.
+MODE = {
+    'dawn': {
+        'dig0': dict(hip=(-.06, 0, .78), feet=((.26, .17, 0, 0), (-.22, -.18, 0, 10)), lean=42, twist=10, nod=10, arm='shovel', gun=((.50, .0, .74), (0, 52, -8)), back=((-.16, .10, 1.26), (0, -60, 90))),
+        'dig1': dict(hip=(-.06, 0, .82), feet=((.26, .17, 0, 0), (-.22, -.18, 0, 10)), lean=24, twist=34, nod=6, arm='shovel', gun=((.34, .18, 1.06), (0, 4, 38)), back=((-.16, .10, 1.28), (0, -60, 90))),
+        'mg': dict(hip=(-.34, 0, .40), feet=((.16, .22, 0, 0), (-.70, -.16, .03, 60)), pole=((1, .5, .4), (1, 0, -.9)), lean=26, twist=4, nod=16, arm='tripod', gun=((.14, 0, .80), (0, 0, 0)), aim=1, tube=(.06, -.10, .0), cape=0),
+        'mgkick': dict(hip=(-.37, 0, .40), feet=((.16, .22, 0, 0), (-.70, -.16, .03, 60)), pole=((1, .5, .4), (1, 0, -.9)), lean=22, twist=2, nod=14, arm='tripod', gun=((.10, 0, .815), (0, -2, 0)), aim=1, tube=(.04, -.10, .0), cape=0),
+    },
+    'legion': {
+        'hip': dict(hip=(.02, 0, .86), feet=((.36, .16, 0, 0), (-.32, -.18, 0, 18)), lean=20, twist=-10, nod=2, gun=((.16, -.20, .98), (0, -4, 6)), aim=1, tube=(.06, .05, .22)),
+        'hipkick': dict(hip=(-.01, 0, .87), feet=((.36, .16, 0, 0), (-.32, -.18, 0, 18)), lean=14, twist=-16, nod=0, gun=((.08, -.20, 1.00), (0, -9, 6)), aim=1, tube=(.06, .05, .22)),
+        'throw0': dict(hip=(-.10, 0, .86), feet=((.30, .15, 0, 0), (-.34, -.18, 0, 12)), lean=-12, twist=-44, nod=-4, arm='grenade', gun=((-.36, -.42, 1.56), (0, -30, 0)), free=(.42, .26, 1.36), back=((.14, .24, 1.00), (0, 30, 60)), elbow=(-.5, 0, -.3)),
+        'throw1': dict(hip=(.08, 0, .84), feet=((.38, .15, 0, 0), (-.36, -.18, .03, 34)), lean=26, twist=34, nod=6, arm='grenade', gun=((.62, -.16, 1.50), (0, 40, 0)), free=(-.10, .46, 1.02), back=((.10, .28, .96), (0, 30, 60)), elbow=(-.2, 0, -1)),
+    },
+    'spectre': {
+        'lock': dict(hip=(-.20, 0, .30), feet=((.42, .24, 0, 0), (-.06, -.34, 0, 0)), pole=((.3, .5, 1), (.6, -.9, .8)), lean=20, twist=10, nod=10, gun=((.30, -.08, .78), (0, 0, 0)), aim=1, cape=0, tube=(-.10, -.05, -.10)),
+        'lockkick': dict(hip=(-.24, 0, .30), feet=((.42, .24, 0, 0), (-.06, -.34, 0, 0)), pole=((.3, .5, 1), (.6, -.9, .8)), lean=12, twist=6, nod=6, gun=((.20, -.08, .82), (0, -6, 0)), aim=1, cape=0, tube=(-.10, -.05, -.10)),
+        'plant': dict(hip=(-.10, 0, .48), feet=((.28, .17, 0, 0), (-.46, -.14, .03, 58)), pole=((1, .1, .3), (1, 0, -.9)), lean=44, twist=6, nod=16, arm='beacon', gun=((.52, .02, .04), (0, 0, 0)), back=((-.24, .0, 1.00), (0, -70, 90)), cape=1),
+    },
+}
+ROLES = {'dawn': ('rifle', 'rocket', 'engineer', 'warden'), 'legion': ('rifle', 'rocket', 'engineer', 'torch'), 'spectre': ('rifle', 'rocket', 'engineer', 'marker')}
+def posed(army, role): return ORDER + (list(MODE[army]) if role != 'engineer' else [])
+def pose_of(army, pose): return POSES.get(pose) or MODE[army][pose]
 
 
 def main():
-    args = sys.argv[sys.argv.index('--') + 1:]; out = args[0]; want = args[1].split(',') if len(args) > 1 and args[1] else None; spp = int(args[2]) if len(args) > 2 else 12; only = [int(v) for v in args[3].split(',')] if len(args) > 3 and args[3] else None; poses = args[4].split(',') if len(args) > 4 else ORDER; os.makedirs(out, exist_ok=True)
+    args = sys.argv[sys.argv.index('--') + 1:]; out = args[0]; want = args[1].split(',') if len(args) > 1 and args[1] else None; spp = int(args[2]) if len(args) > 2 else 12; only = [int(v) for v in args[3].split(',')] if len(args) > 3 and args[3] else None; some = args[4].split(',') if len(args) > 4 else None; os.makedirs(out, exist_ok=True)
     for army in CLOTH:
-        for role in ('rifle', 'rocket', 'engineer'):
+        for role in ROLES[army]:
             name = f'{army}-{role}'
             if want and not any(w in name for w in want): continue
-            sheet = []
+            sheet = []; poses = [p for p in posed(army, role) if not some or p in some or 'mode' in some and p in MODE[army]]
+            if not poses: continue
             for pose in poses:
                 # Every pose is kept on disk, so a stopped render carries on where it was.
                 done = os.path.join(out, f'{name}.{pose}.part.npy')
                 if os.path.exists(done): sheet.append(np.load(done)); continue
-                P = POSES[pose]; reset(spp); scene_ = bpy.context.scene; root = group(name); wardrobe(army); forge.ROOT = root
+                P = pose_of(army, pose); reset(spp); scene_ = bpy.context.scene; root = group(name); wardrobe(army); forge.ROOT = root
                 if 'whole' in P:
                     with within(*P['whole']): person(army, role, P)
                 else: person(army, role, P)
                 if pose in ('fall2', 'fall3') and not P.get('drop'):
-                    with within((.10, -.50, .05), (90, 0, -20)): {'rifle': rifle, 'rocket': launcher, 'engineer': tool}[role](army)
+                    with within((.10, -.50, .05), (90, 0, -20)): WEAPON[role](army)
                 tmp = os.path.join(out, f'{name}.{pose}.tmp.npy'); dirs = 16; cast(root, os.path.join(out, f'{name}.{pose}.shade.npy'), dirs)
                 atlas(root, tmp, dirs, only); os.replace(tmp, done); sheet.append(np.load(done))
             np.save(os.path.join(out, name + '-cast.npy'), np.stack([np.load(os.path.join(out, f'{name}.{pose}.shade.npy')) for pose in poses]))

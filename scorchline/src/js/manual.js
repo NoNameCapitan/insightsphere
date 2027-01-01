@@ -3,6 +3,18 @@ window.Manual=(()=>{
  'use strict';
  const L=(uk,en,ru)=>({uk,en,ru})[AshI18n.language];
  const CARDS=[
+  [L('Одна клавіша: свій бій','One key: your own way to fight','Одна клавиша: свой бой'),
+   L('{j} змінює стан вибраної піхоти. «Світанок» за 1,2 с зариється: кулемет, далі й частіше, чоло окопу тримає кулі. «Легіон» кидається на штурм: швидше, з вогнем, але влучає лише зблизька. «Спектр» завмирає: далекий постріл крізь броню, потім 3 с на новий приціл. Ще раз {j} або наказ рухатись: стан знято.',
+     '{j} changes the state of selected infantry. Dawn digs in within 1.2 s: a machine gun, longer reach, and a parapet that stops bullets from the front. Legion storms: faster, with fire, but accurate only up close. Spectre freezes: one long shot through armour, then 3 s to aim again. {j} again or an order to move ends it.',
+     '{j} меняет состояние выбранной пехоты. «Рассвет» за 1,2 с окапывается: пулемёт, дальше и чаще, бруствер держит пули в лоб. «Легион» идёт на штурм: быстрее, с огнём, но метко лишь вблизи. «Спектр» замирает: дальний выстрел сквозь броню, затем 3 с на новый прицел. Ещё раз {j} или приказ двигаться: состояние снято.')],
+  [L('Свої машини','Machines of your own','Свои машины'),
+   L('Дослідіть їх у лабораторії. «Бастіон»: товстий лоб і ремонтний імпульс. «Сапфір» сам зварює пошкоджених і ставить ремонтну точку. «Жар» заливає землю вогнем. «Шквал» дає подвійний залп. «Приціл» із місця пробиває лоб. «Імпульс» глушить техніку кільцем розряду. Дія та сама: {j}.',
+     'Research them in the laboratory. Bastion: a thick front and a repair pulse. Sapphire welds the wounded by itself and sets a repair point. Cinder covers the ground with fire. Squall fires a double salvo. Longshot pierces a front from a halt. Impulse silences machines with a ring of discharge. The key is the same: {j}.',
+     'Исследуйте их в лаборатории. «Бастион»: толстый лоб и ремонтный импульс. «Сапфир» сам заваривает повреждённых и ставит ремонтную точку. «Жар» заливает землю огнём. «Шквал» даёт двойной залп. «Прицел» с места пробивает лоб. «Импульс» глушит технику кольцом разряда. Действие то же: {j}.')],
+  [L('Вогонь, дим і розряд','Fire, smoke and discharge','Огонь, дым и разряд'),
+   L('Палаюча земля ранить усіх, хто стоїть або їде крізь неї, і перекидається на сусідні машини. Сильний вогонь розбирає окоп. Дим ховає від прицілу, його зносить вітром. Заглушена машина не їде й не стріляє 3 секунди: бийте в цю мить.',
+     'Burning ground hurts everyone who stands or drives in it and spreads to machines nearby. Heavy fire takes a trench apart. Smoke hides from aim and drifts with the wind. A silenced machine neither drives nor fires for 3 seconds: strike then.',
+     'Горящая земля ранит всех, кто стоит или едет в ней, и перекидывается на соседние машины. Сильный огонь разбирает окоп. Дым прячет от прицела, его сносит ветром. Заглушённая машина не едет и не стреляет 3 секунды: бейте в этот миг.')],
   [L('Не їдьте купою','Do not drive in one heap','Не езжайте кучей'),
    L('Танк не стріляє крізь свій танк: шкода вдвічі менша, у піхоти на чверть. Розведіть машини, поставте частину вище або пустіть ракети й гармати позаду: їхній вогонь іде навісом.',
      'A tank cannot fire through its own tank: half the damage, a quarter less for infantry. Spread the hulls, put some higher, or keep rockets and guns behind: their fire goes over.',
@@ -49,7 +61,7 @@ window.Manual=(()=>{
  const make=(tag,parent,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;parent?.append(e);return e};
  function table(el,rows){el.replaceChildren();for(const [k,t]of rows){make('dt',el,k);make('dd',el,t)}}
  function fill(){
-  const cards=document.getElementById('manualCards');if(!cards.childElementCount)for(const [h,t]of CARDS){const s=make('section',cards);make('h3',s,h);make('p',s,t)}
+  const cards=document.getElementById('manualCards'),j=Access.label('j');cards.replaceChildren();for(const [h,t]of CARDS){const s=make('section',cards);make('h3',s,h);make('p',s,t.replaceAll('{j}',j))}
   table(document.getElementById('manualMouse'),MOUSE);table(document.getElementById('manualKeys'),Access.list());
  }
  window.addEventListener('scorchline-keys',fill);

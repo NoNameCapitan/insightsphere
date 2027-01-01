@@ -2,7 +2,7 @@
 // Act III. Uses the shared theatre, tactical markers, archive and story slot.
 (()=>{
 'use strict';
-const E=window.Echo,old={...E},C=window.AshCampaign,L=E.L;
+const CIVIL=Roster.list(['engineer','mcv','harvester']),E=window.Echo,old={...E},C=window.AshCampaign,L=E.L;
 const pick=(s)=>L(...s.split('|'));
 E.chapter=pick('Позивний|Call sign|Позывной');
 // Shared escort rule: drivers stop when enemies are close and no fighter covers them, and speed up under escort.
@@ -10,7 +10,7 @@ E.cover=(s,u)=>{
  let threat=false,cover=false;const far=u.waits?8.5:6.8;
  for(const v of s.units){
   if(v.hp<=0||v.evacuated||v.convoy||v.type==='gunship')continue;const d=Math.hypot(v.x-u.x,v.y-u.y);
-  if(v.team===1){if(d<far)threat=true}else if(d<6.5&&!['engineer','mcv','harvester'].includes(v.type))cover=true;
+  if(v.team===1){if(d<far)threat=true}else if(d<6.5&&!CIVIL.includes(v.type))cover=true;
   if(cover)break;
  }
  const was=!!u.waits;u.waits=threat&&!cover;u.speed=cover?1.36:1.13;
@@ -23,17 +23,17 @@ const extra=d=>d.x??=EXTRA[d.i]();
 const LOOK={x:60,y:84},LEVER={x:79,y:66},MAST={x:87,y:49},BATTERY=300,SILENCE=50;
 const ops=[
  ['glass','badlands','Скляна пам’ять|Glass memory|Стеклянная память','Солончаки  /  Сектор 17|Salt flats  /  Sector 17|Солончаки  /  Сектор 17',
- 'У записі з Вежі 9 Мір упізнає голос сестри. Рік тому вона зникла разом із потягом № 517. Три аварійні самописці досі передають частини її повідомлення.|Mir hears his sister on the Tower 9 tape. She vanished with train 517 a year ago. Three crash recorders still transmit pieces of her last message.|В записи с Башни 9 Мир узнаёт голос сестры. Год назад она исчезла с поездом № 517. Три самописца передают части её сообщения.',
+ 'У записі з Вежі 9 Мір упізнав голос сестри. Вона зникла з потягом 517. Три самописці в солончаках досі її пам’ятають.|On the Tower 9 tape Mir knew his sister’s voice. She vanished with train 517. Three recorders in the salt flats still remember her.|В записи с Башни 9 Мир узнал голос сестры. Она исчезла с поездом 517. Три самописца в солончаках до сих пор её помнят.',
  'Зчитайте будь-які два записи й поверніть трьох бійців на майданчик R.|Read any two tapes. Bring three units back to R.|Считайте две записи и верните трёх бойцов на площадку R.',
  'Утримайте запис 6 с без ворогів у радіусі 3 клітинок. Батарей самописців вистачить на 5 хв. З висоти H видно всі дозори.|Hold each tape for 6 s with no enemies within 3 tiles. The recorder batteries last 5 min. Hill H reveals every patrol.|Удержите запись 6 с без врагов в радиусе 3 клеток. Батарей самописцев хватит на 5 мин. С высоты H видны все дозоры.',
  '«Міре, я залишила світло». Під шумом рейок чути координати чотирьох машин із підробленими наказами.|“Mir, I left a light on.” Under the clatter of rails lie the coordinates of four trucks carrying forged orders.|«Мир, я оставила свет». Под стук рельсов слышны координаты четырёх машин с поддельными приказами.'],
  ['switchyard','floodplain','Стрілка 12|Switch 12|Стрелка 12','Заплава  /  Перехрестя|Floodplain  /  Junction|Пойма  /  Перекрёсток',
- 'Хтось скеровує евакуаційні потяги на затоплену колію. Машини з копіями наказу вже вирушають до диспетчерів. На перехресті є один шанс їх зупинити.|Someone is diverting evacuation trains onto flooded tracks. Couriers are taking signed orders to the dispatchers. The junction is our only chance.|Эвакуационные поезда направляют на затопленный путь. Курьеры везут копии приказа диспетчерам. Нужно остановить их на перекрёстке.',
+ 'Хтось спрямовує евакуаційні потяги на затоплену колію. Кур’єри з цим наказом уже їдуть. Перехрестя — останнє місце, де їх можна спинити.|Somebody is sending evacuation trains onto flooded track. Couriers are on the road with the order. The junction is the last place to stop them.|Кто-то направляет эвакуационные поезда на затопленный путь. Курьеры с этим приказом уже едут. Перекрёсток — последнее место, где их можно остановить.',
  'Знищте 3 із 4 кур’єрів, перш ніж вони дістануться воріт.|Stop 3 of 4 couriers before they reach the gates.|Уничтожьте 3 из 4 курьеров до ворот.',
  'Дві дороги сходяться в точці X. Друга втеча означає поразку. Утримайте стрілку K 8 с, і решта кур’єрів піде однією дорогою.|Both roads meet at X. Two escapes end the mission. Hold switch K for 8 s and the remaining couriers take a single road.|Две дороги сходятся в точке X. Два побега означают поражение. Удержите стрелку K 8 с, и остальные курьеры пойдут одной дорогой.',
  'Водій віддав оригінал. Орлов підписав його вже після евакуації. Тепер залишається передати справжній маршрут.|A driver gave us the original. Orlov signed it after the evacuation. Now we must broadcast the real route.|Водитель отдал оригинал. Орлов подписал его после эвакуации. Осталось передать настоящий маршрут.'],
  ['firstlight','foundry','Перше світло|First light|Первый свет','Ливарня  /  Нульова колія|Foundry  /  Track zero|Литейная  /  Нулевой путь',
- 'Локомотиви чекають на сигнал. Поки диспетчерська слухає старий наказ, Лада тримає стрілку вручну. Більше хвилини вона не витримає під вогнем після початку передачі.|The engines are waiting. While dispatch obeys the old order, Lada holds the switch by hand. Once the broadcast begins she can hold for a minute under fire.|Локомотивы ждут. Пока диспетчерская слушает старый приказ, Лада держит стрелку вручную. После начала передачи ей нужно продержаться минуту.',
+ 'Локомотиви чекають на сигнал, а диспетчерська слухає старий наказ. Лада тримає стрілку руками. Під вогнем вона витримає хвилину.|The engines wait for a signal and dispatch obeys an old order. Lada holds the switch by hand. Under fire she can last one minute.|Локомотивы ждут сигнала, а диспетчерская слушает старый приказ. Лада держит стрелку руками. Под огнём она выдержит минуту.',
  'Передайте маршрут із точки S. Захистіть штаб. Втрата сигналу ставить передачу на паузу.|Transmit from S. Protect HQ. Losing the signal pauses progress.|Передайте маршрут из точки S. Защитите штаб. Потеря сигнала ставит передачу на паузу.',
  'Тримайте бійця біля S. 50 с тиші поспіль — і канал закриють. Глушник коштує 15 с передачі, щогла H на висоті прискорює її в півтора раза.|Keep a unit at S. 50 s of silence in a row closes the channel. Each jammer costs 15 s, mast H on the hill speeds the broadcast by half.|Держите бойца у S. 50 с тишины подряд — и канал закроют. Глушитель стоит 15 с передачи, мачта H на высоте ускоряет её в полтора раза.',
  'На світанку поїзд 517 нарешті прибув. На підніжці стояла Лада з ліхтарем. Мір уперше за рік вимкнув приймач.|Train 517 finally arrived at dawn. Lada stood on the step holding a lamp. For the first time in a year, Mir switched off his receiver.|На рассвете поезд 517 наконец прибыл. На подножке стояла Лада с фонарём. Мир впервые за год выключил приёмник.']
@@ -123,7 +123,7 @@ function raid(s,a,x,y,p,types){
 }
 E.tick=(s,a,dt)=>{
  const d=s.mission.echo;if(!d.third)return old.tick(s,a,dt);
- const M=d.marks,ours=s.units.filter(u=>!u.team&&alive(u)&&!u.evacuated),fight=ours.filter(u=>!['harvester','mcv','engineer','gunship'].includes(u.type));
+ const M=d.marks,ours=s.units.filter(u=>!u.team&&alive(u)&&!u.evacuated),fight=ours.filter(u=>!CIVIL.includes(u.type)&&u.type!=='gunship');
  const n=p=>fight.filter(u=>len(u,p)<=3).length,clear=p=>n(p)>0&&!s.units.some(u=>u.team===1&&alive(u)&&len(u,p)<=3);
  const X=extra(d);
  if(s.time>1)call(d,a,d.i*3);

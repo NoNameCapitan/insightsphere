@@ -80,8 +80,8 @@ window.Warpaint=(()=>{
  function put(list,cap,e){if(cap<=0)return;while(list.length>=cap)list.shift();list.push(e)}
  // Called a few times a second for each visible moving vehicle.
  function roll(s,u,road){
-  const heavy=AshDynamics.tracked(u.type),big=u.type==='mcv'||u.type==='harvester'||u.type==='artillery';
-  if(!heavy&&u.type!=='scout'&&u.type!=='mech')return;
+  const heavy=AshDynamics.tracked(u.type),big=u.type==='mcv'||u.type==='harvester'||u.type==='artillery'||u.type==='bastion';
+  if(!heavy&&Roster.of(u.type)!=='scout'&&u.type!=='mech')return;
   const f=clamp((u.driveSpeed||0)/u.speed),slip=Math.abs(u.slip||0),soil=SOIL[s.theatre]||SOIL.foundry,wet=s.theatre==='floodplain';
   const a=u.angle||0,fx=(Math.cos(a)*.5+Math.sin(a)*.5),fy=(Math.sin(a)*.5-Math.cos(a)*.5),l=Math.hypot(fx,fy)||1,dx=fx/l,dy=fy/l;
   const back=u.reversing?-1:1,n=heavy?2:1;

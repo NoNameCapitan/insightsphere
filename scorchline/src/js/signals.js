@@ -16,7 +16,7 @@ window.Signals=(()=>{
   }
   hot.sort((a,b)=>b.heat-a.heat);return hot;
  }
- const top=e=>e.kind==='building'?46:e.type==='gunship'?92:['rifle','rocket','engineer'].includes(e.type)?33:e.type==='mech'?82:['harvester','mcv'].includes(e.type)?64:46;
+ const top=e=>e.kind==='building'?46:e.type==='gunship'?92:Arms.foot(e.type)?33:e.type==='mech'?82:['harvester','mcv'].includes(e.type)?64:46;
  function brackets(c,w,h,r){
   c.beginPath();
   for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){c.moveTo(x*w,y*h-y*r);c.lineTo(x*w,y*h);c.lineTo(x*w-x*r,y*h)}
@@ -34,7 +34,7 @@ window.Signals=(()=>{
   // Heavy fire: a red frame for hulls that will not last, a thin amber mark for the rest.
   for(const {e,level} of list){
    const p=iso(e.x,e.y);if(!inFrame(p.x,p.y,80))continue;
-   const big=e.kind==='building',beat=reduced?.8:.62+.38*Math.sin(t*9+e.id),w=big?46:e.type==='rifle'||e.type==='rocket'||e.type==='engineer'?13:24,h=big?34:w*.86,cy=p.y-(big?20:e.type==='gunship'?48:h*.55);
+   const big=e.kind==='building',beat=reduced?.8:.62+.38*Math.sin(t*9+e.id),w=big?46:Arms.foot(e.type)?13:24,h=big?34:w*.86,cy=p.y-(big?20:e.type==='gunship'?48:h*.55);
    if(level===2&&full-->0){
     // Brackets that breathe, white-hot when the hull is nearly gone, and a flag above the smoke.
     const last=e.hp<e.maxHp*.35,ink=last&&beat>.8?'#fff0dc':Access.tone('alarm',last?1:0),k=loud*(reduced?1:1+.07*beat),r=(big?13:9)*k;

@@ -54,23 +54,25 @@ def main():
             for kind, parts in fleet.FLEET.items():
                 for part, dirs in parts.items():
                     name = f'{army}-{kind}-{part}'
-                    if skip(name): continue
+                    if skip(name) or not hasattr(fleet, f'{army}_{kind}_{part}'): continue
                     prepare(spp); root = group(name); fleet.palette(army); forge.ROOT = root; getattr(fleet, f'{army}_{kind}_{part}')()
                     keep(os.path.join(out, name + '.npy'), take(root, dirs, only)); print('DONE', name, flush=True)
         return
     import troops
     for army in troops.CLOTH:
-        for role in ('rifle', 'rocket', 'engineer'):
+        for role in troops.ROLES[army]:
             name = f'{army}-{role}'
             if skip(name): continue
             sheet = []
-            for pose, P in troops.POSES.items():
-                prepare(spp); root = group(name); troops.wardrobe(army); forge.ROOT = root
+            some = os.environ.get('POSES')
+            for pose in troops.posed(army, role):
+                if some == 'mode' and pose in troops.POSES: continue
+                P = troops.pose_of(army, pose); prepare(spp); root = group(name); troops.wardrobe(army); forge.ROOT = root
                 if 'whole' in P:
                     with within(*P['whole']): troops.person(army, role, P)
                 else: troops.person(army, role, P)
                 if pose in ('fall2', 'fall3') and not P.get('drop'):
-                    with within((.10, -.50, .05), (90, 0, -20)): {'rifle': troops.rifle, 'rocket': troops.launcher, 'engineer': troops.tool}[role](army)
+                    with within((.10, -.50, .05), (90, 0, -20)): troops.WEAPON[role](army)
                 sheet.append(take(root, 16, only))
             keep(os.path.join(out, name + '.npy'), np.stack(sheet)); print('DONE', name, flush=True)
 

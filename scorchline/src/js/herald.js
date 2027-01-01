@@ -63,14 +63,19 @@ function report(k){
  // Under pressure only the important reports survive.
  wait.sort((a,b)=>b.rank-a.rank);wait.length=Math.min(wait.length,3);return true;
 }
-function story(text){
- if(!on)return false;const key=say(text),now=clock();if(!bus?.has(key))return false;
- wait=wait.filter(w=>!w.story&&w.rank>1);wait.push({rank:2.5,until:now+5,key,story:true});wait.sort((a,b)=>b.rank-a.rank);return true;
+// 'now' breaks into what is being said, 'after' waits for its end.
+function story(text,when){
+ if(!on)return false;const key=say(text),now=clock();if(!bus?.has(key))return false;if(when==='now')quietUntil=0;
+ wait=wait.filter(w=>!w.story&&w.rank>1);wait.push({rank:2.5,until:when==='after'?Math.max(now,quietUntil)+5:now+5,key,story:true});wait.sort((a,b)=>b.rank-a.rank);return true;
+}
+// A torn phrase of the other side, each army in a voice of its own.
+function foe(army,event){
+ const key='foe.'+army+'.'+event;if(!on||!bus?.has(key))return false;wait.push({k:key,rank:1.5,until:clock()+4,key});wait.sort((a,b)=>b.rank-a.rank);wait.length=Math.min(wait.length,3);return true
 }
 function tick(){
  const now=clock();if(!wait.length||now<quietUntil)return;
  wait=wait.filter(w=>w.until>now);const w=wait.shift();if(!w)return;
  const length=bus?.herald(w.key,w.story);if(length)quietUntil=now+length+.18;
 }
-window.Herald={LINES,line:at,hash,spoken,hq,say,report,story,tick,reset,connect:b=>bus=b,set enabled(v){on=!!v;if(!on)wait=[]},get enabled(){return on},get stats(){return {wait:wait.map(w=>w.key),quiet:Math.max(0,quietUntil-clock())}}};
+window.Herald={LINES,line:at,hash,spoken,hq,say,report,story,foe,tick,reset,connect:b=>bus=b,set enabled(v){on=!!v;if(!on)wait=[]},get enabled(){return on},get stats(){return {wait:wait.map(w=>w.key),quiet:Math.max(0,quietUntil-clock())}}};
 })();

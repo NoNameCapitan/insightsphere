@@ -538,5 +538,149 @@
   {
     "path": "assets/relief/spectre-tank.webp",
     "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-bastion-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-bastion.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-sapphire-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-sapphire.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-station-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-station.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-trench-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-trench.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-warden-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/dawn-warden.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-cinder-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-cinder.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-squall-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-squall.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-torch-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/legion-torch.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-beacon-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-beacon.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-longshot-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-longshot.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-marker-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-marker.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-surge-cast.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/units/spectre-surge.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-bastion.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-sapphire.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-station.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-trench.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/dawn-warden.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-cinder.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-squall.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/legion-torch.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-beacon.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-longshot.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-marker.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/relief/spectre-surge.webp",
+    "mime": "image/webp"
   }
 ]

@@ -125,7 +125,7 @@ function voice(bus,opts,volume){
  tail.connect(B[bus]);return {node:g,gain:p.gain,d:p.d,near:p.near};
 }
 // Pressure wave of a heavy gun or charge. Only the closest ones carry it: [seconds, start Hz, end Hz, level, onset].
-const WEIGHT={cannon:[.42,64,34,.34,0],artillery:[.95,54,28,.78,.012],explosion:[.8,58,30,.6,.01],secondary:[.6,62,34,.42,0],cookoff:[1.15,52,27,.85,.02],collapse:[1.7,46,26,.95,.35],volley:[1.2,50,28,.8,0],pulse:[1.3,48,27,.9,0],brace:[.5,58,36,.4,0]};
+const WEIGHT={cannon:[.42,64,34,.34,0],artillery:[.95,54,28,.78,.012],explosion:[.8,58,30,.6,.01],secondary:[.6,62,34,.42,0],cookoff:[1.15,52,27,.85,.02],collapse:[1.7,46,26,.95,.35],volley:[1.2,50,28,.8,0],pulse:[1.3,48,27,.9,0],brace:[.5,58,36,.4,0],lance:[.8,52,26,.7,0],emp:[1.1,46,24,.8,0],mg:[.3,70,42,.16,0]};
 function pressure(type,t,near,opts,volume){
  const w=WEIGHT[type];if(!w||near<.12)return;const k=near*near*w[3]*volume*(type==='explosion'&&opts.size>1?1.35:1);
  tone(B.sub,t+w[4],w[0],{f:w[1],f2:w[2],v:k,attack:.008});
@@ -169,12 +169,14 @@ function collapseLayers(d,t){
  tail(d,t+2.4,1.2,4.2);settle(d,t+3.6,3,10);}
 // Faction layer over a recorded gun: Dawn gets a deep rounded body, Legion a driven crack and steel ring.
 function gunLayer(d,t,type,o){const f=F(o);
+ // Spectre: the charge is small, the coil does the work. A falling ring over a short dry thump.
+ if(f.spectre){const big=type==='cannon'||type==='artillery',n=type==='burst'?3:1;for(let j=0;j<n;j++){const tt=t+j*.07;tone(d,tt,big?.34:.07,{f:big?1750:2300,f2:big?260:980,v:big?.15:.08});tone(d,tt+.01,big?.5:.05,{f:big?610:1240,f2:big?590:1180,v:big?.05:.03})}if(big){body(d,t,type==='artillery'?.6:.4,84,34,.8);noise(d,t,.02,{type:'highpass',f:3000,v:.4})}return}
  if(type==='cannon'){if(f.legion){const h=drive(6);h.connect(d);noise(h,t,.06,{type:'highpass',f:1400,v:.8});tone(d,t+.01,.18,{f:1240,f2:1180,v:.16});tone(d,t+.01,.12,{f:1860,v:.08});}else{body(d,t,.6,72,29,1.25);noise(d,t+.08,1.1,{type:'lowpass',f:240,f2:70,v:.3,buf:'brown',attack:.06});}}
  else if(type==='artillery'){if(f.legion){const h=drive(5);h.connect(d);noise(h,t,.09,{type:'highpass',f:1000,v:.5});tone(d,t,.22,{f:880,f2:820,v:.07});}else{body(d,t,.9,52,21,1.15);noise(d,t+.12,1.4,{type:'bandpass',f:190,q:.6,v:.3,buf:'brown',attack:.08});}}
  else if(type==='shot'||type==='burst'){const n=type==='burst'?3:1;for(let j=0;j<n;j++){const tt=t+j*(f.legion?.05:.07);if(f.legion){noise(d,tt,.012,{type:'highpass',f:4200,v:.3});noise(legionDriveNode(d),tt,.03,{type:'bandpass',f:2700,q:1.3,v:.38});}else{tone(d,tt,.07,{f:140,f2:86,v:.4});noise(d,tt,.09,{type:'lowpass',f:520,v:.3,buf:'brown'});}}}}
 // Recordings are shared by both armies, so the army colours them: Dawn darker and fuller, Legion brighter and driven.
-function factionChain(dest,o,kind){const legion=isLegion(o),lo=node('createBiquadFilter'),hi=node('createBiquadFilter'),pk=node('createBiquadFilter');
- lo.type='lowshelf';lo.frequency.value=180;lo.gain.value=legion?-3:(kind==='gun'?4:5);hi.type='highshelf';hi.frequency.value=2600;hi.gain.value=legion?5:-6;pk.type='peaking';pk.frequency.value=legion?1900:420;pk.Q.value=1;pk.gain.value=legion?4:3;
+function factionChain(dest,o,kind){const legion=isLegion(o),spectre=isSpectre(o),lo=node('createBiquadFilter'),hi=node('createBiquadFilter'),pk=node('createBiquadFilter');
+ lo.type='lowshelf';lo.frequency.value=180;lo.gain.value=legion?-3:spectre?(kind==='gun'?-1:3):(kind==='gun'?4:5);hi.type='highshelf';hi.frequency.value=2600;hi.gain.value=legion?5:spectre?-1:-6;pk.type='peaking';pk.frequency.value=legion?1900:spectre?1250:420;pk.Q.value=1;pk.gain.value=legion?4:3;
  lo.connect(hi);hi.connect(pk);if(legion&&kind!=='blast'){const d=drive(2.4),g=node('createGain');g.gain.value=.8;pk.connect(d);d.connect(g);g.connect(dest);}else pk.connect(dest);return lo;}
 function legionDriveNode(d){const h=drive(4);h.connect(d);return h;}
 // Weight under a recorded blast: sub body, Legion ammunition crackle, the long tail for big ones.
@@ -187,7 +189,8 @@ function blastLayer(d,t,type,o){const f=F(o),big=type==='collapse'||type==='cook
  if(big){tail(d,t+.2,1,3.4);settle(d,t+1.4,2,7);}}
 /* ---------- faction voice ---------- */
 const isLegion=o=>!!o&&(o.army!=null?o.army==='legion':o.team===1);
-const F=o=>isLegion(o)?{legion:true,pitch:1.2,tail:.7,bright:1.35}:{legion:false,pitch:1,tail:1.25,bright:1};
+const isSpectre=o=>!!o&&o.army==='spectre';
+const F=o=>isLegion(o)?{legion:true,pitch:1.2,tail:.7,bright:1.35}:{legion:false,spectre:isSpectre(o),pitch:1,tail:1.25,bright:1};
 function legionDrive(d,amount=5){const h=drive(amount);h.connect(d);return h;}
 const CLASS_PITCH={tank:.84,mech:.7,artillery:.78,scout:1.22,hover:1.1,harvester:.8,mcv:.75,rifle:1,rocket:.95,engineer:1.05,gunship:1.15};
 /* ---------- library ---------- */
@@ -286,9 +289,49 @@ const L={
 // Massed volley: several heavy guns within a fraction of a second become one punishing crump.
  volley(d,t,o){const f=F(o);body(d,t,1.2,46,19,1.7);noise(d,t,1.3,{type:'lowpass',f:f.legion?900:520,f2:60,v:1,buf:'brown',attack:.01});if(f.legion){const h=drive(5);h.connect(d);noise(h,t,.08,{type:'highpass',f:1200,v:.45});}else noise(d,t+.1,1.6,{type:'lowpass',f:200,f2:55,v:.4,buf:'brown',attack:.1});tail(d,t+.3,.8,2.6);},
  // Legion radio intercept: rougher squelch, a hard falling call sign, crackle under it.
- intercept(d,t){const r=radioChain(d),h=drive(5);h.connect(r);noise(r,t,.05,{type:'bandpass',f:1500,q:.8,v:.45});let tt=t+.06;for(const m of [1.5,1.26,1]){tone(h,tt,.05,{f:520*m,v:.14,w:'sawtooth'});tt+=.065;}noise(r,t+.05,tt-t+.1,{type:'bandpass',f:2200,q:.6,v:.1,buf:'crackle'});noise(r,tt+.03,.08,{type:'bandpass',f:1900,q:.7,v:.3});},
- impact(d,t){L.small(d,t,{});}
+ // Each army is heard through its own set: Dawn on a clean old valve radio, Spectre through a scrambler.
+ intercept(d,t,o){const r=radioChain(d);
+  if(o?.army==='spectre'){for(let i=0;i<7;i++)tone(r,t+.04+i*.052,.036,{f:[1480,1976,1318,2349,1760,1174,1568][i],v:.11});noise(r,t,.42,{type:'bandpass',f:3200,q:5,v:.10});tone(r,t+.44,.16,{f:880,f2:2640,v:.06});return}
+  if(o?.army==='dawn'){noise(r,t,.09,{type:'bandpass',f:1500,q:.8,v:.30,attack:.02});tone(r,t+.07,.16,{f:587,v:.12,attack:.02});tone(r,t+.25,.24,{f:440,v:.12,attack:.02});noise(r,t+.05,.5,{type:'lowpass',f:1900,v:.06,buf:'pink'});return}
+  const h=drive(5);h.connect(r);noise(r,t,.05,{type:'bandpass',f:1500,q:.8,v:.45});let tt=t+.06;for(const m of [1.5,1.26,1]){tone(h,tt,.05,{f:520*m,v:.14,w:'sawtooth'});tt+=.065;}noise(r,t+.05,tt-t+.1,{type:'bandpass',f:2200,q:.6,v:.1,buf:'crackle'});noise(r,tt+.03,.08,{type:'bandpass',f:1900,q:.7,v:.3});},
+ impact(d,t){L.small(d,t,{});},
+ /* ---- states of the infantry and the machines only one army has ---- */
+ // Spades: the blade bites, soil lands beside the hole.
+ dig(d,t){for(let i=0;i<4;i++){const tt=t+i*.29+rnd(0,.05);noise(d,tt,.13,{type:'bandpass',f:rnd(1100,1700),f2:620,q:1.1,v:.42,attack:.03});tone(d,tt+.02,.07,{f:rnd(1900,2300),v:.035});noise(d,tt+.15,.16,{type:'lowpass',f:420,f2:150,v:.5,buf:'brown',attack:.02});if(i%2)grit(d,tt+.18,.2,3,.1)}},
+ // The gun goes on its legs: two locks and the bolt.
+ mgset(d,t){plate(d,t,.16,1.9,.3);noise(d,t,.02,{type:'bandpass',f:2600,q:2,v:.4});plate(d,t+.14,.2,1.5,.35);noise(d,t+.27,.05,{type:'bandpass',f:1500,f2:2600,q:2,v:.3});noise(d,t+.34,.018,{type:'bandpass',f:3100,q:2,v:.5})},
+ // Heavy machine gun from a rest: slow, round, even.
+ mg(d,t,o){for(let i=0;i<5;i++){const tt=t+i*.088;round(d,tt,.8,.78);noise(d,tt,.07,{type:'bandpass',f:820,q:1,v:.42});tone(d,tt,.08,{f:128,f2:66,v:.42});noise(d,tt+.045,.012,{type:'bandpass',f:3300,q:3,v:.07})}},
+ // A hoarse shout of several men and fuel catching at the muzzles.
+ storm(d,t,o){const h=drive(3.4);h.connect(d);for(let i=0;i<3;i++){const tt=t+i*.035,f=[172,205,148][i]*rnd(.96,1.05),s=node('createOscillator');s.type='sawtooth';s.frequency.setValueAtTime(f*.86,tt);s.frequency.linearRampToValueAtTime(f*1.22,tt+.10);s.frequency.exponentialRampToValueAtTime(f*.72,tt+.46);
+   for(const [fq,q,v]of [[720,7,.34],[1180,8,.24],[2500,7,.10]]){const b=node('createBiquadFilter'),g=node('createGain');b.type='bandpass';b.frequency.setValueAtTime(fq,tt);b.frequency.linearRampToValueAtTime(fq*.86,tt+.42);b.Q.value=q;g.gain.setValueAtTime(.0001,tt);g.gain.linearRampToValueAtTime(v,tt+.045);g.gain.setValueAtTime(v,tt+.2);g.gain.exponentialRampToValueAtTime(.0001,tt+.47);s.connect(b);b.connect(g);g.connect(h)}s.start(tt);s.stop(tt+.5)}
+  noise(d,t+.12,.7,{type:'bandpass',f:900,f2:3200,q:.8,v:.24,attack:.1});for(let i=0;i<5;i++)noise(d,t+.2+i*.08+rnd(0,.05),.02,{type:'bandpass',f:rnd(2200,3800),q:2,v:.16})},
+ // Short angry bursts with burning rounds: the crack first, the hiss after it.
+ flare(d,t){const h=legionDrive(d,5);for(let i=0;i<4;i++){const tt=t+i*.05;round(d,tt,1.18,.6);noise(h,tt,.03,{type:'bandpass',f:2400,q:1.3,v:.44})}noise(d,t+.1,.32,{type:'bandpass',f:4200,f2:2400,q:1.2,v:.13,attack:.03});},
+ grenade(d,t){noise(d,t,.014,{type:'bandpass',f:3600,q:3,v:.4});tone(d,t+.02,.05,{f:2900,v:.06});noise(d,t+.1,.34,{type:'bandpass',f:640,f2:1500,q:1.6,v:.2,attack:.1})},
+ // Breath held: three small clicks of the sight and a thin tone that settles.
+ lockin(d,t){for(let i=0;i<3;i++)noise(d,t+i*.13,.008,{type:'bandpass',f:3900+i*400,q:4,v:.34});tone(d,t+.1,.75,{f:520,f2:1040,v:.035,attack:.2})},
+ locked(d,t){tone(d,t,.05,{f:1568,v:.1});tone(d,t+.085,.11,{f:2093,v:.1});noise(d,t+.085,.006,{type:'bandpass',f:5200,q:3,v:.14})},
+ // The aimed round: almost no charge, a whip crack that travels away.
+ snipe(d,t){noise(d,t,.014,{type:'highpass',f:3400,v:.62});tone(d,t,.10,{f:2100,f2:330,v:.2});noise(d,t+.01,.09,{type:'bandpass',f:1500,q:1,v:.34});body(d,t,.14,120,58,.34);noise(d,t+.09,.7,{type:'bandpass',f:1250,f2:420,q:.9,v:.10,attack:.03});tone(d,t+.3,.06,{f:3100,f2:2500,v:.025})},
+ marked(d,t){for(let i=0;i<3;i++)tone(d,t+i*.07,.035,{f:2637,v:.075})},
+ beacon(d,t){noise(d,t,.05,{type:'lowpass',f:500,v:.4,buf:'brown'});tone(d,t+.05,.5,{f:96,f2:392,v:.10,attack:.1});tone(d,t+.55,.05,{f:1760,v:.06});tone(d,t+.67,.05,{f:1760,v:.05})},
+ // The discharge and the engines dying under it.
+ emp(d,t){tone(d,t,.75,{f:1500,f2:44,w:'sawtooth',v:.27});noise(d,t,.5,{type:'bandpass',f:2600,f2:420,q:2.4,v:.4});body(d,t,.75,60,23,1.2);for(let i=0;i<9;i++)noise(d,t+rnd(.05,1.1),.018,{type:'highpass',f:rnd(3000,5200),v:.24});const s=node('createOscillator'),g=node('createGain');s.type='triangle';s.frequency.setValueAtTime(430,t+.1);s.frequency.exponentialRampToValueAtTime(34,t+1.4);g.gain.setValueAtTime(.0001,t+.1);g.gain.linearRampToValueAtTime(.16,t+.16);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);s.connect(g);g.connect(d);s.start(t+.1);s.stop(t+1.45)},
+ smokescreen(d,t){body(d,t,.16,130,66,.5);noise(d,t,.05,{type:'bandpass',f:900,q:1,v:.5});noise(d,t+.06,1.5,{type:'bandpass',f:2100,f2:760,q:.6,v:.26,attack:.05})},
+ cavein(d,t){noise(d,t,1.1,{type:'lowpass',f:820,f2:120,v:.9,buf:'brown',attack:.06});for(let i=0;i<3;i++)noise(d,t+i*.13,.04,{type:'bandpass',f:rnd(480,760),q:5,v:.5});grit(d,t+.2,.9,8,.16);body(d,t+.05,.3,74,38,.45)},
+ // Repair: warm, rising, with an arc spitting inside it.
+ mendpulse(d,t){for(const [i,f]of [220,330,440,554].entries())tone(d,t+i*.05,.95-i*.08,{f,f2:f*1.015,v:.075,w:'triangle',attack:.09});body(d,t,.35,58,88,.5);for(let i=0;i<12;i++)noise(d,t+.1+rnd(0,.9),.02,{type:'highpass',f:rnd(3200,5200),v:.13})},
+ weldstart(d,t){const b=node('createBiquadFilter');b.type='bandpass';b.frequency.value=1900;b.Q.value=.7;b.connect(d);tone(b,t,.95,{f:100,f2:97,w:'sawtooth',v:.42,attack:.02});for(let i=0;i<16;i++)noise(d,t+i*.058+rnd(0,.04),rnd(.012,.03),{type:'highpass',f:rnd(2600,5200),v:rnd(.10,.26)});noise(d,t,.02,{type:'bandpass',f:2400,q:1,v:.5})},
+ point(d,t){noise(d,t,.5,{type:'highpass',f:2200,f2:900,v:.17,attack:.05});plate(d,t+.34,.5,.8,.8);body(d,t+.35,.3,64,36,.7);tone(d,t+.5,.8,{f:100,f2:102,w:'sawtooth',v:.04,attack:.2});L.ready(d,t+.9)},
+ // The long gun: a crack like a split beam and a wire singing after it.
+ lance(d,t){noise(d,t,.018,{type:'highpass',f:2800,v:.8});tone(d,t,.3,{f:2900,f2:170,v:.24});body(d,t,.8,58,23,1.3);noise(d,t+.02,.9,{type:'lowpass',f:760,f2:80,v:.7,buf:'brown'});tone(d,t+.06,1.1,{f:740,f2:705,v:.05});tone(d,t+.06,.9,{f:1112,f2:1050,v:.03})},
+ // Burning fuel thrown from a tube.
+ firelance(d,t){const h=legionDrive(d,3);noise(h,t,.7,{type:'bandpass',f:260,f2:1700,q:1.1,v:.5,attack:.03});noise(d,t,.9,{type:'lowpass',f:620,f2:130,v:.8,buf:'brown',attack:.05});body(d,t,.2,104,52,.6);for(let i=0;i<5;i++)noise(d,t+.15+rnd(0,.5),.025,{type:'bandpass',f:rnd(1700,3400),q:2,v:.18})},
+ arc(d,t){tone(d,t,.16,{f:1320,f2:190,w:'sawtooth',v:.2});noise(d,t,.05,{type:'highpass',f:3600,v:.34});for(let i=0;i<3;i++)noise(d,t+.05+i*.04,.014,{type:'highpass',f:4300,v:.2});tone(d,t,.1,{f:92,f2:60,v:.3})}
 };
+// One recorded rifle round, lower for a heavy gun and higher for a fast one.
+function round(d,t,rate,v){if(!samples.rifle)return;const s=node('createBufferSource'),g=node('createGain');s.buffer=samples.rifle;s.playbackRate.value=rate*rnd(.985,1.015);g.gain.value=v;s.connect(g);g.connect(d);s.start(t);s.stop(t+samples.rifle.duration/rate+.02)}
 /* ---------- mix table: bus, priority (0 low … 3 must play), volume, min gap, max voices, length ---------- */
 const MIX={
  shot:['small',0,.6,.03,6,.15],burst:['small',0,.45,.045,4,.25],tink:['small',0,.24,.15,1,.1],casualty:['small',0,.75,.1,2,.2],
@@ -298,7 +341,9 @@ const MIX={
  step:['world',1,.36,.07,3,.6],brace:['main',2,.5,.2,2,1.2],charge:['main',1,.55,.2,2,.6],pulse:['main',2,.5,.15,2,1.2],
  launch:['world',1,.5,.12,2,.7],halt:['world',0,.45,.12,2,.4],rev:['world',1,.6,.1,2,.6],distant:['world',0,.18,2,1,1],
  select:['ui',3,.9,.05,1,.6],groupset:['ui',3,.9,.1,1,.3],order:['ui',3,.7,.05,1,.1],radio:['ui',3,.75,.12,2,.6],contact:['ui',3,.85,1,1,.6],allclear:['ui',3,.8,1,1,.6],stinger:['ui',3,.7,.8,1,1.1],
- ready:['ui',2,.85,.3,1,.3],deploy:['main',2,.5,.3,1,1.1],alert:['ui',3,.75,.6,1,.5],error:['ui',2,.55,.15,1,.2],victory:['ui',3,.65,1,1,1],lifter:['main',3,.62,2,2,4.6],horn:['ui',3,.85,1,1,.6],impact:['main',0,.38,.05,4,.7],volley:['main',2,.55,.6,1,3.2],intercept:['ui',3,.7,1,1,.7]
+ ready:['ui',2,.85,.3,1,.3],deploy:['main',2,.5,.3,1,1.1],alert:['ui',3,.75,.6,1,.5],error:['ui',2,.55,.15,1,.2],victory:['ui',3,.65,1,1,1],lifter:['main',3,.62,2,2,4.6],horn:['ui',3,.85,1,1,.6],impact:['main',0,.38,.05,4,.7],volley:['main',2,.55,.6,1,3.2],intercept:['ui',3,.7,1,1,.7],
+ dig:['main',1,.5,.2,3,1.3],mgset:['main',1,.5,.15,2,.5],mg:['small',1,.6,.05,4,.6],storm:['main',2,.55,.5,2,.9],flare:['small',0,.5,.045,4,.5],grenade:['main',0,.5,.12,2,.5],lockin:['main',1,.55,.25,2,.9],locked:['main',1,.5,.2,2,.3],snipe:['main',1,.5,.05,4,.9],marked:['main',1,.5,.3,1,.3],
+ beacon:['main',1,.55,.3,2,.8],emp:['main',2,.55,.3,2,1.6],smokescreen:['main',1,.55,.2,2,1.7],cavein:['main',2,.5,.25,2,1.3],mendpulse:['main',2,.6,.4,2,1.2],weldstart:['main',1,.34,.45,2,1.1],point:['main',2,.55,.4,1,1.8],lance:['main',2,.5,.12,3,1.2],firelance:['main',1,.5,.07,3,1.1],arc:['small',1,.6,.05,3,.3]
 };
 const MAX_VOICES=30;
 function play(type,opts={}){

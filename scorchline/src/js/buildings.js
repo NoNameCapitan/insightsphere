@@ -23,7 +23,7 @@
   s.job=new Promise(done=>{const im=new Image();im.onload=()=>{s.im=im;ready++;done(api)};im.onerror=()=>{sheets.delete(army);done(api)};im.src=window.__ashfrontAsset('assets/buildings/'+army+'.webp')});return s.job
  }
  // The enemy of Legion is Dawn, everybody else fights Legion: two sheets are enough for one battle.
- const load=(faction='dawn')=>Promise.all([...new Set(['legion',faction==='spectre'?'spectre':'dawn'])].map(need)).then(()=>api);
+ const load=(faction='dawn')=>Promise.all([faction,AshDoctrine.foe(faction)].map(need)).then(()=>api);
  function blit(c,army,key,frame=0,dx=0,dy=0,lit=true){
   army=name(army);const s=sheets.get(army),f=FRAMES[army]?.[key];if(!f)return false;if(!s?.im){need(army);return false}
   const k=f[0],i=1+(frame%((f.length-1)/6))*6,w=f[i+2],h=f[i+3],x=dx-f[i+4]/k,y=dy-f[i+5]/k;

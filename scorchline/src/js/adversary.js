@@ -7,8 +7,11 @@ window.Adversary=(()=>{
  const L=Echo.L,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const KINDS=['economy','counter','harass'],AXES=['left','centre','right'],PLANS=['assault','raid','probe','counter'];
  const NAMES={economy:['Тисне на економіку','Pressing the economy','Давит на экономику'],counter:['Тримає рубіж, чекає помилки','Holding, waiting for a mistake','Держит рубеж, ждёт ошибки'],harass:['Турбує малими групами','Harassing with small groups','Беспокоит малыми группами']};
+ const fixed=u=>u.braced||Drill.rooted(u);
  const KEY=new Set(['hq','power','refinery','factory','radar','lab','barracks']);
- const FAST=['scout','hover','rocket','gunship'],HEAVY=['tank','artillery','mech'];
+ const FAST=Roster.list(['scout','hover','rocket','gunship']),HEAVY=Roster.list(['tank','artillery','mech']),foot=t=>Roster.of(t)==='rifle';
+ // An army's own units answer like their kin. How readily this commander buys them: rarely the costly ones.
+ const OWN={warden:1.05,torch:1.1,marker:1,bastion:.62,cinder:.85,squall:.7,longshot:.75,surge:.62};
  // Which arms answer which player army. Used by normal in part and by hard in full.
  const ANSWER={infantry:{artillery:3,scout:3,rifle:2,mech:1.5},armor:{rocket:3.4,hover:2.6,mech:1.6,artillery:1.2},light:{tank:3,rifle:1.6,rocket:1},air:{rocket:4,rifle:2,scout:1.6},structure:{artillery:3.5,tank:2.4,mech:2}};
  const BASE={economy:{scout:3,rocket:2,hover:2.4,rifle:1.4,tank:1.4,gunship:1.4,artillery:.4,mech:.4},counter:{tank:3,artillery:2.2,mech:1.7,rocket:2,rifle:1.6,hover:.8,scout:.5,gunship:.7},harass:{scout:2.6,rocket:2.4,hover:2.4,rifle:1.6,gunship:1.6,tank:.8,artillery:.3,mech:.3}};
@@ -122,12 +125,12 @@ window.Adversary=(()=>{
  function odds(s,p,types,type,share){
   const adapt={easy:0,normal:.45,hard:1}[s.difficulty]??.45,mix=p.mix?.until>s.time?p.mix:null,weights=[];let sum=0;
   for(const t of types){
-   let w=BASE[p.kind][t]??1;
-   if(type==='raid'||type==='probe')w*=FAST.includes(t)||t==='rifle'?1.5:.35;
+   const kin=Roster.of(t);let w=(BASE[p.kind][kin]??1)*(OWN[t]??1);
+   if(type==='raid'||type==='probe')w*=FAST.includes(t)||foot(t)?1.5:.35;
    else w*=HEAVY.includes(t)?1.5:.9;
-   if(share&&adapt)for(const k in share)w*=1+adapt*share[k]*((ANSWER[k][t]||.45)-1);
+   if(share&&adapt)for(const k in share)w*=1+adapt*share[k]*((ANSWER[k][kin]||.45)-1);
    // After a beating: more of what answers the winner, less of what burned.
-   if(mix&&adapt){w*=1+(.35+.65*adapt)*((ANSWER[mix.k][t]||.5)-1)*.9;if(t===mix.out)w*=1-.55*adapt}
+   if(mix&&adapt){w*=1+(.35+.65*adapt)*((ANSWER[mix.k][kin]||.5)-1)*.9;if(t===mix.out)w*=1-.55*adapt}
    w=Math.max(.05,w);weights.push(w);sum+=w;
   }
   return {weights,sum};
@@ -142,6 +145,13 @@ window.Adversary=(()=>{
   if(has('barracks'))list.push('rifle','rocket');
   if(has('factory')){list.push('tank','scout');if(has('radar'))list.push('artillery');if(s.wave>=3&&has('lab'))list.push('mech','hover')}
   if(s.wave>=4&&has('airfield'))list.push('gunship');
+  return list.concat(own(s,has));
+ }
+ // What only this army builds: its infantry once it has a radar, its machines once it has a laboratory. It pays, it does not study.
+ function own(s,has){
+  const army=s.units.find(u=>u.team===1&&u.army)?.army,line=army&&Roster.LINE[army],list=[];if(!line||s.difficulty==='easy'&&s.wave<5)return list;
+  if(s.wave>=2&&has('barracks')&&has('radar'))list.push(line.foot);
+  if(s.wave>=(s.difficulty==='hard'?3:4)&&has('factory')&&has('lab'))for(const t of line.hulls)if(t!=='sapphire')list.push(t);
   return list;
  }
  function judge(s,p){
@@ -191,11 +201,13 @@ window.Adversary=(()=>{
    if(s.enemyReserve-purse<cost){if(s.enemyReserve-purse<110)break;continue}
    if(api.recruit(type))s.enemyReserve-=cost;
   }
-  let army=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.convoy&&!u.opGarrison&&!(u.opReserve&&!u.opReleased)&&!(u.retreatUntil>s.time)&&!u.braced);
+  // Dawn keeps a repair vehicle at home: what comes back burnt leaves mended.
+  const camp=home(s);if(camp&&s.wave>=3&&s.difficulty!=='easy'&&s.units.some(u=>u.team===1&&u.army==='dawn')&&live(s,1,'lab').length&&!s.units.some(u=>u.team===1&&u.type==='sapphire'&&u.hp>0)&&s.enemyReserve>api.cost('sapphire')+600){const u=api.recruit('sapphire');if(u){s.enemyReserve-=api.cost('sapphire')*.85;u.guard={x:u.x,y:u.y}}}
+  let army=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.convoy&&!u.opGarrison&&!(u.opReserve&&!u.opReleased)&&!(u.retreatUntil>s.time)&&!fixed(u));
   const seat=home(s);
   // Raiders travel light, an assault leaves a guard, a patient enemy keeps more at home.
   const small=go.type==='raid'||go.type==='probe';
-  const order=u=>(FAST.includes(u.type)||u.type==='rifle'?0:1);
+  const order=u=>(FAST.includes(u.type)||foot(u.type)?0:1);
   army.sort((a,b)=>small?order(a)-order(b)||b.hp/b.maxHp-a.hp/a.maxHp||a.id-b.id:b.hp/b.maxHp-a.hp/a.maxHp||a.id-b.id);
   const keep=small?Math.max(0,army.length-Math.max(3,Math.round(amount*1.35))):go.type==='counter'?1:Math.floor(army.length*(p.kind==='counter'?.3:.14));
   const crew=army.slice(0,army.length-keep),rest=army.slice(army.length-keep);
@@ -266,17 +278,17 @@ window.Adversary=(()=>{
   s.nextWave=Math.max(s.nextWave,p.stall+4);
   const foes=s.units.filter(u=>u.team===0&&u.hp>0&&D(u,e)<16);
   for(const u of s.units){
-   if(u.team!==1||u.hp<=0||!api.armed(u.type)||u.braced||u.convoy||D(u,e)>13||u.id%5>=temper(s,5,4,3))continue;
+   if(u.team!==1||u.hp<=0||!api.armed(u.type)||fixed(u)||u.convoy||D(u,e)>13||u.id%5>=temper(s,5,4,3))continue;
    const f=foes.reduce((a,b)=>!a||D(b,u)<D(a,u)?b:a,null)||e,d=D(u,f)||1,q=api.free(clamp(u.x+(u.x-f.x)/d*6,2,s.mapSize-3),clamp(u.y+(u.y-f.y)/d*6,2,s.mapSize-3),u);if(!q)continue;
    u.order={kind:'move',x:q.x,y:q.y};u.waypoints=[];u.path=[];u.repath=0;u.target=null;u.hold=false;u.tactic='panic';u.busyUntil=s.time+shock;
   }
-  api.log(L('Ворог у сум’ятті · випуск стоїть','Enemy command shaken · production halted','Враг в смятении · выпуск стоит')+' '+Math.round(p.stall-s.time)+' '+L('с','s','с'),'success');
+  api.log(L('Ворог у сум’ятті · випуск стоїть','Enemy command shaken · production halted','Враг в смятении · выпуск стоит')+' '+Math.round(p.stall-s.time)+' '+L('с','s','с'),'success');api.intercept?.('loss');
   if(p.kind==='counter'||s.difficulty==='hard')decide(s,api,'counter','base');
  }
  function recall(s,p,api){
   const e=p.alarm;e.called=true;let n=0;
   for(const u of s.units){
-   if(u.team!==1||u.hp<=0||!api.armed(u.type)||u.braced||D(u,e)>24||u.convoy)continue;
+   if(u.team!==1||u.hp<=0||!api.armed(u.type)||fixed(u)||D(u,e)>24||u.convoy)continue;
    const q=api.free(e.x+(n%5-2)*1.1,e.y+2+(n%3),u);if(!q)continue;
    u.order={kind:'attackmove',x:q.x,y:q.y};u.waypoints=[];u.path=[];u.repath=0;u.tactic='reinforce';u.busyUntil=s.time+6;if(++n>=(s.difficulty==='easy'?4:12))break;
   }
@@ -284,7 +296,7 @@ window.Adversary=(()=>{
  // A lost harvester is replaced, its field gets a picket, and a second one in a row is paid back in kind.
  function hauler(s,p,e,api){
   p.hauls=p.hauls.filter(t=>s.time-t<80);p.hauls.push(s.time);p.rebuy=Math.max(p.rebuy,s.time+temper(s,55,34,24));
-  const near=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.convoy&&!u.braced&&!u.opGarrison&&!(u.busyUntil>s.time)&&D(u,e)<(u.post||!u.order?42:18)).sort((a,b)=>D(a,e)-D(b,e)||a.id-b.id).slice(0,temper(s,1,3,5));
+  const near=s.units.filter(u=>u.team===1&&u.hp>0&&api.armed(u.type)&&!u.convoy&&!fixed(u)&&!u.opGarrison&&!(u.busyUntil>s.time)&&D(u,e)<(u.post||!u.order?42:18)).sort((a,b)=>D(a,e)-D(b,e)||a.id-b.id).slice(0,temper(s,1,3,5));
   near.forEach((u,i)=>{
    const q=api.free(e.x+(i%3-1)*1.4,e.y+(i>>1)*1.4,u);if(!q)return;
    u.order={kind:'attackmove',x:q.x,y:q.y};u.waypoints=[];u.path=[];u.repath=0;u.hold=false;u.tactic='avenge';u.busyUntil=s.time+5;if(i<2)u.post={x:q.x,y:q.y};
@@ -302,7 +314,7 @@ window.Adversary=(()=>{
   p.bled=[];decide(s,api,null,'setback');const go=p.next;if(!go)return;
   const base=home(s),v=via(s,go.axis,go),lift=v&&rise(s,v,go,api),keen=s.difficulty==='hard';let n=0;
   for(const u of s.units){
-   if(u.team!==1||u.hp<=0||u.axis!==axis||!u.order||u.convoy||u.braced||u.opGarrison||!['assault','raid','focus','flank','screen'].includes(u.tactic))continue;
+   if(u.team!==1||u.hp<=0||u.axis!==axis||!u.order||u.convoy||fixed(u)||u.opGarrison||!['assault','raid','focus','flank','screen'].includes(u.tactic))continue;
    if(D(u,go)<9&&u.hp>u.maxHp*.5)continue;
    if(keen&&u.hp>u.maxHp*.4){u.axis=go.axis;march(s,u,lift,go,n++,api);u.tactic='assault'}
    else if(base){const q=api.free(base.x+(n%5-2)*1.6,base.y+5+(n%3)*1.4,u);n++;if(!q)continue;u.order={kind:'move',x:q.x,y:q.y};u.waypoints=[];u.path=[];u.repath=0;u.target=null;u.post={x:q.x,y:q.y};u.tactic='withdraw';u.busyUntil=s.time+5}
@@ -390,7 +402,7 @@ window.Adversary=(()=>{
   const dx=to.x-from.x,dy=to.y-from.y,a=Math.atan2(dx-dy,-(dx+dy)*.5);
   return L(...COMPASS[((Math.round(a/(Math.PI/4))%8)+8)%8]);
  }
- const ARMS={rifle:['стрільці','riflemen','стрелки'],rocket:['ракетники','rocket troops','ракетчики'],tank:['танки','tanks','танки'],scout:['розвідники','scouts','разведчики'],artillery:['артилерія','artillery','артиллерия'],mech:['крокоходи','walkers','шагоходы'],hover:['плазмові машини','plasma vehicles','плазменные машины'],gunship:['гелікоптери','gunships','вертолёты']};
+ const ARMS={rifle:['стрільці','riflemen','стрелки'],rocket:['ракетники','rocket troops','ракетчики'],tank:['танки','tanks','танки'],scout:['розвідники','scouts','разведчики'],artillery:['артилерія','artillery','артиллерия'],mech:['крокоходи','walkers','шагоходы'],hover:['плазмові машини','plasma vehicles','плазменные машины'],gunship:['гелікоптери','gunships','вертолёты'],warden:['стрільці рубежу','line riflemen','стрелки рубежа'],torch:['факельники','torchmen','факельщики'],marker:['маркери','markers','маркеры'],bastion:['«Бастіони»','Bastions','«Бастионы»'],cinder:['машини підпалу','fire cars','машины поджога'],squall:['ракетні платформи','rocket platforms','ракетные платформы'],longshot:['далекі платформи','long-range platforms','дальние платформы'],surge:['ЕМІ-машини','EMP vehicles','ЭМИ-машины']};
  // An estimate, not a promise: what the reserve can buy and what this commander usually sends.
  function forecast(s,p,api){
   const type=p.next.type,types=pool(s);if(!types.length)return null;
@@ -409,5 +421,5 @@ window.Adversary=(()=>{
   const goal={refinery:['переробка','refinery','переработка'],harvester:['харвестери','harvesters','харвестеры'],power:['реактори','reactors','реакторы'],radar:['радар','radar','радар'],factory:['завод','factory','завод'],lab:['лабораторія','laboratory','лаборатория'],relay:['вузли','relays','узлы'],barracks:['казарми','barracks','казармы']}[p.next.goal]||['штаб','headquarters','штаб'];
   return {kind:p.kind,name:L(...NAMES[p.kind]),left:Math.max(0,left),type:p.next.type,from:{x:from.x,y:from.y},to:{x:p.next.x,y:p.next.y},goal:L(...goal),side:bearing(base,from),cause:p.cause?L(...CAUSE[p.cause]):'',stall:Math.max(0,p.stall-s.time),force:api?forecast(s,p,api):null};
  }
- return {active,shaken,output,tempt,restore,wave,tick,loss,rebuild,intel,sees,plan,get kinds(){return KINDS.slice()}};
+ return {own,active,shaken,output,tempt,restore,wave,tick,loss,rebuild,intel,sees,plan,get kinds(){return KINDS.slice()}};
 })();
