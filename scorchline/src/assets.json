@@ -682,5 +682,17 @@
   {
     "path": "assets/relief/spectre-surge.webp",
     "mime": "image/webp"
+  },
+  {
+    "path": "assets/maps/foundry.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/maps/badlands.webp",
+    "mime": "image/webp"
+  },
+  {
+    "path": "assets/maps/floodplain.webp",
+    "mime": "image/webp"
   }
 ]

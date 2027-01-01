@@ -22,7 +22,7 @@ window.Adversary=(()=>{
  const STALL={hq:26,factory:22,refinery:17,power:15,radar:13,barracks:13,lab:9};
  const temper=(s,e,n,h)=>s.difficulty==='easy'?e:s.difficulty==='hard'?h:n;
 
- function seedOf(s){let h=2166136261;for(const c of String(s.runKey||'scorch'))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0||1}
+ function seedOf(s){let h=2166136261;for(const c of String(s.skirmish?.seed||s.runKey||'scorch'))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0||1}
  function roll(p){p.seed^=p.seed<<13;p.seed^=p.seed>>>17;p.seed^=p.seed<<5;p.seed>>>=0;return p.seed/4294967296}
  function fresh(s){
   const p={v:1,seed:seedOf(s),kind:'economy',since:0,count:0,poor:0,failed:{economy:0,counter:0,harass:0},danger:{left:0,centre:0,right:0},axis:'centre',next:null,mark:{kills:0,lost:0},alarm:null,strikeAt:0,trade:[],stall:0,panic:0,avoid:null,mix:null,bled:[],hauls:[],rebuy:s.difficulty==='easy'?0:s.difficulty==='hard'?20:45,turnAt:-99,cause:null,heard:0};
@@ -103,10 +103,13 @@ window.Adversary=(()=>{
   const p=plan(s),base=rival(s);if(!base||!home(s)){p.next=null;return}
   const n=p.count+1;let type='assault',spot=null;p.cause=cause;
   if(force)type=force;
+  else if(Skirmish.siege(s))type=s.wave%3===2?'raid':'assault';
+  else if(Skirmish.race(s))type='assault';
   else if(p.kind==='economy')type=n%3===0?'assault':'raid';
   else if(p.kind==='harass')type=n%4===0?'assault':'raid';
   else type=n%3===0?'assault':'probe';
   if(only)spot=weakSpot(s,p,api,only);
+  else if(Skirmish.race(s))spot=Skirmish.prize(s,home(s));
   else if(type==='raid')spot=weakSpot(s,p,api,p.kind==='economy'?['refinery','ore']:['power','refinery','radar','factory','ore','relay','barracks']);
   else if(type==='probe')spot=weakSpot(s,p,api,['relay','power','barracks','refinery']);
   else if(s.difficulty!=='easy')spot=weakSpot(s,p,api,['power','factory','refinery','radar','hq']);
@@ -165,7 +168,7 @@ window.Adversary=(()=>{
   p.poor=0;p.since=s.time;
   p.kind=KINDS.filter(k=>k!==p.kind).sort((a,b)=>p.failed[a]-p.failed[b]||(roll(p)<.5?-1:1))[0];
  }
- const strength=(s,type)=>clamp(Math.round((3+s.wave*.7)*{easy:.72,normal:1,hard:1.3}[s.difficulty]*{assault:1.15,raid:.62,probe:.6,counter:1.35}[type]),2,type==='counter'?15:type==='assault'?13:7);
+ const strength=(s,type)=>Skirmish.siege(s)||Skirmish.race(s)?Skirmish.force(s):clamp(Math.round((3+s.wave*.7)*{easy:.72,normal:1,hard:1.3}[s.difficulty]*{assault:1.15,raid:.62,probe:.6,counter:1.35}[type]),2,type==='counter'?15:type==='assault'?13:7);
  // High ground beside a point: a column gathers there and a guard stands there.
  function rise(s,v,to,api,reach=6){
   let best=v,score=Ridge.height(v.x,v.y)*.07;
@@ -193,9 +196,9 @@ window.Adversary=(()=>{
   if(p.stall>s.time){s.nextWave=p.stall+1;return}
   const go=p.next;if(!go){s.nextWave=s.time+30;return}
   s.wave++;p.count++;if(sees(s))p.heard=s.time;
-  const amount=strength(s,go.type);
+  const amount=strength(s,go.type),siege=Skirmish.siege(s);if(siege)s.enemyReserve=Math.max(s.enemyReserve,amount*720);
   // Part of the money stays at home for the day a column comes up the road.
-  const share=armyShare(s,api),types=pool(s),purse=s.time<150?0:temper(s,0,500,1400);
+  const share=armyShare(s,api),types=pool(s),purse=s.time<150||siege?0:temper(s,0,500,1400);
   for(let i=0;i<amount&&types.length;i++){
    const type=pick(s,p,types,go.type,share),cost=api.cost(type)*.85;
    if(s.enemyReserve-purse<cost){if(s.enemyReserve-purse<110)break;continue}
@@ -209,7 +212,7 @@ window.Adversary=(()=>{
   const small=go.type==='raid'||go.type==='probe';
   const order=u=>(FAST.includes(u.type)||foot(u.type)?0:1);
   army.sort((a,b)=>small?order(a)-order(b)||b.hp/b.maxHp-a.hp/a.maxHp||a.id-b.id:b.hp/b.maxHp-a.hp/a.maxHp||a.id-b.id);
-  const keep=small?Math.max(0,army.length-Math.max(3,Math.round(amount*1.35))):go.type==='counter'?1:Math.floor(army.length*(p.kind==='counter'?.3:.14));
+  const keep=siege?0:small?Math.max(0,army.length-Math.max(3,Math.round(amount*1.35))):go.type==='counter'?1:Math.floor(army.length*(p.kind==='counter'?.3:.14));
   const crew=army.slice(0,army.length-keep),rest=army.slice(army.length-keep);
   const high=s.difficulty!=='easy'&&seat?perches(s,seat,base,api):[];
   rest.forEach((u,i)=>{
@@ -236,7 +239,7 @@ window.Adversary=(()=>{
   }
   judge(s,p);p.prior=go.type;
   const gap={easy:105,normal:82,hard:60}[s.difficulty]*({raid:.62,probe:.72,assault:1.1,counter:1.25}[go.type]);
-  s.nextWave=s.time+(crew.length?gap*api.slowdown():45);
+  s.nextWave=s.time+(siege||Skirmish.race(s)?Skirmish.pause(s):crew.length?gap*api.slowdown():45);Skirmish.marched(s,crew.map(u=>u.id));
   if(crew.length){
    const heavy=crew.length>=7&&!small,k=go.type==='counter'?'counter':small?'raid':'wave';
    Front.note(s,k);

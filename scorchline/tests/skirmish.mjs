@@ -1,4 +1,4 @@
-// The same plain commander plays every army against the hard enemy: node tests/skirmish.mjs <page> [minutes=12] [games=2] [hard|normal]; FIELD=badlands or floodplain picks another map
+// The same plain commander plays every army against the hard enemy: node tests/skirmish.mjs <page> [minutes=12] [games=2] [hard|normal]; FIELD=badlands or floodplain picks another map, PRESET=quick|economy|defence plays a ready battle of the menu (its infantry uses the modes by itself) and measures how long it lasts
 // Reports who won, the money traded, what the enemy did and how it changed its mind after losses.
 import { open, start } from './harness.mjs';
 import { LIB, TACTICS } from './commander.mjs';
@@ -49,6 +49,13 @@ const CARE = `Bot.leg=0;Bot.home=new Set();Bot.care=function(f,hq,worth){
  const m=K.mid(A),b=state.buildings.filter(b=>b.team===1&&b.hp>0&&b.type!=='wall').map(b=>({b,d:Math.hypot(b.x-m.x,b.y-m.y)-(b.type==='turret'||b.type==='coil'?6:0)})).sort((a,c)=>a.d-c.d)[0]?.b;if(!b)return;
  if(b.type==='turret'||b.type==='coil'){const d=Math.hypot(m.x-b.x,m.y-b.y)||1;Ct.siege(A,b.id,b.x+(m.x-b.x)/d*9,b.y+(m.y-b.y)/d*9)}else Ct.raze(A,b.id);
 }`;
+// Ready battles: in the quick one the army goes for the three relays and stays there, in the defence it never leaves home.
+const READY = { quick: `Bot.care=function(f,hq,worth){const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),R=state.nodes.filter(n=>!n.frontier).sort((a,b)=>d(a,hq)-d(b,hq)),foes=state.units.filter(u=>u.team===1&&u.hp>0&&!u.convoy);
+ // One fist and a pair of guards on every relay that is ours: the way a person plays it.
+ const free=f.slice().sort((a,b)=>a.id-b.id),lost=R.find(n=>n.owner!==0),hot=R.find(n=>n.owner===0&&foes.some(e=>d(e,n)<11)),aim=hot||lost||R[1];
+ for(const n of R)if(n!==aim&&n.owner===0){const g=free.splice(0,2);if(g.length)K.go(g,n.x,n.y,1.5)}
+ if(worth<1800&&state.time>60)return K.go(free,hq.x+5,hq.y-3,4);K.go(free,aim.x,aim.y,1.8)}`,
+ defence: `Bot.wants.push('turret','turret','turret','power','turret','turret');Bot.care=function(f,hq){const near=state.units.filter(u=>u.team===1&&u.hp>0&&!u.convoy&&Math.hypot(u.x-hq.x,u.y-hq.y)<26).sort((a,b)=>Math.hypot(a.x-hq.x,a.y-hq.y)-Math.hypot(b.x-hq.x,b.y-hq.y))[0];near?K.go(f,near.x,near.y,3):K.go(f,hq.x+6,hq.y-2,5)}`, economy: '' };
 const jobs = [];
 for (let n = 0; n < games; n++) for (const army of (process.env.ARMY || 'dawn,legion,spectre').split(',')) jobs.push([army, n]);
 const sum = {};
@@ -56,10 +63,14 @@ async function worker() {
   for (let j; (j = jobs.shift());) {
     const [army, n] = j, g = await open(page, { width: 500, height: 320, quality: 'low' });
     await g.t(`document.getElementById('difficulty').value='${level}';document.getElementById('startStyle').value='fortified';document.getElementById('theatreSelect').value='${process.env.FIELD || 'foundry'}';chooseFaction('${army}')`);
-    await start(g, 'newGame(true);state.paused=true');
+    const ready = process.env.PRESET, foe = army === 'legion' ? 'dawn' : 'legion';
+    if (ready) {
+      await g.t(`startSkirmish(Skirmish.tidy({preset:'${ready}',map:'${process.env.FIELD || 'foundry'}',army:'${army}',rival:'${foe}',level:'${level}',seed:'B${'2345'[n % 4]}TS'}))`);
+      await g.page.waitForFunction(() => window.__t("$('mapLoading').hidden&&!!state.skirmish"), null, { timeout: 60000 }); await g.t('state.paused=true');
+    } else await start(g, 'newGame(true);state.paused=true');
     if (process.env.PATCH) await g.t(process.env.PATCH);
-    await g.t(LIB); await g.t(TACTICS); await g.t(BOT); if (process.env.MIND === 'care') await g.t(CARE);
-    await g.t(`state.runKey='bot-${n * 31 + 7}';state.seed=${1000 + n * 777};state.foe=null;Adversary.restore(state);window.diary=[];window.fell=[];window.dmg=damage;`);
+    await g.t(LIB); await g.t(TACTICS); await g.t(BOT); if (process.env.MIND === 'care') await g.t(CARE); if (ready) await g.t(READY[ready] + `;Drill.auto.add(0);0`);
+    await g.t(`${ready ? 'state.foe||Adversary.restore(state);' : `state.runKey='bot-${n * 31 + 7}';state.seed=${1000 + n * 777};state.foe=null;Adversary.restore(state);`}window.diary=[];window.fell=[];window.dmg=damage;`);
     let r;
     for (let k = 0; k < minutes; k++) {
       r = JSON.parse(await g.t(`(()=>{for(let i=0;i<1800&&!state.over;i++){if(i%20===0){state.paused=false;Bot.step();state.paused=true}
@@ -67,11 +78,11 @@ async function worker() {
         if(state.wave!==w)diary.push(['w',Math.round(state.time),state.foe.prior,a]);if(state.foe.kind!==k)diary.push(['k',Math.round(state.time),k+'>'+state.foe.kind]);
         if(inc&&!state.incident.live)diary.push(['prize',Math.round(state.time),inc.kind,state.front.log.findLast(e=>e.k.startsWith('prize'))?.k])}
        const val=t=>Math.round([...state.units,...state.buildings].filter(e=>e.team===t&&e.hp>0).reduce((n,e)=>n+((e.kind==='unit'?U:B)[e.type].cost||0),0));
-       return JSON.stringify({over:state.over,won:state.over?(state.audioWon??null):null,t:Math.round(state.time),kills:state.kills,lost:state.lost,mine:val(0),foe:val(1),cr:Math.round(state.credits),res:Math.round(state.enemyReserve),fell:state.front.log.filter(e=>/Kill$/.test(e.k)&&!e.k.startsWith('heavy')).map(e=>e.k.replace('Kill','')+'@'+Math.round(e.t)).join(' '),log:diary})})()`));
+       return JSON.stringify({over:state.over,won:state.over?(state.audioWon??null):null,t:Math.round(state.time),kills:state.kills,lost:state.lost,wave:state.wave,mine:val(0),foe:val(1),cr:Math.round(state.credits),res:Math.round(state.enemyReserve),fell:state.front.log.filter(e=>/Kill$/.test(e.k)&&!e.k.startsWith('heavy')).map(e=>e.k.replace('Kill','')+'@'+Math.round(e.t)).join(' '),log:diary})})()`));
       if (r.over) break;
     }
     (sum[army] ??= []).push(r);
-    console.log(`${army.padEnd(8)}#${n}`, r.over ? (r.won ? 'WON ' : 'LOST') : 'open', String(r.t).padStart(4) + 's', `kills ${r.kills} lost ${r.lost}  value ${r.mine} : ${r.foe}  credits ${r.cr} reserve ${r.res}`, g.errors.length ? 'ERRORS ' + g.errors.slice(0, 2) : '');
+    console.log(`${army.padEnd(8)}#${n}`, r.over ? (r.won ? 'WON ' : 'LOST') : 'open', String(r.t).padStart(4) + 's', `kills ${r.kills} lost ${r.lost}  wave ${r.wave}  value ${r.mine} : ${r.foe}  credits ${r.cr} reserve ${r.res}`, g.errors.length ? 'ERRORS ' + g.errors.slice(0, 2) : '');
     if (process.env.LOG) console.log('   ', r.fell, '\n   ', r.log.map(e => e.join(' ')).join(' | '));
     await g.close();
   }

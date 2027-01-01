@@ -19,7 +19,7 @@ window.Incidents=(()=>{
  const LINES=[...['lifter','column'].map(k=>['mir',TEXT[k]]),['orlov',TEXT.courier],...['lifter','column','courier'].flatMap(k=>[['volkova',DONE[k][0]],['mir',DONE[k][1]]]),['mir',DONE.none[0]]];
  const NAME={lifter:['Збитий транспорт','Downed transport','Сбитый транспорт'],column:['Покинута колона','Abandoned column','Брошенная колонна'],courier:['Ворожий конвой','Enemy convoy','Вражеский конвой']};
  const allowed=s=>s.started!==false&&!s.mission&&s.mapSize>=60;
- const seedOf=s=>{let h=2166136261;for(const c of String(s.runKey||s.seed||1)){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h||1};
+ const seedOf=s=>{let h=2166136261;for(const c of String(s.skirmish?.seed||s.runKey||s.seed||1)){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h||1};
  function roll(q){q.seed=(Math.imul(q.seed^(q.seed>>>15),2246822519)+0x9E3779B9)>>>0;let n=q.seed;n=Math.imul(n^(n>>>13),3266489917);return((n^(n>>>16))>>>0)/4294967296}
  const fresh=s=>({v:1,seed:seedOf(s),next:FIRST,n:0,live:null});
  function data(s){return s.incident?.v===1?s.incident:s.incident=fresh(s)}

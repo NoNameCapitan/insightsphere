@@ -1,0 +1,43 @@
+/* Skirmish page: what kind of game, where, who, how hard, and one large button. */
+#sideView.skirmish{width:min(1180px,100%);padding:16px 24px 18px;max-height:calc(100dvh - 28px);position:relative;z-index:4}
+#hub:has(#sideView.skirmish) :is(.hub-tools,footer){display:none}
+#sideView.skirmish #hubBack{position:absolute;right:24px;top:20px;padding:2px 0}
+#sideView.skirmish h2{margin:2px 0 8px}
+#sideView.skirmish h3{margin:0 0 7px;font:600 14px/1.3 system-ui,sans-serif;color:#e9d3a2}
+#sideView.skirmish .pick{margin-bottom:13px}
+.pick>div{display:grid;gap:9px}
+.pick.preset>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pick.field>div,.pick.mine>div,.pick.foe>div,.pick.level>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:10px 12px;text-align:left;color:#ded8c9;background:#151a16;border:1px solid #4b4f3f;border-radius:4px;cursor:pointer;transition:border-color .14s,background-color .14s}
+.pick button:hover{border-color:#a8935c;background:#1d231d}
+.pick button[aria-checked=true]{background:#2c2714;border-color:#ffc661;box-shadow:inset 0 0 0 1px #ffc661}
+.pick strong{font:700 15.5px/1.25 system-ui,sans-serif;color:#fbefd3}
+.pick span{font:13px/1.42 system-ui,sans-serif;color:#c3c4b2}
+.pick em{font:600 13px/1.3 system-ui,sans-serif;color:#f0c469}
+.pick small{font:600 12.5px/1.3 system-ui,sans-serif;color:#a9d37c}.pick small:empty{display:none}
+.pick.field button{padding:0 0 10px;overflow:hidden}
+.pick.field img{display:block;width:100%;height:auto;max-height:17vh;object-fit:contain;padding:7px 8px 5px;box-sizing:border-box;background:#0b0f0c}
+.pick.field strong,.pick.field span{padding:0 12px}
+.pick.mine button,.pick.foe button,.pick.level button{padding:8px 10px}
+.pick.level button{align-items:center;padding-inline:4px}.pick.level strong{font-size:14px}
+.pick.mine span,.pick.foe span{font-size:12.5px;line-height:1.35}
+.pick button[data-army=dawn]{border-left:4px solid #e0a83a}.pick button[data-army=legion]{border-left:4px solid #c9402f}.pick button[data-army=spectre]{border-left:4px solid #5aa9dc}
+#skirmishLow{display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:0 18px}
+#sideView.skirmish #levelNote{margin:7px 0 0;font-size:13px;line-height:1.42;color:#c3c4b2}
+#ownRules{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:13px}#ownRules[hidden]{display:none}
+#ownRules label{display:grid;gap:5px;font:600 13px/1.3 system-ui,sans-serif;color:#e9d3a2}
+#ownRules select{padding:9px 10px;color:#f2e8d6;background:#151a16;border:1px solid #6b6a4d;font-size:14px;min-width:0}
+#skirmishGo{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;border-top:1px solid #4b4f3f;padding:12px 0 2px;position:sticky;bottom:-18px;margin-bottom:-18px;padding-bottom:16px;background:#121612;z-index:2}
+#sideView.skirmish #skirmishBegin{flex:1 1 240px;width:auto;margin:0;min-height:54px;font-size:20px}
+#sideView.skirmish #skirmishResume{flex:0 1 190px;width:auto;margin:0;min-height:54px}
+.skirmish .battleCode,#battleCode{display:grid;gap:5px;font:12.5px/1.35 system-ui,sans-serif;color:#b9bba8;max-width:250px}
+#battleCodeInput{width:100%;box-sizing:border-box;padding:7px 10px;font:700 17px/1.2 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#ffe3a0;background:#0d110e;border:1px solid #6b6a4d;border-radius:3px}
+#battleCodeInput.wrong{animation:code-wrong .5s}
+@keyframes code-wrong{0%,100%{border-color:#6b6a4d}20%,80%{border-color:#ff7440}30%,70%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+#battleCopy,#skirmishSetup,#resultCopy{padding:9px 13px;min-height:36px;color:#ded8c9;background:#1d231d;border:1px solid #6b6a4d;border-radius:3px;font:13px/1.2 system-ui,sans-serif;cursor:pointer}
+#battleCopy:hover,#skirmishSetup:hover,#resultCopy:hover{border-color:#ffc661}
+#resultShare{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;margin:12px 0 2px;font-size:14px;color:#cdd3bf}#resultShare b{color:#a9d37c}
+@media(max-height:820px) and (min-width:1001px){.pick.field button{display:grid;grid-template-columns:46% 1fr;grid-template-rows:auto 1fr;align-items:start;padding:0}.pick.field img{grid-row:span 2;height:100%;max-height:118px;padding:5px}.pick.field strong{padding:9px 10px 0 6px}.pick.field span{padding:0 10px 8px 6px;font-size:12.5px}#sideView.skirmish .pick{margin-bottom:10px}#sideView.skirmish{padding-block:10px 12px}#skirmishGo{bottom:-12px;margin-bottom:-12px}}
+@media(max-width:1000px){.pick.preset>div{grid-template-columns:1fr 1fr}#skirmishLow{grid-template-columns:1fr}}
+@media(max-width:650px){#sideView.skirmish{padding:12px 14px;width:100%;max-height:calc(100dvh - 20px)}.pick.preset>div,.pick.field>div{grid-template-columns:1fr}.pick.field button{display:grid;grid-template-columns:120px 1fr;padding:0;align-items:center}.pick.field img{grid-row:span 2;padding:4px;max-height:none}.pick.field strong,.pick.field span{padding:0 8px}.pick.mine span,.pick.foe span{display:none}#ownRules{grid-template-columns:1fr}#skirmishGo{position:static;align-items:stretch;flex-direction:column}#sideView.skirmish :is(#skirmishBegin,#skirmishResume){flex:0 0 54px}.skirmish .battleCode{max-width:none}}
+@media(prefers-reduced-motion:reduce){#battleCodeInput.wrong{animation:none;border-color:#ff7440}}
