@@ -83,7 +83,7 @@ window.Ops=(()=>{
    if(b.blind||d.salvo||s.time<b.next)continue;
    const p=crowd(o,b,rule);if(!p||o.def.safe?.(p)){b.next=s.time+.8;continue}
    b.next=s.time+rule.every*(b.pace||1)*(guns.length>2?.72:guns.length<2?1.4:1);d.salvo={x:p.x,y:p.y,until:s.time+FUSE,n:rule.shells};o.set('salvos',o.n('salvos')+1);Herald.report('marked');
-   a.warn(L('Нас пристріляли! Розведіть машини (X) або збийте навідника.','They have our range! Spread out (X) or take down the spotter.','Нас пристреляли! Разведите машины (X) или уничтожьте наводчика.'));
+   a.warn(L('Нас пристріляли! Розведіть машини ('+Access.label('x')+') або збийте навідника.','They have our range! Spread out ('+Access.label('x')+') or take down the spotter.','Нас пристреляли! Разведите машины ('+Access.label('x')+') или уничтожьте наводчика.'));
    for(const id of guns){const g=a.entity(id);g.attackAt=s.time;g.recoil=1;a.blast(g.x,g.y,.5)}
   }
   if(d.salvo&&s.time>=d.salvo.until){const q=d.salvo;for(let i=0;i<q.n;i++){const r=i?2.2*Math.sqrt((i*.618)%1):0,t=i*2.4+d.wave;d.rain.push({x:q.x+r*Math.cos(t),y:q.y+r*Math.sin(t),t:s.time+i*.17})}d.salvo=null}

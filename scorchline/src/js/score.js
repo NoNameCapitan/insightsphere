@@ -31,7 +31,7 @@ window.Score=(()=>{
  function attach(ctx){
   if(ac)return;
   ac=ctx;
-  master=gain(ac.destination);duckBus=gain(master,1);
+  master=gain(Access.speakers(ac));duckBus=gain(master,1);
   bed=gain(duckBus);
   // Music runs through a veil: far from the fighting it loses its edge and keeps its low end.
   veil=ac.createBiquadFilter();veil.type='lowpass';veil.frequency.value=16000;veil.Q.value=.4;

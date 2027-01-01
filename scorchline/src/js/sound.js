@@ -40,7 +40,7 @@ function attach(context){
  const hp1=node('createBiquadFilter'),hp2=node('createBiquadFilter');for(const h of [hp1,hp2]){h.type='highpass';h.frequency.value=32;h.Q.value=.7;}
  const glue=node('createDynamicsCompressor');glue.threshold.value=-18;glue.knee.value=10;glue.ratio.value=3.5;glue.attack.value=.006;glue.release.value=.25;
  const limit=node('createDynamicsCompressor');limit.threshold.value=-3;limit.knee.value=0;limit.ratio.value=20;limit.attack.value=.001;limit.release.value=.1;
- const pre=node('createGain');pre.connect(hp1);hp1.connect(hp2);hp2.connect(shelf);shelf.connect(top);top.connect(glue);glue.connect(limit);limit.connect(master);master.connect(ac.destination);
+ const pre=node('createGain');pre.connect(hp1);hp1.connect(hp2);hp2.connect(shelf);shelf.connect(top);top.connect(glue);glue.connect(limit);limit.connect(master);master.connect(Access.speakers(ac));
  const room=node('createConvolver');room.buffer=impulse(.75,3.2);const wet=node('createGain');wet.gain.value=.15;room.connect(wet);wet.connect(pre);
  // Every battlefield bus passes through an "altitude" stage: the higher the camera, the duller and thinner the ground.
  const bus=(send,high)=>{const g=node('createGain');let out=pre;if(high){const lp=node('createBiquadFilter'),lv=node('createGain');lp.type='lowpass';lp.frequency.value=15000;lp.Q.value=.4;lv.gain.value=1;lp.connect(lv);lv.connect(pre);out=lp;altitude.push({lp,lv,low:high[0],drop:high[1]});}

@@ -235,7 +235,7 @@
    if(d.phase){
     if(!o.easy&&cars.length===3&&s.time>(d.next-6))o.say('lame');
     const way=WAY[d.route];let lead=0;for(const u of cars){o.drive(u,way);lead=Math.max(lead,u.leg)}
-    if(s.time>=d.next){d.next=s.time+48;const tail=cars.sort((p,q)=>p.leg-q.leg)[0];o.say('rear');if(tail)o.raid(d.wave%2?['tank','scout','rocket']:['scout','hover','rifle'],tail,[{at:[8,72],via:[[24,74]]},{at:[10,96],via:[[26,92]]}],{quiet:true})}
+    if(s.time>=d.next){d.next=s.time+48;const tail=cars.sort((p,q)=>p.leg-q.leg)[0];o.say('rear');if(tail)o.raid(d.wave%2?['tank','scout','rocket']:['scout','scout','rifle'],tail,[{at:[8,72],via:[[24,74]]},{at:[10,96],via:[[26,92]]}],{quiet:true})}
     if(lead>=way.length-3&&o.once('front')){o.say('front');o.raid(o.hard?['tank','rocket','rifle']:['tank','rocket','rocket','rifle'],way.at(-2),[{at:[118,52]},{at:[118,78]}],{quiet:true})}
     for(const u of cars)if(far(u,P(R11))<3){o.set('saved',o.n('saved')+1);d.lists.cars=d.lists.cars.filter(i=>i!==u.id);o.gone(u);if(o.n('saved')>=2)return 1;o.say('one');a.checkpoint()}
    }

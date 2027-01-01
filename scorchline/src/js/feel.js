@@ -20,7 +20,7 @@ function configure(opts={}){reduced=!!opts.reducedMotion;quality=opts.quality||'
 const low=()=>quality==='low'||quality==='minimal';
 /* ---------- camera shake & flash (screen space, bounded) ---------- */
 function shake(amount){if(reduced||!shakeEnabled)return;shakeAmp=Math.min(4,Math.max(shakeAmp,amount));}
-function flashScreen(amount,color){if(reduced)return;flash=Math.min(.22,Math.max(flash,amount));if(color)flashColor=color;}
+function flashScreen(amount,color){if(reduced||window.Access?.calm)return;flash=Math.min(.22,Math.max(flash,amount));if(color)flashColor=color;}
 function frame(dt){shakePhase+=dt*55;shakeAmp*=Math.exp(-dt*7.5);if(shakeAmp<.05)shakeAmp=0;flash=Math.max(0,flash-dt*.55);}
 function offset(){if(!shakeAmp)return {x:0,y:0};return {x:Math.sin(shakePhase*1.13)*shakeAmp,y:Math.cos(shakePhase*.91)*shakeAmp*.7};}
 function overlay(c,w,h){if(flash<=0)return;c.save();const g=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.25,w/2,h/2,Math.max(w,h)*.75);g.addColorStop(0,'rgba('+flashColor+',0)');g.addColorStop(1,'rgba('+flashColor+','+flash+')');c.fillStyle=g;c.fillRect(0,0,w,h);c.restore();}

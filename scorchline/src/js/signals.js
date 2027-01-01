@@ -37,7 +37,7 @@ window.Signals=(()=>{
    const big=e.kind==='building',beat=reduced?.8:.62+.38*Math.sin(t*9+e.id),w=big?46:e.type==='rifle'||e.type==='rocket'||e.type==='engineer'?13:24,h=big?34:w*.86,cy=p.y-(big?20:e.type==='gunship'?48:h*.55);
    if(level===2&&full-->0){
     // Brackets that breathe, white-hot when the hull is nearly gone, and a flag above the smoke.
-    const last=e.hp<e.maxHp*.35,ink=last&&beat>.8?'#fff0dc':last?'#ff4a2a':'#ff7440',k=loud*(reduced?1:1+.07*beat),r=(big?13:9)*k;
+    const last=e.hp<e.maxHp*.35,ink=last&&beat>.8?'#fff0dc':Access.tone('alarm',last?1:0),k=loud*(reduced?1:1+.07*beat),r=(big?13:9)*k;
     c.save();c.translate(p.x,cy);c.globalAlpha=.72+.28*beat;c.strokeStyle='#160805e6';c.lineWidth=6.2*scale;brackets(c,w*k,h*k,r);c.strokeStyle=ink;c.lineWidth=2.9*scale;brackets(c,w*k,h*k,r);c.restore();
     const q=scale*loud*1.12,y=p.y-top(e)-(big?B(e)*16:0)-17*q;
     c.globalAlpha=1;c.beginPath();c.moveTo(p.x-7.5*q,y-9*q);c.lineTo(p.x+7.5*q,y-9*q);c.lineTo(p.x+7.5*q,y+5*q);c.lineTo(p.x,y+12*q);c.lineTo(p.x-7.5*q,y+5*q);c.closePath();c.fillStyle='#160805';c.fill();c.lineWidth=1.8*q;c.strokeStyle=ink;c.stroke();

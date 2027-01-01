@@ -35,7 +35,7 @@ window.Burst=(()=>{
   c.fillStyle=g;c.fillRect(0,0,96,96);return a
  };
  const ember=haze('255,103,16'),flash=haze('255,226,137'),ice=haze('67,232,240'),shade=haze('22,18,16');
- function stamp(c,im,x,y,w,h,alpha){if(alpha<=.01||w<.05||h<.05)return;c.globalAlpha=sat(alpha);c.drawImage(im,x-w,y-h,2*w,2*h)}
+ function stamp(c,im,x,y,w,h,alpha){if(alpha<=.01||w<.05||h<.05)return;c.globalAlpha=sat(im===flash&&window.Access?.calm?alpha*.35:alpha);c.drawImage(im,x-w,y-h,2*w,2*h)}
  function puff(c,kind,k,x,y,w,h,alpha){stamp(c,atlas[kind][abs(k|0)%5],x,y,w,h,alpha)}
  function streak(c,x,y,u,v,color,w,alpha){c.globalAlpha=sat(alpha);c.lineWidth=w;c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
  const projected=(p,t)=>{let q=Motion.position(p,t);return {x:(q.x-q.y)*30,y:(q.x+q.y)*15-q.z,z:q.z-H(q.x,q.y)}};

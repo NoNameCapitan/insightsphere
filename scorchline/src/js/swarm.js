@@ -66,7 +66,7 @@ void main(){float z=texelFetch(tG1,ivec2(gl_FragCoord.xy),0).r*255.;vec2 iso=gl_
  // ---- Emission --------------------------------------------------------------
  // Place in map cells, height in pixels above sea level. Older particles give way to newer ones.
  function put(kind,x,y,z,vx,vy,vz,life,s0,s1,color,power,delay=0){
-  if(staged>=2048||budget<=0)return;budget--;const i=staged++*8;stageA[i]=x;stageA[i+1]=y;stageA[i+2]=z;stageA[i+3]=-delay;stageA[i+4]=vx;stageA[i+5]=vy;stageA[i+6]=vz;stageA[i+7]=life;
+  if(staged>=2048||budget<=0)return;budget--;if(kind===KIND.flash&&Access.calm){power=Math.min(1.2,power*.3);s0*=.7;s1*=.7}const i=staged++*8;stageA[i]=x;stageA[i+1]=y;stageA[i+2]=z;stageA[i+3]=-delay;stageA[i+4]=vx;stageA[i+5]=vy;stageA[i+6]=vz;stageA[i+7]=life;
   stageB[i]=s0;stageB[i+1]=s1;stageB[i+2]=rand();stageB[i+3]=kind;stageB[i+4]=color[0];stageB[i+5]=color[1];stageB[i+6]=color[2];stageB[i+7]=power;endAt=Math.max(endAt,now+delay+life)
  }
  function flush(){

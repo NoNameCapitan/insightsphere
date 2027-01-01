@@ -2,7 +2,8 @@
 // game closure as window.__t(code); shipped builds never contain it.
 import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { assemble } from '../tools/build.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -22,9 +23,11 @@ export async function open(file, { lang = 'uk', quality = 'balanced', width = 14
   const page = await context.newPage(), errors = [];
   page.on('pageerror', e => errors.push(String(e.stack || e)));
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
-  await page.addInitScript(([lang, quality, storage]) => {
-    if (localStorage.getItem('__seeded')) return;
-    localStorage.setItem('__seeded', '1');
+  // Settings are written from an empty page of the same origin. A script that runs before every load would be shorter, but
+  // Chromium then loses the storage of a file:// page on some reloads (an empty page too; without such a script never).
+  const blank = join(tmpdir(), 'scorchline-blank.html'); writeFileSync(blank, '<!doctype html><title>.</title>');
+  await page.goto(pathToFileURL(blank).href);
+  await page.evaluate(([lang, quality, storage]) => {
     localStorage.setItem('ashfall-language-v1', lang);
     localStorage.setItem('ashfall-graphics-v1', quality);
     for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, v);

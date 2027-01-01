@@ -10,7 +10,7 @@ framework:
 project:
   name: "Scorchline"
   genre: "RTS"
-  version: "20.0"
+  version: "20.1"
   stage: Production
   kind: game
 

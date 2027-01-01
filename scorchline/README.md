@@ -1,9 +1,9 @@
-# Scorchline 20.0
+# Scorchline 20.1
 
 Single-file browser RTS. `src/` holds the sources, `assets/` the art, music and voices; the build inlines everything into one HTML file.
 
     node tools/build.mjs [out.html]     # dist/index.html
-    node tools/release.mjs              # dist/Scorchline-20.0-Play: index.html, START.txt, SHA256.txt
+    node tools/release.mjs              # dist/Scorchline-20.1-Play: index.html, START.txt, SHA256.txt
 
 ## Tests
 
@@ -25,6 +25,11 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
     node tests/sound.mjs dist/test.html                # live mixer output near and far from a battle
     node tests/optics.mjs dist/test.html [levels]       # GPU stage: every level and theatre, no effect on the simulation, settings, fallbacks
     node tests/foe.mjs dist/test.html 5                # what the enemy commanders do
+    node tests/access.mjs dist/test.html [keys|layout] # the player's settings: keys, size, colours, flashes, mono; no small or pale text
+    node tests/steady.mjs dist/test.html [old.html]    # equal orders give equal battles, with or without a picture and settings
+    node tests/duels.mjs dist/test.html [3900] [3] [dawn]  # what a credit buys: every unit against every other for equal money
+    node tests/monkey.mjs dist/test.html [steps] [seeds]   # a random player clicks everywhere and looks for crashes
+    node tests/fuzz.mjs dist/test.html [300]           # damaged saves are refused or load into a battle that runs
     node tests/metrics.mjs dist/test.html              # movement, choke point and frame cost
     node tests/shots.mjs dist/test.html jobs.json      # screenshots
 
@@ -42,6 +47,8 @@ Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 | --- | --- |
 | `dynamics.js`, `motion.js`, `iron.js` | inertia, drift, craters and their grip |
 | `lands.js`, `ridge.js`, `field-cache.js` | authored 128-cell fields: levels of height, gates, bridges, belts of cover; the relief built from them |
+| `access.js`, `access.css` | the player's own settings: keys, interface size, safe colours, softer flashes, mono; kept in the browser, never in a save |
+| `manual.js` | the field manual (F1): how battles are won, and the keys that work now |
 | `places.js` | names of hills, gates and crossings on the field and the minimap |
 | `depth.js` | why a crowd loses: lanes of fire, crossfire, height, casemates, trades of named crews, supply, extra plants |
 | `ops.js`, `ops-echo.js`, `ops-return.js` | the mission kit (packs, reserve, raids, spotters and battery, radio, markers) and missions 05-11 and 12-17 built on it |
@@ -86,3 +93,9 @@ Nothing below is needed to build the game; the results are committed under `asse
 `assets/models`, `assets/infantry` and `src/js/fieldkit.js` belong to versions up to 16.0. The build no longer reads them.
 
 Saves are version 3. `migrateLive` in `game.js` accepts versions 1 and 2.
+
+## The studio
+
+`.claude/` holds Claude Code Game Studios 1.3.0 (MIT, github.com/Donchitos/Claude-Code-Game-Studios): 49 agents and 78 skills. Start Claude
+Code in this folder to use them, for example `/next-step`, `/balance-check`, `/ux-review`, `/perf-profile`. `CLAUDE.md` says where this project
+differs from the template. The template's hooks are not switched on. Reports are in `production/` and `design/`.
