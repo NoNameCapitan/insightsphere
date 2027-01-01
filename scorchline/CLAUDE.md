@@ -25,6 +25,8 @@ not in its parent, or they are not loaded. Settings are in `project.yaml`.
 - Saves are version 3; saves from 15.0 on must load. A changed format needs a step in `migrateLive` (`src/js/game.js`)
 - Every new effect has a budget and three levels: high, balanced, low. The automatic fallback of graphics stays
 - No hero units and no abilities to spam: a system is made more tangible, not more complicated
+- One sun for everything: models are lit by `SUN` in `tools/art/forge.py`, shadows fall along `Umbra.LEAN`. A new picture needs its `-cast` sheet
+  or a shadow baked with `ground_shadow()`, never a soft blob of its own
 - The player keeps separate control of music, surroundings and crew voices
 - Player settings live in `src/js/access.js`, in the browser and never in a save. A key in a text is written `{key_a}`, a side's colour
   comes from `Access.tone`, a panel size in `vh` or `vw` is divided by `var(--ui)` (`design/accessibility-requirements.md`)

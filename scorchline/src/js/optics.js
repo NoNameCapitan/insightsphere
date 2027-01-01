@@ -122,10 +122,10 @@ void main(){vec2 P=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),iso=P*cam.z+cam.xy,
  vec2 u=(P+off*cam.w)*res.zw;vec4 sc=texture(tScene,u);vec3 c=sc.rgb;vec4 me=texelFetch(tG1,ivec2(P),0);if(me.g<.5)me.b=0.;
  if(uCrisp>0.){float own=(.03+.09*me.g)*(1.-uPan*(1.-step(.2,me.b)));vec3 n=texture(tScene,u+vec2(0.,res.w)).rgb,s=texture(tScene,u-vec2(0.,res.w)).rgb,e=texture(tScene,u+vec2(res.z,0.)).rgb,w=texture(tScene,u-vec2(res.z,0.)).rgb;vec3 lo=min(c,min(min(n,s),min(e,w))),hi=max(c,max(max(n,s),max(e,w)));c=clamp(c+(c*4.-n-s-e-w)*own,lo*.94,hi*1.05);}
  vec3 b=texture(tBloom,u).rgb;
- // Units first. Smoke and glare in front of a hull thin out, its edge is lit and the ground around the edge is darker.
+ // Units first. Smoke and glare in front of a hull thin out and light its edge; in clear air the black outline of the model is enough. The ground around the edge is darker.
  if(uRim>0.){ivec2 q=ivec2(P);int r=cam.w>1.5?2:1;float a=unit(q+ivec2(r,0)),d=unit(q-ivec2(r,0)),e=unit(q+ivec2(0,r)),f=unit(q-ivec2(0,r)),near=max(max(a,d),max(e,f)),far=smoothstep(1.05,.5,wind.w),veil=smoothstep(.10,.70,sc.a);
   if(me.b>.2){vec3 own=lin(texelFetch(tFrame,q,0).rgb);float glare=max(0.,lum(c)-lum(own)*2.2-.30);c=mix(c,own*(1.05+.35*far),min(.62,(veil*.55+min(glare,1.)*.45)*uRim));b*=1.-.45*uRim;
-   float rim=1.-step(.2,min(min(a,d),min(e,f)));vec3 tone=me.b>.75?vec3(1.,.50,.34):vec3(.62,1.,.86);c+=rim*uRim*(c*.35+mix(vec3(.035),tone*.22,max(veil,.35*far))+tone*.075*(1.-smoothstep(.01,.10,lum(own))));}
+   float rim=1.-step(.2,min(min(a,d),min(e,f)));vec3 tone=me.b>.75?vec3(1.,.50,.34):vec3(.62,1.,.86);c+=rim*uRim*(.06+.94*max(veil,.5*far))*(c*.35+mix(vec3(.035),tone*.22,max(veil,.35*far))+tone*.075*(1.-smoothstep(.01,.10,lum(own))));}
   else if(near>.2&&me.g<.5)c*=1.-uRim*(.22+.30*far+.22*veil);
   else if(uPan>0.&&me.g<.5){vec2 s=res.zw*1.3;vec3 m=(texture(tScene,u+vec2(s.x,s.y)).rgb+texture(tScene,u+vec2(-s.x,s.y)).rgb+texture(tScene,u+vec2(s.x,-s.y)).rgb+texture(tScene,u-s).rgb)*.25;c=mix(c,m,uPan*.8);}}
  c=c*uExp+b*uBloom;c=enc(film(c));

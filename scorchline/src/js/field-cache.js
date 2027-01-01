@@ -29,6 +29,17 @@ window.FieldCache=(()=>{
   c.putImageData(b.data,0,0)
  }
  function veil(){if(fog)fog.stale=true;if(radar)radar.dirty=true}
+ // Blocks of the picture that hold any fog, joined along the row; area is their share of the whole.
+ function runs(p,w,h,B=6){
+  const list=[];let sum=0;
+  for(let y=0;y<h;y+=B){const b=Math.min(B,h-y);let from=-1;
+   for(let x=0;x<w+B;x+=B){
+    let hit=false;if(x<w)scan:for(let v=y;v<y+b;v++)for(let u=x,e=Math.min(w,x+B);u<e;u++)if(p[v*w+u]>>>24){hit=true;break scan}
+    if(hit){if(from<0)from=x}else if(from>=0){const a=Math.min(x,w)-from;list.push([from,y,a,b]);sum+=a*b;from=-1}
+   }
+  }
+  list.area=sum/(w*h);return list
+ }
  // Soft shroud for the part of the map on screen. Opacity eases per cell, so the front line of sight never pops.
  function shroud(c,s,im,ox,oy,left,top,w,h){
   const n=s.mapSize,N=n*n;
@@ -50,9 +61,13 @@ window.FieldCache=(()=>{
     const f=part[q],u=f>>4,v=f&15,a=o[i]*(16-u)+o[i+1]*u,b=o[i+n]*(16-u)+o[i+n+1]*u;
     p[j]=(a*(16-v)+b*v>>8)<<24|0x0b0f0d
    }
+   fog.runs=runs(p,w,h);
    im.getContext('2d').putImageData(fog.im,left,top);fog.key=key;fog.paint=false
   }
-  c.imageSmoothingEnabled=true;c.drawImage(im,left,top,w,h,left*8-ox,top*8-oy,w*8,h*8)
+  // In the open there is nothing to lay, and stretching an empty picture over the screen costs as much as a full one.
+  const list=fog.runs;if(!list.length)return;
+  c.save();if(list.area<.8){c.beginPath();for(const [x,y,a,b]of list)c.rect((left+x-1)*8-ox,(top+y-1)*8-oy,(a+2)*8,(b+2)*8);c.clip()}
+  c.imageSmoothingEnabled=true;c.drawImage(im,left,top,w,h,left*8-ox,top*8-oy,w*8,h*8);c.restore()
  }
  function map(c,s,w,h,pad,kx,ky){
   if(!radar||radar.w!==w||radar.h!==h)radar={w,h,dirty:true,im:canvas(w*2,h*2),...lookup(s,w*2,h*2,w,2*pad,.5/kx,.5/ky)};

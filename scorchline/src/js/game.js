@@ -897,18 +897,24 @@ function crystalArt(c,k,amount,t){if(Clutter.gem(c,k,amount)||Geometry.gem(c,k,a
 function castScene(c,objects){
  const q=renderEngine?.resolvedQuality||'balanced',wet=state.theatre==='floodplain'||state.mission?.echo?.i===1;AshBuildings.survey(state.buildings,animationTime);
  Umbra.begin(c,q,wet?.44:state.mission?.watch?.wave>=3?.60:.55,view.dpr);
+ const rising=e=>e.erectedAt!=null&&state.time-e.erectedAt<2.6,turns=e=>e.type==='radar'||e.type==='turret'||rising(e),standing=[];
+ const building=(e,item)=>{
+  if(!visible(e))return;const rise=e.erectedAt==null||renderEngine?.reducedMotion?1:clamp((state.time-e.erectedAt)/2.6,0,1);if(rise<.3)return;const p=iso(item.x,item.y);
+  Umbra.cast(p.x,p.y,g=>AshBuildings.shade(g,e,armyIndex(artTeam(e.team)),AshBuildings.facing(e,animationTime,renderEngine?.reducedMotion)),rise)
+ };
  for(const item of objects){
-  const e=item.e;if(item.kind==='building'){
-   if(!visible(e))continue;const rise=e.erectedAt==null||renderEngine?.reducedMotion?1:clamp((state.time-e.erectedAt)/2.6,0,1);if(rise<.3)continue;const p=iso(item.x,item.y);
-   Umbra.cast(p.x,p.y,g=>AshBuildings.shade(g,e,armyIndex(artTeam(e.team)),AshBuildings.facing(e,animationTime,renderEngine?.reducedMotion)),rise)
-  }else if(item.kind==='unit'){
+  const e=item.e;if(item.kind==='unit'){
    const p=iso(item.x,item.y),air=U[e.type].flying?38:e.type==='hover'?3:0;AshInfantry.stance=Arms.stance(state,e);
    Umbra.cast(p.x+air*Umbra.LEAN[0],p.y+air*Umbra.LEAN[1],g=>AshModels.shade(g,e.type,artTeam(e.team),faction,...unitPose(e,item)),air>9?.75:1)
-  }else if(item.kind==='clutter')Clutter.shade(c,e,state);
-  else if(item.kind==='remnant'){const p=iso(item.x,item.y);Umbra.cast(p.x,p.y,g=>ScorchRemnants.shade(g,e))}
-  else if(item.kind==='crystal')Clutter.gemShade(item.x,item.y,e.k,state.resource[at(e.x,e.y)]);
-  else if(item.kind==='node'&&AshBuildings.ready){const p=iso(item.x,item.y);Umbra.cast(p.x,p.y,g=>{g.save();g.scale(.56,.56);AshBuildings.shade(g,{type:'radar'},armyIndex(artTeam(e.owner===1?1:0)),.6);g.restore()})}
+  }else if(item.kind==='building'&&turns(e))building(e,item);else if(item.kind!=='incident')standing.push(item)
  }
+ Umbra.still(standing.length+':'+N+':'+state.theatre,()=>{for(const item of standing){
+  const e=item.e;if(item.kind==='building')building(e,item);
+  else if(item.kind==='clutter')Clutter.shade(c,e,state);
+  else if(item.kind==='remnant'){const p=iso(item.x,item.y);Umbra.cast(p.x,p.y,g=>ScorchRemnants.shade(g,e))}
+  else if(item.kind==='crystal'){if(q==='high'||!(e.x+1<N&&state.resource[at(e.x+1,e.y)]>0))Clutter.gemShade(item.x,item.y,e.k,state.resource[at(e.x,e.y)])} // the next crystal stands on this shadow
+  else if(item.kind==='node'&&AshBuildings.ready){const p=iso(item.x,item.y);Umbra.cast(p.x,p.y,g=>{g.save();g.scale(.56,.56);AshBuildings.shade(g,{type:'radar'},armyIndex(artTeam(e.owner===1?1:0)),.6);g.restore()})}
+ }});
  AshInfantry.stance=null;Umbra.flush()
 }
 // Hull angle, phase of the step, gun angle, recoil and movement: one set of numbers for the picture and for its shadow.
