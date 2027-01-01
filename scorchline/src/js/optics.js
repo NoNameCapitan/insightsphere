@@ -28,13 +28,13 @@ void main(){
  if(min(m.x,m.y)<-.7||max(m.x,m.y)>map.x-.3){g0=vec4(.5,.9,.42,1.);g1=vec4(0.);return;}
  vec2 fp=vec2(iso.x,iso.y+z)+map.yz;vec4 A=texture(tSplatA,(fp+vec2(4.,2.))/uLay.xy),B=texture(tSplatB,(fp+vec2(4.,2.))/uLay.xy);
  float grass=A.r*2.-.5,gravel=A.g*2.-.5,rock=A.b*2.-.5,road=A.a*3.-1.,wet=B.g*1.5-.25,pad=B.b*3.-1.;
- vec2 uv=(m+.5)*32./uLay.z;vec4 s=texture(tMat,vec3(uv,0.),.7),v=texture(tMat,vec3(uv,1.),.7),g=texture(tMat,vec3(uv,2.),.7),c=texture(tMat,vec3(uv,3.),.9);
- float hs=(s.z-.5)*5.,hv=(v.z-.5)*5.,hc=(c.z-.5)*5.;vec2 d=s.xy-.5;float ao=s.w,ro=.90,blade=0.,a;
- a=clamp((gravel+(hv-hs)*.13-.5)*3.4+.5,0.,1.);d=mix(d,(v.xy-.5)*1.1,a);ao=mix(ao,v.w,a);ro=mix(ro,.74,a);
- a=clamp((grass+((g.z-.5)*5.-hs)*.13-.5)*3.+.5,0.,1.);d=mix(d,(g.xy-.5)*.6,a);ao=mix(ao,g.w,a);ro=mix(ro,.86,a);blade=a;
- a=clamp((rock+hv*.12-.5)*2.6+.5,0.,1.);if(a>0.){vec4 r=texture(tMat,vec3(uv*1.7,1.));d=mix(d,(r.xy-.5)*1.7,a);ao=mix(ao,r.w*r.w,a);ro=mix(ro,.66,a);blade*=1.-a;}
+ vec2 uv=(m+.5)*32./uLay.z,us=fp/uLay.z;vec4 s=texture(tMat,vec3(us,0.),.5),v=texture(tMat,vec3(us,1.),.5),g=texture(tMat,vec3(us,2.),.5),c=texture(tMat,vec3(uv,3.),.9);
+ float hs=(s.z-.5)*5.,hv=(v.z-.5)*5.,hc=(c.z-.5)*5.;vec2 d=(s.xy-.5)*.35;float ao=mix(1.,s.w,.35),ro=.92,blade=0.,a;
+ a=clamp((gravel+(hv-hs)*.10-.5)*3.2+.5,0.,1.);d=mix(d,(v.xy-.5)*.45,a);ao=mix(ao,mix(1.,v.w,.4),a);ro=mix(ro,.80,a);
+ a=clamp((grass+((g.z-.5)*5.-hs*.5)*.11-.5)*4.2+.5,0.,1.);d=mix(d,(g.xy-.5)*.22,a);ao=mix(ao,mix(1.,g.w,.25),a);ro=mix(ro,.95,a);blade=a;
+ a=clamp((rock+hv*.12-.5)*2.6+.5,0.,1.);if(a>0.){vec4 r=texture(tMat,vec3(us+vec2(.6,.41),1.));d=mix(d,(r.xy-.5)*.9,a);ao=mix(ao,r.w,a);ro=mix(ro,.66,a);blade*=1.-a;}
  a=clamp((B.r-.3)*1.6,0.,.75);d*=1.-a*.6;blade*=1.-a;
- float fine=clamp((cam.w-1.)*.9,0.,1.);if(fine>0.){vec4 f=texture(tMat,vec3(uv*3.63+.31,1.));d+=(f.xy-.5)*.40*fine;ao*=mix(1.,f.w,.2*fine);}
+ float fine=clamp((cam.w-1.)*.9,0.,1.);if(fine>0.){vec4 f=texture(tMat,vec3(uv*3.63+.31,1.));d+=(f.xy-.5)*.34*fine*(1.-blade);}
  a=clamp((pad+hc*.05)*7.+.5,0.,1.);if(a>0.){vec2 j=fract((m+.5)*.5),e=min(j,1.-j);vec2 dir=sign(j-.5);vec2 lip=smoothstep(.034,.008,e)*dir;d=mix(d,(c.xy-.5)*.55+lip*.45,a);ao=mix(ao,mix(c.w,.55,max(lip.x*dir.x,lip.y*dir.y)),a);ro=mix(ro,.58,a);blade*=1.-a;}
  a=clamp((road+hc*.03+(gravel-.5)*.13-.03)*13.+.5,0.,1.);if(a>0.){float u=abs(abs(road-.62)-.24);d=mix(d,(c.xy-.5)*.34+vec2(textureLod(tNoise,m/7.,0.).r-textureLod(tNoise,m/7.+.02,0.).r)*.5,a);ao=mix(ao,mix(1.,c.w,.35),a);ro=mix(ro,mix(.36,.56,clamp(u*6.,0.,1.)),a);blade*=1.-a;}
  vec4 dent=texture(tDent,(m+.5)/map.x);vec2 pit=(dent.xy-.50196)*3.4;blade*=1.-dent.z;ao*=1.-dent.w*.45;
@@ -73,7 +73,7 @@ uniform sampler2D tFrame,tG0,tG1,tSee;uniform float uSpec;out vec4 o;
 void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 src=texelFetch(tFrame,p,0).rgb;vec4 a=texelFetch(tG0,p,0),b=texelFetch(tG1,p,0);Mat s=read(a,b.a);vec3 c=lin(src);
  vec2 iso=gl_FragCoord.xy*cam.z+cam.xy;float z=b.r*255.;vec2 m=cell(iso+vec2(0.,z));float lit=cloud(m),ground=1.-b.g,nl=dot(s.n,sun.xyz);
  // The canvas already carries flat sunlight. Only what the normals add or take away is applied here.
- float relief=(.34+.66*max(nl,0.)/.766)*mix(.74,1.,a.w)*1.08;c*=mix(1.,clamp(relief,.12,1.9),ground*.92);
+ float relief=(.34+.66*max(nl,0.)/.69)*mix(.74,1.,a.w)*1.0;c*=mix(1.,clamp(relief,.12,1.9),ground*.92);
  vec3 light=mix(sky.rgb,sunCol.rgb,lit);c*=light;
  float bright=smoothstep(.010,.16,lum(c));vec3 f0=mix(vec3(.04),min(c*1.5+.05,vec3(1.)),s.metal);
  // Broad water would turn a mirror highlight into white grit: there the glint is wide and weak.
@@ -130,7 +130,7 @@ void main(){vec2 P=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),iso=P*cam.z+cam.xy,
   else if(uPan>0.&&me.g<.5){vec2 s=res.zw*1.3;vec3 m=(texture(tScene,u+vec2(s.x,s.y)).rgb+texture(tScene,u+vec2(-s.x,s.y)).rgb+texture(tScene,u+vec2(s.x,-s.y)).rgb+texture(tScene,u-s).rgb)*.25;c=mix(c,m,uPan*.8);}}
  c=c*uExp+b*uBloom;c=enc(film(c));
  vec3 q=clamp(c,0.,1.)*(31./32.)+.5/32.;c=mix(texture(tLutA,q).rgb,texture(tLutB,q).rgb,uMix);
- vec2 v=(gl_FragCoord.xy*res.zw-.5)*vec2(1.06,1.);c*=1.-.30*smoothstep(.14,.56,dot(v,v));
+ vec2 v=(gl_FragCoord.xy*res.zw-.5)*vec2(1.06,1.);c*=1.-.10*smoothstep(.16,.60,dot(v,v));
  c+=(hash(gl_FragCoord.xy+fract(map.w)*61.)-.5)*.013;o=vec4(c,1.);}`;
  // Height, normal and cavity of the four ground materials, taken from their own texture at three scales.
  const TILE_H=`uniform sampler2DArray t;uniform float uL;out vec4 o;void main(){vec2 p=gl_FragCoord.xy*res.zw;float a=0.;a+=(textureLod(t,vec3(p,uL),0.).r-textureLod(t,vec3(p,uL),2.).r)*1.1;a+=(textureLod(t,vec3(p,uL),2.).r-textureLod(t,vec3(p,uL),4.).r)*1.7;a+=(textureLod(t,vec3(p,uL),4.).r-textureLod(t,vec3(p,uL),6.).r)*1.4;o=vec4(a+.5,0.,0.,1.);}`;
@@ -170,7 +170,7 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
  }
  // While the terrain is being painted its rocks and ruins are only listed; their surfaces are laid down once on the GPU.
  let plot=null,statics=[];const survey=c=>{plot=c;statics=[]};
- const GLOSS={matt:[.36,-.08,0,0],stone:[.31,-.10,0,0],plant:[.38,-.05,0,0],built:[.30,-.10,0,1],crystal:[.80,.10,0,0],scrap:[.60,.2,0,0]};let derived=0;
+ const GLOSS={matt:[.36,-.08,0,0],stone:[.31,-.10,0,0],plant:[.38,-.05,0,0],built:[.30,-.10,0,1],model:[.34,-.06,0,0],crystal:[.80,.10,0,0],scrap:[.60,.2,0,0]};let derived=0;
  function relief(im,gloss,all){
   let t=drawn.get(im);if(t){t.used=stats.frames;return t.tex}
   if(im.surface){t={tex:Gpu.texture({source:im.surface}),used:stats.frames};drawn.set(im,t);evict(t);return t.tex}
@@ -237,17 +237,18 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
  }
 
  // ---- Light and colour of the hour ------------------------------------------
- const SUN=[-.545,.408,.7325],LOW=[-.224,.975,26];
+ // Towards the sun: on screen (right, up, out of the picture), then over the map (cells, pixels of height per cell). Same lamp as tools/art/forge.py.
+ const SUN=[-.655,.7375,.1655],LOW=[-.942,.336,30];
  // sun, sky, haze density, haze height, shaft strength, cloud cover, colour table
  const AIRS={
-  foundry:{sun:[1.13,1.0,.82],sky:[0.73,0.80,0.92],haze:.0052,tall:34,shaft:1.05,cover:.47,grade:{warm:.05,sat:1.08,con:1.07,lift:[.004,.008,.018],gain:[1.03,1.0,.95],shadow:[-.012,.004,.020],high:[.026,.012,-.018]}},
-  badlands:{sun:[1.22,1.0,.74],sky:[0.77,0.75,0.84],haze:.0064,tall:30,shaft:1.25,cover:.41,grade:{warm:.12,sat:1.13,con:1.07,lift:[.010,.004,.010],gain:[1.05,.99,.90],shadow:[-.004,-.002,.022],high:[.036,.014,-.026]}},
-  floodplain:{sun:[1.05,1.02,.90],sky:[0.68,0.81,0.88],haze:.0088,tall:26,shaft:1.0,cover:.51,grade:{warm:-.05,sat:1.05,con:1.04,lift:[.002,.010,.016],gain:[.97,1.02,1.01],shadow:[-.016,.006,.018],high:[.014,.014,-.004]}},
-  dust:{sun:[1.14,1.0,.80],sky:[0.74,0.79,0.88],haze:.0055,tall:32,shaft:1.1,cover:.46,grade:{warm:.06,sat:1.09,con:1.07,lift:[.006,.007,.014],gain:[1.03,1.0,.94],shadow:[-.010,.002,.020],high:[.028,.012,-.020]}},
-  ash:{sun:[1.05,.98,.88],sky:[0.73,0.77,0.85],haze:.0085,tall:38,shaft:.95,cover:.53,grade:{warm:-.01,sat:.94,con:1.07,lift:[.006,.008,.014],gain:[1.0,1.0,.98],shadow:[-.010,.002,.016],high:[.020,.010,-.010]}},
-  amber:{sun:[1.32,.96,.62],sky:[0.68,0.68,0.86],haze:.0072,tall:36,shaft:1.45,cover:.45,grade:{warm:.16,sat:1.12,con:1.07,lift:[.010,.004,.012],gain:[1.07,.98,.87],shadow:[-.004,-.004,.030],high:[.044,.014,-.032]}},
-  rain:{sun:[1.12,1.20,1.24],sky:[0.94,1.06,1.17],haze:.0054,tall:34,shaft:.42,cover:.60,wet:1,grade:{warm:-.12,sat:.90,con:1.06,lift:[.002,.010,.022],gain:[.94,1.0,1.05],shadow:[-.016,.004,.028],high:[.004,.012,.012]}},
-  furnace:{sun:[1.24,.90,.70],sky:[0.77,0.68,0.73],haze:.0075,tall:36,shaft:1.1,cover:.50,grade:{warm:.14,sat:1.10,con:1.08,lift:[.014,.004,.006],gain:[1.07,.96,.89],shadow:[.006,-.006,.012],high:[.044,.008,-.026]}}
+  foundry:{sun:[1.05,1.02,.95],sky:[.83,.88,.96],haze:.0015,tall:30,shaft:.9,cover:.34,grade:{warm:.02,sat:1.06,con:1.06,lift:[.002,.003,.006],gain:[1.01,1.0,.98],shadow:[-.006,.0,.010],high:[.010,.008,-.004]}},
+  badlands:{sun:[1.09,1.01,.90],sky:[.84,.86,.93],haze:.0019,tall:28,shaft:1.05,cover:.31,grade:{warm:.05,sat:1.08,con:1.06,lift:[.003,.002,.005],gain:[1.02,1.0,.96],shadow:[-.003,-.001,.010],high:[.016,.008,-.010]}},
+  floodplain:{sun:[1.03,1.03,.97],sky:[.82,.89,.95],haze:.0024,tall:24,shaft:.9,cover:.36,grade:{warm:-.01,sat:1.05,con:1.05,lift:[.001,.004,.006],gain:[1.0,1.01,1.0],shadow:[-.008,.002,.010],high:[.006,.008,.0]}},
+  dust:{sun:[1.06,1.02,.94],sky:[.84,.88,.95],haze:.0016,tall:30,shaft:.95,cover:.33,grade:{warm:.03,sat:1.06,con:1.06,lift:[.002,.003,.005],gain:[1.01,1.0,.98],shadow:[-.005,.0,.010],high:[.012,.008,-.006]}},
+  ash:{sun:[1.03,1.0,.95],sky:[.82,.85,.91],haze:.0030,tall:34,shaft:.85,cover:.40,grade:{warm:-.01,sat:.97,con:1.06,lift:[.003,.004,.007],gain:[1.0,1.0,.99],shadow:[-.006,.001,.010],high:[.010,.006,-.004]}},
+  amber:{sun:[1.20,1.0,.74],sky:[.78,.77,.90],haze:.0036,tall:34,shaft:1.3,cover:.37,grade:{warm:.10,sat:1.08,con:1.06,lift:[.005,.003,.007],gain:[1.04,.99,.92],shadow:[-.002,-.002,.018],high:[.028,.010,-.020]}},
+  rain:{sun:[.98,1.05,1.10],sky:[.90,1.00,1.10],haze:.0036,tall:32,shaft:.42,cover:.56,wet:1,grade:{warm:-.08,sat:.94,con:1.06,lift:[.002,.007,.014],gain:[.96,1.0,1.03],shadow:[-.010,.003,.018],high:[.004,.008,.008]}},
+  furnace:{sun:[1.16,.95,.78],sky:[.82,.75,.80],haze:.0044,tall:34,shaft:1.05,cover:.43,grade:{warm:.10,sat:1.07,con:1.07,lift:[.008,.003,.004],gain:[1.05,.98,.92],shadow:[.003,-.004,.008],high:[.030,.006,-.018]}}
  };
  const LOOKS={theatre:null,neutral:{warm:0,sat:1.02,con:1.04,lift:[0,0,0],gain:[1,1,1],shadow:[0,0,0],high:[0,0,0]},steel:{warm:-.10,sat:.82,con:1.17,lift:[.002,.008,.016],gain:[.96,1.0,1.04],shadow:[-.014,.004,.026],high:[.006,.010,.004]},film:{warm:.05,sat:1.02,con:1.20,lift:[.016,.014,.020],gain:[1.03,1.0,.94],shadow:[-.018,.010,.026],high:[.042,.016,-.030]},vivid:{warm:.02,sat:1.30,con:1.16,lift:[0,0,.004],gain:[1.02,1.01,1.0],shadow:[-.006,.002,.010],high:[.012,.006,-.006]}};
  const LUT=32;let table=null,tables=[],cross=1;
@@ -332,7 +333,7 @@ void main(){vec2 s=res.zw,p=gl_FragCoord.xy*s;vec2 g=vec2(h(p+vec2(s.x,0.))-h(p-
   // 5 picture
   const B=T.bloom,glow=picture.bloom/100;if(glow){Gpu.pass(P.down,B[0],{t:T.scene.tex},{uFirst:1});Gpu.full();for(let i=1;i<B.length;i++){Gpu.pass(P.down,B[i],{t:B[i-1].tex},{uFirst:0});Gpu.full()}
    add();for(let i=B.length-1;i>0;i--){Gpu.pass(P.up,B[i-1],{t:B[i].tex},{k:.82});Gpu.full()}solid()}
-  Gpu.pass(P.final,null,{tScene:T.scene.tex,tBloom:glow?B[0].tex:null,tG1:T.g.t[1],tFrame:T.frame,tLutA:{kind:gl.TEXTURE_3D,t:tables[1]||tables[0]},tLutB:{kind:gl.TEXTURE_3D,t:tables[0]}},{uMix:cross,uBloom:glow*.22,uCrisp:q.crisp,uExp:1.10,uRim:q.rim*edge,uPan:pan(o,dt)});Gpu.full()
+  Gpu.pass(P.final,null,{tScene:T.scene.tex,tBloom:glow?B[0].tex:null,tG1:T.g.t[1],tFrame:T.frame,tLutA:{kind:gl.TEXTURE_3D,t:tables[1]||tables[0]},tLutB:{kind:gl.TEXTURE_3D,t:tables[0]}},{uMix:cross,uBloom:glow*.22,uCrisp:q.crisp,uExp:.92,uRim:q.rim*edge,uPan:pan(o,dt)});Gpu.full()
  }
  // How fast the view slides, 0..1. The ground gives up its finest grain while it moves, the hulls do not.
  let edge=1,panX=null,panY=0,panned=0;

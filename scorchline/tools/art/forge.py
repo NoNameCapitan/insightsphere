@@ -10,6 +10,7 @@ SS = 2                           # render oversampling
 scene = None
 MATS, MESHES = {}, {}
 ROOT = None
+TILT = (.6, .8)                  # how much of the ground depth and of the height the camera sees
 rnd = random.Random(7)
 
 
@@ -18,27 +19,31 @@ def rgb(h):
     return [(v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for v in c] + [1]
 
 
-def reset(samples=16, seed=7, sun=5.4, sky=.95):
+# Where sunlight travels: right, a little toward the player, down. Every shadow in the game follows this line.
+SUN = (.95, -.45, -1.0)
+
+
+def reset(samples=16, seed=7, sun=3.3, sky=.62):
     global scene, ROOT
     bpy.ops.wm.read_factory_settings(use_empty=True); scene = bpy.context.scene; MATS.clear(); MESHES.clear(); rnd.seed(seed)
     r = scene.render; r.engine = 'CYCLES'; r.film_transparent = True; r.use_persistent_data = True
     r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '16'
     c = scene.cycles; c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = False; c.use_denoising = False
     c.max_bounces = 3; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 4; c.filter_width = 1.0; c.sample_clamp_indirect = 2; c.sample_clamp_direct = 12
-    v = scene.view_settings; v.view_transform = 'Filmic'; v.look = 'High Contrast'; v.exposure = .30; v.gamma = 1.0
-    # Sky fill: pale and cool overhead, warm bounce from the ground.
+    v = scene.view_settings; v.view_transform = 'Standard'; v.look = 'None'; v.exposure = .0; v.gamma = 1.0
+    # Clear midday: a hard white sun from behind the left shoulder of the model, an even pale sky, a little light from the grass.
     w = bpy.data.worlds.new('w'); scene.world = w; w.use_nodes = True; n = w.node_tree; bg = n.nodes['Background']
     geo = n.nodes.new('ShaderNodeNewGeometry'); sep = n.nodes.new('ShaderNodeSeparateXYZ'); ramp = n.nodes.new('ShaderNodeValToRGB'); mr = n.nodes.new('ShaderNodeMapRange')
-    mr.inputs[1].default_value = -1; n.links.new(geo.outputs['Incoming'], sep.inputs[0]); n.links.new(sep.outputs[2], mr.inputs[0]); n.links.new(mr.outputs[0], ramp.inputs[0])
-    e = ramp.color_ramp.elements; e[0].color = rgb('#d3e0ec'); e[1].color = rgb('#5d4d38'); e[0].position = .12; e[1].position = .6
-    k = ramp.color_ramp.elements.new(.45); k.color = rgb('#8f9aa2')
+    n.links.new(geo.outputs['Incoming'], sep.inputs[0]); n.links.new(sep.outputs[2], mr.inputs[0]); mr.inputs[1].default_value = 1; mr.inputs[2].default_value = -1; n.links.new(mr.outputs[0], ramp.inputs[0])
+    e = ramp.color_ramp.elements; e[0].position = .30; e[0].color = rgb('#4b4a30'); e[1].position = .78; e[1].color = rgb('#b9cbe2'); m = ramp.color_ramp.elements.new(.52); m.color = rgb('#d9dde0')
     n.links.new(ramp.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = sky
 
-    def lamp(e, rot, col, ang):
-        l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.color = rgb(col)[:3]; l.angle = ang
-        o = bpy.data.objects.new('s', l); scene.collection.objects.link(o); o.rotation_euler = [math.radians(a) for a in rot]
-    lamp(sun, (40, 0, -58), '#ffeccd', .045)       # key from screen upper left
-    lamp(sun * .20, (64, 0, 122), '#9dc0ea', .5)   # cool rim from behind right
+    def lamp(e, to, col, ang, cast=True):
+        l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.color = rgb(col)[:3]; l.angle = ang; l.use_shadow = cast
+        o = bpy.data.objects.new('s', l); scene.collection.objects.link(o); o.rotation_euler = Vector(to).to_track_quat('-Z', 'Y').to_euler()
+    lamp(sun, SUN, '#fff6e6', .03)                                 # key
+    lamp(sun * .30, (.62, .70, -.42), '#e8eefc', .6, False)        # soft fill on the faces that look at the player
+    lamp(sun * .10, (-.8, .5, -.35), '#bcd2f2', .6, False)         # cool kicker from the right
     cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; o = bpy.data.objects.new('c', cam); scene.collection.objects.link(o); scene.camera = o
     a = math.asin(.6); o.rotation_euler = (math.pi / 2 - a, 0, 0); o.location = (0, -40 * math.cos(a), 40 * math.sin(a)); cam.clip_end = 200
     frame(FW, FH, ORIGIN, PX)
@@ -91,8 +96,9 @@ class Net:
         g = s.N.new('ShaderNodeNewGeometry'); q = s.N.new('ShaderNodeSeparateXYZ'); s.L.new(g.outputs['Normal'], q.inputs[0]); return q.outputs[2]
 
 
-def coat(name, base, tones=(), camo='blob', scale=.62, rough=.62, metal=.05, wear=.5, chip='#2b2925', grime=.75, dust=.55, dirt='#8a7657', vary=.10, bump=.16, soot=None):
-    """Vehicle paint: camouflage, plate-to-plate variation, chipped edges, dark seams, rain streaks, road dust from below."""
+def coat(name, base, tones=(), camo='blob', scale=.62, rough=.5, metal=.0, wear=.5, chip='#2b2925', grime=.35, dust=.18, dirt='#7d6a45', vary=.06, bump=0, army=None, bands=(), roof=(), edge='#e9e6da'):
+    """Vehicle paint: calm plates, army colour in whole panels, a light line along every edge, black seams, a little road dust.
+    bands: (z0, z1, x0, x1) paints upright faces between two heights. roof: (x0, x1, y0, y1) paints faces that look up."""
     n = Net(name); col = rgb(base)
     for i, c in enumerate(tones):
         if camo == 'splinter':
@@ -102,22 +108,27 @@ def coat(name, base, tones=(), camo='blob', scale=.62, rough=.62, metal=.05, wea
             q = n.N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = scale * (1 + .22 * i); q.inputs['Detail'].default_value = 1.6; q.inputs['Distortion'].default_value = .7
             k = n.N.new('ShaderNodeMapping'); k.inputs['Location'].default_value = (7.3 * i + 2, 3.9 * i, 1.3 * i); n.L.new(n.p, k.inputs[0]); n.L.new(k.outputs[0], q.inputs['Vector']); m = n.ramp(q.outputs[0], .535, .56)
         col = n.mix(m, col, rgb(c))
+    if army and (bands or roof):
+        xyz = n.N.new('ShaderNodeSeparateXYZ'); n.L.new(n.p, xyz.inputs[0]); x, y, z = xyz.outputs; up = n.up(); flat = n.ramp(up, .80, .72); top = n.ramp(up, .72, .80); ay = n.math('ABSOLUTE', y); total = 0.0
+        def span(v, lo, hi): return n.math('MULTIPLY', n.ramp(v, lo - .012, lo + .012), n.ramp(v, hi + .012, hi - .012))
+        for z0, z1, x0, x1 in bands: total = n.math('MAXIMUM', total, n.math('MULTIPLY', flat, n.math('MULTIPLY', span(z, z0, z1), span(x, x0, x1))))
+        for x0, x1, y0, y1 in roof: total = n.math('MAXIMUM', total, n.math('MULTIPLY', top, n.math('MULTIPLY', span(x, x0, x1), span(ay, y0, y1))))
+        col = n.mix(total, col, rgb(army))
     if vary:
         oi = n.N.new('ShaderNodeObjectInfo'); v = n.ramp(oi.outputs['Random'], 0, 1, 1 - vary, 1 + vary); cb = n.N.new('ShaderNodeCombineColor')
         for i in range(3): n.L.new(v, cb.inputs[i])
         col = n.mix(1.0, col, cb.outputs[0], 'MULTIPLY')
-    g = n.ramp(n.noise(11, 5), .3, .7, .84, 1.14); cb = n.N.new('ShaderNodeCombineColor')
+    g = n.ramp(n.noise(5, 4), .3, .7, .88, 1.12); cb = n.N.new('ShaderNodeCombineColor')
     for i in range(3): n.L.new(g, cb.inputs[i])
     col = n.mix(1.0, col, cb.outputs[0], 'MULTIPLY')
     ro = rough
     if grime:
-        streak = n.math('MULTIPLY', n.ramp(n.noise(2.6, 5, (3.4, 3.4, .28)), .52, .74), grime * .5); col = n.mix(streak, col, rgb('#3a3022'))
-        seam = n.math('MULTIPLY', n.ao(.34), grime * 1.55, True); col = n.mix(seam, col, rgb('#120f0b'))
+        streak = n.math('MULTIPLY', n.ramp(n.noise(2.6, 5, (3.4, 3.4, .28)), .54, .76), grime * .5); col = n.mix(streak, col, rgb('#1d1a14'))
     if dust:
-        low = n.math('MULTIPLY', n.ramp(n.z(), 1.55, .15), n.ramp(n.noise(2.1, 5), .28, .66), True); top = n.math('MULTIPLY', n.ramp(n.up(), .55, 1.0), n.ramp(n.noise(1.35, 5), .42, .78, 0, .55), True)
-        d = n.math('MULTIPLY', n.math('MAXIMUM', low, top), dust, True); col = n.mix(d, col, rgb(dirt)); ro = n.math('ADD', rough, n.math('MULTIPLY', d, .3), True)
+        d = n.math('MULTIPLY', n.math('MULTIPLY', n.ramp(n.z(), 1.1, .1), n.ramp(n.noise(2.1, 5), .30, .66), True), dust, True); col = n.mix(d, col, rgb(dirt)); ro = n.math('ADD', rough, n.math('MULTIPLY', d, .3), True)
+    col = n.mix(n.math('MULTIPLY', n.ao(.16), 1.7, True), col, rgb('#050506'))
     if wear:
-        e = n.edge(.055); k = n.math('MULTIPLY', e, n.ramp(n.noise(7, 5), .42, .56)); hi = n.mix(.38, col, rgb('#d8d2bf')); col = n.mix(n.math('MULTIPLY', e, .55 * wear, True), col, hi); col = n.mix(n.math('MULTIPLY', k, wear, True), col, rgb(chip))
+        e = n.edge(.045); k = n.math('MULTIPLY', e, n.ramp(n.noise(7, 5), .50, .60)); col = n.mix(n.math('MULTIPLY', e, .42 * wear, True), col, rgb(edge)); col = n.mix(n.math('MULTIPLY', k, wear * .6, True), col, rgb(chip))
     n.link(col, n.b.inputs['Base Color']); n.link(ro, n.b.inputs['Roughness']); n.b.inputs['Metallic'].default_value = metal
     if bump:
         bp = n.N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .04; n.L.new(n.noise(13, 5), bp.inputs['Height']); n.L.new(bp.outputs[0], n.b.inputs['Normal'])
@@ -419,28 +430,54 @@ def ground_shadow():
     s = 30; me = bpy.data.meshes.new('p'); me.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('p', me); scene.collection.objects.link(o); o.is_shadow_catcher = True; return o
 
 
-def finish(a): return rim(crisp(clean_shadow(a)))
+def finish(a): return rim(crisp(a, .7), .92, (.008, .008, .010))
 
 
 def turn(root, f, dirs): root.rotation_euler = (0, 0, -2 * math.pi * f / dirs)
 
 
-def crop(shadow):
-    """Render only the part of the frame that holds the model and its shadow."""
-    bpy.context.view_layer.update(); xs, ys = [], []; cu, su = .6, .8
-    sun = Matrix.Rotation(math.radians(-58), 3, 'Z') @ Matrix.Rotation(math.radians(40), 3, 'X') @ Vector((0, 0, -1))
+def crop(shadow=False):
+    """Render only the part of the frame that holds the model."""
+    bpy.context.view_layer.update(); xs, ys = [], []; cu, su = TILT
     for o in scene.objects:
         if o.type not in ('MESH', 'CURVE') or getattr(o, 'is_shadow_catcher', False): continue
-        for c in o.bound_box:
-            p = o.matrix_world @ Vector(c)
-            for q in ((p, p + sun * (max(0, p.z) / -sun.z)) if shadow else (p,)): xs.append(ORIGIN[0] + q.x * PX); ys.append(ORIGIN[1] - q.y * cu * PX - q.z * su * PX)
+        for c in o.bound_box: q = o.matrix_world @ Vector(c); xs.append(ORIGIN[0] + q.x * PX); ys.append(ORIGIN[1] - q.y * cu * PX - q.z * su * PX)
     r = scene.render; r.use_border = True; r.use_crop_to_border = False
     r.border_min_x = max(0, (min(xs) - 5) / FW); r.border_max_x = min(1, (max(xs) + 5) / FW); r.border_min_y = max(0, 1 - (max(ys) + 5) / FH); r.border_max_y = min(1, 1 - (min(ys) - 5) / FH)
+
+
+def triangles():
+    """Every face of the standing model in world space, as an array of (triangle, corner, xyz)."""
+    dep = bpy.context.evaluated_depsgraph_get(); out = []
+    for o in scene.objects:
+        if o.type not in ('MESH', 'CURVE') or o.hide_render: continue
+        e = o.evaluated_get(dep); me = e.to_mesh(); me.calc_loop_triangles(); n = len(me.vertices)
+        if n and len(me.loop_triangles):
+            v = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', v); v = v.reshape(n, 3); m = np.array(o.matrix_world, np.float32); v = v @ m[:3, :3].T + m[:3, 3]
+            t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); out.append(v[t.reshape(-1, 3)])
+        e.to_mesh_clear()
+    return np.concatenate(out) if out else np.zeros((0, 3, 3), np.float32)
+
+
+def umbra(tri, size, origin, px, tilt=.6, angle=0.0, over=4):
+    """The true shadow: every face slides along the sunbeam to the ground. Returns coverage 0..255, size (w, h)."""
+    from PIL import Image, ImageDraw
+    c, s = math.cos(angle), math.sin(angle); x = tri[..., 0] * c - tri[..., 1] * s; y = tri[..., 0] * s + tri[..., 1] * c; z = np.maximum(tri[..., 2], 0)
+    u = (origin[0] + (x + z * SUN[0]) * px) * over; v = (origin[1] - (y + z * SUN[1]) * tilt * px) * over; im = Image.new('L', (size[0] * over, size[1] * over)); d = ImageDraw.Draw(im)
+    for p in np.stack([u, v], -1).reshape(-1, 6).tolist(): d.polygon(p, fill=255)
+    return np.asarray(im.resize(size, Image.BOX), np.uint8)
+
+
+CAST = (224, 150, 84, 92)        # half-size shadow frame: width, height, origin
+
+
+def cast(root, path, dirs=32):
+    turn(root, 0, dirs); bpy.context.view_layer.update(); tri = triangles(); w, h, ox, oy = CAST
+    np.save(path, np.stack([umbra(tri, (w, h), (ox, oy), PX / 2, .6, -2 * math.pi * f / dirs) for f in range(dirs)]))
 
 
 def atlas(root, path, dirs=32, only=None):
     """All directions of one part as raw pixels, one frame per row of the array. pack.py trims and packs them."""
     todo = list(range(dirs)) if only is None else only; out = np.zeros((len(todo), FH, FW, 4), np.uint8)
-    shadow = any(o.is_shadow_catcher for o in scene.objects)
-    for i, f in enumerate(todo): turn(root, f, dirs); crop(shadow); out[i] = (np.clip(finish(shrink(shot())), 0, 1) * 255 + .5).astype(np.uint8)
+    for i, f in enumerate(todo): turn(root, f, dirs); crop(); out[i] = (np.clip(finish(shrink(shot())), 0, 1) * 255 + .5).astype(np.uint8)
     np.save(path, out)

@@ -69,7 +69,7 @@ window.FieldCache=(()=>{
    const w=c.canvas.width,h=c.canvas.height,im=canvas(w,h),ctx=im.getContext('2d');
    if(i!=null){let g=ctx.createLinearGradient(0,0,w*.3,h);g.addColorStop(0,['#ffc27431','#3d689e48','#dd623330'][i]);g.addColorStop(.6,'#282c3902');g.addColorStop(1,['#3e271a1c','#13264243','#261c351a'][i]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
    let g=ctx.createRadialGradient(w*.46,h*.42,h*.27,w*.5,h*.5,w*.66);
-   g.addColorStop(0,'#100f0600');g.addColorStop(.6,'#05100b00');g.addColorStop(1,'#08100a34');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   g.addColorStop(0,'#100f0600');g.addColorStop(.6,'#05100b00');g.addColorStop(1,'#08100a18');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
    shade={i,w:v.w,h:v.h,dpr:v.dpr,im}
   }c.save();c.resetTransform();c.drawImage(shade.im,0,0);c.restore()
  }

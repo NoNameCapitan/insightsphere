@@ -21,9 +21,6 @@ function tick(state,dt,power){for(const b of state.buildings){if(b.hp<=0)continu
  b.servicePowered=powered;b.serviceWorking=b.type==='refinery'&&(b.unloadUntil||0)>state.time;
  if((powered||b.type==='refinery')&&!(b.stunned>0))b.servicePhase=((Number.isFinite(b.servicePhase)?b.servicePhase:0)+dt*(b.type==='refinery'?(b.serviceWorking?ratio:.12):1))%4096;
 }}
-function building(c,b,t,active,working,reduced){
- if(!active||!working||b.type!=='barracks')return;c.save();c.strokeStyle='#e0bb6988';c.lineWidth=.8;for(let i=0;i<3;i++){const yy=((reduced?0:t*8)+i*5)%15;c.beginPath();c.moveTo(17,-11+yy);c.lineTo(35,-20+yy);c.stroke()}c.restore();
-}
 const routes=[[[5,32],[32,32],[39,28],[43,28]],[[12,32],[12,24],[15,17],[15,4]],[[20,32],[20,25],[25,20],[35,10],[41,10]],[[35,31],[28,24],[26,20],[24,18],[15,18]]];
 function pave(s){s.surfaces=Array(s.mapSize**2).fill(0);for(const r of routes)ScorchTheatre.road(s,r,1.1)}
 function depot(c){
@@ -51,6 +48,6 @@ function depot(c){
  c.restore()
 }
 
-window.AshIndustrial={pave,depot,terrain,foundation,building,tick,get cacheSize(){return 0;}};
+window.AshIndustrial={pave,depot,terrain,foundation,tick,get cacheSize(){return 0;}};
 })();
 

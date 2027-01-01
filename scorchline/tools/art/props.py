@@ -194,6 +194,7 @@ def lifter(army):
     return build
 
 
+# slab, lifter and the vehicles of transport.py are no longer taken from here.
 # name: (builder, frame width, height, origin x, origin y) in game pixels
 ITEMS = {'lifterD': (lifter('dawn'), 270, 190, 135, 118), 'lifterL': (lifter('legion'), 270, 190, 135, 118), 'slab1': (slab(1), 92, 56, 46, 28), 'slab2': (slab(2), 152, 86, 76, 43), 'slab3': (slab(3), 212, 116, 106, 58), 'bus': (bus, 110, 84, 55, 56), 'tower': (tower, 96, 150, 44, 122), 'kiosk': (kiosk, 88, 76, 42, 50), 'shelter': (shelter, 100, 74, 48, 46), 'carA': (carA, 60, 44, 29, 28), 'carB': (carB, 60, 44, 29, 28), 'containers': (containers, 124, 112, 60, 72), 'pipes': (pipes, 110, 84, 54, 52), 'barriers': (barriers, 96, 74, 48, 44), 'crates': (crates, 76, 66, 36, 42), 'pylon': (pylon, 92, 136, 44, 114), 'wall': (wall, 104, 88, 52, 56), 'debris': (debris, 92, 62, 46, 38), 'guard': (guard, 76, 112, 34, 90), 'wagon': (wagon, 136, 106, 68, 66), 'grid': (grid, 152, 122, 74, 74), 'furnace': (furnace, 148, 166, 72, 118), 'gantry': (gantry, 140, 148, 68, 104), 'bonus': (bonus, 48, 46, 23, 31), 'tankwreck': (tankwreck, 124, 90, 62, 56), 'lamp': (lamp_post, 50, 96, 20, 86), 'billboard': (billboard, 104, 96, 50, 72), 'fuel': (fuel, 104, 80, 52, 54)}
 Z = 1.6
@@ -202,5 +203,5 @@ json.dump({k: [v[3], v[4], Z] for k, v in ITEMS.items()}, open(os.path.join(OUT,
 for name, (build, w, h, ox, oy) in ITEMS.items():
     if WANT and name not in WANT.split(','): continue
     R.seed(sum(map(ord, name))); reset(SPP, tilt=.5); colors(); root = group('g'); build(); tilt = root.rotation_euler.copy()
-    root.rotation_euler = (tilt.x, tilt.y, math.radians(-45)); None if name.startswith('lifter') else ground_shadow(); W, H = round(w * Z), round(h * Z); frame(W, H, (ox * Z, oy * Z), 14 * Z)
+    root.rotation_euler = (tilt.x, tilt.y, math.radians(-45)); None if name.startswith('lifter') else ground_shadow(); W, H = round((w + oy * .95) * Z), round((h + oy * .3) * Z); frame(W, H, (ox * Z, oy * Z), 14 * Z)  # room for the long shadow
     a = clean_shadow(shrink(shot())); save(outline(a, .5), os.path.join(OUT, 'prop-' + name + '.npy')); print('DONE', name, flush=True)

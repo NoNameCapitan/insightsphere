@@ -23,7 +23,7 @@
  const project=(x,y,z,a)=>[(x*Math.cos(a)+y*Math.sin(a))*UNIT,((x*Math.sin(a)-y*Math.cos(a))*.6-z*.8)*UNIT];
  function muzzle(type,army,angle,shot=0){const list=MUZZLE[army]?.[type];if(!list)return null;const [x,y,z]=list[shot%list.length],ca=Math.cos(angle),sa=Math.sin(angle);return {x:(x*ca+y*sa)*UNIT,y:(x*sa-y*ca)*.6*UNIT,height:z*.8*UNIT}}
  // ---- Loading ------------------------------------------------------------
- const sheetsOf=army=>[...Object.keys(parts),...FOOT].map(t=>army+'-'+t);
+ const sheetsOf=army=>[...Object.keys(parts),...FOOT].flatMap(t=>[army+'-'+t,army+'-'+t+'-cast']);
  let fielded=['dawn','legion'];
  const field=(faction='dawn')=>faction==='legion'?['legion','dawn']:faction==='spectre'?['spectre','legion']:['dawn','legion'];
  function load(faction){if(faction)fielded=field(faction);return Promise.all(fielded.flatMap(a=>sheetsOf(a).map(n=>SpriteBank.need(n))))}
@@ -54,12 +54,12 @@
   if(type==='gunship')spin(c,army,angle,t);
   c.restore();return true
  }
- // Aircraft throw their own outline on the ground, not a disc.
- const dusk=new Map();
- function shade(c,type,team,angle,faction='dawn'){
-  const name=armyOf(team,faction)+'-'+type;if(!SpriteBank.has(name))return;const f=frame(angle,count(type)),key=name+f;let im=dusk.get(key);
-  if(!im){im=document.createElement('canvas');im.width=136;im.height=112;const g=im.getContext('2d');g.scale(1,1);SpriteBank.blit(g,name,'body',f,K,68,84,.5);g.globalCompositeOperation='source-in';g.fillStyle='#04080a';g.fillRect(0,0,136,112);if(dusk.size>=96)dusk.delete(dusk.keys().next().value);dusk.set(key,im)}
-  c.save();c.globalAlpha*=.42;c.transform(1,0,.18,.7,20,15);c.drawImage(im,-68,-67);c.restore()
+ // The shadow sheets hold the true outline of every part on the ground; a turret throws its own from its ring.
+ function shade(c,type,team,faction,angle=0,t=0,aimAngle=null,recoil=0,moving=false){
+  const name=armyOf(team,faction)+'-'+type;if(FOOT.includes(type))return AshInfantry.shade(c,name,type,angle,t,recoil);if(!supports(type))return false;
+  if(!Number.isFinite(angle))angle=0;if(aimAngle==null||!Number.isFinite(aimAngle))aimAngle=angle;const n=count(type),part=(p,a)=>SpriteBank.shade(c,name,p,frame(a,n),K*2);
+  if(type==='mech')return part((typeof moving==='number'?moving>.03:moving)?'walk'+((((Math.floor(t*4)%4)+4)%4)+1):'body',angle);
+  const ok=part(type==='harvester'&&api.load01>.3?'full':'body',angle);if(turrets.has(type))part('turret',aimAngle);return ok
  }
  function piece(c,type,team,side,angle,key){
   const name=armyOf(team,side)+'-'+type;if(!SpriteBank.has(name))return false;const p=SpriteBank.parts(name),f=frame(angle,count(type)),put=q=>p[q]&&SpriteBank.blit(c,name,q,f,K,0,0,2);

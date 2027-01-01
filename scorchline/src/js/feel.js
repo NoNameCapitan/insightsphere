@@ -243,9 +243,8 @@ function wreckFire(c,d,time){
 /* ---------- industrial life on working structures ---------- */
 function building(c,e,time,working,size=2){
  if(reduced)return;const seed=e.id||1;
- if(e.type==='factory'&&working){const ph=(time*2.8+seed*.3)%1,slot=Math.floor(time*2.8+seed);if(ph<.4){const x=(noise(slot,seed)-.5)*size*22,y=-14-noise(slot+7,seed)*16,k=(.4-ph)/.4,fl=.6+.4*Math.sin(time*90);c.save();c.globalCompositeOperation='lighter';oval(c,x,y,12,8,'#8fd2ff',.28*k*fl);oval(c,x,y,4.5,3.4,'#f2fbff',.95*k*fl);for(let i=0;i<7;i++){const a=noise(i+slot,seed)*Math.PI*1.2-Math.PI*.1,v=6+ph*48,gy=ph*ph*60;seg(c,x+Math.cos(a)*v*.45,y+Math.sin(a)*v*.22+gy,x+Math.cos(a)*v*.45-Math.cos(a)*3,y+Math.sin(a)*v*.22+gy-2.2,i%2?'#ffe6a8':'#fff6d8',1,k);}c.restore();}}
- if(e.type==='refinery'&&working){for(let j=0;j<3;j++){const ph=((time*.55+j/3+seed*.1)%1);puff(c,-18+ph*8,-46-ph*30,4+ph*10,.7,seed+j,'#c4c8bb',(1-ph)*.18);}}
- if(e.type==='power'){const ph=(time*.9+seed*.37)%3.2;if(ph<.12){c.save();c.globalCompositeOperation='lighter';seg(c,8,-58,14+Math.sin(time*80)*3,-68,'#c8f0ff',1.2,.8);seg(c,14,-68,10,-74,'#c8f0ff',.9,.6);c.restore();}}
+ if(e.type==='refinery'&&working){for(let j=0;j<3;j++){const ph=((time*.55+j/3+seed*.1)%1);puff(c,-45+ph*8,-14-ph*26,4+ph*9,.7,seed+j,'#c4c8bb',(1-ph)*.18);}}
+ if(e.type==='power'){const ph=(time*.9+seed*.37)%3.2;if(ph<.12){c.save();c.globalCompositeOperation='lighter';seg(c,2,1,6+Math.sin(time*80)*3,-8,'#c8f0ff',1.2,.8);seg(c,6,-8,11,2,'#c8f0ff',.9,.6);c.restore();}}
  c.globalAlpha=1;
 }
 /* ---------- contaminated ground: spores lifting off crystal fields ---------- */

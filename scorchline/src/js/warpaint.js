@@ -120,7 +120,7 @@ window.Warpaint=(()=>{
   const id=key+':'+stage+':'+variant;let hit=broken.get(id);
   if(hit){broken.delete(id);broken.set(id,hit);return hit}
   const w=240,h=190,img=canvas(480,380),c=img.getContext('2d'),flat=canvas(w,h).getContext('2d',{willReadFrequently:true}),r=rnd(variant*977+size*31+key.length*7);
-  c.drawImage(sprite,0,0);c.scale(2,2);flat.drawImage(sprite,0,0,w,h);
+  c.drawImage(sprite,0,0,480,380);c.scale(2,2);flat.drawImage(sprite,0,0,w,h);
   const px=flat.getImageData(0,0,w,h).data,top=new Int16Array(w).fill(-1),foot=new Int16Array(w).fill(-1);
   let x0=w,x1=0;
   for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(px[(y*w+x)*4+3]>150){top[x]=y;x0=Math.min(x0,x);x1=Math.max(x1,x);break}
@@ -178,6 +178,7 @@ window.Warpaint=(()=>{
   const stage=b.type==='wall'?0:stageOf(b);if(!stage){views.delete(b);return sprite}
   const view=wreck(sprite,key,size,stage,b.id%4);views.set(b,view);return view.img;
  }
+ const ruined=b=>b.type!=='wall'&&stageOf(b)>0;
  const SMOKE={legion:['#4b3c30',1.3],dawn:['#6a7070',1],spectre:['#3f5f5a',1]};
  // Animated part: smoke columns, embers and short circuits at the torn sections.
  // ---- Battle damage on hulls ---------------------------------------------
@@ -250,5 +251,5 @@ window.Warpaint=(()=>{
   }
   c.globalAlpha=1;
  }
- return {begin,reset,craters,roll,ground,air,building,burning,flame,hull,stageOf,get stats(){return {dust:dust.length,plume:plume.length,broken:broken.size,quality:q}},caps};
+ return {begin,reset,craters,roll,ground,air,building,burning,flame,hull,stageOf,ruined,get stats(){return {dust:dust.length,plume:plume.length,broken:broken.size,quality:q}},caps};
 })();

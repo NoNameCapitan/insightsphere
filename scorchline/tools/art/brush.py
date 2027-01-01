@@ -12,7 +12,7 @@ R = random.Random(3)
 def paints():
     coat('bark', '#5a4a3a', ('#3f342a', '#76624c'), 'blob', .3, rough=.95, wear=.1, dust=.3, bump=.9); coat('ash', '#8a8074', ('#5f564b',), 'blob', .3, rough=.95, wear=.1, dust=.2, bump=.9)
     coat('timber', '#75614a', ('#5b4a38',), 'blob', .25, rough=.95, wear=.25, chip='#a48d6b', bump=.5); plain('split', '#c49f68', .95, bump=.4)
-    plain('leaf', '#4b5630', .75, spec=.25, grime=.2); plain('leaf2', '#646a38', .75, spec=.25, grime=.2); plain('leaf3', '#38442a', .8, spec=.2, grime=.2)
+    plain('leaf', '#557a2c', .75, spec=.25, grime=.2); plain('leaf2', '#76963a', .75, spec=.25, grime=.2); plain('leaf3', '#36592a', .8, spec=.2, grime=.2); plain('teal', '#3c7358', .75, spec=.25, grime=.2); plain('teal2', '#5f9468', .75, spec=.25, grime=.2); plain('teal3', '#2a5544', .8, spec=.2, grime=.2)
     plain('dry', '#8d7443', .9, spec=.1, grime=.2); plain('dry2', '#6c5a36', .9, spec=.1, grime=.2); plain('dry3', '#a88d55', .9, spec=.1, grime=.2)
     metal('steel', '#8c8a83', .4, .3); metal('rust', '#6d4a34', .7, .85); metal('dark', '#3b3b3a', .5, .12); plain('rubber', '#242220', .92, bump=.4); plain('glass', '#9fc4c9', .1, .1, spec=1)
     coat('red', '#84301c', ('#64291b',), 'blob', .5, wear=.7, chip='#5a3a28', dust=.45); coat('olive', '#5d6040', ('#4a4c33',), 'blob', .5, wear=.7, chip='#5a3a28', dust=.45); coat('white', '#d9d4c4', (), wear=.6, chip='#6d4a34', dust=.35)
@@ -167,7 +167,7 @@ def gems(seed, n, h, spread):
 
 
 ITEMS = dict(gemA=gems(71, 11, 2.0, .78), gemB=gems(83, 9, 1.7, .85), gemC=gems(97, 13, 1.45, .95), gemD=gems(105, 7, 2.3, .6), treeA=tree(11, 'bark', ('leaf', 'leaf2', 'leaf3')), treeB=tree(24, 'bark', ('leaf2', 'leaf', 'leaf3'), h=2.5, r=.17), treeC=tree(31, 'ash', None, h=2.7, r=.19), treeD=tree(47, 'bark', None, h=2.3, r=.17), treeE=tree(52, 'bark', ('dry', 'dry2', 'dry3'), h=2.4, r=.17, n=260),
-             bushA=bush(3, ('leaf', 'leaf2', 'leaf3')), bushB=bush(6, ('dry', 'dry2', 'dry3'), .6), bushC=bush(9, ('dry3', 'leaf2', 'dry'), .5), stump=stump, pole=pole(), polestump=polestump,
+             treeF=tree(61, 'bark', ('leaf2', 'leaf', 'leaf3'), h=2.6, r=.18), treeG=tree(77, 'bark', ('leaf', 'leaf3', 'leaf2'), h=2.2, r=.17), bushD=bush(14, ('teal', 'teal2', 'teal3'), .6), bushA=bush(3, ('teal', 'teal2', 'leaf3')), bushB=bush(6, ('dry', 'dry2', 'dry3'), .6), bushC=bush(9, ('dry3', 'leaf2', 'dry'), .5), stump=stump, pole=pole(), polestump=polestump,
              fenceX=fence('x'), fenceY=fence('x'), drums=drums, drumsburnt=drumsburnt, sign=sign, sandbags=sandbags, sandbagsB=sandbags, bagsflat=bagsflat, tyres=tyres)
 TURN = dict(pole=28, fenceX=40, fenceY=140, sign=50, sandbags=40, sandbagsB=220, drums=30)
 
@@ -178,7 +178,7 @@ def main():
     for name, build in ITEMS.items():
         if want not in name: continue
         px = PX2 * (1.9 if name.startswith('gem') else 1); forge.PX = px # minerals are drawn larger, so they get more pixels
-        reset(spp); paints_root = group(name); paints(); forge.ROOT = paints_root; build(); ground_shadow(); frame(W, H, (OX, OY), px); atlas(paints_root, os.path.join(out, name + '.npy'), 360, [TURN.get(name, 0)]); print('DONE', name, flush=True)
+        reset(spp); paints_root = group(name); paints(); forge.ROOT = paints_root; build(); frame(W, H, (OX, OY), px); atlas(paints_root, os.path.join(out, name + '.npy'), 360, [TURN.get(name, 0)]); np.save(os.path.join(out, name + '-cast.npy'), umbra(triangles(), (230, 150), (55, 105), px / 2)[None]); print('DONE', name, flush=True)
 
 
 main()

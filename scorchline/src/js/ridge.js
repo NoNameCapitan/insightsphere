@@ -78,7 +78,7 @@ function lampAt(x,y,h){
  const s=(height(x-.55,y+.5)-height(x+.55,y-.5))*.9,f=height(x+.6,y+.6)-height(x-.6,y-.6);
  const ring=(height(x-2,y)+height(x+2,y)+height(x,y-2)+height(x,y+2))*.25-h;
  let cast=0;for(let d=1;d<6;d+=1.2){const over=height(x-.72*d,y+.6*d)-h-d*5.2;if(over>cast)cast=over}
- return clamp(1.01+h*.0028-s*.046+f*.013-clamp(ring,-9,11)*.013-Math.min(.2,cast*.02),.5,1.45)
+ return clamp(.945+h*.0011-s*.041+f*.010-clamp(ring,-9,11)*.008-Math.min(.2,cast*.02),.5,1.32)
 }
 // Vertical displacement in horizontal strips, with terrain-normal lighting and cliff strata.
 // Terrain projection. Compute each shared vertex once. Read only the visible width of each band.
@@ -155,10 +155,10 @@ function drift(u,dt,free){
     const dx=z[1]+z[2]-z[0]-z[3],dy=z[2]+z[3]-z[0]-z[1],m=Math.hypot(dx,dy)||1;
     for(let k=0;k+1<cut.length;k+=2)seg.push([cut[k],cut[k+1],-dx/m,-dy/m,Math.min(1,m/22)]);
    }
-   // Dark side, strokes downhill, then the lit lip.
-   c.strokeStyle='rgba(12,9,6,'+a+')';c.lineWidth=w*1.7;c.beginPath();for(const [p,q,dx,dy]of seg){const A=px(p[0]+dx*.10,p[1]+dy*.10),B=px(q[0]+dx*.10,q[1]+dy*.10);c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1])}c.stroke();
-   c.lineWidth=1.1;c.beginPath();for(const [p,q,dx,dy,k]of seg){if(k<.3)continue;for(const t of [.25,.75]){const x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t,l=(.18+.34*k)*(.7+.6*rough(x,y)),A=px(x+dx*.12,y+dy*.12),B=px(x+dx*l,y+dy*l);c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1])}}c.stroke();
-   c.strokeStyle='rgba(255,241,206,'+a*.9+')';c.lineWidth=w*.75;c.beginPath();for(const [p,q,dx,dy]of seg){const A=px(p[0]-dx*.05,p[1]-dy*.05),B=px(q[0]-dx*.05,q[1]-dy*.05);c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1])}c.stroke();
+   // The brow of a rise: shade rolling downhill in short ragged strokes, a pale edge of grass on top.
+   c.strokeStyle='rgba(38,42,14,'+a*.42+')';c.lineWidth=1.5;c.beginPath();
+   for(const [p,q,dx,dy,k]of seg){if(k<.22)continue;for(let j=0;j<7;j++){const t=(j+rough(p[0]+j,p[1]))/7,x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t,l=(.05+.26*k)*(.35+rough(x*3,y*3)),A=px(x+dx*.02,y+dy*.02),B=px(x+dx*l,y+dy*l);c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1])}}c.stroke();
+   c.strokeStyle='rgba(232,228,160,'+a*.55+')';c.lineWidth=1.2;c.beginPath();for(const [p,q,dx,dy]of seg)for(let j=0;j<5;j++){const t=(j+rough(p[1]+j,p[0]))/5,x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t,l=.05+.09*rough(y*3,x*3),A=px(x,y),B=px(x-dx*l,y-dy*l);c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]-1.2)}c.stroke();
   }
   c.restore();
  }

@@ -5,11 +5,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from forge import *
 import forge
 
-forge.FW, forge.FH, forge.PX, forge.ORIGIN = 184, 168, 54.0, (92, 122)
+forge.FW, forge.FH, forge.PX, forge.ORIGIN, forge.CAST = 184, 168, 54.0, (92, 122), (128, 80, 40, 52)
 CLOTH = {
-    'dawn': dict(suit='#a08f63', tones=('#6f6b42', '#7f6a45'), vest='#5f5c3d', gear='#4b4531', boot='#3a3023', skin='#b98560', mark='#f2a522', eye='#ffd98a', gun='#2e2d2a'),
-    'legion': dict(suit='#3b3a3d', tones=('#2a292c',), vest='#4e4f54', gear='#221f1f', boot='#151414', skin='#23211f', mark='#d3281a', eye='#ff3518', gun='#232326'),
-    'spectre': dict(suit='#4a5e63', tones=('#37484e',), vest='#778b8c', gear='#32444a', boot='#26343a', skin='#26343a', mark='#17cfc3', eye='#46fff0', gun='#3c4a4e'),
+    'dawn': dict(suit='#b59a5e', tones=('#8a7a45', '#9a7c48'), vest='#5c5636', gear='#4b4531', boot='#3a3023', skin='#b98560', mark='#ff9d00', eye='#ffd98a', gun='#26251f'),
+    'legion': dict(suit='#4a2b2c', tones=('#351f21',), vest='#3a3b40', gear='#1f1d1e', boot='#121111', skin='#23211f', mark='#e0141b', eye='#ff3518', gun='#1f1f22'),
+    'spectre': dict(suit='#4c6a86', tones=('#3a536b',), vest='#9fb3c2', gear='#2b3c4a', boot='#1f2b36', skin='#22303b', mark='#0a95e6', eye='#46e8ff', gun='#2c3a44'),
 }
 
 
@@ -91,14 +91,14 @@ def person(army, role, P):
         box(0, 0, -.02, .25, .33 * wide, .07, 'gear', .02)
         if A == 'dawn':
             loft([[(.10, -.15, .12), (.17, -.14, .12), (.17, .14, .12), (.10, .15, .12)], [(.10, -.14, .46), (.16, -.11, .46), (.16, .11, .46), (.10, .14, .46)]], 'vest', .025); [box(.19, y, .13, .06, .08, .13, 'gear', .015) for y in (-.10, 0, .10)]; box(-.15, 0, .12, .07, .28, .36, 'vest', .025); [box(-.02, y, .10, .16, .05, .15, 'vest', .02) for y in (-.18, .18)]
-            box(-.25, 0, .10, .17, .27, .36, 'gear', .05); cyl((-.26, -.17, .50), (-.26, .17, .50), .055, 'vest', n=12, b=.015); cyl((-.20, .12, .46), (-.22, .13, .86), .007, 'gun', n=5, b=0)
-            for s in (-1, 1): box(0, s * .215, .40, .11, .03, .10, 'mark' if s < 0 else 'vest', .01, rot=(s * -8, 0, 0))
+            box(-.25, 0, .10, .17, .27, .36, 'gear', .05); box(-.345, 0, .16, .02, .20, .24, 'mark', .01); cyl((-.26, -.17, .50), (-.26, .17, .50), .06, 'mark', n=12, b=.015); cyl((-.20, .12, .46), (-.22, .13, .86), .007, 'gun', n=5, b=0)
+            for s in (-1, 1): ball(0, s * .235, .43, .10, 'mark', (.95, .7, .95))
         elif A == 'legion':
             loft([[(.09, -.17, .08), (.17, -.13, .08), (.17, .13, .08), (.09, .17, .08)], [(.09, -.19, .48), (.18, -.12, .46), (.18, .12, .46), (.09, .19, .48)]], 'vest', .025); [box(.185, 0, .14 + i * .09, .02, .22, .045, 'gear', .008) for i in range(3)]; box(-.17, 0, .10, .12, .32, .38, 'vest', .04); [cyl((-.25, y, .10), (-.25, y, .44), .065, 'gear', n=14, b=.02) for y in (-.09, .09)]
-            for s in (-1, 1): ball(0, s * .245, .47, .125, 'vest', (.95, .85, .75)); box(0, s * .275, .44, .16, .02, .05, 'mark', .005, rot=(s * -14, 0, 0))
+            for s in (-1, 1): ball(0, s * .245, .47, .125, 'mark', (.95, .85, .75)); box(0, s * .275, .40, .16, .02, .05, 'vest', .005, rot=(s * -14, 0, 0))
             tube([(.13, .05, .60), (.22, .12, .50), (.16, .20, .34), (-.05, .24, .26), (-.20, .16, .26)], .022, 'gear')
         else:
-            loft([[(.08, -.13, .06), (.15, -.09, .06), (.15, .09, .06), (.08, .13, .06)], [(.09, -.17, .40), (.17, -.12, .38), (.17, .12, .38), (.09, .17, .40)], [(.05, -.12, .54), (.10, -.07, .52), (.10, .07, .52), (.05, .12, .54)]], 'vest', .025); box(.172, 0, .30, .01, .10, .025, 'eye', 0); box(-.15, 0, .16, .09, .20, .32, 'vest', .035); box(-.20, 0, .20, .02, .03, .24, 'eye', 0); [box(0, s * .20, .40, .15, .06, .13, 'vest', .025, rot=(s * -14, 0, 0)) for s in (-1, 1)]; box(-.02, .235, .42, .09, .012, .05, 'mark', 0)
+            loft([[(.08, -.13, .06), (.15, -.09, .06), (.15, .09, .06), (.08, .13, .06)], [(.09, -.17, .40), (.17, -.12, .38), (.17, .12, .38), (.09, .17, .40)], [(.05, -.12, .54), (.10, -.07, .52), (.10, .07, .52), (.05, .12, .54)]], 'vest', .025); box(.172, 0, .30, .01, .10, .025, 'eye', 0); box(-.15, 0, .16, .09, .20, .32, 'vest', .035); box(-.20, 0, .20, .02, .03, .24, 'eye', 0); [box(0, s * .20, .38, .17, .065, .17, 'mark', .025, rot=(s * -14, 0, 0)) for s in (-1, 1)]; box(-.02, .235, .42, .09, .012, .05, 'mark', 0)
         if role == 'rocket':
             for y in ((-.09, .09) if A != 'spectre' else (0,)): cyl((-.36, y, .06), (-.36, y, .74), .055, 'vest' if A != 'legion' else 'gun', n=12, b=.01); cyl((-.36, y, .74), (-.36, y, .86), .050, 'mark', n=12, b=0, r2=.01)
         if role == 'engineer':
@@ -183,9 +183,10 @@ def main():
                 else: person(army, role, P)
                 if pose in ('fall2', 'fall3') and not P.get('drop'):
                     with within((.10, -.50, .05), (90, 0, -20)): {'rifle': rifle, 'rocket': launcher, 'engineer': tool}[role](army)
-                ground_shadow(); tmp = os.path.join(out, f'{name}.{pose}.tmp.npy'); dirs = 16
+                tmp = os.path.join(out, f'{name}.{pose}.tmp.npy'); dirs = 16; cast(root, os.path.join(out, f'{name}.{pose}.shade.npy'), dirs)
                 atlas(root, tmp, dirs, only); os.replace(tmp, done); sheet.append(np.load(done))
-            np.save(os.path.join(out, name + '.npy'), np.stack(sheet)); [os.remove(os.path.join(out, f'{name}.{pose}.part.npy')) for pose in poses]; print('DONE', name, flush=True)
+            np.save(os.path.join(out, name + '-cast.npy'), np.stack([np.load(os.path.join(out, f'{name}.{pose}.shade.npy')) for pose in poses]))
+            np.save(os.path.join(out, name + '.npy'), np.stack(sheet)); [os.remove(os.path.join(out, f'{name}.{pose}.{k}.npy')) for pose in poses for k in ('part', 'shade')]; print('DONE', name, flush=True)
 
 
 if __name__ == '__main__': main()

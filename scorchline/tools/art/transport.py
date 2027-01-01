@@ -100,14 +100,19 @@ def containers():
 NAMES = {'lifterD': (lifter_dawn, 270, 190, 135, 118), 'lifterL': (lifter_legion, 280, 190, 145, 118), 'lifterS': (lifter_spectre, 270, 190, 135, 118), 'bus': (bus, 136, 88, 55, 56), 'carA': (car('burnt', 1), 70, 48, 29, 28), 'carB': (car('blue', 2), 70, 48, 29, 28), 'containers': (containers, 146, 116, 60, 72)}
 
 
+def clear(a):
+    """Keep the cast shadow, drop the faint shade of the open sky that would fill the whole frame."""
+    dark = a[..., :3].max(-1) < .055; al = a[..., 3]; a = a.copy(); a[..., 3] = np.where(dark & (al < .9), np.clip((al - .30) * 1.5, 0, .5), al); return a
+
+
 def main():
     args = sys.argv[sys.argv.index('--') + 1:]; out = args[0]; want = args[1].split(',') if len(args) > 1 and args[1] else list(NAMES); spp = int(args[2]) if len(args) > 2 else 48
     meta = json.load(open(os.path.join(out, 'props.json')))
     for name in want:
-        build, w, h, ox, oy = NAMES[name]; W, H = round(w * Z), round(h * Z); forge.FW, forge.FH, forge.PX, forge.ORIGIN = W, H, 14 * Z, (ox * Z, oy * Z)
+        build, w, h, ox, oy = NAMES[name]; w, h = (w, h) if name.startswith('lifter') else (w + oy * .8, h + oy * .3); W, H = round(w * Z), round(h * Z); forge.FW, forge.FH, forge.PX, forge.ORIGIN = W, H, 14 * Z, (ox * Z, oy * Z)
         reset(spp); root = group('g'); forge.ROOT = root; build(); lean = 1.6 if name == 'bus' else 0
         if not name.startswith('lifter'): ground_shadow()
-        frame(W, H, (ox * Z, oy * Z), 14 * Z); root.rotation_euler = (0, math.radians(lean), math.radians(-45)); crop(not name.startswith('lifter')); a = finish(shrink(shot())); np.save(os.path.join(out, 'prop-' + name + '.npy'), (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); meta[name] = [ox, oy, Z]; print('DONE', name, flush=True)
+        frame(W, H, (ox * Z, oy * Z), 14 * Z); root.rotation_euler = (0, math.radians(lean), math.radians(-45)); crop(False) if name.startswith('lifter') else None; a = clear(finish(shrink(shot()))); np.save(os.path.join(out, 'prop-' + name + '.npy'), (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); meta[name] = [ox, oy, Z]; print('DONE', name, flush=True)
     json.dump(meta, open(os.path.join(out, 'props.json'), 'w'))
 
 

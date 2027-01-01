@@ -516,9 +516,11 @@ def main():
             for part, dirs in parts.items():
                 name = f'{army}-{kind}-{part}'
                 if want and not any(w in name for w in want): continue
-                reset(spp); root = group(name); palette(army); forge.ROOT = root; globals()[f'{army}_{kind}_{part}']()
-                if part not in ('turret', 'barrel') and kind != 'gunship': ground_shadow()
-                atlas(root, os.path.join(out, name + '.npy'), dirs, only); print('DONE', name, flush=True)
+                reset(spp); root = group(name); palette(army, kind, part); forge.ROOT = root; globals()[f'{army}_{kind}_{part}'](); path = os.path.join(out, name + '.npy')
+                if only is None and part != 'barrel':  # the gun throws its shadow together with the turret
+                    if kind == 'tank' and part == 'turret': globals()[f'{army}_tank_barrel'](); cast(root, path[:-4] + '-cast.npy'); reset(spp); root = group(name); palette(army, kind, part); forge.ROOT = root; globals()[f'{army}_{kind}_{part}']()
+                    else: cast(root, path[:-4] + '-cast.npy')
+                atlas(root, path, dirs, only); print('DONE', name, flush=True)
 
 
 if __name__ == '__main__': main()

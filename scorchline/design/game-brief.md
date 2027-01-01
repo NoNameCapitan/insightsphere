@@ -46,4 +46,4 @@
 - Сетевая игра, телефон как основная платформа, магазин внутри игры
 
 ## Build order
-- Сейчас: 20.1. Дальше по отчёту `production/project-stage-report.md`.
+- Сейчас: 21.0 (новая графика). Дальше по отчёту `production/project-stage-report.md`.

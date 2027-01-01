@@ -2,20 +2,42 @@
 from forge import *
 
 ARMIES = {
-    'dawn': dict(base='#8e835c', tones=('#5d5f3f', '#403e2d'), camo='blob', scale=.62, hull2='#766f4e', trim='#514e3a', team='#f0a01e', lamp='#fff0c8', eye='#ffcf7a', glass='#1d3c4c', chip='#3a352b', dust=.55),
-    'legion': dict(base='#424549', tones=('#26272b', '#352a29'), camo='splinter', scale=.7, hull2='#35373b', trim='#232427', team='#cf2418', lamp='#ffb27a', eye='#ff3a1c', glass='#3a0f0a', chip='#8d8780', dust=.36),
-    'spectre': dict(base='#65777a', tones=('#42565b', '#869894'), camo='splinter', scale=1.0, hull2='#5b7073', trim='#34454a', team='#18cfc4', lamp='#e6ffff', eye='#3df5e6', glass='#0c4a50', chip='#3a4a4d', dust=.32),
+    'dawn': dict(base='#b39a6b', tones=('#a88e5f',), camo='blob', hull2='#8b7650', trim='#37332b', team='#f79a00', lamp='#fff0c8', eye='#ffcf7a', glass='#173a52', chip='#4a4030'),
+    'legion': dict(base='#3c4048', tones=('#353840',), camo='splinter', hull2='#2b2e34', trim='#1a1b1e', team='#dc1219', lamp='#ffe2b8', eye='#ff3a1c', glass='#3a0f0a', chip='#90908c'),
+    'spectre': dict(base='#93a6b4', tones=('#8698a8',), camo='splinter', hull2='#64798a', trim='#232f3a', team='#008fe0', lamp='#e6ffff', eye='#3df0ff', glass='#0c3a5a', chip='#3a4a58'),
+}
+# Where the army colour goes on plain hull plates: bands (z0, z1, x0, x1) on upright faces, roof (x0, x1, |y|0, |y|1) on top.
+LIVERY = {
+    'dawn-tank-body': dict(bands=[(1.12, 1.42, -3.2, -1.9)], roof=[(-1.15, 1.20, 1.30, 1.90)]), 'dawn-tank-turret': dict(bands=[(1.48, 1.90, -1.70, .80)], roof=[(-.98, -.42, .0, 1.2)]),
+    'dawn-scout-body': dict(bands=[(1.18, 1.60, -2.2, 1.0)], roof=[(-.35, .10, 0, 1.2)]), 'dawn-scout-turret': dict(bands=[(1.8, 2.06, -2, 2)]),
+    'dawn-artillery-body': dict(bands=[(.95, 1.30, -3.4, .2)], roof=[(1.05, 1.45, .55, 1.9)]), 'dawn-artillery-turret': dict(bands=[(1.62, 2.02, -3, 1.6)], roof=[(-.95, -.45, 0, 1.4)]),
+    'dawn-harvester': dict(bands=[(1.86, 2.30, -3.4, .9)], roof=[(1.9, 2.4, 0, 1.6)]), 'dawn-mcv': dict(bands=[(1.62, 2.06, -3.6, 3.4)], roof=[(-3.0, -2.5, 0, 1.6)]),
+    'dawn-hover-body': dict(bands=[(.92, 1.24, -3, 3)], roof=[(1.2, 1.6, 0, 1.6)]), 'dawn-hover-turret': dict(bands=[(1.5, 1.78, -2, 1.2)]),
+    'dawn-mech': dict(bands=[(3.15, 3.55, -2, 2), (1.5, 1.9, -2, 2)], roof=[(-.9, -.4, 0, 1.2)]), 'dawn-gunship': dict(bands=[(1.95, 2.30, -5, 2.2)], roof=[(-.4, .1, .7, 2.2)]),
+    'legion-tank-body': dict(bands=[(.92, 1.34, -1.2, 1.1)], roof=[(1.35, 1.80, 0, 1.0)]), 'legion-tank-turret': dict(bands=[(1.42, 1.76, -2.4, 2.0)]),
+    'legion-scout-body': dict(bands=[(.95, 1.32, -2.6, 2.6)], roof=[(1.15, 1.55, 0, 1)]), 'legion-scout-turret': dict(bands=[(2.0, 2.42, -1.4, .2)]),
+    'legion-artillery-body': dict(bands=[(.92, 1.22, -3.2, 3.2)], roof=[(1.55, 1.95, 0, 1.9)]), 'legion-artillery-turret': dict(bands=[(2.05, 2.42, -3, 1.2), (3.2, 3.5, -3, 1.2)]),
+    'legion-harvester': dict(bands=[(1.52, 1.86, -3.4, 3.4)], roof=[(1.25, 1.65, 0, 1.0)]), 'legion-mcv': dict(bands=[(1.75, 2.25, -3.4, 3.0)], roof=[(1.9, 2.35, 0, 1.2)]),
+    'legion-hover-body': dict(bands=[(.95, 1.30, -3, 3)], roof=[(-1.9, -1.35, 0, 2.2)]), 'legion-hover-turret': dict(bands=[(1.5, 1.9, -2, .6)]),
+    'legion-mech': dict(bands=[(2.45, 2.80, -2, 2)]), 'legion-gunship': dict(bands=[(1.9, 2.15, -3, 3.3)], roof=[(-1.9, -1.35, 0, 1)]),
+    'spectre-tank-body': dict(bands=[(.44, .72, -3.2, 3.2)], roof=[(-1.05, -.50, 0, 1.4)]), 'spectre-tank-turret': dict(bands=[(1.40, 1.64, -2, 2), (1.72, 2.02, -1.3, -.2)]),
+    'spectre-scout-body': dict(bands=[(.70, 1.02, -3, 3)], roof=[(-1.3, -.7, 0, 1.4)]), 'spectre-scout-turret': dict(bands=[(1.3, 1.8, -2, 2)]),
+    'spectre-artillery-body': dict(bands=[(.55, .92, -3.4, 3.4)], roof=[(1.0, 1.5, .4, 1.9)]), 'spectre-artillery-turret': dict(bands=[(1.6, 2.0, -2.4, 2)], roof=[(-.9, -.35, 0, 1.2)]),
+    'spectre-harvester': dict(bands=[(.72, 1.18, -3.4, 3.4)], roof=[(1.1, 1.5, 0, 1.6)]), 'spectre-mcv': dict(bands=[(1.0, 1.55, -3.6, 3.6)], roof=[(1.1, 1.6, 0, 1.6)]),
+    'spectre-hover-body': dict(roof=[(-1.9, -1.2, 0, 2.4), (1.1, 1.5, 0, 2.4)], bands=[(.8, 1.1, -3, 3)]), 'spectre-hover-turret': dict(bands=[(1.5, 1.8, -2, 1)]),
+    'spectre-mech': dict(bands=[(3.15, 3.6, -2, 2), (1.3, 1.7, -2, 2)], roof=[(-.8, -.3, 0, 1)]), 'spectre-gunship': dict(roof=[(-1.35, -.85, .8, 3.0), (.55, .95, .5, 3.0)]),
 }
 
 
-def palette(army):
-    c = ARMIES[army]; w = dict(dawn=.42, legion=.62, spectre=.30)[army]
-    coat('hull', c['base'], c['tones'], c['camo'], c['scale'], wear=w, chip=c['chip'], dust=c['dust'], rough=.42 if army == 'spectre' else .62, metal=.25 if army == 'spectre' else .05)
-    coat('hull2', c['hull2'], c['tones'][:1], c['camo'], c['scale'] * 1.3, wear=w, chip=c['chip'], dust=c['dust'])
-    coat('trim', c['trim'], wear=w, chip='#8a8474', dust=c['dust'] * .8); coat('team', c['team'], wear=.28, grime=.45, dust=.22, rough=.5, vary=.03, bump=.05)
-    plain('shade', '#15140f' if army == 'dawn' else '#0c0c0e', .9); plain('void', '#040404', 1, spec=0, grime=0); metal('dark', '#3b3b3a', .5, .12, dust=.25); metal('steel', '#8c8a83', .38, .18, dust=.25); metal('track', '#5a5148', .55, .45, edge='#d8cdb6', dust=.62); metal('rust', '#6d4a34', .7, .8, edge='#a08468'); metal('brass', '#ad7f36', .4, .1)
-    plain('rubber', '#262422', .92, bump=.3); plain('canvas', '#75684a' if army == 'dawn' else '#3c3833' if army == 'legion' else '#5b6b69', .95, bump=.6); plain('wood', '#7d5a33', .8)
-    plain('glass', c['glass'], .08, .2, grime=.2, spec=1.0); glow('lamp', c['lamp'], 3.2); glow('eye', c['eye'], 5.5); glow('hot', '#ff7a2a', 5); glow('ore', '#63d92c', .62); glow('shard', '#2f7d16', .10)
+def palette(army, kind='', part=''):
+    c = ARMIES[army]; L = LIVERY.get(f'{army}-{kind}-{part}') or LIVERY.get(f'{army}-{kind}') or {}
+    gloss = dict(dawn=.55, legion=.40, spectre=.34)[army]
+    coat('hull', c['base'], c['tones'], c['camo'], .6, rough=gloss, metal=.15 if army != 'dawn' else 0, wear=.75, chip=c['chip'], army=c['team'], **L)
+    coat('hull2', c['hull2'], (), rough=gloss, metal=.15 if army != 'dawn' else 0, wear=.7, chip=c['chip'])
+    coat('trim', c['trim'], rough=.5, wear=.55, chip='#8a8474'); coat('team', c['team'], rough=.30, wear=.35, grime=.12, dust=.05, vary=.03, bump=.02, edge='#ffe9dc')
+    plain('shade', '#101012', .9); plain('void', '#020202', 1, spec=0, grime=0); metal('dark', '#3a3b3e', .42, .05, dust=.06); metal('steel', '#a9abb0', .30, .06, dust=.05); metal('track', '#4a4744', .5, .25, dust=.18); metal('rust', '#7b5a42', .5, .35, dust=.05); metal('brass', '#d09a3c', .3, .05, dust=.03)
+    plain('rubber', '#1c1b1b', .85, bump=.2); plain('canvas', '#8a7a52' if army == 'dawn' else '#45413c' if army == 'legion' else '#56676f', .95, bump=.4); plain('wood', '#8a6236', .8)
+    plain('glass', c['glass'], .08, .2, grime=.2, spec=1.0); glow('lamp', c['lamp'], 2.2); glow('eye', c['eye'], 3.2); glow('hot', '#ff7a2a', 3.4); glow('ore', '#4fe02c', .7); glow('shard', '#2f9d16', .15)
 
 
 def pod(x, y, side, l=2.2, h=1.25, w=.62, r=.24, mat='hull2'):

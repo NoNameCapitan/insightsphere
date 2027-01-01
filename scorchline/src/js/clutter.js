@@ -100,15 +100,31 @@ window.Clutter=(()=>{
  // ---- Pictures -------------------------------------------------------------
  let sheet=null,bodies=null,job=null;
  const load=()=>job??=new Promise(done=>{const im=new Image();im.onerror=()=>done(false);im.onload=()=>{
-  sheet=im;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
-  // Falling trunks leave their baked shadow behind: keep only the solid pixels.
-  const d=g.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4)if(p[i+3]<165&&p[i]+p[i+1]+p[i+2]<110)p[i+3]=0;g.putImageData(d,0,0);bodies=c;done(true)};
+  sheet=im;
+  bodies=im;done(true)};
   im.src=window.__ashfrontAsset('assets/props/brush.webp')});
  function stamp(c,name,im=sheet,k=K){const f=FRAMES[name];if(!f)return;c.drawImage(im,f[0],f[1],f[2],f[3],-f[4]*k,-f[5]*k,f[2]*k,f[3]*k);Optics.sprite(c,im,f[0],f[1],f[2],f[3],-f[4]*k,-f[5]*k,f[2]*k,f[3]*k,'plant')}
+ // Crystals: four rendered clusters, sized by what is left in the cell.
+ const gemOf=k=>'gem'+'ABCD'[Math.floor(k*4)%4],gemSize=(k,amount)=>clamp(amount/1100,.42,1.08)*(.22+(k*53%1)*.12);
+ function gem(c,k,amount){
+  const f=sheet&&FRAMES[gemOf(k)];if(!f)return false;if(amount<=0)return true;const q=gemSize(k,amount);
+  c.drawImage(sheet,f[0],f[1],f[2],f[3],-f[4]*q,-f[5]*q,f[2]*q,f[3]*q);Optics.sprite(c,sheet,f[0],f[1],f[2],f[3],-f[4]*q,-f[5]*q,f[2]*q,f[3]*q,'crystal');return true
+ }
+ function gemShade(x,y,k,amount){
+  const f=sheet&&FRAMES[gemOf(k)+'-cast'];if(!f||amount<=0)return;const p=iso_(x,y),q=gemSize(k,amount)*2;
+  Umbra.cast(p[0],p[1],g=>g.drawImage(sheet,f[0],f[1],f[2],f[3],-f[4]*q,-f[5]*q,f[2]*q,f[3]*q),.85)
+ }
+ // On green theatres bare and dry plants are drawn as living ones; the list in the save keeps its own kinds.
+ const GREEN={treeC:'treeF',treeD:'treeG',bushB:'bushD'},shown=(name,s)=>s.theatre!=='badlands'&&GREEN[name]&&FRAMES[GREEN[name]]?GREEN[name]:name;
+ function shade(c,e,s){
+  if(!sheet||e.down)return;const f=FRAMES[shown(KINDS[e.k][0],s)+'-cast'];if(!f)return;const p=iso_(e.x,e.y),k=K*2;
+  Umbra.cast(p[0],p[1],g=>g.drawImage(sheet,f[0],f[1],f[2],f[3],-f[4]*k,-f[5]*k,f[2]*k,f[3]*k))
+ }
+ const iso_=(x,y)=>[(x-y)*30,(x+y)*15-H(x,y)];
  let busy=new Set();
  function begin(s,units){busy.clear();for(const u of units)if(u.hp>0)for(let i=0;i<3;i++)busy.add(Math.round(u.x-i)+512*Math.round(u.y-i)+(u.team?0:0))}
  function draw(c,e,s,t,o){
-  if(!sheet)return;const kind=KINDS[e.k],tall=kind[1],name=kind[0],low=o.quality==='low';
+  if(!sheet)return;const kind=KINDS[e.k],tall=kind[1],name=shown(kind[0],s),low=o.quality==='low';
   if(low&&BUSH(e.k)&&e.i&1)return;
   if(!e.down){
    if(tall===2&&TREE(e.k)){
@@ -136,5 +152,5 @@ window.Clutter=(()=>{
  }
  // Fuel keeps burning on the ground for a while after a dump goes up.
  function flames(c,s,iso,t,o){if(o.quality==='low')return;for(const f of fires){const a=s.time-f.t;if(a<0||a>16)continue;const p=iso(f.x,f.y);if(!o.inFrame(p.x,p.y,60))continue;c.save();c.translate(p.x,p.y);Warpaint.flame(c,t,f.x*7,1.5*clamp((16-a)/6),o.reduced);c.restore();o.light?.(f.x,f.y,8,70*clamp((16-a)/6),'#ff9a45',.34)}}
- return {field,trample,blast,nick,tick,restore,load,begin,draw,flames,get ready(){return !!sheet},kinds:KINDS}
+ return {shade,gem,gemShade,field,trample,blast,nick,tick,restore,load,begin,draw,flames,get ready(){return !!sheet},kinds:KINDS}
 })();

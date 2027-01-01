@@ -5,7 +5,7 @@
 window.Geometry=(()=>{
  'use strict';
  const TAU=Math.PI*2,sat=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k;
- const SX=.6,SZ=.8,SUN=[-.545,.341,.766];// Model space: x right, y toward the viewer, z up.
+ const SX=.6,SZ=.8,SUN=[-.655,-.31,.69];// Model space: x right, y toward the viewer, z up.
  function rnd(seed){let s=(seed*2654435761>>>0)||1;return()=>{s=Math.imul(s^(s>>>15),2246822507);s=Math.imul(s^(s>>>13),3266489909);s^=s>>>16;return(s>>>0)/4294967296}}
  const TAB=new Float32Array(4096);{const r=rnd(90210);for(let i=0;i<4096;i++)TAB[i]=r()}
  const cellAt=(x,y,z)=>TAB[(Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791))>>>7&4095];
@@ -198,8 +198,8 @@ void main(){vec3 P=aP*vec3(1.25,.85,iR.w),N=normalize(aN/vec3(1.25,.85,iR.w));fl
   const cols=Math.ceil(W/k)+1,rows=Math.ceil(H/(k*.5))+1;Gpu.bind(prog,G,{uGrid:[cols,size,Math.floor(x0/k),Math.floor(y0/(k*.5))],uStep:[k,k*.5]});gl.drawArraysInstanced(gl.TRIANGLES,0,verts,cols*rows)
  }
  function solids(scene,G,o,q){
-  if(q.grass&&o.scale>.85){
-   const near=sat((o.scale-.85)*2.2);Gpu.pass(P.stones,scene,{},{});gl.bindVertexArray(vaoS);field(P.stones,G,o,q.grass*.12*near,13,faces,.9);
+  if(q.grass&&o.scale>1.45){
+   const near=sat((o.scale-1.45)*1.6);Gpu.pass(P.stones,scene,{},{});gl.bindVertexArray(vaoS);field(P.stones,G,o,q.grass*.12*near,13,faces,.9);
    Gpu.pass(P.grass,scene,{},{});gl.bindVertexArray(null);field(P.grass,G,o,q.grass*near,3.4,9,.55+.45*near)
   }
   if(flying){Gpu.pass(P.plates,scene,G,{});gl.bindVertexArray(vaoP);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,plates.subarray(0,flying*12));gl.drawArraysInstanced(gl.TRIANGLES,0,faces,flying)}flying=0

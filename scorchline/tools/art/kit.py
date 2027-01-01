@@ -1,6 +1,7 @@
 # Blender kit for the game sprites: worn-metal materials, bevelled primitives, fixed game camera, direction atlases.
 # Used by props.py: blender -b -P tools/art/props.py -- <outdir> [filter] [samples]
 import bpy, math, os, random
+from mathutils import Vector
 import numpy as np
 
 FW, FH, PX = 192, 160, 14.0      # frame size and pixels per model unit
@@ -38,7 +39,7 @@ def reset(samples=20, sun=4.2, sky=1.0, tilt=.6):
     def lamp(e, rot, col, ang):
         l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.color = srgb(col)[:3]; l.angle = ang
         o = bpy.data.objects.new('s', l); scene.collection.objects.link(o); o.rotation_euler = [math.radians(a) for a in rot]; return o
-    lamp(sun, (37, 0, -58), '#fff0d6', .05)      # key from screen upper left, slightly in front
+    lamp(sun, (37, 0, -58), '#fff6e6', .03).rotation_euler = Vector((.95, -.45, -1.0)).to_track_quat('-Z', 'Y').to_euler()   # the sun of forge.py
     lamp(sun * .22, (62, 0, 118), '#a9c4e6', .5)  # cool rim from behind right
     cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'
     o = bpy.data.objects.new('c', cam); scene.collection.objects.link(o); scene.camera = o
