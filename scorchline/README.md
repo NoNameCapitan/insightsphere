@@ -24,6 +24,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
     node tests/saves.mjs dist/test.html [old.html]     # save, reload, continue; old saves with an older test build
     node tests/sound.mjs dist/test.html                # live mixer output near and far from a battle
     node tests/optics.mjs dist/test.html [levels]       # GPU stage: every level and theatre, no effect on the simulation, settings, fallbacks
+    node tests/umbra.mjs dist/test.html [kept]         # shadows, fog and map edge: every shortcut gives the same picture as the long way, budgets per level
     node tests/foe.mjs dist/test.html 5                # what the enemy commanders do
     node tests/access.mjs dist/test.html [keys|layout] # the player's settings: keys, size, colours, flashes, mono; no small or pale text
     node tests/steady.mjs dist/test.html [old.html]    # equal orders give equal battles, with or without a picture and settings
