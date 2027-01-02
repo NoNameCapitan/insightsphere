@@ -49,5 +49,16 @@ async function play(army, lang, scheme) {
   check(!g.errors.length, '  no errors', g.errors.slice(0, 2).join(' / ')); await g.close();
 }
 const LANG = { dawn: ['uk', 'modern'], legion: ['ru', 'classic'], spectre: ['en', 'modern'] };
-await Promise.all(only.map(a => play(a, ...LANG[a])));
+// A veteran presses «Skip» in the middle: the shift starts at once, with a base that can hold it, and the card never comes back.
+async function skip() {
+  const g = await open(page, { lang: 'uk' }); await start(g, `chooseFaction('dawn');startWatch()`); await run(g, 2);
+  const left = JSON.parse(await g.t(`JSON.stringify({n:state.buildings.filter(b=>b.team===0).length,cr:state.credits})`));
+  await g.page.click('#lessonSkip'); await run(g, 1);
+  const q = JSON.parse(await g.t(`JSON.stringify({lesson:!!state.lesson,card:$('lessonCard').hidden,known:Lesson.known('shift'),t0:state.mission.watch.t0,time:state.time,ref:state.buildings.some(b=>b.team===0&&b.type==='refinery'),n:state.buildings.filter(b=>b.team===0).length,placing:!!placement,hot:document.querySelectorAll('.lesson-hot').length})`));
+  check(!q.lesson && q.card && q.known && q.ref && !q.placing && !q.hot, 'skip: the training leaves the screen and the base is whole', JSON.stringify([left, q]));
+  await run(g, 20); check(await g.t('state.mission.watch.wave===1&&!state.over'), '  the first wave comes as usual');
+  await g.t("$('briefing').hidden=false;showHome();prepareMap(()=>{startWatch()})"); await g.page.waitForFunction(() => window.__t("$('mapLoading').hidden&&state.time<5"), null, { timeout: 60000 });
+  check(!await g.t('!!state.lesson'), '  the next shift starts without the training'); check(!g.errors.length, '  no errors', g.errors[0]); await g.close();
+}
+await Promise.all([...only.map(a => play(a, ...LANG[a])), ...process.env.ARMY ? [] : [skip()]]);
 console.log(bad ? bad + ' problems' : 'training is complete for ' + only.join(', ')); process.exit(bad ? 1 : 0);

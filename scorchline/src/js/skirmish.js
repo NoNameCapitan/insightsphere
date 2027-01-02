@@ -15,7 +15,7 @@ window.Skirmish=(()=>{
  const words=()=>({
   quick:[L('Швидка гра','Quick battle','Быстрая игра'),L('8–12 хвилин','8–12 minutes','8–12 минут'),L('База вже стоїть. Хто першим утримає три вузли 90 секунд, той переміг.','The base already stands. Whoever holds three relays for 90 seconds first wins.','База уже стоит. Кто первым удержит три узла 90 секунд, тот победил.')],
   economy:[L('Економічна','Economy','Экономическая'),L('20–35 хвилин','20–35 minutes','20–35 минут'),L('Починаєте з одного комплексу й багатих кристалів. Перша атака не раніше 6-ї хвилини.','You start with one construction vehicle and rich crystals. No attack before minute 6.','Начинаете с одного комплекса и богатых кристаллов. Первая атака не раньше 6-й минуты.')],
-  defence:[L('Оборона','Defence','Оборона'),L('12–15 хвилин','12–15 minutes','12–15 минут'),L('Відбийте 10 хвиль, кожна сильніша за попередню. Штаб має встояти.','Beat off 10 waves, each stronger than the last. The headquarters must stand.','Отбейте 10 волн, каждая сильнее предыдущей. Штаб должен устоять.')],
+  defence:[L('Оборона','Defence','Оборона'),L('12–16 хвилин','12–16 minutes','12–16 минут'),L('Відбийте 10 хвиль, кожна сильніша за попередню. Штаб має встояти.','Beat off 10 waves, each stronger than the last. The headquarters must stand.','Отбейте 10 волн, каждая сильнее предыдущей. Штаб должен устоять.')],
   own:[L('Своя гра','Your own rules','Своя игра'),L('без обмежень','no limits','без ограничений'),L('Самі обираєте старт і умову перемоги.','You choose the start and what wins.','Сами выбираете старт и условие победы.')]
  });
  const fields=()=>({
@@ -65,6 +65,7 @@ window.Skirmish=(()=>{
  }
  // A building game leaves time to build: the pauses between the attacks are longer and the enemy's own money comes a little slower.
  const calm=s=>of(s)?.preset==='economy'?{easy:1.9,normal:1.7,hard:1.45}[s.difficulty]:1;
+ const press=s=>of(s)?.preset==='economy'?{easy:.75,normal:.84,hard:1}[s.difficulty]:1;
  const purse=s=>of(s)?.preset==='economy'?{easy:.7,normal:.8,hard:1}[s.difficulty]:1;
  // Strength of one wave of the siege, and the pause after it.
  // In the race for the relays the enemy refills its army up to a limit and does not pile up behind the three points.
@@ -151,5 +152,5 @@ window.Skirmish=(()=>{
   b.onclick=()=>{remember(c);api.play({...c})};paint();return b;
  }
  const label=()=>{const c=last();return read().last?words()[c.preset][0]+'   /   '+fields()[c.map][0]:L('3 готові режими   /   3 карти','3 ready modes   /   3 maps','3 готовых режима   /   3 карты')};
- return {PRESETS,MAPS,LEVELS,WAVES,HOLD,SET,tidy,last,remember,best,fresh,encode,decode,apply,calm,purse,siege,race,prize,force,pause,marched,tick,goal,result,invite,how,restore,page,label,words,fields,levels};
+ return {PRESETS,MAPS,LEVELS,WAVES,HOLD,SET,tidy,last,remember,best,fresh,encode,decode,apply,calm,purse,press,siege,race,prize,force,pause,marched,tick,goal,result,invite,how,restore,page,label,words,fields,levels};
 })();

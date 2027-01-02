@@ -59,6 +59,8 @@ const READY = { quick: `Bot.care=function(f,hq,worth){const d=(a,b)=>Math.hypot(
  // What the card of this battle says: five harvesters, guns at the gate, the army at home until it is a real column.
  Bot.wants.push('turret','turret','power');Bot.care=function(f,hq,worth){const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),foes=state.units.filter(u=>u.team===1&&u.hp>0&&!u.convoy&&d(u,hq)<26).sort((a,b)=>d(a,hq)-d(b,hq))[0],e=state.buildings.find(b=>b.team===1&&b.type==='hq')||hq,dx=Math.sign(e.x-hq.x),dy=Math.sign(e.y-hq.y);
   const cars=state.units.filter(u=>u.team===0&&u.type==='harvester'&&u.hp>0).length+state.unitQueue.filter(q=>q.type==='harvester').length;if(has('factory')&&cars<5&&state.unitQueue.length<3)purchase('harvester',true);
+  // Money in the vault wins nothing: guns at the gate, then a third barracks and a fourth plant.
+  const n=t=>state.buildings.filter(b=>b.team===0&&b.hp>0&&b.type===t).length;if(state.credits>4500&&!state.queue.length&&this.wants.every(w=>n(w)>=this.wants.filter(v=>v===w).length||B[w].requires&&!has(B[w].requires))){const t=n('turret')<10?'turret':n('barracks')<3?'barracks':n('factory')<5?'factory':null,k=n('turret');if(t)K.build(!powerInfo(0).ok?'power':t,hq.x+(t==='turret'?dx*(4+k%4)+(k%3-1)*2:-dx*3),hq.y+(t==='turret'?dy*(7-k%4)-(k%3-1)*2:-dy*3))}
   if(this.push&&worth<this.push*.4)this.push=0;
   if(foes&&!this.push)return K.go(f,foes.x,foes.y,3);
   if(this.push||worth>15000){this.push||=worth;const m=K.mid(f),b=state.buildings.filter(b=>b.team===1&&b.hp>0&&b.type!=='wall').sort((a,b)=>d(a,m)-d(b,m))[0];if(b)K.go(f,b.x,b.y,2);return}

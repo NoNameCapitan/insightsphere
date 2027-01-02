@@ -168,7 +168,7 @@ window.Adversary=(()=>{
   p.poor=0;p.since=s.time;
   p.kind=KINDS.filter(k=>k!==p.kind).sort((a,b)=>p.failed[a]-p.failed[b]||(roll(p)<.5?-1:1))[0];
  }
- const strength=(s,type)=>Skirmish.siege(s)||Skirmish.race(s)?Skirmish.force(s):clamp(Math.round((3+s.wave*.7)*{easy:.72,normal:1,hard:1.3}[s.difficulty]*{assault:1.15,raid:.62,probe:.6,counter:1.35}[type]),2,type==='counter'?15:type==='assault'?13:7);
+ const strength=(s,type)=>Skirmish.siege(s)||Skirmish.race(s)?Skirmish.force(s):clamp(Math.round((3+s.wave*.7)*{easy:.72,normal:1,hard:1.3}[s.difficulty]*{assault:1.15,raid:.62,probe:.6,counter:1.35}[type]*Skirmish.press(s)),2,type==='counter'?15:type==='assault'?13:7);
  // High ground beside a point: a column gathers there and a guard stands there.
  function rise(s,v,to,api,reach=6){
   let best=v,score=Ridge.height(v.x,v.y)*.07;
