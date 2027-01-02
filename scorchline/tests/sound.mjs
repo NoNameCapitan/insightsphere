@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
+import { open } from './harness.mjs';
 const file = process.argv[2];
 const TAP = () => {
   const connect = AudioNode.prototype.connect;
@@ -77,4 +78,6 @@ const checks = [
   ['headquarters can be switched off', voice.out['switched off'].rms < .001],
   ['no page errors', !voice.errors.length && !mix.errors.length && !music.errors.length && !controls.errors.length],
 ];
+// Every line of the lessons, the corridor and the situations has a voice in three languages.
+for (const lang of ['uk', 'en', 'ru']) { const w = await open(file, { lang, quality: 'low', width: 500, height: 320 }); const mute = await w.t(`[...Lesson.lines(),...Corridor.lines(),...Moments.lines()].filter(([,t])=>!RadioBank['${lang}'][Herald.say(t)]).map(l=>l[1]).join(' | ')`); checks.push(['the new people are never mute, ' + lang + (mute ? ': ' + mute.slice(0, 200) : ''), !mute]); await w.close(); }
 console.log(); for (const [n, ok] of checks) console.log(ok ? 'PASS' : 'FAIL', n);

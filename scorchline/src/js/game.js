@@ -910,7 +910,7 @@ function groundPlan(watch,works){
  if(state.frontier){for(const r of Frontier.routes)add(r,.85);for(const [x,y] of Frontier.pads)pads.push([x,y,3.6,3.6])}
  if(N>=80&&!watch){for(const r of ScorchTheatre.routes)add(r,1.35);for(const [x,y] of ScorchTheatre.yards)pads.push([x+.3,y+.5,4.8,5.2]);if(!state.mission)add([[59,9],[66,19],[68,27]],1.35)}
  if(N>=104&&!watch)for(const r of Ridge.routes)add(r,1.3);
- if(!watch&&!works)pads.push([9,34,8.6,7.8],[36,9,7.8,8.8]);
+ if(!watch&&!works){const o=land?.field&&!state.mission?land.field.offset:[0,0];pads.push([9,34,8.6,7.8],[36+o[0],9+o[1],7.8,8.8])}
  return {routes,pads,tint:campaignInfo()?.tint}
 }
 function renderTerrain(){renderEngine?.dirty();const stoneLook=airOf();if(state.started&&state.time===0)ScorchPacks.emit('start',{id:state.mission?.id||'skirmish',map:N});FieldCache.reset();Ridge.build(state);const iso=flat;terrain??=document.createElement('canvas');if(terrain.width!==MAP_W)terrain.width=MAP_W;if(terrain.height!==MAP_H)terrain.height=MAP_H;const c=terrain.getContext('2d',{willReadFrequently:true});c.setTransform(1,0,0,1,0,0);c.fillStyle='#18251a';c.fillRect(0,0,MAP_W,MAP_H);c.translate(ORIGIN_X,ORIGIN_Y);Optics.survey(c);Cliffs.survey(state);const watch=!!state.mission?.watch,works=state.mission?.id===window.AshOperation?.id;if(!Ground.paint(c,state,groundPlan(watch,works))){window.AshMaterials.terrain(c,N,TW,TH);renderMissionGround(c);}if(watch)AshIndustrial.depot(c);else window.AshIndustrial?.terrain(c,works);Battlefield.terrain(c,state,N);Battlefield.landmarks(c,state);window.ScorchAftermath?.replay(c,state,iso);
