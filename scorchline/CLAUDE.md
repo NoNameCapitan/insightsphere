@@ -28,6 +28,8 @@ not in its parent, or they are not loaded. Settings are in `project.yaml`.
   works the one action of an army's own machine (`design/states-and-field.md`); nothing gets a second action. Lists of unit types go through `Roster`
 - One sun for everything: models are lit by `SUN` in `tools/art/forge.py`, shadows fall along `Umbra.LEAN`. A new picture needs its `-cast` sheet
   or a shadow baked with `ground_shadow()`, never a soft blob of its own
+- The stake of the campaign lives in `corridor.js`, a situation of missions 01-04 in `moments.js`, ready battles in `skirmish.js`
+  (`design/first-hour.md`). Every spoken line is collected by `tools/audio/lines.mjs`; run `voice.py` only with its full list, it removes the rest
 - The player keeps separate control of music, surroundings and crew voices
 - Player settings live in `src/js/access.js`, in the browser and never in a save. A key in a text is written `{key_a}`, a side's colour
   comes from `Access.tone`, a panel size in `vh` or `vw` is divided by `var(--ui)` (`design/accessibility-requirements.md`)

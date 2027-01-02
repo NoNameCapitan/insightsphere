@@ -1,9 +1,9 @@
-# Scorchline 22.0
+# Scorchline 23.0
 
 Single-file browser RTS. `src/` holds the sources, `assets/` the art, music and voices; the build inlines everything into one HTML file.
 
     node tools/build.mjs [out.html]     # dist/index.html
-    node tools/release.mjs              # dist/Scorchline-22.0-Play: index.html, START.txt, SHA256.txt
+    node tools/release.mjs              # dist/Scorchline-23.0-Play: index.html, START.txt, SHA256.txt
 
 ## Tests
 
@@ -16,6 +16,13 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
     MIND=care node tests/skirmish.mjs dist/test.html [14] [6] [hard]  # skirmish against a careful commander; without MIND, a crowd
     node tests/twenty.mjs dist/test.html [filter]      # lanes of fire, crossfire, heights, crews, supply, pickets, reserve, battery, maps, saves
     node tests/states.mjs dist/test.html [filter]      # infantry states, own machines, fire, silence, smoke, repairs, studies, rivals, saves, words
+    node tests/lessons.mjs dist/test.html [shots-dir]  # a newcomer who reads only the card gets through the training with a real mouse; skipping it
+    node tests/moments.mjs dist/test.html              # missions 01-04: the situation is won with the state of the infantry and lost without it
+    node tests/corridor.mjs dist/test.html             # footholds: held, lost, carried over, the three endings, saves
+    node tests/presets.mjs dist/test.html [shots-dir]  # the skirmish page: every card starts what it promises; code, record, play again
+    node tests/room.mjs dist/test.html                 # room to manoeuvre: separate approaches and open ground on every map
+    PRESET=economy node tests/skirmish.mjs dist/test.html 42 2 normal  # a ready battle played to the end; quick and defence work the same way
+    CORRIDOR=lost node tests/ops.mjs dist/test.html    # the same routes with an enemy post on the foothold that was lost; held: with our people there
     node tests/armies.mjs dist/test.html [seeds]       # army against army for equal money
     node tests/crowd.mjs dist/test.html                # one heap, a line and a pincer against the same defence
     node tests/rules.mjs dist/test.html                # crushing, elite crews, air drops, the enemy strike and its save data
@@ -37,7 +44,7 @@ They drive a real browser (Playwright with Chromium). The instrumented page is t
 
 `ops.mjs`, `rush.mjs` and `campaign.mjs` share their orders through `commander.mjs`; `JOBS=n` sets how many pages run at once, `TRACE=1` prints a run step by step.
 The tests pause the game in the same turn a mission starts, so equal orders give equal battles; one run therefore says little about a
-close route. The last argument delays the scripted commander by that many seconds: judge a route by several delays. On 22.0, normal level,
+close route. The last argument delays the scripted commander by that many seconds: judge a route by several delays. On 23.0, normal level,
 every route of missions 05-17 wins at least two starts of three, and the crowd wins at most one start of three.
 `GPU=1` runs any suite with the WebGL stage switched on. Without it, a machine that has no graphics card tests the plain canvas.
 Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
@@ -61,6 +68,11 @@ Run one suite at a time on a 16 GB machine: every page needs about a gigabyte.
 | `roster.js` | which army a unit belongs to, its own machines and infantry, the two studies that open them, and the groups (foot, heavy, guns) every other module asks |
 | `drill.js` | states of the infantry (dig in, storm, fix aim), the one action of each own machine, trenches, beacons, repair points, the enemy's use of all this, their sound, pictures and saves |
 | `blaze.js` | what lies on the field: burning ground, smoke and wind, electric shock, welding; budgets and saves |
+| `lesson.js`, `field-school.css` | the card with one action at a time and the marks on the field; the training before the first shift |
+| `moments.js` | one situation in each of missions 01-04 that an infantry state solves, and the three places that answer once |
+| `corridor.js` | the stake of the campaign: a foothold per mission, held or lost, its effect on the next map, the three endings |
+| `faces.js` | portraits of Volkova, Myr and Orlov, drawn in code |
+| `skirmish.js`, `skirmish.css` | the skirmish page, ready battles, their rules, records and the battle code |
 | `clutter.js`, `brush-frames.js` | trees, poles, fences and drums: planted from the map hash, crushed, felled, blown up; mineral clusters |
 | `incidents.js` | skirmish prizes: downed transport, abandoned column, enemy convoy |
 | `crews.js` | names of ranked crews and the roster carried through the campaign |
