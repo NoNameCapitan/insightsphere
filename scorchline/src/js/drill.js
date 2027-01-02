@@ -55,7 +55,7 @@ window.Drill=(()=>{
    let t=trenchOf(s,u);const full=u.type==='warden'?DIG.elite:DIG.hp;
    if(!t){if(s.trenches.length>=CAP.trenches){const i=s.trenches.findIndex(q=>q.by==null);if(i>=0)s.trenches.splice(i,1)}t={id:s.trenchNo=(s.trenchNo||0)+1,x:u.x,y:u.y,face:u.face,hp:full,max:full,team:u.team,army:u.army,by:u.id,at:s.time,end:null};s.trenches.push(t);u.trench=t.id}
    else{t.by=u.id;t.end=null;t.hp=Math.min(Math.max(t.hp,t.max*.5),t.max);t.team=u.team;u.x=t.x;u.y=t.y;t.face=u.face}
-   api.cue('mgset',u,.7);
+   s.effects.push({kind:'dust',x:u.x,y:u.y,life:.9,max:.9,amount:.7,seed:u.id});api.cue('mgset',u,.9);
   }else if(u.mode==='storm'&&u.driveSpeed>.3&&u.target)sprint(s,u,api);
   else{u.aimAt=Math.max(u.aimAt||0,s.time+.05);u.cooldown=Math.min(u.cooldown,.15);if(u.mode==='lock')plant(s,u,api);api.cue('locked',u,.7);api.say('locked',u)}
  }
@@ -305,6 +305,8 @@ window.Drill=(()=>{
    const p=iso(t.x,t.y);if(!known(t.x,t.y)||!inFrame(p.x,p.y,50))continue;c.save();c.translate(p.x,p.y);if(t.end!=null)c.globalAlpha=clamp((t.end-s.time)/8);AshModels.works(c,'dawn-trench',t.ruin?'ruin':'pit',turn(t.face));c.restore();
   }
   for(const u of s.units){if(u.mode!=='dig'||u.phase!=='in'||u.trench!=null||u.hp<=0||!seen(u.x,u.y))continue;const p=iso(u.x,u.y);if(!inFrame(p.x,p.y,50))continue;c.save();c.translate(p.x,p.y);c.globalAlpha=clamp(depthOf(s,u)*2.2);AshModels.works(c,'dawn-trench','half',turn(u.face||0));c.restore();
+   // Earth flies off the shovels.
+   if(!o.reduced){const near=o.quality==='low'?3:6;c.save();c.fillStyle='#4a3824';for(let i=0;i<near;i++){const k=(o.t*1.9+i/near+u.id*.13)%1,b=i*2.4+u.id,x=p.x+Math.cos(b)*(4+15*k),y=p.y-5+Math.sin(b)*(2+7*k)-Math.sin(k*Math.PI)*17;c.globalAlpha=(1-k)*.95;c.fillRect(x-1.3,y-1.3,2.6,2.6)}c.restore()}
    if(!o.reduced&&Swarm.live&&Math.random()<Swarm.dt*16)Swarm.roll(u.x+(Math.random()-.5)*.5,u.y+(Math.random()-.5)*.5,(Math.random()-.5)*.4,(Math.random()-.5)*.4,11,.5,.9)}
   for(const q of s.points||[]){if(!seen(q.x,q.y))continue;const p=iso(q.x,q.y);if(!inFrame(p.x,p.y,110))continue;const k=clamp((q.end-s.time)/2)*clamp((s.time-q.at)*2),R=MEND.point.r*42.4,a=.5+.5*Math.sin(o.t*3);
    c.save();c.translate(p.x,p.y);c.save();c.scale(1,.5);c.globalAlpha=k*(.24+.12*a);c.strokeStyle='#ffcf7a';c.lineWidth=2.4;c.setLineDash([11,9]);c.lineDashOffset=o.reduced?0:-o.t*12;c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.stroke();c.restore();c.globalAlpha=Math.min(1,k*1.5);AshModels.works(c,'dawn-station','body');c.restore();o.light?.(q.x,q.y,16,54,'#ffc46a',.3*k)}

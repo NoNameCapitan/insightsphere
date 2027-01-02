@@ -1,5 +1,6 @@
 /* The lesson card: what to do, why, how far. The light on the button it speaks of. */
-.lesson-card{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;width:min(500px,calc(100% - 700px));min-width:380px;display:grid;gap:5px;padding:10px 14px 12px;color:#f3ecd8;background:#0d1611f2;border:1px solid #c9a24e;border-radius:4px;box-shadow:0 10px 30px #0008}
+/* Between the mission panel with the speaker's portrait and the zoom buttons. */
+.lesson-card{--w:min(500px,calc(100% - 728px));position:absolute;left:max(calc(50% - var(--w)/2),440px);top:12px;z-index:8;width:var(--w);min-width:330px;display:grid;gap:5px;padding:10px 14px 12px;color:#f3ecd8;background:#0d1611f2;border:1px solid #c9a24e;border-radius:4px;box-shadow:0 10px 30px #0008}
 .lesson-card[hidden]{display:none}
 .lesson-card header{display:flex;align-items:center;gap:12px}
 .lesson-card small{font-size:12px;font-weight:700;color:#e2bd63}
@@ -16,7 +17,7 @@
 .lesson-card.last{border-color:#a9d37c}.lesson-card.last b{color:#d9f0b4}
 .lesson-bar{height:6px;background:#26332a;border-radius:1px;overflow:hidden}.lesson-bar[hidden]{display:none}
 .lesson-bar i{display:block;height:100%;background:#a9d37c;transform-origin:left;transform:scaleX(0);transition:transform .2s linear}
-.lesson-on .alert-banner{top:158px}.lesson-on .objective-banner{top:158px}
+.lesson-on .alert-banner,.lesson-on .objective-banner{top:var(--lesson-end,158px)}
 .lesson-hot{outline:3px solid #ffe08a!important;outline-offset:1px;position:relative;z-index:3;animation:lesson-pulse .7s ease-in-out infinite alternate}
 .lesson-hot.insist{outline-width:5px!important}
 @keyframes lesson-pulse{from{box-shadow:0 0 0 2px #ffe08a55}to{box-shadow:0 0 0 7px #ffe08a22,0 0 26px #ffd66bcc}}

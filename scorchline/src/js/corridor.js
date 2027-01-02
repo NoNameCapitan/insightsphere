@@ -65,7 +65,7 @@ window.Corridor=(()=>{
  const building=(s,f)=>s.buildings.some(b=>b.team===0&&b.hp>0&&b.type!=='wall'&&D(b,f)<R+.8);
  const held=s=>{const f=of(s);return !!f&&!here(s,f,1).length&&(here(s,f,0).filter(able).length>=NEED||building(s,f))};
  function tick(s,dt,api){
-  const f=of(s);if(!f||s.over||s.mission.watch)return;f.t+=dt;
+  const f=of(s);if(!f||s.over||!s.mission||s.mission.watch)return;f.t+=dt;
   const say=(k,tone)=>{if(f.said.includes(k)||s.radio&&!s.radio.front&&s.radio.expires>s.time)return;f.said.push(k);const l=line(k);api.radio(l.who,l.text,tone)};
   if(s.mission.index===0&&s.time>14&&f.t>14)say('stake','command');if(f.from&&s.time>11&&f.t>11)say(f.from,f.from==='ours'?'command':'warning');
   if(f.t-(f.at||0)<.5)return;f.at=f.t;

@@ -162,7 +162,7 @@ window.Moments=(()=>{
   const m=s.moment,out=[];
   if(m&&!m.res&&m.id==='hold')out.push(L('Вантажівка Мира: ','Myr’s truck: ','Грузовик Мира: ')+(m.stage?clock(REPAIR-m.n.done):L('чекає на прикриття','waits for cover','ждёт прикрытия')));
   if(gate(s)>0)out.push(L('Транспорт через ','Transport in ','Транспорт через ')+clock(gate(s)));
-  for(const n of s.nodes||[])if(n.boon&&n.boon.st!=='spent')out.push(name(n.boon.kind)+': '+(n.boon.st==='idle'?L('вільний','free','свободен'):n.boon.st==='ready'?L('заряджено ✓','charged ✓','заряжен ✓'):L('розряд!','discharge!','разряд!')));
+  for(const n of s.nodes||[])if(n.boon&&n.boon.st!=='spent')out.push(name(n.boon.kind)+': '+(n.boon.st==='idle'?n.boon.kind==='pulse'?L('вільна','free','свободна'):L('вільний','free','свободен'):n.boon.st==='ready'?L('заряджено ✓','charged ✓','заряжен ✓'):L('розряд!','discharge!','разряд!')));
   return out.join('\n');
  }
  function restore(s){

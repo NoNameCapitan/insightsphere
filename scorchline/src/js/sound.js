@@ -319,6 +319,12 @@ const L={
  // The discharge and the engines dying under it.
  emp(d,t){tone(d,t,.75,{f:1500,f2:44,w:'sawtooth',v:.27});noise(d,t,.5,{type:'bandpass',f:2600,f2:420,q:2.4,v:.4});body(d,t,.75,60,23,1.2);for(let i=0;i<9;i++)noise(d,t+rnd(.05,1.1),.018,{type:'highpass',f:rnd(3000,5200),v:.24});const s=node('createOscillator'),g=node('createGain');s.type='triangle';s.frequency.setValueAtTime(430,t+.1);s.frequency.exponentialRampToValueAtTime(34,t+1.4);g.gain.setValueAtTime(.0001,t+.1);g.gain.linearRampToValueAtTime(.16,t+.16);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);s.connect(g);g.connect(d);s.start(t+.1);s.stop(t+1.45)},
  smokescreen(d,t){body(d,t,.16,130,66,.5);noise(d,t,.05,{type:'bandpass',f:900,q:1,v:.5});noise(d,t+.06,1.5,{type:'bandpass',f:2100,f2:760,q:.6,v:.26,attack:.05})},
+ // Rounds going into wet sand: a dull pat and a trickle.
+ bags(d,t){for(let i=0;i<2;i++){const tt=t+i*rnd(.05,.08);noise(d,tt,.09,{type:'lowpass',f:760,f2:190,v:.95,buf:'brown',attack:.002});tone(d,tt,.06,{f:150,f2:84,v:.3})}grit(d,t+.06,.2,3,.12)},
+ // Fuel in the air and the new fire catching.
+ leap(d,t){noise(d,t,.3,{type:'bandpass',f:420,f2:1900,q:1.1,v:.42,attack:.07});noise(d,t+.24,.6,{type:'lowpass',f:900,f2:190,v:.85,buf:'brown',attack:.012});body(d,t+.24,.2,98,46,.6);for(let i=0;i<4;i++)noise(d,t+.3+rnd(0,.4),.02,{type:'bandpass',f:rnd(1800,3400),q:2,v:.16})},
+ // The last seam is done: a hatch falls shut and two warm notes.
+ whole(d,t){plate(d,t,.3,1.15,.5);tone(d,t+.1,.3,{f:440,v:.09,w:'triangle',attack:.01});tone(d,t+.21,.5,{f:659,v:.085,w:'triangle',attack:.01})},
  cavein(d,t){noise(d,t,1.1,{type:'lowpass',f:820,f2:120,v:.9,buf:'brown',attack:.06});for(let i=0;i<3;i++)noise(d,t+i*.13,.04,{type:'bandpass',f:rnd(480,760),q:5,v:.5});grit(d,t+.2,.9,8,.16);body(d,t+.05,.3,74,38,.45)},
  // Repair: warm, rising, with an arc spitting inside it.
  mendpulse(d,t){for(const [i,f]of [220,330,440,554].entries())tone(d,t+i*.05,.95-i*.08,{f,f2:f*1.015,v:.075,w:'triangle',attack:.09});body(d,t,.35,58,88,.5);for(let i=0;i<12;i++)noise(d,t+.1+rnd(0,.9),.02,{type:'highpass',f:rnd(3200,5200),v:.13})},
@@ -342,7 +348,7 @@ const MIX={
  launch:['world',1,.5,.12,2,.7],halt:['world',0,.45,.12,2,.4],rev:['world',1,.6,.1,2,.6],distant:['world',0,.18,2,1,1],
  select:['ui',3,.9,.05,1,.6],groupset:['ui',3,.9,.1,1,.3],order:['ui',3,.7,.05,1,.1],radio:['ui',3,.75,.12,2,.6],contact:['ui',3,.85,1,1,.6],allclear:['ui',3,.8,1,1,.6],stinger:['ui',3,.7,.8,1,1.1],
  ready:['ui',2,.85,.3,1,.3],deploy:['main',2,.5,.3,1,1.1],alert:['ui',3,.75,.6,1,.5],error:['ui',2,.55,.15,1,.2],victory:['ui',3,.65,1,1,1],lifter:['main',3,.62,2,2,4.6],horn:['ui',3,.85,1,1,.6],impact:['main',0,.38,.05,4,.7],volley:['main',2,.55,.6,1,3.2],intercept:['ui',3,.7,1,1,.7],
- dig:['main',1,.5,.2,3,1.3],mgset:['main',1,.5,.15,2,.5],mg:['small',1,.6,.05,4,.6],storm:['main',2,.55,.5,2,.9],flare:['small',0,.5,.045,4,.5],grenade:['main',0,.5,.12,2,.5],lockin:['main',1,.55,.25,2,.9],locked:['main',1,.5,.2,2,.3],snipe:['main',1,.5,.05,4,.9],marked:['main',1,.5,.3,1,.3],
+ dig:['main',2,.66,.2,3,1.3],mgset:['main',1,.6,.15,2,.5],bags:['main',1,.55,.11,3,.3],leap:['main',2,.55,.3,2,1],whole:['main',1,.5,.7,1,.8],mg:['small',1,.6,.05,4,.6],storm:['main',2,.55,.5,2,.9],flare:['small',0,.5,.045,4,.5],grenade:['main',0,.5,.12,2,.5],lockin:['main',1,.55,.25,2,.9],locked:['main',1,.5,.2,2,.3],snipe:['main',1,.5,.05,4,.9],marked:['main',1,.5,.3,1,.3],
  beacon:['main',1,.55,.3,2,.8],emp:['main',2,.55,.3,2,1.6],smokescreen:['main',1,.55,.2,2,1.7],cavein:['main',2,.5,.25,2,1.3],mendpulse:['main',2,.6,.4,2,1.2],weldstart:['main',1,.34,.45,2,1.1],point:['main',2,.55,.4,1,1.8],lance:['main',2,.5,.12,3,1.2],firelance:['main',1,.5,.07,3,1.1],arc:['small',1,.6,.05,3,.3]
 };
 const MAX_VOICES=30;

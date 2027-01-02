@@ -51,14 +51,14 @@ window.Blaze=(()=>{
   return fresh;
  }
  // Fire jumps from hull to hull when they stand track to track, twice at most and weaker each time.
- function spread(s){
+ function spread(s,api){
   for(const u of s.units){
    if(u.hp<=0||!Arms.burning(s,u))continue;
    if(u.moving&&s.time-(u.dripAt??-9)>1.2){u.dripAt=s.time;kindle(s,u.x,u.y,{r:.34,life:2.6,power:5,team:u.burnTeam??2,army:'legion'})}
    if((u.burnGen||0)>=SPREAD.gens||s.time-(u.litAt??s.time)<SPREAD.after)continue;
    for(const v of s.units){
     if(v===u||v.hp<=0||Arms.foot(v.type)||air(v)||!near(u,v,SPREAD.reach)||Arms.burning(s,v)||s.time-(v.singedAt??-99)<SPREAD.rest)continue;
-    v.singedAt=s.time;if(light(s,v,u.burn*SPREAD.share,2.8,u.burnTeam??2,(u.burnGen||0)+1))s.effects.push({kind:'ignite',x:v.x,y:v.y,life:.6,max:.6,seed:v.id});
+    v.singedAt=s.time;if(light(s,v,u.burn*SPREAD.share,2.8,u.burnTeam??2,(u.burnGen||0)+1)){s.effects.push({kind:'ignite',x:v.x,y:v.y,life:.6,max:.6,seed:v.id},{kind:'leap',x:v.x,y:v.y,fx:u.x,fy:u.y,life:.7,max:.7,seed:v.id});api?.cue?.('leap',v,.9)}
    }
   }
  }
@@ -78,14 +78,16 @@ window.Blaze=(()=>{
  function jolt(s,e,time,from){
   if(!e||e.hp<=0||e.kind==='node'||e.kind==='unit'&&Arms.foot(e.type)||e.kind==='building'&&!['turret','coil','radar'].includes(e.type))return 0;
   const k=s.time<(e.joltGuard||0)?JOLT.weak:1,t=time*k*(e.kind==='building'?.6:AshDoctrine.mass(e.type)>=8?.75:1);
-  e.stunned=Math.max(e.stunned||0,t);e.joltAt=s.time;if(k===1)e.joltGuard=s.time+t+JOLT.guard;
+  e.stunned=Math.max(e.stunned||0,t);e.joltAt=s.time;e.joltFor=e.stunned;if(k===1)e.joltGuard=s.time+t+JOLT.guard;
   s.effects.push({kind:'jolt',x:e.x,y:e.y,life:.5,max:.5,seed:e.id,fx:from?.x,fy:from?.y});return t;
  }
 
  // ---- Field welding --------------------------------------------------------
  // The seam is drawn from weldAt and weldBy, so a welder at work costs no list of effects.
  function mend(s,e,amount,by,douse=false){
-  if(!e||e.hp<=0)return 0;const was=e.hp;e.hp=Math.min(e.maxHp,e.hp+amount);
+  if(!e||e.hp<=0)return 0;const was=e.hp;if(!(s.time-(e.weldAt??-9)<2.5))e.mendFrom=was/e.maxHp;e.hp=Math.min(e.maxHp,e.hp+amount);
+  // Whole again after a real repair: worth a word to the eye and the ear.
+  if(was<e.maxHp&&e.hp>=e.maxHp&&e.mendFrom<.8){e.mendFrom=1;s.effects.push({kind:'whole',x:e.x,y:e.y,r:e.kind==='building'?1.6:.9,life:.9,max:.9,id:e.id})}
   if(douse&&e.burn){e.burn=0;e.burnEnd=0}
   e.weldAt=s.time;e.weldBy=by?.id??null;if(by&&by!==e)by.workAt=s.time;return e.hp-was;
  }
@@ -95,7 +97,7 @@ window.Blaze=(()=>{
   const w=wind(s),smokes=s.smokes??=[],fires=s.fires??=[];
   if(smokes.length){for(const q of smokes){q.x+=w.x*dt*.75;q.y+=w.y*dt*.75;q.r+=dt*.035}if(smokes.some(q=>q.end<=s.time))s.smokes=smokes.filter(q=>q.end>s.time)}
   s.blazeT=(s.blazeT||0)+dt;if(s.blazeT<STEP)return;const step=s.blazeT;s.blazeT=0;
-  spread(s);if(!fires.length)return;if(fires.some(f=>f.end<=s.time))s.fires=fires.filter(f=>f.end>s.time);
+  spread(s,api);if(!fires.length)return;if(fires.some(f=>f.end<=s.time))s.fires=fires.filter(f=>f.end>s.time);
   for(const u of s.units){
    if(u.hp<=0||u.evacuated||u.landing>s.time)continue;let best=null,top=0;
    for(const f of s.fires)if(near(u,f,f.r+.12)){const k=f.power*heat(s,f)*(f.team===u.team?OWN:1);if(k>top){top=k;best=f}}
@@ -105,7 +107,7 @@ window.Blaze=(()=>{
   for(const b of s.buildings)for(const f of s.fires)if(b.hp>0&&b.team!==f.team&&near(b,f,api.size(b)*.55+f.r)){api.damage(b,f.power*.55*heat(s,f)*step,{type:'fire',team:f.team,army:f.army},true);break}
  }
  const LIMITS={fires:f=>num(f?.x+f?.y+f?.r+f?.at+f?.end+f?.power)&&f.r>0&&f.r<4&&f.power>=0&&f.power<60&&f.end-f.at<40,smokes:q=>num(q?.x+q?.y+q?.r+q?.at+q?.end)&&q.r>0&&q.r<6&&q.end-q.at<60};
- const NUMBERS=['litAt','burnGen','dripAt','singedAt','joltAt','joltGuard','weldAt','workAt'];
+ const NUMBERS=['litAt','burnGen','dripAt','singedAt','joltAt','joltGuard','joltFor','mendFrom','weldAt','workAt'];
  function restore(s){
   for(const k of ['fires','smokes'])s[k]=(Array.isArray(s[k])?s[k]:[]).filter(q=>LIMITS[k](q)&&q.end>s.time&&q.at<=s.time+.1).slice(-CAP[k]).map(q=>({...q,team:num(q.team)?q.team:2}));
   if(!num(s.blazeT)||s.blazeT<0||s.blazeT>1)s.blazeT=0;
@@ -172,7 +174,9 @@ window.Blaze=(()=>{
   o.light?.(e.x,e.y,12,30,'#bfe4ff',.3*hot);
   if(Swarm.live&&!o.reduced){const q=Swarm.dt*26;for(let i=Math.floor(q)+(Math.random()<q%1?1:0);i--;)Swarm.spark(e.x+(x-p.x)/60,e.y-(x-p.x)/60,Ridge.height(e.x,e.y)+12,1.2,34,.45,Math.random()<.4)}
   else if(!o.reduced){c.save();c.globalCompositeOperation='lighter';c.strokeStyle='#ffe6b0';c.lineWidth=1;for(let i=0;i<(o.quality==='low'?3:6);i++){const u=(t*3+i*.19)%1,b=i*2.4+Math.floor(t*3+i*.19);c.globalAlpha=(1-u)*.9;const sx=x+Math.cos(b)*u*13,sy=y+Math.sin(b)*u*5-Math.sin(u*Math.PI)*8;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+Math.cos(b)*2.4,sy+1.6);c.stroke()}c.restore()}
-  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.55*hot;const g=c.createRadialGradient(x,y,0,x,y,10);g.addColorStop(0,'#f4fbff');g.addColorStop(.3,'#9fd8ff88');g.addColorStop(1,'#9fd8ff00');c.fillStyle=g;c.fillRect(x-10,y-10,20,20);c.restore();
+  // Now and then the seam spits: a fan of long sparks that fall and bounce.
+  const spit=(t*.9+e.id*.37)%1;if(!o.reduced&&o.quality!=='low'&&spit<.42){const u=spit/.42;c.save();c.globalCompositeOperation='lighter';c.lineWidth=1.3;for(let i=0;i<8;i++){const b=i*.79+e.id,v=14+i%3*7,px=x+Math.cos(b)*v*u,fall=-24*u+34*u*u,py=y+Math.sin(b)*v*.4*u+(fall>6?6-(fall-6)*.5:fall);c.globalAlpha=(1-u)*.95;c.strokeStyle=i%2?'#ffd27a':'#fff4d8';c.beginPath();c.moveTo(px,py);c.lineTo(px-Math.cos(b)*3.4,py+3.2*(1-2*u));c.stroke()}c.restore()}
+  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.6*hot;const g=c.createRadialGradient(x,y,0,x,y,16);g.addColorStop(0,'#ffffff');g.addColorStop(.16,'#d9f1ff');g.addColorStop(.38,'#9fd8ff66');g.addColorStop(1,'#9fd8ff00');c.fillStyle=g;c.fillRect(x-16,y-16,32,32);c.restore();
  }
  // Crooked lines between two screen points: the same seed gives the same bolt for a few frames.
  function bolt(c,x0,y0,x1,y1,seed,color,width=1.2,bend=.16){
@@ -181,7 +185,9 @@ window.Blaze=(()=>{
  }
  // Lightning crawls over a dead hull until its engine starts again.
  function dead(c,e,t,o){
-  if(!(e.stunned>0))return;const beat=o.reduced?1:Math.floor(t*14+e.id),r=e.kind==='building'?24:15;c.save();if(e.type==='gunship')c.translate(0,-38);c.globalCompositeOperation='lighter';
+  if(!(e.stunned>0))return;
+  // How long it will stand like this: a ring that runs out.
+  if(e.joltFor>1){const k=clamp(e.stunned/e.joltFor),h=e.kind==='building'?-54:-36;c.save();if(e.type==='gunship')c.translate(0,-38);c.lineWidth=4.6;c.strokeStyle='rgba(6,14,22,.72)';c.beginPath();c.arc(0,h,7,0,Math.PI*2);c.stroke();c.lineWidth=2.4;c.strokeStyle='#9fe3ff';c.beginPath();c.arc(0,h,7,-Math.PI/2,-Math.PI/2+Math.PI*2*k);c.stroke();c.fillStyle='#eafaff';c.beginPath();c.moveTo(1.6,h-4.4);c.lineTo(-2.6,h+.9);c.lineTo(-.2,h+.9);c.lineTo(-1.6,h+4.4);c.lineTo(2.6,h-.9);c.lineTo(.2,h-.9);c.fill();c.restore()}const beat=o.reduced?1:Math.floor(t*14+e.id),r=e.kind==='building'?24:15;c.save();if(e.type==='gunship')c.translate(0,-38);c.globalCompositeOperation='lighter';
   for(let i=0;i<(o.quality==='low'?1:2);i++){const a=beat*1.9+i*2.6,b=a+1.5;c.globalAlpha=.35;bolt(c,Math.cos(a)*r,-10+Math.sin(a)*r*.45,Math.cos(b)*r*.8,-16+Math.sin(b)*r*.45,beat+i*7,'#4fb9ff',3.4,.3);c.globalAlpha=.95;bolt(c,Math.cos(a)*r,-10+Math.sin(a)*r*.45,Math.cos(b)*r*.8,-16+Math.sin(b)*r*.45,beat+i*7,'#dff6ff',1.1,.3)}
   c.restore();
  }
@@ -198,8 +204,25 @@ window.Blaze=(()=>{
    if(blue&&!o.reduced){const k=Math.floor(e.life*18);for(let i=0;i<(o.quality==='low'?5:11);i++){const b=i/11*Math.PI*2+k*.7;c.globalAlpha=a*.8;bolt(c,Math.cos(b)*r*.55,Math.sin(b)*r*.55,Math.cos(b+.25)*r,Math.sin(b+.25)*r,k+i*3,'#a8e4ff',1.3,.2)}}
    c.restore();o.light?.(e.x,e.y,10,R*1.3,blue?'#5db8ff':'#ffc46a',.42*a);return true;
   }
+  // Burning fuel flies from hull to hull in an arc and leaves a tail.
+  if(e.kind==='leap'){
+   const q=iso(e.fx,e.fy),k=clamp(t*1.5),n=o.quality==='low'?4:9;c.save();c.globalCompositeOperation='lighter';
+   for(let i=0;i<n;i++){const u=clamp(k-i*.055);if(k>=1&&u>=1)continue;const x=q.x+(p.x-q.x)*u,y=q.y+(p.y-q.y)*u-10-Math.sin(u*Math.PI)*26,r=(7.5-i*.6)*(1-t*.5);c.globalAlpha=(1-i/n)*.85;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,i?'#ffb04acc':'#fff3c4');g.addColorStop(.45,'#ff8a2d88');g.addColorStop(1,'#d83c0800');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+   if(k>=1){const a=1-(t*1.5-1)*2;if(a>0){const r=26;c.globalAlpha=a*.8;const g=c.createRadialGradient(p.x,p.y-10,0,p.x,p.y-10,r);g.addColorStop(0,'#ffe2a0');g.addColorStop(.4,'#ff8a2d88');g.addColorStop(1,'#d83c0800');c.fillStyle=g;c.fillRect(p.x-r,p.y-10-r,2*r,2*r)}}
+   c.restore();o.light?.(e.x,e.y,14,46,'#ff9a48',.4*(1-t));if(Swarm.live&&!o.reduced&&k>=1&&!e.shown){e.shown=true;for(let i=0;i<(o.quality==='low'?4:12);i++)Swarm.spark(e.x,e.y,Ridge.height(e.x,e.y)+12,1.9,52,.6,false)}return true;
+  }
+  // Bullets bite into the bags: two spurts of earth on the side the fire comes from.
+  if(e.kind==='bags'){
+   c.save();c.translate(p.x+e.dx*15,p.y+e.dy*8-7);c.globalAlpha=1-t;c.fillStyle='#b59a6c';for(let i=0;i<(o.quality==='low'?3:7);i++){const b=(e.seed*3.7+i*2.4)%6.28,v=5+(e.seed*7+i*13)%9,x=Math.cos(b)*v*t*1.5+e.dx*5*t,y=-Math.abs(Math.sin(b))*v*2*t+22*t*t,z=i%3?1.6:2.6;c.fillRect(x-z/2,y-z/2,z,z)}
+   c.globalAlpha=(1-t)*.5;const r=4+9*t,g=c.createRadialGradient(0,-3,0,0,-3,r);g.addColorStop(0,'#cdb389');g.addColorStop(1,'#cdb38900');c.fillStyle=g;c.fillRect(-r,-3-r,2*r,2*r);c.restore();return true;
+  }
+  if(e.kind==='whole'){
+   if(!e.shown){e.shown=true;api_hear?.('whole',e,.8);if(Swarm.live&&!o.reduced)for(let i=0;i<(o.quality==='low'?4:14);i++)Swarm.spark(e.x,e.y,Ridge.height(e.x,e.y)+16,1.3,48,.6,false)}
+   const r=e.r*42.4*(.55+.6*(1-(1-t)**2)),a=1-t;c.save();c.translate(p.x,p.y-2);c.scale(1,.5);c.globalCompositeOperation='lighter';for(const [w,al,col]of [[7,.22,'#ffb347'],[1.8,.9,'#ffe9bd']]){c.globalAlpha=al*a;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke()}c.restore();o.light?.(e.x,e.y,14,40,'#ffd58a',.34*a);return true;
+  }
   if(e.kind==='marked'){return true}
   return false;
  }
- return {CAP,OWN,JOLT,wind,kindle,heat,on,light,screen,veiled,thick,jolt,mend,tick,restore,ground,flames,smoke,mist,gust,weld,dead,bolt,effect}
+ let api_hear=null;
+ return {set hear(f){api_hear=f},CAP,OWN,JOLT,wind,kindle,heat,on,light,screen,veiled,thick,jolt,mend,tick,restore,ground,flames,smoke,mist,gust,weld,dead,bolt,effect}
 })();
