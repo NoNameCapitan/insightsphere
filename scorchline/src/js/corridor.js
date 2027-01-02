@@ -60,7 +60,7 @@ window.Corridor=(()=>{
   if(before.h){
    f.from='ours';const list=before.c.length?before.c:[{t:'rifle',n:null,r:0},{t:'rifle',n:null,r:0},{t:'rocket',n:null,r:0}];
    list.forEach((c,i)=>{const t=api.fit(c.t),u=api.unit(t,0,x-1+i*1.2,y+(i%2?.9:-.4));if(!u)return;u.outpost=true;if(c.n!=null&&!s.units.some(v=>v!==u&&v.crew===c.n)){u.crew=c.n;u.rank=c.r;u.xp=c.r>1?280:c.r?100:0;u.ops=1;u.tally=0}});
-  }else{f.from='theirs';for(const [i,t]of (s.difficulty==='easy'?['rifle','rifle']:s.difficulty==='hard'?['rifle','rocket','rifle','scout']:['rifle','rocket','rifle']).entries()){const u=api.unit(t,1,x-1+i%3*1.2,y+(i%2?.9:-.4));if(u){u.hold=true;u.outpost=true;u.opGarrison=true;u.post={x:u.x,y:u.y}}}}
+  }else{f.from='theirs';for(const [i,t]of (s.difficulty==='easy'?['rifle','rifle']:s.difficulty==='hard'?['rifle','rocket','rifle']:['rifle','rocket']).entries()){const u=api.unit(t,1,x-1+i%3*1.2,y+(i%2?.9:-.4));if(u){u.hold=true;u.outpost=true;u.opGarrison=true;u.post={x:u.x,y:u.y}}}}
  }
  const building=(s,f)=>s.buildings.some(b=>b.team===0&&b.hp>0&&b.type!=='wall'&&D(b,f)<R+.8);
  const held=s=>{const f=of(s);return !!f&&!here(s,f,1).length&&(here(s,f,0).filter(able).length>=NEED||building(s,f))};

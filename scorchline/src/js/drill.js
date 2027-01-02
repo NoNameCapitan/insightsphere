@@ -229,7 +229,7 @@ window.Drill=(()=>{
   const t=api.entity(u.target),foe=t&&t.hp>0&&t.team!==u.team?t:null,d=foe?D(foe,u):99,hot=s.time-(u.heatAt??-99)<4;if(foe||hot)u.busyAt=s.time;
   const m=modeOf(u);
   if(m){
-   if(u.mode){if(s.time-(u.busyAt??-99)>5.5&&u.phase==='on')leave(s,u,api);return}
+   if(u.mode){if(!u.entrenched&&s.time-(u.busyAt??-99)>5.5&&u.phase==='on')leave(s,u,api);return}
    if(!foe||u.team===1&&(u.id*7+3)%10>=skilled(s)||s.time<(u.restAt||0))return;
    if(m==='storm'){if(d<8.5)begin(s,u,api,true);return}
    if(!u.moving&&d>2.3&&d<api.range(u)*1.25&&u.tactic!=='withdraw'&&!(foe.kind==='building'&&!hot))begin(s,u,api,true);return;

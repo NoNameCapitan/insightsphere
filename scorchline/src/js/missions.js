@@ -36,14 +36,15 @@ function tick(s,a){const m=s.mission,d=m?.frontline;if(!d)return null;const get=
  }
  if(m.id==='blackout'){
   const radar=a.entity(m.target),archive=get('archive');
-  if(!alive(radar)||!alive(archive))return lose(d,alive(radar)?'archive':'radar');
+  // Once the courier carries the archive, what is left of the laboratory decides nothing.
+  if(d.phase<2&&(!alive(radar)||!alive(archive)))return lose(d,alive(radar)?'archive':'radar');
   // Engineers alone cannot finish the raid: say so instead of leaving the player on an empty field.
   if(d.phase<2&&s.time>5&&!s.units.some(u=>u.team===0&&alive(u)&&u.type!=='engineer')){d.aloneAt??=s.time;if(s.time-d.aloneAt>14)return lose(d,'alone')}else d.aloneAt=undefined;
   if(d.phase<2&&!s.units.some(u=>u.team===0&&alive(u)&&u.type==='engineer')&&archive.team!==0){if(s.difficulty==='easy'&&!d.spare){d.spare=1;const f=s.units.find(u=>u.team===0&&alive(u))||m.start||{x:8,y:36};reinforce(s,a,{x:f.x,y:f.y},'engineer engineer');a.radio('story.blackout.spare')}else return lose(d,'engineers')}
   if(d.phase===0&&radar.team===0&&done(a.entity(m.director?.substation))){window.Stage?.deliver(s,[['engineer',31,15],['rocket',32,16],['tank',33,17]].map(([t,x,y])=>a.unit(t,0,x,y)));next(s,a);}
-  else if(d.phase===1&&archive.team===0){const courier=a.unit('engineer',0,57,22);courier.hold=true;courier.maxHp=courier.hp=Math.round(courier.maxHp*1.8);d.ids.courier=courier.id;d.chaseAt=s.time+16;next(s,a);}
+  else if(d.phase===1&&archive.team===0){const courier=a.unit('engineer',0,57,22);courier.hold=true;courier.maxHp=courier.hp=Math.round(courier.maxHp*(s.fresh23?2.4:1.8));d.ids.courier=courier.id;d.chaseAt=s.time+(s.fresh23?44:16);next(s,a);}
   // The pursuit leaves a while after the archive falls silent: time to form an escort before it arrives.
-  else if(d.phase===2){if(d.chaseAt&&s.time>=d.chaseAt){d.chaseAt=0;pursue(s,a,{x:66,y:14},{x:58,y:26},'rifle scout')}const u=get('courier');if(!alive(u))return lose(d,'courier');if(Math.hypot(u.x-61,u.y-43)<2.2)return'victory';}
+  else if(d.phase===2){if(d.chaseAt&&s.time>=d.chaseAt){d.chaseAt=0;pursue(s,a,{x:66,y:14},{x:58,y:26},'rifle scout')}const u=get('courier');if(!alive(u))return lose(d,'courier');if(Math.hypot(u.x-61,u.y-43)<2.2&&!Moments.gate(s))return'victory';}
  }
  if(m.id==='iron_line'){
   if(m.protected.some(id=>!alive(a.entity(id))||a.entity(id).team!==0))return lose(d,'post');

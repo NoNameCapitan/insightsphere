@@ -19,6 +19,12 @@ const MORE = `Object.assign(K,{
  guard(x,y,r=13){const f=K.fight(),e=state.units.filter(u=>u.team===1&&u.hp>0&&Math.hypot(u.x-x,u.y-y)<r).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];e?K.go(f,e.x,e.y,2):K.go(f,x,y,4)},
  mend(){for(const b of state.buildings)if(b.team===0&&b.hp>0&&b.hp<b.maxHp*.7)b.repairing=true}
 })`;
+// Mission 02, the way out: hold the road with the marksmen till the transport lands. With `fixed` the commander does what
+// the card says (marksmen fix their aim, somebody takes the switchboard); without it a plain line holds the road.
+const EXIT = fixed => `const u=entity(d.ids.courier),m2=state.moment,ours=(m2?.n.ours||[]).map(entity).filter(x=>x&&x.hp>0),line=f.filter(x=>!ours.includes(x)),b=Moments.boon(state,'pulse'),late=!Moments.gate(state);
+      if(${fixed})for(const x of ours)if(!x.mode&&!(x.landing>state.time))Drill.begin(state,x,drillApi);
+      if(${fixed}&&b&&b.owner!==0&&m2.stage>1){const e=n.find(x=>x!==u)||line.shift();K.step(e,b.x,b.y+1,1)}
+      K.go(${fixed}?line:f,59,late?38:33,3);if(late&&(!K.foe(61,40,8)||state.time>(window.lift??=state.time)+25))K.step(u,61,43);else K.step(u,58,32,2)`;
 const CASES = [
   ['01 beachhead', 'startMission(0)', 900, `const d=state.mission.frontline,m=state.mission;K.open();K.mend();
     const home=[['power',12,32],['refinery',13,36],['barracks',8,31],['factory',15,31],['power',5,33,2]];
@@ -29,13 +35,13 @@ const CASES = [
     const rest=(x,y)=>{for(const u of n)if(!u.order)K.step(u,x,y,3)};
     if(d.phase===0){if(sub&&sub.hp>0&&sub.team===1)K.take(f,sub.id);else{K.go(f,entity(m.target).x,entity(m.target).y+2,3);if(!K.foe(33,13,7))K.grab(m.target)}rest(f[0]?.x-4||9,f[0]?.y+3||36)}
     else if(d.phase===1){const s=entity(d.ids.sentry),p=entity(d.ids.archivePower);if(p&&p.hp>0&&p.team===1&&!window.far){K.take(f,p.id);rest(f[0]?.x-5||30,f[0]?.y||16)}else{window.far=1;K.go(f,55,22,3);if(!K.foe(55,20,6))K.grab(d.ids.archive);else rest(50,18)}}
-    else{const u=entity(d.ids.courier);const near=K.near(f,u.x,u.y,7);if(!window.led)K.go(f,57,31,2.5);if(K.near(f,57,31,4)>2&&!K.foe(58,28,8))window.led=1;if(window.led){K.go(f,60,41,3);if(K.near(f,60,41,5)>2&&!K.foe(60,38,8))K.step(u,61,43)}}`],
+    else{${EXIT(true)}}`],
   ['02 north road', 'startMission(1)', 600, `const d=state.mission.frontline,m=state.mission,f=K.fight(),sub=entity(m.director.substation),n=K.own(u=>u.type==='engineer');
     const rest=(x,y)=>{for(const u of n)if(!u.order)K.step(u,x,y,3)};
     if(d.phase===0&&!window.up){const w=[[11,24],[12,9],[21,7.5],[29,8]],p=w[window.leg||0];for(const u of f){const q={x:p[0]+(u.id%4-1.5)*1.6,y:p[1]+((u.id>>2)%3-1)*1.6};if(!u.order||Math.hypot(u.order.x-q.x,u.order.y-q.y)>1){u.hold=false;u.waypoints=[];u.order={kind:'attackmove',x:q.x,y:q.y};u.path=[];u.repath=0}}rest(...(w[(window.leg||0)-1]||[8,30]));if(K.near(f,p[0],p[1],5)>=f.length*.7){window.leg=(window.leg||0)+1;if(window.leg>=w.length)window.up=1}}
     else if(d.phase===0){if(sub&&sub.hp>0&&sub.team===1)K.take(f,sub.id);else{K.go(f,entity(m.target).x,entity(m.target).y+2,3);if(!K.foe(33,13,7))K.grab(m.target)}rest(f[0]?.x-4||9,f[0]?.y+3||36)}
     else if(d.phase===1){const s=entity(d.ids.sentry),p=entity(d.ids.archivePower);if(p&&p.hp>0&&p.team===1&&!window.far){K.take(f,p.id);rest(f[0]?.x-5||30,f[0]?.y||16)}else{window.far=1;K.go(f,55,22,3);if(!K.foe(55,20,6))K.grab(d.ids.archive);else rest(50,18)}}
-    else{const u=entity(d.ids.courier);const near=K.near(f,u.x,u.y,7);if(!window.led)K.go(f,57,31,2.5);if(K.near(f,57,31,4)>2&&!K.foe(58,28,8))window.led=1;if(window.led){K.go(f,60,41,3);if(K.near(f,60,41,5)>2&&!K.foe(60,38,8))K.step(u,61,43)}}`],
+    else{${EXIT(false)}}`],
   ['03 iron line', 'startMission(2)', 560, `const d=state.mission.frontline,m=state.mission,f=K.fight(),b=entity(d.ids.battery),c=d.convoys.map(entity).filter(u=>u&&u.hp>0&&!u.evacuated);K.mend();K.yard([['turret',20,30,3],['power',6,30,3]]);K.train(['tank','rocket','tank','rifle'],20);
     if(!b||b.hp<=0||b.team===0)window.clear=1;
     if(!window.clear&&K.ready(13))K.take(f,b.id);else if(c[0]&&window.clear){K.go(f,c[0].x>30?Math.min(47,c[0].x+3):Math.max(18,c[0].x+3),c[0].x>30?43:39,3)}else K.guard(18,31);
