@@ -6,7 +6,7 @@ for (const lang of ['uk', 'en', 'ru']) {
   const g = await open(page, { lang });
   all[lang] = JSON.parse(await g.t(`(()=>{
    const out={},C=window.AshLocaleCatalogs[AshI18n.language],who=AshCampaign.characters,id=name=>who.find(p=>p.name===name)?.id;
-   const add=(text,voice)=>{if(!text||/[{}]/.test(text))return;const t=Herald.spoken(text),n=/^([^\\s:.!?]{3,16}):\\s/.exec(text)?.[1];out[Herald.say(text)]={text:t,voice:n?(who.find(p=>p.name.includes(n))?.id||(/^(Myr|Мир|Мір)$/.test(n)?'mir':/^(Dispatch|Диспетчер)/.test(n)?'dispatch':'engineer')):voice}};
+   const add=(text,voice)=>{if(!text||/[{}]/.test(text))return;const t=Herald.spoken(text),n=/^([^\\s:.!?]{3,16}):\\s/.exec(text)?.[1];out[Herald.say(text)]={text:t,voice:n?(who.find(p=>p.name.includes(n))?.id||(/^(Myr|Мир)$/.test(n)?'mir':/^(Dispatch|Диспетчер)/.test(n)?'dispatch':'engineer')):voice}};
    Echo.lines.forEach(([k,t])=>add(t,who[k].id));
    for(const m of [...AshCampaign.missions,AshOperation])for(const r of m.radio||[])add(r.text,id(r.speaker)||'dispatch');
    for(const m of [...AshCampaign.missions,AshOperation])add(m.goal,'volkova');
@@ -19,6 +19,7 @@ for (const lang of ['uk', 'en', 'ru']) {
    }
    for(const [,,w,,texts] of Object.values(Front.LINES))for(const t of texts)add(Echo.L(...t),['volkova','mir','orlov'][w]);
    for(const [w,t] of Incidents.LINES)add(Echo.L(...t),w);
+   for(const [w,t] of [...Lesson.lines(),...Corridor.lines(),...Moments.lines()])add(t,w);
    for(const k in C)if(/^v19\\.crew\\./.test(k))add(C[k],'crew');
    for(const k in C)if(/^deep\\.story\\./.test(k)||/^prerelease\\.(beachhead|blackout|iron_line|zero_protocol)\\./.test(k)||/^vertical\\.(phase\\.[1-5]|extended\\.[5-7]|pursuit)$/.test(k))add(C[k],'volkova');
    for(const id of Object.keys(AshFrontier.events)){const r=AshFrontier.line(id);r&&add(r.text,who.find(p=>p.name===r.speaker)?.id||'dispatch')}
