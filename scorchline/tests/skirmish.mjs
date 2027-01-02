@@ -13,6 +13,8 @@ const BOT = `window.Bot={value:0,lostValue:0,wants:['power','refinery','barracks
   // Idle money becomes a third plant, a second barracks and guns at home.
   if(!next&&state.credits>3500){if(have('factory')<3)next='factory';else if(have('barracks')<2)next='barracks';else if(have('turret')<5)next='turret'}
   if(next||state.queue[0])K.build(state.queue[0]?.type||next,hq.x+(next==='turret'?dx*6:-dx*(2+state.buildings.length%4)),hq.y+(next==='turret'?dy*6:-dy*(1+state.buildings.length%3)));
+  // No room in that corner: look beside every building of ours in turn, as a person would.
+  if(state.queue[0]?.ready){const own=state.buildings.filter(b=>b.team===0&&b.hp>0),b=own[Math.round(state.time*1.5)%own.length];K.build(state.queue[0].type,Math.round(b.x),Math.round(b.y))}
   const cars=state.units.filter(u=>u.team===0&&u.type==='harvester'&&u.hp>0).length+state.unitQueue.filter(q=>q.type==='harvester').length;
   if(has('refinery')&&has('factory')&&cars<3&&state.unitQueue.length<4)purchase('harvester',true);
   const f=K.fight(),cycle=['tank','rocket','tank','rifle','artillery','tank','rocket','tank','scout','mech'];
@@ -72,7 +74,7 @@ async function worker() {
   for (let j; (j = jobs.shift());) {
     const [army, n] = j, g = await open(page, { width: 500, height: 320, quality: 'low' });
     await g.t(`document.getElementById('difficulty').value='${level}';document.getElementById('startStyle').value='fortified';document.getElementById('theatreSelect').value='${process.env.FIELD || 'foundry'}';chooseFaction('${army}')`);
-    const ready = process.env.PRESET, foe = army === 'legion' ? 'dawn' : 'legion';
+    const ready = process.env.PRESET, foe = process.env.FOE || (army === 'legion' ? 'dawn' : 'legion');
     if (ready) {
       await g.t(`startSkirmish(Skirmish.tidy({preset:'${ready}',map:'${process.env.FIELD || 'foundry'}',army:'${army}',rival:'${foe}',level:'${level}',seed:'B${'2345'[n % 4]}TS'}))`);
       await g.page.waitForFunction(() => window.__t("$('mapLoading').hidden&&!!state.skirmish"), null, { timeout: 60000 }); await g.t('state.paused=true');
